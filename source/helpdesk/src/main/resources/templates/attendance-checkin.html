@@ -102,22 +102,22 @@
 
                     <!-- Được cấp quyền: nút chấm to -->
                     <div th:if="${gpsAllowed and hasCode}" class="py-2">
-                        <!-- Hai nút VÀO / RA — mỗi lần chấm ghi rõ loại để lịch sử đọc được giờ vào giờ ra -->
-                        <div class="d-flex justify-content-center gap-3 flex-wrap">
-                            <button type="button" class="punch-btn" id="gpsBtn" onclick="gpsPunch('IN')"
-                                    style="background:linear-gradient(135deg,#059669,#10b981);">
-                                <span class="punch-ring"></span>
-                                <i class="fa-solid fa-right-to-bracket"></i>
-                                Chấm công VÀO
-                            </button>
-                            <button type="button" class="punch-btn" id="gpsBtnOut" onclick="gpsPunch('OUT')"
-                                    style="background:linear-gradient(135deg,#d97706,#f59e0b);">
-                                <span class="punch-ring"></span>
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                                Chấm công RA
-                            </button>
+                        <!-- MỘT nút duy nhất — hệ thống tự nhận biết lần này là VÀO hay RA
+                             (chưa chấm / lần gần nhất là RA -> VÀO, ngược lại -> RA) -->
+                        <button type="button" class="punch-btn" id="gpsBtn" onclick="gpsPunch()">
+                            <span class="punch-ring"></span>
+                            <i class="fa-solid fa-fingerprint"></i>
+                            Chấm công
+                        </button>
+                        <div class="mt-2">
+                            <span th:if="${nextPunchType == 'IN'}" class="badge" style="background:#dcfce7; color:#15803d; font-size:12px;">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i>Lần chấm này sẽ tính là GIỜ VÀO
+                            </span>
+                            <span th:if="${nextPunchType == 'OUT'}" class="badge" style="background:#ffedd5; color:#c2410c; font-size:12px;">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i>Lần chấm này sẽ tính là GIỜ RA
+                            </span>
                         </div>
-                        <div class="hero-hint mt-3" id="gpsHint">
+                        <div class="hero-hint mt-2" id="gpsHint">
                             Bấm nút → cho phép vị trí &amp; camera → chụp selfie là xong
                         </div>
                     </div>
@@ -238,20 +238,15 @@
         }
         tick(); setInterval(tick, 1000);
 
-        var gpsPos = null, gpsStream = null, gpsFacing = 'user', gpsAddr = null, gpsType = 'IN';
+        var gpsPos = null, gpsStream = null, gpsFacing = 'user', gpsAddr = null;
         function note(msg, isErr) {
             var el = document.getElementById('gpsResult');
             // Nền hero xanh đậm nên lỗi dùng vàng nhạt, thành công dùng trắng — chữ đỏ trên nền xanh khó đọc
             if (el) el.innerHTML = '<span style="color:' + (isErr ? '#fde68a' : '#ffffff') + '; font-weight:600;">' + msg + '</span>';
         }
-        function busy(b) {
-            ['gpsBtn', 'gpsBtnOut'].forEach(function (id) {
-                var x = document.getElementById(id); if (x) x.disabled = b;
-            });
-        }
+        function busy(b) { var x = document.getElementById('gpsBtn'); if (x) x.disabled = b; }
 
-        window.gpsPunch = function (type) {
-            gpsType = type === 'OUT' ? 'OUT' : 'IN';
+        window.gpsPunch = function () {
             if (!window.isSecureContext || !navigator.geolocation
                     || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 note('Trình duyệt chặn định vị/camera trên HTTP — chấm được khi hệ thống lên HTTPS (ticket.midomax.vn).', true);
@@ -286,7 +281,10 @@
                     var v = document.getElementById('gpsVideo');
                     v.srcObject = stream;
                     v.style.transform = gpsFacing === 'user' ? 'scaleX(-1)' : 'none';
-                    document.getElementById('gpsCamWrap').classList.remove('d-none');
+                    var wrap = document.getElementById('gpsCamWrap');
+                    wrap.classList.remove('d-none');
+                    // Trên điện thoại camera nằm dưới màn hình — tự cuộn tới, khỏi phải kéo tay
+                    setTimeout(function () { wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
                     note(gpsFacing === 'user'
                         ? 'Nhìn vào camera rồi bấm "Chụp & chấm công".'
                         : 'Đang dùng camera SAU — hướng vào nơi làm việc rồi bấm chụp.');
@@ -433,7 +431,7 @@
                 fd.append('longitude', gpsPos.coords.longitude);
                 fd.append('accuracy', gpsPos.coords.accuracy);
                 fd.append('selfie', blob, 'selfie.jpg');
-                fd.append('type', gpsType);
+                // Không gửi type — server tự nhận biết VÀO/RA từ lần chấm gần nhất
                 fetch('/attendance/gps/checkin', { method: 'POST', body: fd })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {

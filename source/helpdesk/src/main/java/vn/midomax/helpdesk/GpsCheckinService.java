@@ -345,8 +345,11 @@ public class GpsCheckinService {
         c.setFreeLocation(free);
         c.setIpAddress(ip);
         c.setSelfieFile(selfieName);
-        // Chỉ nhận đúng 2 giá trị hợp lệ, còn lại để null (bản ghi chung chung)
-        c.setPunchType("IN".equals(punchType) || "OUT".equals(punchType) ? punchType : null);
+        // Một nút duy nhất: hệ thống TỰ nhận biết vào/ra. Client vẫn gửi được
+        // IN/OUT tường minh (dự phòng), còn lại tự suy từ lần chấm gần nhất hôm nay.
+        String type = "IN".equals(punchType) || "OUT".equals(punchType)
+                ? punchType : nextPunchType(code, deviceId, now.toLocalDate());
+        c.setPunchType(type);
         // Chấm công tác: dịch toạ độ ra địa chỉ thật để hiển thị "đang ở đâu"
         // thay vì "cách văn phòng bao xa" — dịch lỗi thì để trống, nơi hiển thị tự lo.
         String locationName = free ? reverseGeocode(latitude, longitude) : null;
@@ -396,6 +399,17 @@ public class GpsCheckinService {
     }
 
     /** Các lần chấm trong MỘT NGÀY bất kỳ của một người — lịch cá nhân bấm ngày nào xem ngày đó. */
+    /**
+     * Lần chấm KẾ TIẾP trong ngày là VÀO hay RA: chưa chấm lần nào hoặc lần gần
+     * nhất là RA -> "IN"; ngược lại (gần nhất là VÀO, kể cả bản ghi cũ chưa gắn
+     * loại) -> "OUT". Trang chấm công dùng để hiện gợi ý, checkin dùng để tự gắn.
+     */
+    public String nextPunchType(String code, Long deviceId, java.time.LocalDate day) {
+        List<GpsCheckin> today = dayOf(code, deviceId, day); // mới nhất đứng đầu
+        if (today.isEmpty()) return "IN";
+        return "OUT".equals(today.get(0).getPunchType()) ? "IN" : "OUT";
+    }
+
     public List<GpsCheckin> dayOf(String code, Long deviceId, java.time.LocalDate day) {
         java.time.LocalDateTime dayStart = day.atStartOfDay();
         return gpsRepo.findByEmployeeCodeAndDeviceIdAndPunchTimeBetweenOrderByPunchTimeDesc(

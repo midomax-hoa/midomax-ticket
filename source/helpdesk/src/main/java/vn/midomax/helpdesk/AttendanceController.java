@@ -1129,6 +1129,9 @@ public class AttendanceController {
         model.addAttribute("myCheckins", (code == null || deviceId == null)
                 ? Collections.emptyList()
                 : gpsCheckinService.todayOf(code, deviceId));
+        // Lần chấm kế tiếp sẽ tính là VÀO hay RA — hiện gợi ý dưới nút chấm
+        model.addAttribute("nextPunchType", (code == null || deviceId == null) ? "IN"
+                : gpsCheckinService.nextPunchType(code, deviceId, LocalDate.now()));
         model.addAttribute("activePage", "my-attendance");
         return "attendance-checkin";
     }
