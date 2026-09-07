@@ -1,6 +1,8 @@
 package vn.midomax.helpdesk;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface WorkReportService {
     List<WorkReport> getAllReports();
@@ -14,6 +16,7 @@ public interface WorkReportService {
     void deleteReport(Long id);
     WorkReport updateProgressAndReport(Long id, Integer progress, String status, String dailyReport, String watchers, String delayReason);
     List<WorkSubTask> getSubTasks(Long workReportId);
+    Map<Long, List<WorkSubTask>> getSubTasksByReportIds(Collection<Long> workReportIds);
     WorkSubTask addSubTask(Long workReportId, String title, String assignee);
     WorkSubTask toggleSubTask(Long subTaskId, Boolean completed);
     void deleteSubTask(Long subTaskId);

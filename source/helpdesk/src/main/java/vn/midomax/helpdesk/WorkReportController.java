@@ -120,7 +120,9 @@ public class WorkReportController {
             @RequestParam(name = "assignee", required = false, defaultValue = "ALL") String assignee,
             @RequestParam(name = "project", required = false, defaultValue = "ALL") String project,
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status,
-            @RequestParam(name = "dateFilter", required = false, defaultValue = "ALL") String dateFilter,
+            // Mặc định lọc 7 ngày qua để trang mở nhanh; muốn xem hết chọn "Tất cả" (có phân trang).
+            @RequestParam(name = "dateFilter", required = false, defaultValue = "WEEK") String dateFilter,
+            @RequestParam(name = "page", required = false, defaultValue = "1") String pageParam,
             @RequestParam(name = "view", required = false, defaultValue = "list") String view,
             Model model,
             Authentication authentication) {
@@ -132,12 +134,22 @@ public class WorkReportController {
         // Người thường chỉ thấy báo cáo liên quan tới mình (tạo / được giao / theo dõi / có việc con).
         // Sau đó áp thêm phạm vi nhóm chuyên môn cho cả danh sách hiển thị lẫn số liệu thống kê,
         // để con số trên đầu trang khớp với những gì user thực sự thấy.
-        List<WorkReport> rawReports = filterByGroupScope(isManagerOrIT
-            ? workReportService.getReportsFiltered(assignee, project, status)
-            : workReportService.getVisibleReportsFiltered(username, assignee, project, status), authentication);
+        // Lấy toàn bộ user 1 lần cho cả trang: lọc phạm vi nhóm, danh sách assignees và allUsers.
+        List<AppUser> users = appUserRepository.findAll();
         List<WorkReport> allReports = filterByGroupScope(isManagerOrIT
             ? workReportService.getAllReports()
-            : workReportService.getVisibleReports(username), authentication);
+            : workReportService.getVisibleReports(username), authentication, users);
+        // rawReports = allReports (đã áp phạm vi) + bộ lọc assignee/project/status.
+        // Lọc trong memory thay vì gọi service lần 2 (getReportsFiltered/getVisibleReportsFiltered
+        // cũng chỉ là các stream filter y hệt trên cùng tập gốc) — tránh fetch DB trùng lặp.
+        List<WorkReport> rawReports = allReports.stream()
+            .filter(r -> "ALL".equalsIgnoreCase(assignee) || assignee == null || assignee.isEmpty()
+                    || assignee.equalsIgnoreCase(r.getAssignee()))
+            .filter(r -> "ALL".equalsIgnoreCase(project) || project == null || project.isEmpty()
+                    || project.equalsIgnoreCase(r.getProjectName()))
+            .filter(r -> "ALL".equalsIgnoreCase(status) || status == null || status.isEmpty()
+                    || status.equalsIgnoreCase(r.getStatus()))
+            .collect(Collectors.toList());
 
         LocalDate today = LocalDate.now();
         List<WorkReport> reports = rawReports.stream().filter(r -> {
@@ -176,7 +188,7 @@ public class WorkReportController {
                 assignees.add(r.getAssignee());
             }
         });
-        appUserRepository.findAll().forEach(u -> {
+        users.forEach(u -> {
             String handle = handleOf(u.getEmail());
             if (handle != null) {
                 assignees.add(handle);
@@ -192,14 +204,32 @@ public class WorkReportController {
                 .filter(r -> r.getParentId() == null || r.getParentId() <= 0)
                 .sorted(Comparator.comparing(WorkReport::getId).reversed())
                 .collect(Collectors.toList());
+
+        // Phân trang khi xem "Tất cả": quyền xem lọc ở tầng Java nên phân trang in-memory
+        // trên list đã lọc; chỉ trang hiện tại mới được nạp subtasks + render DOM.
+        // WEEK/TODAY/YESTERDAY thường ít record nên hiển thị trọn, không phân trang.
+        // page nhận String rồi tự parse để URL gõ tay sai (page=abc) không văng lỗi 400.
+        int page;
+        try {
+            page = Integer.parseInt(pageParam);
+        } catch (NumberFormatException e) {
+            page = 1;
+        }
+        final int pageSize = 50;
+        int totalPages = 1;
+        int currentPageNum = 1;
+        if ("ALL".equalsIgnoreCase(dateFilter) || dateFilter == null || dateFilter.isEmpty()) {
+            totalPages = Math.max(1, (parentReports.size() + pageSize - 1) / pageSize);
+            currentPageNum = Math.min(Math.max(page, 1), totalPages);
+            int fromIdx = (currentPageNum - 1) * pageSize;
+            parentReports = parentReports.subList(fromIdx, Math.min(fromIdx + pageSize, parentReports.size()));
+        }
+        // Progress/status đã được recalc ở mọi write-path nên dữ liệu từ list là hiện hành,
+        // không recalc/reload từng báo cáo ở GET nữa. Subtasks nạp 1 query cho cả trang.
+        List<Long> parentIds = parentReports.stream().map(WorkReport::getId).collect(Collectors.toList());
+        Map<Long, List<WorkSubTask>> batchSubTasks = workReportService.getSubTasksByReportIds(parentIds);
         for (WorkReport r : parentReports) {
-            workReportService.recalculateParentProgress(r.getId());
-            WorkReport fresh = workReportService.getReportById(r.getId());
-            if (fresh != null) {
-                r.setProgressPercentage(fresh.getProgressPercentage());
-                r.setStatus(fresh.getStatus());
-            }
-            subtasksMap.put(r.getId(), workReportService.getSubTasks(r.getId()));
+            subtasksMap.put(r.getId(), batchSubTasks.getOrDefault(r.getId(), Collections.emptyList()));
             childReportsMap.put(r.getId(), allReports.stream()
                     .filter(c -> c.getParentId() != null && c.getParentId() > 0 && r.getId().equals(c.getParentId()))
                     .sorted(Comparator.comparing(WorkReport::getId))
@@ -223,17 +253,55 @@ public class WorkReportController {
         model.addAttribute("completedCount", completed);
         model.addAttribute("projectNames", projectNames);
         model.addAttribute("assignees", assignees);
-        model.addAttribute("allUsers", appUserRepository.findAll());
+        model.addAttribute("allUsers", users);
         model.addAttribute("currentAssignee", assignee);
         model.addAttribute("currentProject", project);
         model.addAttribute("currentStatus", status);
         model.addAttribute("currentDateFilter", dateFilter);
+        model.addAttribute("currentPageNum", currentPageNum);
+        model.addAttribute("totalPages", totalPages);
         model.addAttribute("currentView", view);
         model.addAttribute("activePage", "work-reports");
         model.addAttribute("isAdmin", isManagerOrIT);
         model.addAttribute("currentUser", username);
 
         return "work-reports";
+    }
+
+    /**
+     * Fragment các hàng việc con của 1 báo cáo — tải lazy khi user mở cây lần đầu
+     * (trang danh sách không render sẵn hàng con nữa để giảm DOM).
+     * Quyền: assertCanAccessReport chốt quyền xem báo cáo cha; danh sách con
+     * cũng lọc qua filterByGroupScope để không lộ việc ngoài phạm vi nhóm của user.
+     */
+    @GetMapping("/{id}/subtasks-fragment")
+    public String subtasksFragment(@PathVariable("id") Long id, Model model, Authentication authentication) {
+        WorkReport r = assertCanAccessReport(id, authentication);
+        boolean isManagerOrIT = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
+        List<AppUser> users = appUserRepository.findAll();
+        List<WorkReport> childReports = filterByGroupScope(
+                workReportService.getChildReports(id), authentication, users);
+
+        // Danh sách tên cho dropdown đổi người phụ trách — cùng nguồn với trang danh sách.
+        Set<String> assignees = new TreeSet<>();
+        users.forEach(u -> {
+            String handle = handleOf(u.getEmail());
+            if (handle != null) {
+                assignees.add(handle);
+            }
+        });
+        if (assignees.isEmpty()) {
+            assignees.addAll(Arrays.asList("tin", "trinh", "dinh", "admin"));
+        }
+
+        model.addAttribute("r", r);
+        model.addAttribute("childReports", childReports);
+        model.addAttribute("subtasks", workReportService.getSubTasks(id));
+        model.addAttribute("assignees", assignees);
+        model.addAttribute("isAdmin", isManagerOrIT);
+        model.addAttribute("currentUser", currentHandle(authentication));
+        return "fragments/work-report-subtask-rows :: subtaskRows";
     }
 
     /** Xuất báo cáo công việc ra Excel (theo đúng bộ lọc đang chọn). */
@@ -247,7 +315,7 @@ public class WorkReportController {
 
         // Xuất Excel cũng theo đúng phạm vi nhóm chuyên môn như trang danh sách
         List<WorkReport> filtered = applyDateFilter(
-                filterByGroupScope(workReportService.getReportsFiltered(assignee, project, status), authentication),
+                filterByGroupScope(workReportService.getReportsFiltered(assignee, project, status), authentication, appUserRepository.findAll()),
                 dateFilter);
 
         java.io.ByteArrayInputStream in = excelService.exportWorkReportsToExcel(filtered);
@@ -271,7 +339,7 @@ public class WorkReportController {
      * - Còn lại (user được cấp phân hệ qua phòng ban): chỉ thấy việc mình làm,
      *   mình tạo hoặc mình đang theo dõi (watcher).
      */
-    private List<WorkReport> filterByGroupScope(List<WorkReport> reports, Authentication auth) {
+    private List<WorkReport> filterByGroupScope(List<WorkReport> reports, Authentication auth, List<AppUser> users) {
         if (auth == null || reports == null || reports.isEmpty()) return reports;
 
         Set<String> authorities = auth.getAuthorities().stream()
@@ -288,7 +356,7 @@ public class WorkReportController {
 
         // username -> các nhóm chuyên môn của người đó (để biết assignee thuộc nhóm nào)
         Map<String, Set<String>> groupsOf = new HashMap<>();
-        for (AppUser u : appUserRepository.findAll()) {
+        for (AppUser u : users) {
             if (u.getEmail() == null) continue;
             String uname = u.getEmail().split("@")[0].trim().toLowerCase();
             Set<String> gs = new HashSet<>();
@@ -328,7 +396,7 @@ public class WorkReportController {
         if (r == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo công việc.");
         }
-        if (filterByGroupScope(List.of(r), auth).isEmpty()) {
+        if (filterByGroupScope(List.of(r), auth, appUserRepository.findAll()).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Bạn không có quyền với báo cáo công việc này.");
         }
@@ -685,7 +753,7 @@ public class WorkReportController {
         WorkReport r = workReportService.getReportById(id);
         // Chặn đọc lén qua API: chỉ trả chi tiết nếu báo cáo nằm trong phạm vi
         // user được thấy (cùng luật với danh sách — mình làm/tạo/theo dõi/cùng nhóm).
-        if (r != null && !filterByGroupScope(List.of(r), authentication).isEmpty()) {
+        if (r != null && !filterByGroupScope(List.of(r), authentication, appUserRepository.findAll()).isEmpty()) {
             res.put("report", r);
             res.put("subtasks", workReportService.getSubTasks(id));
             res.put("childReports", workReportService.getChildReports(id));

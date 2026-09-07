@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collection;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
@@ -203,6 +204,13 @@ public class WorkReportServiceImpl implements WorkReportService {
     @Override
     public List<WorkSubTask> getSubTasks(Long workReportId) {
         return workSubTaskRepository.findByWorkReportIdOrderByIdAsc(workReportId);
+    }
+
+    @Override
+    public Map<Long, List<WorkSubTask>> getSubTasksByReportIds(Collection<Long> workReportIds) {
+        if (workReportIds == null || workReportIds.isEmpty()) return new HashMap<>();
+        return workSubTaskRepository.findByWorkReportIdInOrderByIdAsc(workReportIds).stream()
+                .collect(Collectors.groupingBy(WorkSubTask::getWorkReportId));
     }
 
     @Override
@@ -499,6 +507,11 @@ public class WorkReportServiceImpl implements WorkReportService {
         Pattern watcherPattern = Pattern.compile(
                 ".*\\b" + Pattern.quote(currentUsername) + "\\b.*", Pattern.CASE_INSENSITIVE);
 
+        // Nạp toàn bộ subtasks 1 query thay vì query từng báo cáo (N+1) khi kiểm tra
+        // "mình có được giao việc con nào không".
+        Map<Long, List<WorkSubTask>> subTasksByReport = getSubTasksByReportIds(
+                allReports.stream().map(WorkReport::getId).collect(Collectors.toList()));
+
         Set<Long> directIds = new LinkedHashSet<>();
         Map<Long, WorkReport> byId = new HashMap<>();
         Map<Long, List<WorkReport>> childrenOf = new HashMap<>();
@@ -511,8 +524,8 @@ public class WorkReportServiceImpl implements WorkReportService {
                     || currentUsername.equalsIgnoreCase(r.getAssignee())
                     || (r.getWatchers() != null && watcherPattern.matcher(r.getWatchers()).matches());
             if (!mine) {
-                List<WorkSubTask> subtasks = workSubTaskRepository.findByWorkReportIdOrderByIdAsc(r.getId());
-                mine = subtasks.stream().anyMatch(st -> currentUsername.equalsIgnoreCase(st.getAssignee()));
+                mine = subTasksByReport.getOrDefault(r.getId(), Collections.emptyList()).stream()
+                        .anyMatch(st -> currentUsername.equalsIgnoreCase(st.getAssignee()));
             }
             if (mine) {
                 directIds.add(r.getId());

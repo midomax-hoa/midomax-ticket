@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Fragment các hàng việc con của 1 báo cáo cha, tải lazy qua GET /work-reports/{id}/subtasks-fragment
+  khi user mở cây việc con lần đầu (giảm DOM pageload — trước đây render sẵn cho mọi báo cáo).
+  Markup phải giữ y hệt bản render trực tiếp cũ trong work-reports.html: mọi handler là inline onclick
+  nên chèn bằng innerHTML vẫn hoạt động, Bootstrap dropdown dùng delegation toàn document.
+  Model cần: r (báo cáo cha), childReports, subtasks, assignees, isAdmin, currentUser.
+-->
+<th:block th:fragment="subtaskRows">
+    <!-- CHILD REPORTS (VIỆC CON / BƯỚC CON) -->
+    <th:block th:if="${childReports != null}" th:each="cr : ${childReports}">
+        <div th:id="'subreport-item-' + ${cr.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3' + (${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'} ? ' subtask-late' : '')" style="display: none; background: #fafbfc; border-left: 4px solid #93c5fd;"
+             th:data-due="${cr.effectiveDueDate != null ? #temporals.format(cr.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+             th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}">
+            <!-- Cell 1: Child Title indented -->
+            <div class="grid-cell d-flex flex-column align-items-start justify-content-center py-2" style="padding-left: 44px; font-weight: 500; overflow: hidden;">
+                <div class="d-flex align-items-center gap-2 w-100">
+                    <i class="fa-solid fa-triangle-exclamation text-danger flex-shrink-0" style="font-size: 12px;"
+                       th:if="${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'}"
+                       th:title="${cr.slaStatus + ' — phụ trách: ' + (cr.assignee != null ? cr.assignee : 'chưa giao')}"></i>
+                    <span class="subtask-title text-truncate" style="cursor: pointer; font-size: 13px; font-weight: 600; color: #1e293b;" th:data-id="${cr.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${cr.taskTitle != null ? cr.taskTitle : 'Việc con'}">Child Title</span>
+                    <span class="badge bg-light text-secondary border ms-2 flex-shrink-0" style="font-size: 11px;" th:if="${cr.startDate != null}">
+                        <i class="fa-regular fa-clock me-1"></i><span th:text="${#temporals.format(cr.startDate, 'dd/MM/yyyy HH:mm')}">Time</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Cell 2: Child Assignee -->
+            <div class="grid-cell dropdown">
+                <div class="inline-edit-pill d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" style="cursor: pointer; padding: 4px 10px; border-radius: 16px; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                    <span class="assignee-avatar m-0" style="width: 20px; height: 20px; font-size: 10px;" th:classappend="${cr.assignee != null && !cr.assignee.isEmpty() ? 'filled' : ''}" th:text="${cr.assignee != null && !cr.assignee.isEmpty() ? #strings.substring(cr.assignee, 0, 1).toUpperCase() : '+'}">+</span>
+                    <span class="small fw-medium text-secondary subtask-assignee-name" th:if="${cr.assignee != null && !cr.assignee.isEmpty()}" th:text="${cr.assignee}"></span>
+                </div>
+                <ul class="dropdown-menu shadow-sm" style="font-size: 13px; min-width: 140px;">
+                    <li th:each="a : ${assignees}">
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-1" href="#" th:data-report-id="${cr.id}" th:data-assignee-val="${a}" onclick="updateAssigneeAjaxEl(this.getAttribute('data-report-id'), this.getAttribute('data-assignee-val'), this); return false;">
+                            <span class="assignee-avatar m-0" style="width: 20px; height: 20px; font-size: 10px;" th:text="${#strings.substring(a, 0, 1).toUpperCase()}"></span>
+                            <span th:text="${a}"></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Cell 3: Child Due Date -->
+            <div class="grid-cell">
+                <div class="inline-edit-pill text-secondary small d-flex align-items-center gap-1" style="cursor: pointer;" th:data-id="${cr.id}" onclick="openInlineDateModal(this.getAttribute('data-id'))">
+                    <i class="fa-regular fa-calendar-plus text-muted" th:if="${cr.dueDate == null}"></i>
+                    <span class="text-muted" th:if="${cr.dueDate == null}">Chưa đặt</span>
+                    <span th:if="${cr.dueDate != null}" class="d-flex align-items-center gap-1"><i class="fa-regular fa-calendar text-primary me-1"></i><span th:text="${#temporals.format(cr.dueDate, 'dd/MM/yyyy')}">01/07</span></span>
+                </div>
+            </div>
+
+            <!-- Cell 4: Child Status -->
+            <div class="grid-cell dropdown">
+                <div class="status-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" style="cursor: pointer;"
+                     th:classappend="${cr.status == 'PROGRESS' ? 'progress' : (cr.status == 'COMPLETED' ? 'done' : 'todo')}">
+                    <i class="fa-solid fa-circle" style="font-size: 7px;"></i>
+                    <span th:text="${cr.status == 'PROGRESS' ? 'IN PROGRESS' : (cr.status == 'COMPLETED' ? 'COMPLETED' : 'TO DO')}">TODO</span>
+                </div>
+                <ul class="dropdown-menu shadow-sm" style="font-size: 13px; min-width: 150px;">
+                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PLANNING" onclick="updateStatusAjaxEl(this, 'PLANNING', this); return false;"><i class="fa-solid fa-circle text-secondary me-2"></i>TO DO</a></li>
+                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PROGRESS" onclick="updateStatusAjaxEl(this, 'PROGRESS', this); return false;"><i class="fa-solid fa-circle text-primary me-2"></i>IN PROGRESS</a></li>
+                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="COMPLETED"
+                           th:data-due="${cr.effectiveDueDate != null ? #temporals.format(cr.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                           th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}"
+                           onclick="updateStatusAjaxEl(this, 'COMPLETED', this); return false;"><i class="fa-solid fa-circle text-success me-2"></i>COMPLETED</a></li>
+                </ul>
+            </div>
+
+            <!-- Cell 5: Child Progress Bar next to Status -->
+            <div class="grid-cell">
+                <div class="d-flex align-items-center gap-2 w-100">
+                    <div class="progress flex-grow-1" style="height: 6px; border-radius: 4px; background-color: #e2e8f0;">
+                        <div class="progress-bar" th:classappend="${cr.progressPercentage == 100 ? 'bg-success' : 'bg-primary'}"
+                             th:style="'width: ' + ${cr.progressPercentage} + '%'"></div>
+                    </div>
+                    <span class="fw-bold text-secondary small" style="min-width: 38px;" th:text="${cr.progressPercentage + '%'}">0%</span>
+                </div>
+            </div>
+
+            <!-- Cell 6: Child Diễn giải ghi chú & Giải trình trễ hạn -->
+            <div class="grid-cell text-muted small d-flex align-items-center gap-1" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" th:title="${(cr.dailyReport != null ? cr.dailyReport : '') + (cr.delayReason != null && !cr.delayReason.isEmpty() ? ' | Giải trình trễ: ' + cr.delayReason : '')}">
+                <span th:classappend="${cr.delayReason != null && !cr.delayReason.isEmpty() ? 'text-danger fw-semibold delay-note' : ''}"
+                      th:attr="title=${cr.delayReason != null && !cr.delayReason.isEmpty() ? 'Trễ hạn — bấm để xem giải trình: ' + cr.delayReason : null},
+                               data-id=${cr.id},
+                               onclick=${cr.delayReason != null && !cr.delayReason.isEmpty() ? 'openTaskDetailModal(this.getAttribute(''data-id'')); event.stopPropagation();' : null}"
+                      th:text="${cr.dailyReport != null && !cr.dailyReport.isEmpty() ? cr.dailyReport : '--'}"></span>
+            </div>
+
+            <!-- Cell 7: Child SLA / Hạn định -->
+            <div class="grid-cell">
+                <span class="badge rounded-pill px-2 py-1 small fw-bold" th:classappend="${cr.slaBadgeClass}">
+                    <i class="fa-solid me-1" th:classappend="${cr.slaStatus == 'Đúng hạn' ? 'fa-circle-check text-success' : (cr.slaStatus == 'Trễ hẹn' ? 'fa-clock-rotate-left text-warning' : (cr.slaStatus == 'Quá hạn' ? 'fa-triangle-exclamation text-danger' : 'fa-hourglass-half text-info'))}"></i>
+                    <span th:text="${cr.slaStatus}">SLA</span>
+                </span>
+            </div>
+
+            <!-- Cell 8: Child Actions -->
+            <div class="grid-cell justify-content-end gap-2">
+                <i class="fa-solid fa-pen-to-square text-secondary text-hover-scale" style="cursor: pointer; font-size: 15px;" title="Cập nhật chi tiết"
+                   th:data-id="${cr.id}" th:data-progress="${cr.progressPercentage}" th:data-status="${cr.status != null ? cr.status : 'PLANNING'}"
+                   th:data-note="${cr.dailyReport != null ? cr.dailyReport : ''}" th:data-title="${cr.taskTitle != null ? cr.taskTitle : ''}" th:data-watchers="${cr.watchers != null ? cr.watchers : ''}"
+                   th:data-project="${cr.projectName != null ? cr.projectName : ''}" th:data-assignee="${cr.assignee != null ? cr.assignee : ''}" th:data-due="${cr.dueDate != null ? #temporals.format(cr.dueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                   th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}"
+                   th:data-completed="${cr.completedAt != null ? #temporals.format(cr.completedAt, 'yyyy-MM-dd HH:mm') : ''}"
+                   th:data-parent-due="${cr.parentDueDate != null ? #temporals.format(cr.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                   onclick="openUpdateModalFromBtn(this); event.stopPropagation();"></i>
+                <form th:if="${isAdmin || (cr.createdBy != null && cr.createdBy == currentUser)}"
+                      th:action="@{/work-reports/delete/{id}(id=${cr.id})}" method="post" style="display: inline; margin: 0;" onsubmit="return confirm('Bạn có chắc muốn xóa việc con này?');">
+                    <button type="submit" class="btn p-0 border-0 bg-transparent text-danger text-hover-scale" title="Xóa việc con" style="line-height: 1;"><i class="fa-solid fa-trash" style="font-size: 14px;"></i></button>
+                </form>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- SIMPLE SUBTASKS (SUB-ITEMS) -->
+    <th:block th:if="${subtasks != null}" th:each="st : ${subtasks}">
+        <div th:id="'subtask-item-' + ${st.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3'" style="display: none; background: #f8fafc;">
+            <div class="grid-cell d-flex align-items-center gap-2" style="padding-left: 56px;">
+                <div class="task-checkbox" th:classappend="${st.completed ? 'checked' : ''}"
+                     th:data-id="${st.id}" onclick="toggleSubtaskCheck(this.getAttribute('data-id'), this)">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <span th:text="${st.title}" th:style="${st.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #334155;'}">Subtask title</span>
+            </div>
+            <div class="grid-cell"><span class="badge bg-light text-secondary border">Việc con phụ</span></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell justify-content-end">
+                <i class="fa-solid fa-xmark text-muted" style="cursor: pointer;" th:data-id="${st.id}" th:data-parent-id="${r.id}" onclick="deleteSubTaskItem(this.getAttribute('data-id'), this.getAttribute('data-parent-id'))"></i>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- INTEGRATED QUICK ADD SUBTASK ROW — khoá khi chủ báo cáo đã chốt hoàn thành -->
+    <div th:unless="${r.ownerConfirmed}"
+         th:id="'subtask-add-row-' + ${r.id}"
+         th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id}"
+         th:data-parent-id="${r.id}"
+         onclick="showSubtaskInput(this)"
+         style="display: none; background-color: #f8fafc; padding: 10px 20px 10px 44px; cursor: pointer; border-bottom: 1px solid #f1f5f9;">
+        <div class="d-flex align-items-center gap-2" style="color: #64748b; font-weight: 500; font-size: 13px;">
+            <i class="fa-solid fa-plus" style="font-size: 11px; width: 20px; height: 20px; border-radius: 4px; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center;"></i>
+            <span>Thêm nhanh việc con</span>
+        </div>
+        <div class="grid-cell"></div>
+        <div class="grid-cell"></div>
+        <div class="grid-cell"></div>
+        <div class="grid-cell"></div>
+        <div class="grid-cell"></div>
+        <div class="grid-cell"></div>
+    </div>
+</th:block>
+</body>
+</html>
