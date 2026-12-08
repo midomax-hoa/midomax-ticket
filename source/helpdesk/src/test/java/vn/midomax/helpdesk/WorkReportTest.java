@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,6 +34,9 @@ class WorkReportTest {
 
     @Autowired
     private WorkReportService workReportService;
+
+    @Autowired
+    private WorkCommentRepository workCommentRepository;
 
     private DefaultOidcUser principal(String role) {
         OidcIdToken idToken = new OidcIdToken("token", Instant.now(), Instant.now().plusSeconds(3600),
@@ -118,5 +122,111 @@ class WorkReportTest {
                 .toList();
 
         assertThat(visibleIds).contains(childOfMine.getId(), parent.getId(), childOfOther.getId());
+    }
+
+    private WorkReport savedReport(String title, String status, java.time.LocalDateTime due) {
+        WorkReport r = new WorkReport();
+        r.setTaskTitle(title);
+        r.setProjectName("Dự án Kanban");
+        r.setAssignee("nguoitao");
+        r.setCreatedBy("nguoitao");
+        r.setStatus(status);
+        r.setDueDate(due);
+        return workReportRepository.save(r);
+    }
+
+    /** Chế độ Bảng render được, có đủ 3 cột và thẻ của báo cáo vừa tạo (kể cả khi lọc mặc định 7 ngày). */
+    @Test
+    void testBoardViewRendersColumnsAndCards() throws Exception {
+        WorkReport saved = savedReport("Thẻ Kanban dùng thử <b>", "PROGRESS", null);
+
+        String html = mockMvc.perform(get("/work-reports").param("view", "board")
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("id=\"wrBoard\"", "data-status=\"PLANNING\"", "data-status=\"PROGRESS\"", "data-status=\"COMPLETED\"");
+        assertThat(html).contains("data-id=\"" + saved.getId() + "\"");
+        assertThat(html).contains("Thẻ Kanban dùng thử &lt;b&gt;").doesNotContain("Thẻ Kanban dùng thử <b>");
+        assertThat(html).contains("/js/work-report-board-drag-drop.js");
+    }
+
+    /** Chế độ Lịch nhúng sự kiện JSON cho FullCalendar, có báo cáo có hạn chót. */
+    @Test
+    void testCalendarViewEmbedsEvents() throws Exception {
+        WorkReport saved = savedReport("Việc có hạn trên lịch", "PLANNING", java.time.LocalDateTime.of(2026, 12, 20, 17, 0));
+
+        String html = mockMvc.perform(get("/work-reports").param("view", "calendar")
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("id=\"wrCalendar\"", "window.wrCalendarEvents", "\"id\":\"" + saved.getId() + "\"", "2026-12-20T17:00:00");
+        assertThat(html).doesNotContain("Tháng 07/2026");
+    }
+
+    /** Timeline vẽ thanh cho việc có hạn trong khung 24 ngày; Dashboard có 4 ô số liệu + biểu đồ; đầu trang có 5 tab. */
+    @Test
+    void testTimelineAndDashboardViewsRender() throws Exception {
+        WorkReport saved = savedReport("Việc trên timeline <i>", "PROGRESS", java.time.LocalDateTime.now().plusDays(3));
+
+        String timeline = mockMvc.perform(get("/work-reports").param("view", "timeline")
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(timeline).contains("class=\"wr-tl\"", "data-tl-id=\"" + saved.getId() + "\"", "wr-tl-bar", "wr-tl-now");
+        assertThat(timeline).contains("Việc trên timeline &lt;i&gt;").doesNotContain("Việc trên timeline <i>");
+        assertThat(timeline).contains("view=timeline", "view=dashboard", "view=board", "id=\"wrSearch\"", "id=\"taskDetailModal\"");
+
+        String dash = mockMvc.perform(get("/work-reports").param("view", "dashboard")
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(dash).contains("Tổng công việc", "Chờ người tạo chốt", "Việc theo IT phụ trách", "Chấm SLA", "conic-gradient(");
+    }
+
+    /** Kéo thẻ sang cột khác = POST update-inline với status mới (endpoint mà Bảng dùng). */
+    @Test
+    void testDragCardToAnotherColumnUpdatesStatus() throws Exception {
+        WorkReport saved = savedReport("Thẻ sẽ được kéo", "PLANNING", null);
+
+        String body = mockMvc.perform(post("/work-reports/update-inline")
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN")))
+                        .param("id", String.valueOf(saved.getId()))
+                        .param("status", "PROGRESS"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body).isEqualTo("success");
+        assertThat(workReportRepository.findById(saved.getId()).orElseThrow().getStatus()).isEqualTo("PROGRESS");
+    }
+
+    /** Thả Thích / Tim cho bình luận: bấm lần 1 là thả, lần 2 là gỡ; loại lạ bị từ chối; chi tiết trả kèm cảm xúc. */
+    @Test
+    void testReactToCommentTogglesLikeAndHeart() throws Exception {
+        WorkReport saved = savedReport("Việc có bình luận", "PROGRESS", null);
+        WorkComment comment = workCommentRepository.save(new WorkComment(saved.getId(), "admin", "Xong phần mạng chưa?"));
+        String cid = String.valueOf(comment.getId());
+
+        String liked = react(cid, "LIKE").andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(liked).contains("\"LIKE\":{").contains("\"count\":1").contains("\"mine\":[\"LIKE\"]").contains("nguoitao");
+        react(cid, "HEART").andExpect(status().isOk());
+
+        String detail = mockMvc.perform(get("/work-reports/detail/" + saved.getId())
+                        .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(detail).contains("\"reactions\":{\"" + cid + "\":").contains("\"HEART\"");
+
+        String unliked = react(cid, "LIKE").andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(unliked).contains("\"mine\":[\"HEART\"]");
+        react(cid, "ANGRY").andExpect(status().isBadRequest());
+        react("999999999", "LIKE").andExpect(status().isNotFound());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions react(String commentId, String type) throws Exception {
+        return mockMvc.perform(post("/work-reports/comments/react")
+                .with(oidcLogin().oidcUser(principal("ROLE_ADMIN")))
+                .param("commentId", commentId)
+                .param("type", type));
     }
 }

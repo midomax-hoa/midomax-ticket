@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Chế độ DASHBOARD của trang Báo cáo công việc: 4 ô số liệu + 4 biểu đồ (tính cả việc con, theo bộ lọc đang chọn).
+  Dữ liệu: dashTotals / dashByStatus / dashByAssignee / dashByProject / dashProjectDonut / dashBySla
+  (WorkReportTimelineAndDashboardViewBuilder). Biểu đồ vẽ bằng CSS thuần — không cần thư viện chart.
+-->
+<div th:fragment="dashboard" class="wr-dash">
+    <div class="ks-stats wr-dash-stats">
+        <div class="stat-card"><div class="stat-info"><p>Tổng công việc</p><h3 th:text="${dashTotals.total}">0</h3><small>tính cả việc con</small></div>
+            <div class="stat-icon blue"><i class="fa-solid fa-layer-group"></i></div></div>
+        <div class="stat-card"><div class="stat-info"><p>Quá hạn</p><h3 th:text="${dashTotals.overdue}">0</h3><small>tính cả việc con</small></div>
+            <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
+        <div class="stat-card"><div class="stat-info"><p>Chờ người tạo chốt</p><h3 th:text="${dashTotals.awaiting}">0</h3><small>tính cả việc con</small></div>
+            <div class="stat-icon orange"><i class="fa-regular fa-clock"></i></div></div>
+        <div class="stat-card"><div class="stat-info"><p>Hoàn thành</p><h3 th:text="${dashTotals.completed}">0</h3><small>tính cả việc con</small></div>
+            <div class="stat-icon green"><i class="fa-solid fa-check"></i></div></div>
+    </div>
+
+    <div class="wr-charts">
+        <section class="wr-chart-card">
+            <h2>Việc theo trạng thái</h2>
+            <div class="wr-vbars">
+                <div class="wr-vbar" th:each="b : ${dashByStatus}" th:title="${b.label + ': ' + b.count}">
+                    <b th:text="${b.count}">0</b><i th:style="'height:' + ${b.pct} + '%; background:' + ${b.color}"></i><small th:text="${b.label}">Nhãn</small>
+                </div>
+            </div>
+        </section>
+        <section class="wr-chart-card">
+            <h2>Việc theo IT phụ trách</h2>
+            <div class="wr-hbars">
+                <div class="wr-hbar" th:each="b : ${dashByAssignee}" th:title="${b.label + ': ' + b.count}">
+                    <small th:text="${b.label}">Người</small>
+                    <span><i th:style="'width:' + ${b.pct} + '%; background:' + ${b.color}"></i></span>
+                    <b th:text="${b.count}">0</b>
+                </div>
+                <p class="wr-muted" th:if="${#lists.isEmpty(dashByAssignee)}">Chưa có dữ liệu.</p>
+            </div>
+        </section>
+        <section class="wr-chart-card">
+            <h2>Việc theo dự án</h2>
+            <div class="wr-donut-wrap">
+                <div class="wr-donut" th:style="'background: conic-gradient(' + ${dashProjectDonut} + ')'" role="img" aria-label="Tỉ lệ việc theo dự án"></div>
+                <ul class="wr-legend">
+                    <li th:each="b : ${dashByProject}"><i th:style="'background:' + ${b.color}"></i><span th:text="${b.label}">Dự án</span><b th:text="${b.count}">0</b></li>
+                </ul>
+            </div>
+        </section>
+        <section class="wr-chart-card">
+            <h2>Chấm SLA</h2>
+            <div class="wr-vbars">
+                <div class="wr-vbar" th:each="b : ${dashBySla}" th:title="${b.label + ': ' + b.count}">
+                    <b th:text="${b.count}">0</b><i th:style="'height:' + ${b.pct} + '%; background:' + ${b.color}"></i><small th:text="${b.label}">Nhãn</small>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

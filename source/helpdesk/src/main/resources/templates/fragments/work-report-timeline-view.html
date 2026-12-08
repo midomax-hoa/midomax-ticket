@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Chế độ TIMELINE (gantt) của trang Báo cáo công việc, nhóm theo dự án.
+  Dữ liệu: timeline (WorkReportTimelineAndDashboardViewBuilder.Timeline) — khung ngày tự giãn theo dữ liệu, luôn có hôm nay.
+  Thanh: bắt đầu → hạn chót; quá hạn kéo tới hôm nay (đỏ); chưa có hạn: bắt đầu → hôm nay (sọc);
+  xong teal, sát hạn cam, đang làm navy. Việc con ẩn sẵn dưới việc cha, bấm "x/y" để mở.
+  Bấm tên / thanh mở modal chi tiết. Mở trang tự cuộn tới hôm nay (work-report-search-and-sla-filter.js).
+-->
+<div th:fragment="timeline" class="wr-tl-card">
+    <div class="wr-empty-box" th:if="${#lists.isEmpty(timeline.groups)}">
+        <i class="fa-regular fa-folder-open d-block fs-2 mb-2"></i>Không có công việc nào khớp bộ lọc.
+    </div>
+    <div class="wr-tl" th:unless="${#lists.isEmpty(timeline.groups)}" th:style="'--span:' + ${#lists.size(timeline.days)}"
+         th:data-today="${timeline.todayIndex}">
+        <div class="wr-tl-row head">
+            <div class="name">Công việc · Người phụ trách</div>
+            <div class="track days">
+                <span th:each="d : ${timeline.days}" th:classappend="${(d.weekend ? 'we ' : '') + (d.today ? 'today' : '')}">
+                    <small th:text="${d.dow}">T2</small><th:block th:text="${d.label}">1</th:block>
+                </span>
+            </div>
+        </div>
+        <th:block th:each="g : ${timeline.groups}">
+            <div class="wr-tl-group" th:classappend="'wr-c' + ${wrColors.get(g.project) ?: 1}">
+                <b th:text="${g.project}">Dự án</b> <span th:text="${#lists.size(g.rows.?[!child])}">0</span>
+            </div>
+            <div class="wr-tl-row" th:each="row : ${g.rows}" th:classappend="${row.child ? 'sub' : ''}"
+                 th:hidden="${row.child}"
+                 th:attr="data-parent=${row.parentId}, data-tl-id=${row.id}, data-sla=${row.sla}, data-q=${'#' + row.id + ' ' + row.title}">
+                <div class="name">
+                    <button type="button" class="nm" th:data-id="${row.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:title="${row.title}">
+                        <span class="wr-av" th:if="${!#strings.isEmpty(row.assignee)}" th:classappend="'wr-c' + ${wrColors.get(row.assignee) ?: 1}"
+                              th:title="${row.assignee}" th:text="${#strings.toUpperCase(#strings.substring(row.assignee, 0, 1))}">A</span>
+                        <span th:text="${row.title}">Việc</span>
+                    </button>
+                    <button type="button" class="wr-kid-toggle mini" th:if="${row.kidsTotal > 0}" th:data-tl-toggle="${row.id}"
+                            th:title="${'Mở ' + row.kidsTotal + ' việc con'}">
+                        <i class="fa-solid fa-chevron-right"></i><span th:text="${row.kidsDone + '/' + row.kidsTotal}">0/0</span>
+                    </button>
+                </div>
+                <div class="track">
+                    <em th:if="${row.span == 0}" th:text="${row.note}">Ngoài khung</em>
+                    <button type="button" class="wr-tl-bar" th:if="${row.span > 0}" th:classappend="${row.barClass}"
+                            th:style="'left: calc(var(--cell) * ' + ${row.offset} + '); width: calc(var(--cell) * ' + ${row.span} + ' - 4px)'"
+                            th:data-id="${row.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))"
+                            th:title="${row.title + ' · ' + row.progress + '% · ' + row.sla + (row.barClass == 'nodue' ? ' · chưa có hạn chót' : '')}">
+                        <i class="pg" th:style="'width:' + ${row.progress} + '%'"></i>
+                        <span th:text="${row.progress + '% · ' + row.title}">0% · Việc</span>
+                    </button>
+                </div>
+            </div>
+        </th:block>
+        <div class="wr-tl-now" th:style="'left: calc(var(--name-w) + var(--cell) * ' + ${timeline.todayIndex} + ' + var(--cell) / 2)'" aria-hidden="true"></div>
+    </div>
+</div>
+</body>
+</html>

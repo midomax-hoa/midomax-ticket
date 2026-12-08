@@ -1,6 +1,9 @@
 package vn.midomax.helpdesk;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 
@@ -12,4 +15,14 @@ public interface WorkReportRepository extends JpaRepository<WorkReport, Long> {
     List<WorkReport> findByStatusOrderByUpdatedAtDesc(String status);
     List<WorkReport> findByAssigneeAndProjectNameOrderByUpdatedAtDesc(String assignee, String projectName);
     List<WorkReport> findByParentIdOrderByCreatedAtAsc(Long parentId);
+
+    /** Đặt cột + thứ tự thẻ trên Bảng. Câu UPDATE thẳng để không đụng updatedAt (sắp xếp "mới cập nhật"). */
+    @Modifying(clearAutomatically = true)
+    @Query("update WorkReport r set r.boardColumnId = :col, r.boardPosition = :pos where r.id = :id")
+    int placeOnBoard(@Param("id") Long id, @Param("col") Long columnId, @Param("pos") Integer position);
+
+    /** Xoá cột: thẻ trong cột về cột đầu tiên cùng trạng thái. */
+    @Modifying(clearAutomatically = true)
+    @Query("update WorkReport r set r.boardColumnId = null where r.boardColumnId = :col")
+    int detachFromBoardColumn(@Param("col") Long columnId);
 }

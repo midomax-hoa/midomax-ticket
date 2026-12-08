@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Modal CHI TIẾT CÔNG VIỆC kiểu "mặt sau thẻ Trello" nền navy (bản thiết kế bảng công việc Kamito).
+  Nội dung đổ bằng /js/work-report-task-detail-modal.js từ GET /work-reports/detail/{id}.
+  Mọi thao tác dùng lại hàm + endpoint sẵn có của trang (đổi trạng thái, giao lại, đổi hạn, việc con, checklist,
+  nhật ký, bình luận, xoá) — server vẫn tự chặn theo quyền như cũ.
+-->
+<div th:fragment="modal" class="modal fade task-detail-modal wr-detail" id="taskDetailModal" tabindex="-1" aria-labelledby="detailTaskTitle"
+     th:data-me="${currentUser}" th:data-admin="${isAdmin}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable wr-detail-dialog">
+        <div class="modal-content">
+            <div class="modal-body wr-d-in">
+                <header class="wr-d-head">
+                    <i class="fa-regular fa-rectangle-list wr-d-ico"></i>
+                    <div class="grow">
+                        <div class="wr-d-cap"><span id="detailIdLabel">#0</span> · <span id="detailProjectName">Dự án</span></div>
+                        <h4 id="detailTaskTitle">Tên công việc</h4>
+                        <div class="wr-muted">Tạo bởi <b id="detailCreatedBy">--</b> · <span id="detailCreatedAt">--</span></div>
+                    </div>
+                    <button type="button" class="wr-d-chatbtn" data-wr-chat="toggle" title="Bình luận &amp; hoạt động" aria-controls="detailChat">
+                        <i class="fa-regular fa-comments"></i><b class="wr-chat-count" data-wr-chat-count>0</b>
+                    </button>
+                    <button type="button" class="wr-d-x" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+                </header>
+
+                <div class="wr-banner d-none" id="detailBanner"></div>
+
+                <div class="wr-d-grid">
+                    <div class="wr-d-main">
+                        <div class="wr-d-meta">
+                            <div>
+                                <span class="wr-caps">IT phụ trách</span>
+                                <button type="button" class="wr-person" data-wr-act="assign" title="Giao lại việc">
+                                    <span class="wr-av" id="detailAssigneeAv">?</span><span id="detailAssignee">--</span><i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <span class="wr-caps">Người theo dõi</span>
+                                <div class="wr-d-row"><span class="wr-d-row" id="detailWatchersContainer"></span>
+                                    <button type="button" class="wr-round" data-wr-act="assign" title="Thêm người theo dõi"><i class="fa-solid fa-plus"></i></button></div>
+                            </div>
+                            <div>
+                                <span class="wr-caps">Ưu tiên</span>
+                                <span class="wr-pri" id="detailPriority">Bình thường</span>
+                            </div>
+                            <div>
+                                <span class="wr-caps">Thời gian · SLA</span>
+                                <button type="button" class="wr-plain" data-wr-act="date" title="Đổi hạn chót">
+                                    <i class="fa-regular fa-calendar"></i><span id="detailDueDate">--</span>
+                                </button>
+                                <div><span class="wr-sla" id="detailSla">--</span></div>
+                            </div>
+                        </div>
+
+                        <section class="wr-d-sec">
+                            <h3><i class="fa-solid fa-wave-square"></i>Trạng thái &amp; tiến độ</h3>
+                            <div class="wr-seg" id="detailStatusSeg">
+                                <button type="button" data-status="BACKLOG" style="--c:#7C5CD6" title="Để sau — đưa về tab Backlog, rời khỏi Bảng">Backlog</button>
+                                <button type="button" data-status="PLANNING" style="--c:#6B6C68">Chưa bắt đầu</button>
+                                <button type="button" data-status="PROGRESS" style="--c:#2440E6">Đang thực hiện</button>
+                                <button type="button" data-status="COMPLETED" style="--c:#12A594">Hoàn thành</button>
+                            </div>
+                            <div class="wr-cl-prog"><b id="detailProgressPct">0%</b><div class="wr-bar"><i id="detailProgressBar"></i></div></div>
+                            <small class="wr-muted" id="detailProgressHint"></small>
+                            <span class="d-none" id="detailStatusBadge"></span>
+                        </section>
+
+                        <div class="wr-warn d-none" id="detailDelayReasonContainer">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div class="grow"><b>Giải trình trễ hạn</b><div id="detailDelayReasonText"></div></div>
+                        </div>
+
+                        <section class="wr-d-sec">
+                            <h3><i class="fa-solid fa-align-left"></i>Nhật ký báo cáo / ghi chú tiến độ</h3>
+                            <textarea class="wr-d-area" id="detailDailyReportTextarea" rows="3" placeholder="Ghi lại tiến độ, vướng mắc, việc tiếp theo..."></textarea>
+                            <button type="button" class="btn btn-primary btn-sm mt-2" id="detailSaveNoteBtn" onclick="saveDetailReportNote()">Lưu nhật ký</button>
+                        </section>
+
+                        <section class="wr-d-sec">
+                            <h3><i class="fa-solid fa-layer-group"></i><span>Việc con (<span id="detailKidCount">0/0</span>)</span></h3>
+                            <div id="detailKidList"></div>
+                            <button type="button" class="wr-d-btn inline" data-wr-act="child"><i class="fa-solid fa-plus"></i>Thêm việc con</button>
+                        </section>
+
+                        <section class="wr-d-sec">
+                            <h3><i class="fa-regular fa-square-check"></i><span>Checklist (<span id="detailSubtaskCount">0/0</span>)</span></h3>
+                            <div id="detailSubtaskList"></div>
+                            <div class="wr-row">
+                                <input type="text" class="wr-d-input" id="detailNewSubtaskInput" placeholder="Thêm mục checklist... (Enter)">
+                                <button type="button" class="wr-d-btn inline" onclick="addDetailSubtask()">Thêm</button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside class="wr-d-side">
+                        <span class="wr-caps">Thao tác</span>
+                        <button type="button" class="wr-d-btn wr-d-btn-chat" data-wr-chat="toggle" aria-controls="detailChat">
+                            <i class="fa-regular fa-comments"></i>Bình luận<b class="wr-chat-count" data-wr-chat-count>0</b>
+                        </button>
+                        <button type="button" class="wr-d-btn" data-wr-act="child"><i class="fa-solid fa-layer-group"></i>Thêm việc con</button>
+                        <button type="button" class="wr-d-btn" data-wr-act="assign"><i class="fa-solid fa-user-pen"></i>Giao lại việc</button>
+                        <button type="button" class="wr-d-btn" data-wr-act="date"><i class="fa-regular fa-calendar"></i>Đổi timeline</button>
+                        <form method="post" class="m-0 d-none" id="detailDeleteForm" onsubmit="return confirm('Bạn có chắc muốn xóa công việc này?');">
+                            <button type="submit" class="wr-d-btn danger"><i class="fa-regular fa-trash-can"></i>Xoá công việc</button>
+                        </form>
+                        <span class="wr-caps">Thông tin</span>
+                        <div class="wr-d-facts">
+                            <span>Trạng thái</span><b id="detailFactStatus">--</b>
+                            <span>Bắt đầu</span><b id="detailFactStart">--</b>
+                            <span>Hoàn thành lúc</span><b id="detailFactDone">--</b>
+                            <span>Người tạo chốt</span><b id="detailFactConfirmed">--</b>
+                            <span>Giờ đã làm</span><b id="detailFactHours">--</b>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- Khung BÌNH LUẬN trượt ra bên hông: chỉ mở khi bấm nút 💬, bình luận cũ ở trên, ô viết ở dưới như khung chat -->
+            <aside class="wr-chat" id="detailChat" aria-label="Bình luận và hoạt động" aria-hidden="true">
+                <header class="wr-chat-head">
+                    <h3><i class="fa-regular fa-comments"></i>Bình luận &amp; hoạt động <b class="wr-chat-count" data-wr-chat-count>0</b></h3>
+                    <button type="button" class="wr-d-x" data-wr-chat="close" aria-label="Đóng khung bình luận"><i class="fa-solid fa-xmark"></i></button>
+                </header>
+                <div class="wr-chat-feed" id="detailCommentsFeed"></div>
+                <footer class="wr-chat-compose">
+                    <span class="wr-av" id="detailMeAv" th:classappend="'wr-c' + ${wrColors.get(currentUser) ?: 1}"
+                          th:text="${currentUser != null && !#strings.isEmpty(currentUser) ? #strings.toUpperCase(#strings.substring(currentUser, 0, 1)) : '?'}">A</span>
+                    <textarea class="wr-d-area sm" id="detailNewCommentText" rows="2" placeholder="Viết bình luận... gõ @ten để nhắc tên (Ctrl+Enter để gửi)"></textarea>
+                    <button type="button" class="wr-chat-send" onclick="sendTaskComment()" title="Gửi" aria-label="Gửi bình luận"><i class="fa-solid fa-paper-plane"></i></button>
+                </footer>
+            </aside>
+        </div>
+    </div>
+</div>
+</body>
+</html>

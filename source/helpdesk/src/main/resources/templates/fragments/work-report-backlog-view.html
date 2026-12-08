@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Tab BACKLOG của trang Báo cáo công việc: việc "để sau" (trạng thái BACKLOG) — không lên Bảng / Danh sách /
+  Dashboard / bộ đếm. Dữ liệu: backlogItems (WorkReportBacklogViewBuilder, đã áp quyền xem + lọc người / dự án).
+  Ghi nhanh + "Đưa lên Bảng": /js/work-report-backlog.js. Giao diện: /css/work-report-backlog.css.
+  data-q cho ô tìm kiếm phía client (work-report-search-and-sla-filter.js).
+-->
+<section th:fragment="backlog" class="wr-panel wr-bl">
+    <header class="wr-bl-head">
+        <div>
+            <h3><i class="fa-solid fa-inbox"></i>Backlog <b th:text="${#lists.size(backlogItems)}">0</b></h3>
+            <p>Việc để sau: ý tưởng, yêu cầu chưa lên lịch. Không tính vào thống kê, SLA hay bộ đếm.
+                Sẵn sàng làm thì bấm <b>Đưa lên Bảng</b>.</p>
+        </div>
+    </header>
+
+    <form class="wr-bl-add" id="wrBacklogAdd" autocomplete="off">
+        <i class="fa-solid fa-plus"></i>
+        <input type="text" maxlength="255" required placeholder="Ghi nhanh việc vào backlog… (Enter để thêm)" aria-label="Tên việc backlog">
+        <button type="submit">Thêm</button>
+    </form>
+
+    <ul class="wr-bl-list" th:unless="${#lists.isEmpty(backlogItems)}">
+        <li class="wr-bl-item" th:each="r : ${backlogItems}"
+            th:with="pri=${r.priority != null ? #strings.toUpperCase(r.priority) : 'NORMAL'},
+                     pj=${r.projectName != null && !#strings.isEmpty(#strings.trim(r.projectName)) ? #strings.trim(r.projectName) : 'Dự án chung'}"
+            th:data-id="${r.id}"
+            th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + pj}">
+            <span class="wr-pri" th:classappend="'p-' + ${#strings.toLowerCase(pri)}"
+                  th:text="${pri == 'URGENT' ? 'Khẩn cấp' : (pri == 'HIGH' ? 'Cao' : (pri == 'LOW' ? 'Thấp' : 'Bình thường'))}">Ưu tiên</span>
+            <div class="wr-bl-main">
+                <button type="button" class="wr-bl-title" th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))"
+                        th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Tên việc</button>
+                <span class="wr-bl-meta">
+                    <span class="wr-proj" th:classappend="'wr-c' + ${wrColors.get(pj) ?: 1}" th:text="${pj}">Dự án</span>
+                    <span th:text="${'#' + r.id + ' · ghi ' + (r.createdAt != null ? #temporals.format(r.createdAt, 'dd/MM') : '') + ' bởi ' + (r.createdBy ?: '')}">#1</span>
+                </span>
+            </div>
+            <span class="wr-av" th:if="${r.assignee != null && !#strings.isEmpty(r.assignee)}"
+                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + r.assignee}"
+                  th:text="${#strings.toUpperCase(#strings.substring(r.assignee, 0, 1))}">A</span>
+            <button type="button" class="wr-bl-go" data-bl-go title="Chuyển sang cột Chưa bắt đầu trên Bảng">
+                Đưa lên Bảng<i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </li>
+    </ul>
+
+    <div class="wr-bl-empty" th:if="${#lists.isEmpty(backlogItems)}">
+        <i class="fa-regular fa-face-smile"></i>
+        <p>Backlog trống. Gõ vào ô bên trên để ghi lại việc muốn làm sau, hoặc chọn <b>Backlog</b> trong popup chi tiết của một việc trên Bảng.</p>
+    </div>
+
+    <script src="/js/work-report-backlog.js?v=1"></script>
+</section>
+</body>
+</html>

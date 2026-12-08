@@ -165,10 +165,54 @@ public class WorkReportServiceImpl implements WorkReportService {
         report.setOwnerConfirmed(done);
     }
 
+    /**
+     * Còn việc con nào chưa xong thì việc cha không thể là 100%.
+     *
+     * Việc con "chưa xong" = sub-task chưa tick, hoặc báo cáo con chưa đạt 100%.
+     * Báo cáo con đang đứng ở {@link WorkReport#AWAITING_CONFIRM_PROGRESS}% cũng tính là
+     * chưa xong, vì đó là trạng thái chờ chủ của nó xác nhận.
+     */
+    private String findUnfinishedChild(Long reportId) {
+        if (reportId == null || reportId <= 0) return null;
+
+        for (WorkSubTask st : workSubTaskRepository.findByWorkReportIdOrderByIdAsc(reportId)) {
+            if (!Boolean.TRUE.equals(st.getCompleted())) {
+                return st.getTitle() != null && !st.getTitle().isBlank() ? st.getTitle() : "một sub-task";
+            }
+        }
+        for (WorkReport child : workReportRepository.findByParentIdOrderByCreatedAtAsc(reportId)) {
+            int progress = child.getProgressPercentage() != null ? child.getProgressPercentage() : 0;
+            boolean finished = progress >= 100 || "COMPLETED".equalsIgnoreCase(child.getStatus());
+            if (!finished) {
+                String name = child.getTaskTitle() != null && !child.getTaskTitle().isBlank()
+                        ? child.getTaskTitle() : "việc con #" + child.getId();
+                return name + " (" + progress + "%)";
+            }
+        }
+        return null;
+    }
+
+    /** Chặn mọi đường ghi muốn đưa việc cha lên 100% khi việc con chưa xong. */
+    private void assertChildrenFinished(Long reportId) {
+        String pending = findUnfinishedChild(reportId);
+        if (pending != null) {
+            throw new IllegalStateException(
+                    "Chưa thể đánh dấu hoàn thành: còn việc con chưa xong — " + pending + ".");
+        }
+    }
+
+    /** Có muốn đưa báo cáo này về 100% / COMPLETED không. */
+    private boolean wantsCompletion(Integer progress, String status) {
+        return (progress != null && progress >= 100) || "COMPLETED".equalsIgnoreCase(status);
+    }
+
     @Override
     public WorkReport updateProgressAndReport(Long id, Integer progress, String status, String dailyReport, String watchers, String delayReason) {
         WorkReport existing = getReportById(id);
         if (existing != null) {
+            if (wantsCompletion(progress, status)) {
+                assertChildrenFinished(id);
+            }
             if (progress != null) {
                 existing.setProgressPercentage(progress);
                 if (progress == 100 && (status == null || !status.equals("COMPLETED"))) {
@@ -267,10 +311,16 @@ public class WorkReportServiceImpl implements WorkReportService {
                 }
             }
 
+            // Còn việc con nào chưa đạt 100% thì việc cha không được coi là xong
+            boolean allChildrenFinished = subtasks.stream().allMatch(st -> Boolean.TRUE.equals(st.getCompleted()));
+
             for (WorkReport cr : childReports) {
                 int crProgress = cr.getProgressPercentage() != null ? cr.getProgressPercentage() : 0;
                 if ("COMPLETED".equalsIgnoreCase(cr.getStatus())) {
                     crProgress = 100;
+                }
+                if (crProgress < 100) {
+                    allChildrenFinished = false;
                 }
                 totalProgressSum += crProgress;
             }
@@ -279,8 +329,13 @@ public class WorkReportServiceImpl implements WorkReportService {
 
             WorkReport parent = workReportRepository.findById(workReportId).orElse(null);
             if (parent != null) {
-                // Chủ báo cáo đã chốt kết thúc thì giữ nguyên 100%, không tính lại theo việc con
-                // (chủ có quyền đóng sớm; muốn mở lại thì tự đổi trạng thái ở modal cập nhật).
+                // Chủ đã chốt hoàn thành thì giữ 100% — nhưng chỉ khi việc con thực sự xong hết.
+                // Nếu một việc con bị mở lại (hoặc đã trót chốt lúc việc con còn dở), thu hồi cờ
+                // xác nhận để tiến độ cha quay về đúng thực tế thay vì kẹt ở 100% vĩnh viễn.
+                if (parent.getOwnerConfirmed() && !allChildrenFinished) {
+                    parent.setOwnerConfirmed(false);
+                }
+
                 if (parent.getOwnerConfirmed()) {
                     newProgress = 100;
                 } else if (newProgress == 100) {
@@ -292,7 +347,9 @@ public class WorkReportServiceImpl implements WorkReportService {
                 if (newProgress == 100) {
                     parent.setStatus("COMPLETED");
                 } else if (newProgress > 0) {
-                    if ("PLANNING".equalsIgnoreCase(parent.getStatus()) || "COMPLETED".equalsIgnoreCase(parent.getStatus())) {
+                    // Việc Backlog mà việc con đã bắt đầu làm → cũng chuyển sang Đang thực hiện (lên Bảng)
+                    if ("PLANNING".equalsIgnoreCase(parent.getStatus()) || "COMPLETED".equalsIgnoreCase(parent.getStatus())
+                            || parent.isBacklog()) {
                         parent.setStatus("PROGRESS");
                     }
                 } else if (newProgress == 0) {
@@ -320,6 +377,7 @@ public class WorkReportServiceImpl implements WorkReportService {
         if (owner == null || owner.trim().isEmpty() || username == null || !username.equalsIgnoreCase(owner.trim())) {
             throw new IllegalStateException("Chỉ người tạo báo cáo mới được xác nhận hoàn thành.");
         }
+        assertChildrenFinished(id);
         report.setOwnerConfirmed(true);
         report.setProgressPercentage(100);
         report.setStatus("COMPLETED");
@@ -348,6 +406,9 @@ public class WorkReportServiceImpl implements WorkReportService {
         if (existing == null) return null;
 
         if (status != null && !status.isEmpty()) {
+            if ("COMPLETED".equalsIgnoreCase(status)) {
+                assertChildrenFinished(id);
+            }
             existing.setStatus(status.toUpperCase());
             if ("COMPLETED".equalsIgnoreCase(status)) {
                 existing.setProgressPercentage(100);
@@ -442,6 +503,9 @@ public class WorkReportServiceImpl implements WorkReportService {
     public WorkReport updateFullReport(Long id, String taskTitle, String projectName, String assignee, String status, Integer progress, String dailyReport, String watchers, String dueDateStr, String delayReason) {
         WorkReport existing = getReportById(id);
         if (existing != null) {
+            if (wantsCompletion(progress, status)) {
+                assertChildrenFinished(id);
+            }
             if (taskTitle != null && !taskTitle.trim().isEmpty()) {
                 existing.setTaskTitle(taskTitle.trim());
             }

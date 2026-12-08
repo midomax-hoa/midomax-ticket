@@ -2,6 +2,7 @@ package vn.midomax.helpdesk;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,6 +35,18 @@ public class WorkReportController {
     @Autowired
     private ExcelService excelService;
 
+    @Autowired
+    private WorkReportBoardAndCalendarViewBuilder viewBuilder;
+
+    @Autowired
+    private WorkReportTimelineAndDashboardViewBuilder timelineBuilder;
+
+    @Autowired
+    private WorkCommentReactionService reactionService;
+
+    @Autowired
+    private WorkBoardColumnService boardColumnService;
+
     /**
      * Báo cáo công việc lưu người phụ trách / người theo dõi / người tạo bằng "handle" —
      * phần trước dấu @ của email, viết thường (vd "tinnt", "admin", "user2").
@@ -53,7 +66,7 @@ public class WorkReportController {
      * lấy email từ claim qua ReporterIdentity, nếu không "Nguyễn Thành Tín" sẽ không bao giờ
      * khớp với "tinnt" đang lưu ở assignee/watchers/created_by.
      */
-    private static String currentHandle(Authentication authentication) {
+    static String currentHandle(Authentication authentication) {
         if (authentication == null) return "guest";
         String handle = handleOf(ReporterIdentity.emailOf(authentication));
         if (handle != null) return handle;
@@ -67,7 +80,7 @@ public class WorkReportController {
     // ===== Chuông thông báo cho báo cáo công việc (chỉ trong app, không email) =====
 
     private static final Map<String, String> STATUS_LABELS = Map.of(
-            "PLANNING", "Lên kế hoạch", "PROGRESS", "Đang thực hiện",
+            "BACKLOG", "Backlog", "PLANNING", "Lên kế hoạch", "PROGRESS", "Đang thực hiện",
             "TESTING", "Đang kiểm thử", "COMPLETED", "Hoàn thành");
 
     private String statusLabel(String status) {
@@ -136,9 +149,14 @@ public class WorkReportController {
         // để con số trên đầu trang khớp với những gì user thực sự thấy.
         // Lấy toàn bộ user 1 lần cho cả trang: lọc phạm vi nhóm, danh sách assignees và allUsers.
         List<AppUser> users = appUserRepository.findAll();
-        List<WorkReport> allReports = filterByGroupScope(isManagerOrIT
+        List<WorkReport> scopedReports = filterByGroupScope(isManagerOrIT
             ? workReportService.getAllReports()
             : workReportService.getVisibleReports(username), authentication, users);
+        // Việc Backlog ("để sau") tách hẳn ra tab riêng: mọi chế độ xem, thống kê, bộ đếm bên dưới không thấy chúng.
+        List<WorkReport> allReports = scopedReports.stream().filter(r -> !r.isBacklog()).collect(Collectors.toList());
+        List<WorkReport> backlogItems = WorkReportBacklogViewBuilder.build(scopedReports, assignee, project);
+        model.addAttribute("backlogCount", WorkReportBacklogViewBuilder.build(scopedReports, "ALL", "ALL").size());
+        if ("backlog".equalsIgnoreCase(view)) model.addAttribute("backlogItems", backlogItems);
         // rawReports = allReports (đã áp phạm vi) + bộ lọc assignee/project/status.
         // Lọc trong memory thay vì gọi service lần 2 (getReportsFiltered/getVisibleReportsFiltered
         // cũng chỉ là các stream filter y hệt trên cùng tập gốc) — tránh fetch DB trùng lặp.
@@ -242,6 +260,38 @@ public class WorkReportController {
                         TreeMap::new,
                         Collectors.toList()
                 ));
+
+        // Chế độ xem kiểu Trello: Bảng (kéo-thả) và Lịch (FullCalendar). Cả hai dùng rawReports — đã áp quyền
+        // xem + lọc người/dự án/trạng thái; bộ lọc ngày do builder tự áp theo đặc thù từng chế độ.
+        if ("board".equalsIgnoreCase(view)) {
+            List<WorkReportBoardAndCalendarViewBuilder.BoardColumn> columns =
+                    viewBuilder.buildBoard(rawReports, dateFilter, today, boardColumnService.list());
+            List<Long> cardIds = columns.stream().flatMap(c -> c.getCards().stream())
+                    .map(WorkReport::getId).collect(Collectors.toList());
+            model.addAttribute("boardColumns", columns);
+            model.addAttribute("boardChildTallies", viewBuilder.childTallies(allReports));
+            model.addAttribute("boardChecklistTallies",
+                    viewBuilder.checklistTallies(workReportService.getSubTasksByReportIds(cardIds)));
+        } else if ("calendar".equalsIgnoreCase(view)) {
+            model.addAttribute("calendarEvents", viewBuilder.buildCalendarEvents(rawReports));
+        } else if ("timeline".equalsIgnoreCase(view)) {
+            // Cùng tập việc cha với chế độ Bảng (việc dở luôn hiện, việc xong theo bộ lọc ngày)
+            List<WorkReport> timelineParents = viewBuilder.buildBoard(rawReports, dateFilter, today).stream()
+                    .flatMap(c -> c.getCards().stream()).collect(Collectors.toList());
+            model.addAttribute("timeline", timelineBuilder.buildTimeline(timelineParents, allReports, today));
+        } else if ("dashboard".equalsIgnoreCase(view)) {
+            // Dashboard tính cả việc con, theo bộ lọc người / dự án / trạng thái đang chọn
+            List<WorkReportTimelineAndDashboardViewBuilder.Bar> byProject =
+                    timelineBuilder.byKey(rawReports, WorkReportTimelineAndDashboardViewBuilder::projectOf);
+            model.addAttribute("dashTotals", timelineBuilder.dashboardTotals(rawReports));
+            model.addAttribute("dashByStatus", timelineBuilder.byStatus(rawReports));
+            model.addAttribute("dashByAssignee", timelineBuilder.byKey(rawReports, WorkReport::getAssignee));
+            model.addAttribute("dashByProject", byProject);
+            model.addAttribute("dashProjectDonut", timelineBuilder.donutGradient(byProject));
+            model.addAttribute("dashBySla", timelineBuilder.bySla(rawReports));
+        }
+        model.addAttribute("headerCounters", timelineBuilder.headerCounters(allReports, username));
+        model.addAttribute("wrColors", timelineBuilder.colorMap(assignees, projectNames));
 
         model.addAttribute("reports", parentReports);
         model.addAttribute("reportsByProjectMap", reportsByProjectMap);
@@ -649,6 +699,10 @@ public class WorkReportController {
             notifyReportChanges(authentication, reportTitle, creator,
                     oldAssignee, assignee, oldStatus, status, oldWatchers, watchers);
             return "success";
+        } catch (IllegalStateException e) {
+            // Lỗi nghiệp vụ (vd: còn việc con chưa xong) — trả nguyên văn để UI hiện lý do,
+            // thay vì báo "Lỗi khi cập nhật" chung chung khiến người dùng không biết sửa gì.
+            return "error: " + e.getMessage();
         } catch (Exception e) {
             return "error";
         }
@@ -757,9 +811,58 @@ public class WorkReportController {
             res.put("report", r);
             res.put("subtasks", workReportService.getSubTasks(id));
             res.put("childReports", workReportService.getChildReports(id));
-            res.put("comments", workReportService.getComments(id));
+            List<WorkComment> comments = workReportService.getComments(id);
+            res.put("comments", comments);
+            res.put("reactions", reactionService.summarize(
+                    comments.stream().map(WorkComment::getId).collect(Collectors.toList()), currentHandle(authentication)));
         }
         return res;
+    }
+
+    /** Thả / gỡ cảm xúc (LIKE hoặc HEART) trên một bình luận — người xem được công việc mới thả được. */
+    @PostMapping("/comments/react")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> reactToComment(@RequestParam("commentId") Long commentId,
+                                                              @RequestParam("type") String type,
+                                                              Authentication authentication) {
+        Long reportId = reactionService.reportIdOf(commentId);
+        if (reportId == null) return ResponseEntity.notFound().build();
+        assertCanAccessReport(reportId, authentication);
+        try {
+            return ResponseEntity.ok(reactionService.toggle(commentId, currentHandle(authentication), type));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    /**
+     * Kéo thẻ trên Bảng: lưu thẻ nằm cột nào + thứ tự các thẻ trong cột. Đổi trạng thái (và mọi luật
+     * nghiệp vụ đi kèm) vẫn qua /update-inline — client gọi trước, nên ở đây chỉ nhận khi trạng thái
+     * của việc đã khớp cột. Chỉ sắp các thẻ người dùng có quyền xem.
+     */
+    @PostMapping("/board/move")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> moveOnBoard(
+            @RequestParam("id") Long id,
+            @RequestParam("columnId") Long columnId,
+            @RequestParam(value = "order", required = false) String order,
+            Authentication authentication) {
+        WorkReport card = assertCanAccessReport(id, authentication);
+        WorkBoardColumn column = boardColumnService.find(columnId);
+        if (!column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(card))) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", "error",
+                    "message", "Trạng thái công việc chưa khớp với cột, vui lòng tải lại trang."));
+        }
+        List<Long> ids = WorkBoardColumnController.parseIds(order);
+        if (!ids.contains(id)) ids.add(id);
+        List<WorkReport> candidates = ids.stream().distinct().map(workReportService::getReportById)
+                .filter(Objects::nonNull)
+                .filter(r -> column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(r)))
+                .collect(Collectors.toList());
+        Set<Long> allowed = filterByGroupScope(candidates, authentication, appUserRepository.findAll()).stream()
+                .map(WorkReport::getId).collect(Collectors.toSet());
+        boardColumnService.placeCards(columnId, ids.stream().distinct().filter(allowed::contains).collect(Collectors.toList()));
+        return ResponseEntity.ok(Map.of("status", "success"));
     }
 
     @PostMapping("/api/quick-create")
@@ -770,6 +873,7 @@ public class WorkReportController {
             @RequestParam(value = "projectName", required = false, defaultValue = "Dự án chung") String projectName,
             @RequestParam(value = "assignee", required = false) String assignee,
             @RequestParam(value = "parentId", required = false) String parentIdStr,
+            @RequestParam(value = "boardColumnId", required = false) Long boardColumnId,
             Authentication authentication) {
         Map<String, Object> res = new HashMap<>();
         try {
@@ -798,7 +902,10 @@ public class WorkReportController {
             report.setStatus(status.trim().toUpperCase());
             report.setProgressPercentage(0);
             report.setStartDate(LocalDateTime.now());
-            report.setCreatedBy((authentication != null) ? authentication.getName().split("@")[0] : assignee.trim().toLowerCase());
+            // Thêm thẻ ngay trong 1 cột tự đặt của Bảng: thẻ nằm luôn ở cột đó (xếp sau các thẻ đã sắp tay)
+            if (boardColumnId != null && report.getParentId() == null) report.setBoardColumnId(boardColumnId);
+            // createdBy đã đặt ở trên bằng currentHandle(): KHÔNG ghi đè bằng getName() — với Microsoft OAuth
+            // getName() là tên hiển thị, lệch handle → người tạo bị khoá kéo thẻ / không xoá được việc của mình.
             WorkReport saved = workReportService.saveReport(report);
             System.out.println(">>> [QUICK CREATE DB SUCCESS] Đã lưu nhanh công việc vào Database: ID=" + saved.getId() + ", ParentId=" + parentId + ", Title=" + saved.getTaskTitle() + ", Status=" + saved.getStatus());
             res.put("status", "success");

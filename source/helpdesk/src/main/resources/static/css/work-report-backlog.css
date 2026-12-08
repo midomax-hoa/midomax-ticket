@@ -1,0 +1,44 @@
+/* Tab BACKLOG của trang Báo cáo công việc — đi kèm fragments/work-report-backlog-view.html. */
+.wr-tab-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #7C5CD6; color: #fff;
+  font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center; }
+
+.wr-bl { padding: 18px 20px 20px; }
+.wr-bl-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--k-font-display, inherit); font-stretch: 125%;
+  font-weight: 600; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-900, #0E1233); }
+.wr-bl-head h3 i { color: #7C5CD6; }
+.wr-bl-head h3 b { font-stretch: 75%; font-size: 18px; color: var(--k-text-500, #5B6080); }
+.wr-bl-head p { margin: 4px 0 0; color: var(--k-text-500, #5B6080); font-size: 13px; }
+
+.wr-bl-add { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; padding: 6px 6px 6px 14px; border: 2px dashed var(--k-concrete-300, #D3D3CE);
+  border-radius: 10px; background: var(--k-concrete-50, #FAFAF8); transition: border-color .15s; }
+.wr-bl-add:focus-within { border-style: solid; border-color: #7C5CD6; background: #fff; }
+.wr-bl-add i { color: var(--k-text-500, #5B6080); }
+.wr-bl-add input { flex: 1; min-width: 0; height: 32px; border: 0; background: none; outline: none; font: 14px var(--k-font-body, inherit); color: var(--k-text-900, #0E1233); }
+.wr-bl-add button { padding: 6px 16px; border: 0; border-radius: 7px; background: #7C5CD6; color: #fff; font: 600 13px var(--k-font-body, inherit); }
+.wr-bl-add button:hover { background: #6440C9; }
+
+.wr-bl-list { list-style: none; margin: 0; padding: 0; }
+.wr-bl-item { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--k-concrete-200, #E4E4E0);
+  transition: opacity .25s, transform .25s; }
+.wr-bl-item:last-child { border-bottom: 0; }
+.wr-bl-item:hover { background: var(--k-concrete-50, #FAFAF8); }
+.wr-bl-item.is-gone { opacity: 0; transform: translateX(24px); }
+.wr-bl-item .wr-pri { flex: none; min-width: 76px; justify-content: center; }
+.wr-bl-main { flex: 1; min-width: 0; }
+.wr-bl-title { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; color: var(--k-text-900, #0E1233);
+  font-size: 14px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wr-bl-title:hover { color: var(--k-red, #ED1C24); }
+.wr-bl-meta { display: flex; align-items: center; gap: 10px; margin-top: 2px; color: var(--k-text-500, #5B6080); font-size: 12px; }
+.wr-bl-go { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--k-concrete-300, #D3D3CE);
+  border-radius: 7px; background: #fff; color: var(--k-text-900, #0E1233); font: 600 12.5px var(--k-font-body, inherit); transition: all .15s; }
+.wr-bl-go:hover:not(:disabled) { border-color: var(--k-blue-500, #2440E6); background: var(--k-blue-500, #2440E6); color: #fff; }
+.wr-bl-go:disabled { opacity: .5; }
+.wr-bl-empty { padding: 34px 10px 20px; text-align: center; color: var(--k-text-500, #5B6080); }
+.wr-bl-empty i { font-size: 28px; color: #7C5CD6; }
+.wr-bl-empty p { max-width: 460px; margin: 8px auto 0; font-size: 13px; }
+
+@media (max-width: 768px) {
+  .wr-bl-item { flex-wrap: wrap; }
+  .wr-bl-main { flex-basis: calc(100% - 100px); }
+  .wr-bl-go { margin-left: auto; }
+}

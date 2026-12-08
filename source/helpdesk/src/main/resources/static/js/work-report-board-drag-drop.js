@@ -1,0 +1,159 @@
+/*
+ * Kéo-thả thẻ trên chế độ BẢNG của trang Báo cáo công việc (thư viện SortableJS, MIT) — kiểu Trello:
+ * - Kéo sang cột khác TRẠNG THÁI (vd vào cột "Hoàn thành" hoặc kéo ngược về "Đang làm") → đổi trạng thái qua
+ *   POST /work-reports/update-inline {id, status} — cùng endpoint, cùng luật với chế độ Danh sách
+ *   (server tự chặn hoàn thành khi còn việc con chưa xong; quá hạn thì hỏi lý do qua promptDelayReasonIfNeeded).
+ * - Sau đó lưu cột + thứ tự thẻ qua POST /work-reports/board/move {id, columnId, order}.
+ * - Kéo trong cùng cột / sang cột cùng trạng thái chỉ lưu vị trí.
+ * Người dùng huỷ hộp thoại hoặc server từ chối đổi trạng thái thì thẻ tự quay về chỗ cũ.
+ */
+(function () {
+    'use strict';
+    var board = document.getElementById('wrBoard');
+    if (!board || !window.Sortable) return;
+
+    function statusOf(s) {
+        s = (s || 'PLANNING').toUpperCase();
+        return s === 'PLANNING' || s === 'COMPLETED' ? s : 'PROGRESS';
+    }
+
+    function post(url, params) {
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(params).toString()
+        });
+    }
+
+    /** Cập nhật số đếm cột + ô "Kéo thẻ vào đây" sau mỗi lần di chuyển. */
+    function refreshColumns() {
+        board.querySelectorAll('.wr-col').forEach(function (col) {
+            var body = col.querySelector('.wr-col-body');
+            var n = body.querySelectorAll('.wr-card').length;
+            var countEl = col.querySelector('.wr-count');
+            var hidden = parseInt(countEl.getAttribute('data-hidden') || '0', 10);
+            countEl.textContent = n + hidden;
+            body.classList.toggle('is-empty', n === 0);
+        });
+    }
+    window.WrBoard = { refreshColumns: refreshColumns, post: post };
+
+    /** Trả thẻ về đúng vị trí cũ trong cột cũ. */
+    function revert(evt) {
+        var ref = evt.from.children[evt.oldIndex] || evt.from.querySelector('.wr-empty');
+        evt.from.insertBefore(evt.item, ref);
+        refreshColumns();
+    }
+
+    function flash(card, cls) {
+        card.classList.add(cls);
+        setTimeout(function () { card.classList.remove(cls); }, 1200);
+    }
+
+    function fail(evt, msg) {
+        evt.item.classList.remove('is-saving');
+        revert(evt);
+        flash(evt.item, 'is-error');
+        alert(msg);
+    }
+
+    /** Lưu cột + thứ tự thẻ trong cột đích. */
+    function savePlace(evt) {
+        var card = evt.item, colId = evt.to.getAttribute('data-col-id');
+        if (!colId) { card.classList.remove('is-saving'); flash(card, 'is-saved'); return; }
+        var order = Array.prototype.map.call(evt.to.querySelectorAll('.wr-card'), function (c) { return c.getAttribute('data-id'); });
+        post('/work-reports/board/move', { id: card.getAttribute('data-id'), columnId: colId, order: order.join(',') })
+            .then(function (res) { return res.json().catch(function () { return {}; }); })
+            .then(function (data) {
+                card.classList.remove('is-saving');
+                if (data.status === 'success') flash(card, 'is-saved');
+                else { flash(card, 'is-error'); alert(data.message || 'Không lưu được vị trí thẻ.'); }
+            })
+            .catch(function () { card.classList.remove('is-saving'); flash(card, 'is-error'); });
+    }
+
+    /** Đổi trạng thái (luật nghiệp vụ ở server) rồi mới lưu vị trí. */
+    function saveStatus(evt, status, reason) {
+        var card = evt.item;
+        var params = { id: card.getAttribute('data-id'), status: status };
+        if (reason) params.delayReason = reason;
+        card.classList.add('is-saving');
+        post('/work-reports/update-inline', params)
+            .then(function (res) { return res.ok ? res.text() : Promise.reject(new Error('HTTP ' + res.status)); })
+            .then(function (data) {
+                if (data !== 'success') {
+                    fail(evt, typeof data === 'string' && data.indexOf('error: ') === 0 ? data.slice(7) : 'Không đổi được trạng thái, vui lòng thử lại.');
+                    return;
+                }
+                card.setAttribute('data-status', status);
+                card.classList.toggle('is-done', status === 'COMPLETED');
+                if (reason) card.setAttribute('data-delay', reason);
+                // Server đặt tiến độ 100% khi hoàn thành — phản ánh ngay trên thanh tiến độ của thẻ.
+                var bar = card.querySelector('.wr-bar i');
+                if (bar && status === 'COMPLETED') bar.style.width = '100%';
+                savePlace(evt);
+            })
+            .catch(function () { fail(evt, 'Mất kết nối hoặc không có quyền sửa công việc này.'); });
+    }
+
+    function onEnd(evt) {
+        setTimeout(function () { justDragged = false; }, 0);
+        if (evt.from === evt.to && evt.oldIndex === evt.newIndex) return;
+        refreshColumns();
+        var card = evt.item;
+        var status = evt.to.getAttribute('data-status');
+        if (statusOf(card.getAttribute('data-status')) === status) {
+            card.classList.add('is-saving');
+            savePlace(evt);
+            return;
+        }
+        var answered = false;
+        var ask = window.promptDelayReasonIfNeeded;
+        if (typeof ask !== 'function') { saveStatus(evt, status, ''); return; }
+
+        ask(card.getAttribute('data-id'), status, status === 'COMPLETED' ? 100 : 0,
+            card.getAttribute('data-due') || '', card.getAttribute('data-delay') || '',
+            function (reason) { answered = true; saveStatus(evt, status, reason); });
+
+        // Hộp thoại lý do trễ hạn đang mở: nếu đóng mà không gửi thì trả thẻ về cột cũ.
+        var modalEl = document.getElementById('delayExplanationModal');
+        if (!answered && modalEl) {
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                setTimeout(function () { if (!answered) revert(evt); }, 0);
+            }, { once: true });
+        }
+    }
+
+    board.querySelectorAll('.wr-col').forEach(function (col) {
+        var countEl = col.querySelector('.wr-count');
+        var shown = col.querySelectorAll('.wr-card').length;
+        countEl.setAttribute('data-hidden', String(parseInt(countEl.textContent, 10) - shown));
+    });
+
+    // Vừa kéo xong thì chuột nhả ra có thể sinh "click" → chặn để không mở nhầm hộp chi tiết.
+    var justDragged = false;
+    board.addEventListener('click', function (e) {
+        if (!justDragged) return;
+        e.stopPropagation();
+        e.preventDefault();
+    }, true);
+
+    board.querySelectorAll('.wr-col-body').forEach(function (body) {
+        Sortable.create(body, {
+            group: 'wr-board',
+            animation: 180,
+            draggable: '.wr-card',
+            filter: '.is-locked, .wr-empty',   // thẻ cha của người khác: trạng thái tự tính theo việc con
+            preventOnFilter: false,            // vẫn cho bấm thẻ khoá để mở chi tiết
+            // Kéo bằng sự kiện chuột/cảm ứng thay vì HTML5 drag gốc: nắm ở đâu trên thẻ cũng kéo được
+            // (kể cả tên việc là <button> — Firefox không cho kéo gốc từ button); nhích < 5px vẫn tính là bấm.
+            forceFallback: true, fallbackTolerance: 5, fallbackOnBody: true,
+            delayOnTouchOnly: true, delay: 180,           // điện thoại: giữ 0,18s mới kéo, tránh lẫn với cuộn
+            ghostClass: 'sortable-ghost',
+            chosenClass: 'sortable-chosen',
+            dragClass: 'sortable-drag',
+            onStart: function () { justDragged = true; },
+            onEnd: onEnd
+        });
+    });
+})();

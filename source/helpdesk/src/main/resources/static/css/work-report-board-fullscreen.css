@@ -1,0 +1,18 @@
+/* Xem chế độ Bảng toàn màn hình — đi kèm work-report-board-fullscreen.js. */
+.wr-board-max { position: absolute; top: 10px; right: 12px; z-index: 3; width: 34px; height: 34px; display: inline-flex; align-items: center;
+  justify-content: center; border: 0; border-radius: 8px; background: #1F2A8C; color: #fff; font-size: 15px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 6px 16px -8px rgba(5,8,50,.8); transition: background .15s; }
+.wr-board-max:hover { background: var(--k-blue-500, #2440E6); }
+/* Chừa chỗ cho nút ở góc phải để không che ô "Thêm cột" */
+.wr-court .wr-board { margin-right: 40px; }
+
+/* Kéo thẻ không bôi đen chữ trên thẻ (ô nhập vẫn chọn chữ bình thường) */
+.wr-board { user-select: none; -webkit-user-select: none; }
+.wr-board input, .wr-board textarea { user-select: text; -webkit-user-select: text; }
+
+/* Toàn màn hình: phủ cả trang nhưng dưới modal Bootstrap (1050+) để popup chi tiết vẫn mở được */
+.wr-court.is-max { position: fixed; inset: 0; z-index: 1040; margin: 0; border-radius: 0; padding: 14px 18px calc(var(--floor-h) + 12px); }
+.wr-court.is-max .wr-col { max-height: calc(100vh - 110px); }
+/* Thanh cuộn ngang của bảng: mảnh, hợp nền navy */
+.wr-board { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+body.wr-board-max-open { overflow: hidden; }

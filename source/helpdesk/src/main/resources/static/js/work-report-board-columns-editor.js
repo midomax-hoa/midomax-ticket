@@ -1,0 +1,154 @@
+/*
+ * Tuỳ biến cột trên chế độ BẢNG (kiểu Trello): thêm cột, đổi tên (bấm đúp tên cột hoặc menu ⋯), xoá cột,
+ * kéo tay nắm ⠿ để sắp lại cột, và thêm thẻ nhanh ngay cuối cột.
+ * API: /work-reports/board/columns (WorkBoardColumnController) + /work-reports/api/quick-create.
+ * Dùng window.WrBoard.post từ work-report-board-drag-drop.js (nạp trước).
+ */
+(function () {
+    'use strict';
+    var board = document.getElementById('wrBoard');
+    if (!board || !window.WrBoard) return;
+    var post = window.WrBoard.post;
+    var BASE = '/work-reports/board/columns';
+
+    function json(res) { return res.json().catch(function () { return {}; }); }
+    function ok(data, fallback) {
+        if (data && data.status === 'success') return true;
+        alert((data && data.message) || fallback);
+        return false;
+    }
+
+    // ===== Đổi tên cột: thay tiêu đề bằng ô nhập, Enter/blur lưu, Esc huỷ =====
+    function rename(col) {
+        var title = col.querySelector('.wr-col-title');
+        if (!title || col.querySelector('.wr-col-rename')) return;
+        var old = title.textContent.trim();
+        var input = document.createElement('input');
+        input.className = 'wr-col-rename';
+        input.maxLength = 80;
+        input.value = old;
+        title.hidden = true;
+        title.after(input);
+        input.focus();
+        input.select();
+        var done = false;
+        function finish(save) {
+            if (done) return;
+            done = true;
+            var name = input.value.trim();
+            input.remove();
+            title.hidden = false;
+            if (!save || !name || name === old) return;
+            title.textContent = name;
+            post(BASE + '/' + col.getAttribute('data-col-id') + '/rename', { name: name }).then(json)
+                .then(function (d) { if (!ok(d, 'Không đổi được tên cột.')) title.textContent = old; })
+                .catch(function () { title.textContent = old; alert('Mất kết nối, chưa đổi được tên cột.'); });
+        }
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+            if (e.key === 'Escape') finish(false);
+        });
+        input.addEventListener('blur', function () { finish(true); });
+    }
+
+    function remove(col) {
+        var name = col.querySelector('.wr-col-title').textContent.trim();
+        if (!confirm('Xoá cột "' + name + '"?\nCác thẻ trong cột sẽ chuyển về cột đầu tiên cùng trạng thái, không mất công việc nào.')) return;
+        post(BASE + '/' + col.getAttribute('data-col-id') + '/delete', {}).then(json)
+            .then(function (d) { if (ok(d, 'Không xoá được cột.')) location.reload(); })
+            .catch(function () { alert('Mất kết nối, chưa xoá được cột.'); });
+    }
+
+    board.addEventListener('click', function (e) {
+        var act = e.target.closest('[data-col-act]');
+        if (act) {
+            var col = act.closest('.wr-col');
+            if (act.getAttribute('data-col-act') === 'rename') rename(col); else remove(col);
+        }
+    });
+    board.addEventListener('dblclick', function (e) {
+        var title = e.target.closest('.wr-col-title');
+        var col = title && title.closest('.wr-col[data-col-id]');
+        if (col && col.getAttribute('data-col-id')) rename(col);
+    });
+
+    // ===== Thêm cột =====
+    var newBox = board.querySelector('.wr-col-new');
+    if (newBox) {
+        var newBtn = newBox.querySelector('[data-col-new]');
+        var newForm = newBox.querySelector('form');
+        function toggleNew(open) {
+            newForm.hidden = !open;
+            newBtn.hidden = open;
+            if (open) newForm.querySelector('input').focus(); else newForm.reset();
+        }
+        newBtn.addEventListener('click', function () { toggleNew(true); });
+        newForm.querySelector('[data-col-new-cancel]').addEventListener('click', function () { toggleNew(false); });
+        newForm.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleNew(false); });
+        newForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var name = newForm.querySelector('input').value.trim();
+            if (!name) return;
+            post(BASE, { name: name, status: newForm.querySelector('select').value }).then(json)
+                .then(function (d) { if (ok(d, 'Không thêm được cột.')) location.reload(); })
+                .catch(function () { alert('Mất kết nối, chưa thêm được cột.'); });
+        });
+    }
+
+    // ===== Sắp lại cột: kéo tay nắm ⠿ ở đầu cột =====
+    if (window.Sortable) {
+        Sortable.create(board, {
+            draggable: '.wr-col[data-col-id]',
+            handle: '.wr-col-grip',
+            filter: '.wr-col-new',
+            animation: 180,
+            forceFallback: true, fallbackOnBody: true,
+            ghostClass: 'wr-col-ghost',
+            onEnd: function (evt) {
+                if (evt.oldIndex === evt.newIndex) return;
+                var ids = Array.prototype.map.call(board.querySelectorAll('.wr-col[data-col-id]'),
+                    function (c) { return c.getAttribute('data-col-id'); }).filter(Boolean);
+                post(BASE + '/reorder', { ids: ids.join(',') }).then(json)
+                    .then(function (d) { ok(d, 'Không lưu được thứ tự cột.'); })
+                    .catch(function () { alert('Mất kết nối, chưa lưu được thứ tự cột.'); });
+            }
+        });
+    }
+
+    // ===== Thêm thẻ nhanh cuối cột (như Trello) =====
+    function projectFilter() {
+        var p = new URLSearchParams(location.search).get('project');
+        return p && p !== 'ALL' ? p : '';
+    }
+
+    board.querySelectorAll('.wr-col-foot').forEach(function (foot) {
+        var form = foot.querySelector('.wr-addcard');
+        var btn = foot.querySelector('[data-add-card]');
+        if (!form || !btn) return;
+        var area = form.querySelector('textarea');
+        var col = foot.closest('.wr-col');
+        function toggle(open) {
+            form.hidden = !open;
+            btn.hidden = open;
+            if (open) area.focus(); else area.value = '';
+        }
+        btn.addEventListener('click', function () { toggle(true); });
+        form.querySelector('[data-add-cancel]').addEventListener('click', function () { toggle(false); });
+        area.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+            if (e.key === 'Escape') toggle(false);
+        });
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var title = area.value.trim();
+            if (!title) return;
+            var params = { taskTitle: title, status: col.getAttribute('data-status') };
+            if (col.getAttribute('data-col-id')) params.boardColumnId = col.getAttribute('data-col-id');
+            if (projectFilter()) params.projectName = projectFilter();
+            area.disabled = true;
+            post('/work-reports/api/quick-create', params).then(json)
+                .then(function (d) { if (ok(d, 'Không thêm được thẻ.')) location.reload(); else area.disabled = false; })
+                .catch(function () { area.disabled = false; alert('Mất kết nối, chưa thêm được thẻ.'); });
+        });
+    });
+})();

@@ -11,7 +11,7 @@
 <th:block th:fragment="subtaskRows">
     <!-- CHILD REPORTS (VIỆC CON / BƯỚC CON) -->
     <th:block th:if="${childReports != null}" th:each="cr : ${childReports}">
-        <div th:id="'subreport-item-' + ${cr.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3' + (${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'} ? ' subtask-late' : '')" style="display: none; background: #fafbfc; border-left: 4px solid #93c5fd;"
+        <div th:id="'subreport-item-' + ${cr.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3' + (${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'} ? ' subtask-late' : '')" style="display: none; border-left: 3px solid var(--k-navy-300, #B5B9DA);"
              th:data-due="${cr.effectiveDueDate != null ? #temporals.format(cr.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
              th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}">
             <!-- Cell 1: Child Title indented -->
@@ -20,7 +20,7 @@
                     <i class="fa-solid fa-triangle-exclamation text-danger flex-shrink-0" style="font-size: 12px;"
                        th:if="${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'}"
                        th:title="${cr.slaStatus + ' — phụ trách: ' + (cr.assignee != null ? cr.assignee : 'chưa giao')}"></i>
-                    <span class="subtask-title text-truncate" style="cursor: pointer; font-size: 13px; font-weight: 600; color: #1e293b;" th:data-id="${cr.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${cr.taskTitle != null ? cr.taskTitle : 'Việc con'}">Child Title</span>
+                    <span class="subtask-title text-truncate" style="cursor: pointer; font-size: 13px; font-weight: 600; color: var(--k-text-900, #0E1233);" th:data-id="${cr.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${cr.taskTitle != null ? cr.taskTitle : 'Việc con'}">Child Title</span>
                     <span class="badge bg-light text-secondary border ms-2 flex-shrink-0" style="font-size: 11px;" th:if="${cr.startDate != null}">
                         <i class="fa-regular fa-clock me-1"></i><span th:text="${#temporals.format(cr.startDate, 'dd/MM/yyyy HH:mm')}">Time</span>
                     </span>
@@ -29,7 +29,7 @@
 
             <!-- Cell 2: Child Assignee -->
             <div class="grid-cell dropdown">
-                <div class="inline-edit-pill d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" style="cursor: pointer; padding: 4px 10px; border-radius: 16px; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                <div class="inline-edit-pill d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" style="cursor: pointer; padding: 4px 10px; border-radius: 16px; background: #fff; border: 1px solid var(--k-concrete-300, #D3D3CE);">
                     <span class="assignee-avatar m-0" style="width: 20px; height: 20px; font-size: 10px;" th:classappend="${cr.assignee != null && !cr.assignee.isEmpty() ? 'filled' : ''}" th:text="${cr.assignee != null && !cr.assignee.isEmpty() ? #strings.substring(cr.assignee, 0, 1).toUpperCase() : '+'}">+</span>
                     <span class="small fw-medium text-secondary subtask-assignee-name" th:if="${cr.assignee != null && !cr.assignee.isEmpty()}" th:text="${cr.assignee}"></span>
                 </div>
@@ -57,15 +57,15 @@
                 <div class="status-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" style="cursor: pointer;"
                      th:classappend="${cr.status == 'PROGRESS' ? 'progress' : (cr.status == 'COMPLETED' ? 'done' : 'todo')}">
                     <i class="fa-solid fa-circle" style="font-size: 7px;"></i>
-                    <span th:text="${cr.status == 'PROGRESS' ? 'IN PROGRESS' : (cr.status == 'COMPLETED' ? 'COMPLETED' : 'TO DO')}">TODO</span>
+                    <span th:text="${cr.status == 'PROGRESS' ? 'Đang thực hiện' : (cr.status == 'COMPLETED' ? 'Hoàn thành' : 'Chưa bắt đầu')}">TODO</span>
                 </div>
                 <ul class="dropdown-menu shadow-sm" style="font-size: 13px; min-width: 150px;">
-                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PLANNING" onclick="updateStatusAjaxEl(this, 'PLANNING', this); return false;"><i class="fa-solid fa-circle text-secondary me-2"></i>TO DO</a></li>
-                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PROGRESS" onclick="updateStatusAjaxEl(this, 'PROGRESS', this); return false;"><i class="fa-solid fa-circle text-primary me-2"></i>IN PROGRESS</a></li>
+                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PLANNING" onclick="updateStatusAjaxEl(this, 'PLANNING', this); return false;"><i class="fa-solid fa-circle text-secondary me-2"></i>Chưa bắt đầu</a></li>
+                    <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="PROGRESS" onclick="updateStatusAjaxEl(this, 'PROGRESS', this); return false;"><i class="fa-solid fa-circle text-primary me-2"></i>Đang thực hiện</a></li>
                     <li><a class="dropdown-item py-1" href="#" th:data-id="${cr.id}" data-status-val="COMPLETED"
                            th:data-due="${cr.effectiveDueDate != null ? #temporals.format(cr.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                            th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}"
-                           onclick="updateStatusAjaxEl(this, 'COMPLETED', this); return false;"><i class="fa-solid fa-circle text-success me-2"></i>COMPLETED</a></li>
+                           onclick="updateStatusAjaxEl(this, 'COMPLETED', this); return false;"><i class="fa-solid fa-circle text-success me-2"></i>Hoàn thành</a></li>
                 </ul>
             </div>
 
@@ -117,13 +117,13 @@
 
     <!-- SIMPLE SUBTASKS (SUB-ITEMS) -->
     <th:block th:if="${subtasks != null}" th:each="st : ${subtasks}">
-        <div th:id="'subtask-item-' + ${st.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3'" style="display: none; background: #f8fafc;">
+        <div th:id="'subtask-item-' + ${st.id}" th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id} + ' px-3'" style="display: none; border-left: 3px solid var(--k-navy-300, #B5B9DA);">
             <div class="grid-cell d-flex align-items-center gap-2" style="padding-left: 56px;">
                 <div class="task-checkbox" th:classappend="${st.completed ? 'checked' : ''}"
                      th:data-id="${st.id}" onclick="toggleSubtaskCheck(this.getAttribute('data-id'), this)">
                     <i class="fa-solid fa-check"></i>
                 </div>
-                <span th:text="${st.title}" th:style="${st.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #334155;'}">Subtask title</span>
+                <span th:text="${st.title}" th:style="${st.completed ? 'text-decoration: line-through; color: var(--k-concrete-500, #8A8B86);' : 'color: var(--k-text-900, #0E1233);'}">Subtask title</span>
             </div>
             <div class="grid-cell"><span class="badge bg-light text-secondary border">Việc con phụ</span></div>
             <div class="grid-cell"></div>
@@ -142,9 +142,9 @@
          th:class="'grid-row task-row subtask-tree-row subtask-of-' + ${r.id}"
          th:data-parent-id="${r.id}"
          onclick="showSubtaskInput(this)"
-         style="display: none; background-color: #f8fafc; padding: 10px 20px 10px 44px; cursor: pointer; border-bottom: 1px solid #f1f5f9;">
-        <div class="d-flex align-items-center gap-2" style="color: #64748b; font-weight: 500; font-size: 13px;">
-            <i class="fa-solid fa-plus" style="font-size: 11px; width: 20px; height: 20px; border-radius: 4px; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center;"></i>
+         style="display: none; padding: 10px 20px 10px 44px; cursor: pointer; border-left: 3px solid var(--k-navy-300, #B5B9DA);">
+        <div class="d-flex align-items-center gap-2" style="color: var(--k-text-500, #5B6080); font-weight: 500; font-size: 13px;">
+            <i class="fa-solid fa-plus" style="font-size: 11px; width: 20px; height: 20px; border-radius: 4px; background: var(--k-concrete-200, #E4E4E0); display: inline-flex; align-items: center; justify-content: center;"></i>
             <span>Thêm nhanh việc con</span>
         </div>
         <div class="grid-cell"></div>

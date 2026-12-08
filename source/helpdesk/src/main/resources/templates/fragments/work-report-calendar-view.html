@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Chế độ xem LỊCH kiểu Trello cho trang Báo cáo công việc (thư viện FullCalendar v6, MIT).
+  Dữ liệu: calendarEvents (WorkReportBoardAndCalendarViewBuilder) — đã áp quyền xem + lọc người/dự án/trạng thái,
+  không áp bộ lọc ngày (lịch tự chuyển tháng). Kéo sự kiện sang ngày khác → đổi hạn chót qua /work-reports/update-inline.
+-->
+<div th:fragment="calendar" class="calendar-view-container px-4 pb-4">
+    <style>
+        .wr-cal-card { background: #fff; border: 1px solid var(--k-concrete-300, #D3D3CE); border-radius: 10px; padding: 16px; box-shadow: none; }
+        .wr-cal-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--k-text-500, #5B6080); margin-bottom: 12px; }
+        .wr-cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+        #wrCalendar { --fc-border-color: var(--k-concrete-300, #D3D3CE); --fc-today-bg-color: rgba(7,11,58,.08); --fc-button-bg-color: #070B3A; --fc-button-border-color: #070B3A;
+            --fc-button-hover-bg-color: #141C6E; --fc-button-hover-border-color: #141C6E; --fc-button-active-bg-color: #ED1C24; --fc-button-active-border-color: #ED1C24;
+            --fc-page-bg-color: #fff; --fc-neutral-bg-color: #F0F0ED; font-size: 13px; }
+        #wrCalendar .fc-toolbar-title { font-family: var(--k-font-display, inherit); font-stretch: 125%; font-size: 18px; font-weight: 700; color: var(--k-navy-950, #070B3A); text-transform: uppercase; letter-spacing: .04em; }
+        #wrCalendar .fc-day-today .fc-daygrid-day-number { background: var(--k-navy-950, #070B3A); color: #fff !important; border-radius: 4px; margin: 3px; padding: 1px 7px; }
+        #wrCalendar .fc-event { cursor: pointer; border-radius: 4px; padding: 1px 4px; font-weight: 600; }
+        #wrCalendar .fc-daygrid-event { white-space: normal; }
+        /* Màu sự kiện do builder gán inline (slate/blue/green/red) → đổi sang bảng màu Kamito bằng CSS */
+        #wrCalendar .fc-event[style*="220, 38, 38"], #wrCalendar .fc-event[style*="#dc2626"] { background-color: #ED1C24 !important; border-color: #ED1C24 !important; }
+        #wrCalendar .fc-event[style*="37, 99, 235"], #wrCalendar .fc-event[style*="#2563eb"] { background-color: #2440E6 !important; border-color: #2440E6 !important; }
+        #wrCalendar .fc-event[style*="22, 163, 74"], #wrCalendar .fc-event[style*="#16a34a"] { background-color: #12A594 !important; border-color: #12A594 !important; }
+        #wrCalendar .fc-event[style*="100, 116, 139"], #wrCalendar .fc-event[style*="#64748b"] { background-color: #070B3A !important; border-color: #070B3A !important; }
+        /* Bootstrap tô mọi thẻ <a> màu xanh + gạch chân → trả lại kiểu chữ của FullCalendar */
+        #wrCalendar a { text-decoration: none; color: inherit; }
+        #wrCalendar .fc-col-header-cell-cushion { color: var(--k-text-500, #5B6080); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+    </style>
+
+    <div class="wr-cal-card">
+        <div class="wr-cal-legend">
+            <span><i style="background:#6B6C68"></i>Cần làm</span>
+            <span><i style="background:#2440E6"></i>Đang thực hiện</span>
+            <span><i style="background:#12A594"></i>Hoàn thành</span>
+            <span><i style="background:#ED1C24"></i>Quá hạn</span>
+            <span class="ms-auto text-muted"><i class="fa-solid fa-arrows-up-down-left-right me-1" style="background:none;width:auto;height:auto"></i>Kéo sự kiện sang ngày khác để đổi hạn chót</span>
+        </div>
+        <div id="wrCalendar"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/vi.global.min.js"></script>
+    <script th:inline="javascript">
+        window.wrCalendarEvents = /*[[${calendarEvents}]]*/ [];
+    </script>
+    <script src="/js/work-report-calendar-view.js"></script>
+</div>
+</body>
+</html>

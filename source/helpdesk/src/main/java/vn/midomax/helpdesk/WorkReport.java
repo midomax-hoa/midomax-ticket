@@ -63,6 +63,25 @@ public class WorkReport {
 
     private LocalDateTime updatedAt;
 
+    /** Cột trên Bảng công việc (work_board_columns.id); null = cột đầu tiên có cùng trạng thái. */
+    @Column(name = "board_column_id")
+    private Long boardColumnId;
+
+    /** Thứ tự thẻ trong cột trên Bảng (nhỏ ở trên); null = xếp theo ưu tiên / hạn chót như cũ. */
+    @Column(name = "board_position")
+    private Integer boardPosition;
+
+    /** Việc "để sau": nằm ở tab Backlog, không lên Bảng / Danh sách / Dashboard / bộ đếm, chưa tính SLA. */
+    public static final String STATUS_BACKLOG = "BACKLOG";
+
+    @jakarta.persistence.Transient
+    public boolean isBacklog() { return STATUS_BACKLOG.equalsIgnoreCase(status == null ? null : status.trim()); }
+
+    public Long getBoardColumnId() { return boardColumnId; }
+    public void setBoardColumnId(Long boardColumnId) { this.boardColumnId = boardColumnId; }
+    public Integer getBoardPosition() { return boardPosition; }
+    public void setBoardPosition(Integer boardPosition) { this.boardPosition = boardPosition; }
+
     /** Việc được xem là xong khi trạng thái COMPLETED hoặc tiến độ đạt 100%. */
     private boolean isDone() {
         return "COMPLETED".equals(status) || (progressPercentage != null && progressPercentage == 100);

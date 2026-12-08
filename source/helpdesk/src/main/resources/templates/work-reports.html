@@ -15,9 +15,9 @@
         }
 
         body {
-            background-color: #f4f5f7;
-            color: #172b4d;
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--k-concrete-100, #F0F0ED);
+            color: var(--k-text-900, #0E1233);
+            font-family: var(--k-font-body, 'Segoe UI', sans-serif);
             margin: 0;
             padding: 0;
             overflow-x: hidden;
@@ -28,7 +28,7 @@
             width: calc(100% - 260px);
             padding: 0;
             min-height: 100vh;
-            background-color: #ffffff;
+            background-color: transparent;
             transition: all 0.3s ease;
         }
 
@@ -39,13 +39,13 @@
 
         /* TOPBAR & NAVIGATION */
         .topbar {
-            background: #ffffff;
+            background: transparent;
             padding: 12px 24px;
-            border-bottom: 1px solid #dfe1e6;
+            border-bottom: 0;
             display: flex;
             align-items: center;
             gap: 15px;
-            color: #5e6c84;
+            color: var(--k-text-500, #5B6080);
             font-size: 14px;
         }
         
@@ -65,11 +65,11 @@
         }
 
         .topbar .breadcrumb .separator {
-            color: #8993a4;
+            color: var(--k-concrete-600, #6B6C68);
         }
 
         .topbar .breadcrumb .active {
-            color: #172b4d;
+            color: var(--k-text-900, #0E1233);
             font-weight: 600;
         }
 
@@ -88,38 +88,41 @@
         }
 
         .topbar-right span:hover {
-            color: #172b4d;
+            color: var(--k-text-900, #0E1233);
         }
 
-        /* STATUS DROPDOWN PILLS */
+        /* STATUS DROPDOWN PILLS (kiểu .tag Kamito: 11px, hoa, bo 4px, có chấm) */
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 2px 8px;
-            border-radius: 12px;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 4px;
             max-width: 100%;
             white-space: nowrap;
             font-size: 11px;
             font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
             cursor: pointer;
         }
+        .status-pill > i.fa-circle { font-size: 6px !important; }
         /* Ghi chú của việc bị trễ hạn: tô đỏ, bấm vào xem giải trình. */
         .delay-note { cursor: pointer; }
         .delay-note:hover { text-decoration: underline; }
 
-        .status-pill.progress { background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; }
-        .status-pill.todo { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-        .status-pill.done { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
+        .status-pill.progress { background: var(--k-blue-50, #E8ECFD); color: var(--k-blue-500, #2440E6); border: 0; }
+        .status-pill.todo { background: #FEF0E3; color: #B35400; border: 0; }
+        .status-pill.done { background: #E2F5F2; color: #0E7D72; border: 0; }
 
         /* AVATARS */
         .assignee-avatar {
             width: 24px;
             height: 24px;
             border-radius: 50%;
-            background: #f4f5f7;
-            border: 1px dashed #dfe1e6;
-            color: #5e6c84;
+            background: var(--k-concrete-100, #F0F0ED);
+            border: 1px dashed var(--k-concrete-300, #D3D3CE);
+            color: var(--k-text-500, #5B6080);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -128,35 +131,35 @@
         }
         
         .assignee-avatar.filled {
-            background: linear-gradient(135deg, #0052cc, #4c9aff);
+            background: var(--k-navy-950, #070B3A);
             color: white;
             border: none;
-            font-weight: 600;
+            font-weight: 700;
         }
 
-        /* SUBTASK ROWS */
+        /* SUBTASK ROWS — việc con thụt vào, nền bê tông nhạt, vạch navy bên trái */
         .subtask-tree-row {
-            background: #ffffff;
-            border-bottom: 1px solid #f4f5f7;
+            background: var(--k-concrete-100, #F0F0ED);
+            border-bottom: 1px solid var(--k-concrete-200, #E4E4E0);
         }
-        .subtask-tree-row:hover { background: #fafbfc; }
+        .subtask-tree-row:hover { background: var(--k-concrete-200, #E4E4E0); }
 
         /* VIỆC CON TRỄ HẸN / QUÁ HẠN → ĐÁNH DẤU ĐỎ */
         .subtask-tree-row.subtask-late {
-            background: #fef2f2 !important;
-            border-left: 4px solid #dc2626 !important;
+            background: var(--k-red-50, #FDE8E9) !important;
+            border-left: 3px solid var(--k-red, #ED1C24) !important;
         }
-        .subtask-tree-row.subtask-late:hover { background: #fee2e2 !important; }
+        .subtask-tree-row.subtask-late:hover { background: #FBD5D7 !important; }
         .subtask-tree-row.subtask-late .subtask-title,
-        .subtask-tree-row.subtask-late .subtask-assignee-name { color: #dc2626 !important; }
-        .subtask-tree-row.subtask-late .assignee-avatar { background: #dc2626 !important; color: #fff !important; }
+        .subtask-tree-row.subtask-late .subtask-assignee-name { color: var(--k-red-700, #C8141B) !important; }
+        .subtask-tree-row.subtask-late .assignee-avatar { background: var(--k-red, #ED1C24) !important; color: #fff !important; }
 
         .tree-connector {
-            display: inline-block; width: 15px; color: #dfe1e6; font-size: 16px; margin-right: 5px;
+            display: inline-block; width: 15px; color: var(--k-concrete-300, #D3D3CE); font-size: 16px; margin-right: 5px;
         }
 
         /* Quick Create input in modal fix */
-        .form-label.text-dark { color: #172b4d !important; }
+        .form-label.text-dark { color: var(--k-text-900, #0E1233) !important; }
 
         /* --- CLICKUP LIST VIEW CSS GRID STYLES --- */
         .view-toolbar {
@@ -164,85 +167,116 @@
             align-items: center;
             justify-content: space-between;
             background-color: #ffffff;
-            padding: 12px 20px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-            margin: 0 24px 20px 24px;
+            padding: 0 16px;
+            border-radius: 10px;
+            border: 1px solid var(--k-concrete-300, #D3D3CE);
+            box-shadow: none;
+            margin: 0 24px 16px 24px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        .view-tabs { display: flex; gap: 8px; }
+        /* Tab chuyển chế độ xem: gạch chân đỏ ở tab đang chọn (như .wb-tabs mockup) */
+        .view-tabs { display: flex; gap: 4px; }
         .view-tab {
-            display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #475569; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; text-decoration: none;
+            display: flex; align-items: center; gap: 8px; padding: 14px 14px 12px; border-radius: 0; font-size: 13px; font-weight: 600; color: var(--k-text-500, #5B6080); cursor: pointer; transition: color .15s, border-color .15s; border: 0; border-bottom: 2px solid transparent; text-decoration: none;
         }
-        .view-tab:hover { background-color: #f1f5f9; color: #0f172a; }
-        .view-tab.active { background-color: #eff6ff; color: #1e3a8a; font-weight: 600; border-color: rgba(30, 58, 138, 0.2); }
-        .view-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .btn-navy { background-color: #1e3a8a; color: white; font-weight: 600; border: none; border-radius: 8px; padding: 8px 16px; box-shadow: 0 2px 4px rgba(30,58,138,0.2); transition: all 0.2s; }
-        .btn-navy:hover { background-color: #1e40af; color: white; transform: translateY(-1px); }
+        .view-tab:hover { background-color: transparent; color: var(--k-text-900, #0E1233); }
+        .view-tab.active { background-color: transparent; color: var(--k-text-900, #0E1233); font-weight: 700; border-bottom-color: var(--k-red, #ED1C24); }
+        .view-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+        /* Ô lọc kiểu .fld mockup */
+        .view-actions .form-select {
+            height: 38px; border-radius: 8px !important; border: 1px solid var(--k-concrete-300, #D3D3CE);
+            background-color: #fff; color: var(--k-text-900, #0E1233); font-size: 13px; font-weight: 600;
+        }
+        .view-actions .form-select:focus { border-color: var(--k-blue-500, #2440E6); box-shadow: 0 0 0 3px var(--k-blue-50, #E8ECFD); }
+        .btn-navy { background-color: var(--k-navy-950, #070B3A); color: white; font-weight: 600; border: none; border-radius: 8px; padding: 8px 16px; transition: all 0.2s; }
+        .btn-navy:hover { background-color: var(--k-navy-800, #141C6E); color: white; }
 
         .list-view-container { display: flex; flex-direction: column; gap: 24px; padding: 0 24px 40px 24px; }
-        .task-group { background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.02); overflow: hidden; transition: all 0.3s ease; }
-        .group-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background-color: #ffffff; border-bottom: 1px solid #e2e8f0; cursor: pointer; user-select: none; }
-        .group-header:hover { background-color: #fcfcfd; }
+        .task-group { background-color: #ffffff; border-radius: 10px; border: 1px solid var(--k-concrete-300, #D3D3CE); box-shadow: none; overflow: hidden; transition: all 0.3s ease; }
+        .group-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background-color: #ffffff; border-bottom: 1px solid var(--k-concrete-300, #D3D3CE); cursor: pointer; user-select: none; }
+        .group-header:hover { background-color: var(--k-concrete-100, #F0F0ED); }
         .group-title-wrapper { display: flex; align-items: center; gap: 12px; }
-        .collapse-toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #475569; transition: transform 0.2s ease; }
+        .collapse-toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: var(--k-text-500, #5B6080); transition: transform 0.2s ease; }
         .task-group.collapsed .collapse-toggle { transform: rotate(-90deg); }
         .task-group.collapsed .group-content { max-height: 0 !important; opacity: 0; overflow: hidden; }
         .group-content { max-height: 10000px; opacity: 1; transition: max-height 0.3s ease, opacity 0.2s ease; }
 
-        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        /* Nhãn dự án ở đầu nhóm: chip navy-950 chữ hoa Saira như mockup */
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 4px; font-family: var(--k-font-display, inherit); font-stretch: 125%; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
         .status-dot { width: 6px; height: 6px; border-radius: 50%; }
-        .badge-PROGRESS { background-color: #f3e8ff; color: #7e22ce; } .badge-PROGRESS .status-dot { background-color: #a855f7; }
-        .badge-PLANNING { background-color: #f1f5f9; color: #475569; } .badge-PLANNING .status-dot { background-color: #64748b; }
-        .badge-COMPLETED { background-color: #dcfce7; color: #15803d; } .badge-COMPLETED .status-dot { background-color: #22c55e; }
-        .task-count { font-size: 12px; color: #94a3b8; font-weight: 600; background: #f1f5f9; padding: 2px 8px; border-radius: 12px; }
+        .badge-PROGRESS { background-color: var(--k-blue-50, #E8ECFD); color: var(--k-blue-500, #2440E6); } .badge-PROGRESS .status-dot { background-color: var(--k-blue-500, #2440E6); }
+        .badge-PLANNING { background-color: #FEF0E3; color: #B35400; } .badge-PLANNING .status-dot { background-color: #F07A12; }
+        .badge-COMPLETED { background-color: #E2F5F2; color: #0E7D72; } .badge-COMPLETED .status-dot { background-color: #12A594; }
+        .task-count { font-family: var(--k-font-display, inherit); font-stretch: 75%; font-size: 18px; color: var(--k-text-900, #0E1233); font-weight: 700; background: transparent; padding: 0 4px; border-radius: 0; }
 
         /* GRID STRUCTURE (UNIFIED HIERARCHICAL TREE TABLE) */
         .grid-table { display: flex; flex-direction: column; width: 100%; overflow-x: auto; overflow-y: hidden; }
         /* Cột TRẠNG THÁI cần đủ rộng cho pill "IN PROGRESS"/"COMPLETED" + icon khoá,
            nếu không sẽ tràn đè lên thanh tiến độ ở cột kế bên. */
-        .grid-row { display: grid; grid-template-columns: minmax(340px, 2.5fr) 130px 140px 145px 120px minmax(170px, 1.2fr) 115px 80px; align-items: center; border-bottom: 1px solid #f1f5f9; transition: background-color 0.15s ease; min-width: 1350px; }
-        .grid-header { background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
+        .grid-row { display: grid; grid-template-columns: minmax(340px, 2.5fr) 130px 140px 145px 120px minmax(170px, 1.2fr) 115px 80px; align-items: center; border-bottom: 1px solid var(--k-concrete-200, #E4E4E0); transition: background-color 0.15s ease; min-width: 1350px; }
+        .grid-header { background-color: var(--k-concrete-100, #F0F0ED); border-bottom: 1px solid var(--k-concrete-300, #D3D3CE); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--k-text-500, #5B6080); letter-spacing: .08em; }
 
+        /* Nút bung/thu việc con = .wb-kid-toggle mockup: pill viền, mở thì nền navy-950.
+           Mở/đóng do JS toggleSubtaskTree xoay icon (inline rotate 90deg) → dùng :has() để đổi màu. */
         .subtask-arrow-btn {
             cursor: pointer;
             user-select: none;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background-color: #eff6ff;
-            color: #2563eb;
-            border: 1px solid #bfdbfe;
-            font-size: 12px;
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 9px 3px 6px;
+            border-radius: 999px;
+            background-color: #fff;
+            color: var(--k-navy-800, #141C6E);
+            border: 1px solid var(--k-concrete-300, #D3D3CE);
+            font-size: 11.5px;
             font-weight: 600;
-            transition: all 0.2s ease;
+            transition: background .15s, border-color .15s, color .15s;
             outline: none;
         }
         .subtask-arrow-btn:hover, .subtask-arrow-btn:focus {
-            background-color: #dbeafe;
-            color: #1d4ed8;
-            border-color: #93c5fd;
-            transform: scale(1.05);
+            background-color: var(--k-concrete-100, #F0F0ED);
+            color: var(--k-navy-800, #141C6E);
+            border-color: var(--k-navy-300, #B5B9DA);
             outline: none;
         }
-        .grid-cell { padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .subtask-arrow-btn:has(> i[style*="rotate(90deg)"]) {
+            background-color: var(--k-navy-950, #070B3A);
+            border-color: var(--k-navy-950, #070B3A);
+            color: #fff;
+        }
+        .grid-cell { padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--k-text-900, #0E1233); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Tiến độ: thanh 6px xanh, 100% = teal, như .prog mockup */
+        .grid-cell .progress { height: 6px !important; border-radius: 3px !important; background-color: var(--k-concrete-200, #E4E4E0) !important; }
+        .grid-cell .progress-bar.bg-primary { background-color: var(--k-blue-500, #2440E6) !important; }
+        .grid-cell .progress-bar.bg-success { background-color: #12A594 !important; }
+        .grid-cell .progress + span { font-family: var(--k-font-display, inherit); font-stretch: 75%; font-size: 14px !important; color: var(--k-text-900, #0E1233) !important; }
+        /* SLA badge → kiểu .tag: đỏ=quá hạn, cam=trễ hẹn, xanh=đang chạy, teal=đúng hạn */
+        .grid-cell .badge.rounded-pill { border-radius: 4px !important; font-size: 11px !important; letter-spacing: .06em; text-transform: uppercase; font-weight: 600 !important; padding: 3px 8px !important; }
+        .grid-cell .badge.rounded-pill > i { display: none; }
+        .grid-cell .badge.rounded-pill::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+        .grid-cell .badge.rounded-pill.bg-success, .grid-cell .badge.rounded-pill.bg-success-subtle { background: #E2F5F2 !important; color: #0E7D72 !important; border: 0 !important; }
+        .grid-cell .badge.rounded-pill.bg-danger, .grid-cell .badge.rounded-pill.bg-danger-subtle { background: var(--k-red-50, #FDE8E9) !important; color: var(--k-red-700, #C8141B) !important; border: 0 !important; }
+        .grid-cell .badge.rounded-pill.bg-warning, .grid-cell .badge.rounded-pill.bg-warning-subtle { background: #FEF0E3 !important; color: #B35400 !important; border: 0 !important; }
+        .grid-cell .badge.rounded-pill.bg-info, .grid-cell .badge.rounded-pill.bg-info-subtle,
+        .grid-cell .badge.rounded-pill.bg-primary, .grid-cell .badge.rounded-pill.bg-primary-subtle { background: var(--k-blue-50, #E8ECFD) !important; color: var(--k-blue-500, #2440E6) !important; border: 0 !important; }
         .grid-cell.dropdown, .grid-cell.justify-content-end { overflow: visible !important; }
         .grid-row { overflow: visible !important; }
         .grid-header .grid-cell { padding-top: 10px; padding-bottom: 10px; white-space: normal; word-break: break-word; line-height: 1.3; }
-        .task-row:hover { background-color: #eff6ff; }
+        .task-row:hover { background-color: var(--k-concrete-100, #F0F0ED); }
         
         .text-hover-scale { transition: transform 0.15s ease, opacity 0.15s ease; cursor: pointer; }
         .text-hover-scale:hover { transform: scale(1.2); opacity: 0.85; }
         
-        .task-checkbox { width: 16px; height: 16px; border-radius: 4px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; color: transparent; font-size: 10px; }
-        .task-row:hover .task-checkbox { border-color: #1e3a8a; }
-        .task-checkbox.checked { background-color: #22c55e; border-color: #22c55e; color: white; }
+        .task-checkbox { width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--k-concrete-300, #D3D3CE); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; color: transparent; font-size: 10px; }
+        .task-row:hover .task-checkbox { border-color: var(--k-navy-800, #141C6E); }
+        .task-checkbox.checked { background-color: #12A594; border-color: #12A594; color: white; }
 
-        .quick-add-row { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background-color: #ffffff; color: #475569; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; border-top: 1px dashed #e2e8f0; }
-        .quick-add-row:hover { background-color: #eff6ff; color: #1e3a8a; }
-        .quick-add-row i { width: 20px; height: 20px; border-radius: 4px; background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-        .quick-add-row:hover i { background-color: #1e3a8a; color: white; }
-        .task-row.new-task { animation: fadeInSubtask 0.3s ease-out; background-color: #f0fdf4; }
-        .task-input-temp { border: 1px solid #3b82f6; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 100%; max-width: 360px; outline: none; background: #ffffff; }
+        .quick-add-row { display: flex; align-items: center; gap: 10px; padding: 12px 20px; background-color: #ffffff; color: var(--k-text-500, #5B6080); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; border-top: 1px dashed var(--k-concrete-300, #D3D3CE); }
+        .quick-add-row:hover { background-color: var(--k-concrete-100, #F0F0ED); color: var(--k-navy-800, #141C6E); }
+        .quick-add-row i { width: 20px; height: 20px; border-radius: 4px; background-color: var(--k-concrete-200, #E4E4E0); display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .quick-add-row:hover i { background-color: var(--k-navy-950, #070B3A); color: white; }
+        .task-row.new-task { animation: fadeInSubtask 0.3s ease-out; background-color: #E2F5F2; }
+        .task-input-temp { border: 1px solid var(--k-blue-500, #2440E6); padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 100%; max-width: 360px; outline: none; background: #ffffff; }
 
         /* SUBTASK INLINE INPUT ANIMATION */
         @keyframes fadeInSubtask {
@@ -262,10 +296,9 @@
             transition: all 0.2s ease;
         }
         .subtask-badge-btn:hover {
-            background-color: #e0e7ff !important;
-            border-color: #6366f1 !important;
-            color: #4f46e5 !important;
-            transform: scale(1.05);
+            background-color: var(--k-blue-50, #E8ECFD) !important;
+            border-color: var(--k-blue-500, #2440E6) !important;
+            color: var(--k-blue-500, #2440E6) !important;
         }
 
         /* ==========================================
@@ -289,7 +322,7 @@
                 flex-direction: column !important;
                 align-items: stretch !important;
                 gap: 12px !important;
-                border-bottom: 1px solid #e2e8f0 !important;
+                border-bottom: 0 !important;
             }
 
             .topbar > div:first-child {
@@ -405,8 +438,15 @@
             .view-actions form select {
                 flex: 1 1 100% !important;
             }
+            /* Giữ 2 nút + chuông trên cùng một hàng, không kéo mỗi nút full-width */
+            .topbar .ms-auto {
+                gap: 8px !important;
+            }
+
             .topbar .ms-auto .btn {
-                flex: 1 1 100% !important;
+                flex: 0 1 auto !important;
+                font-size: 12px !important;
+                padding: 8px 10px !important;
             }
         }
     </style>
@@ -422,9 +462,9 @@
             max-height: 220px;
             overflow-y: auto;
             background: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid var(--k-concrete-300, #D3D3CE) !important;
             border-radius: 8px !important;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+            box-shadow: 0 10px 25px rgba(7, 11, 58, 0.18) !important;
             z-index: 999999 !important;
             font-family: inherit;
             font-size: 13px;
@@ -441,10 +481,17 @@
         }
         .tribute-container li.highlight,
         .tribute-container li:hover {
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
+            background: var(--k-blue-50, #E8ECFD) !important;
+            color: var(--k-blue-500, #2440E6) !important;
         }
     </style>
+    <!-- Giao diện bảng công việc Kamito: đầu trang, bộ lọc, Bảng, Danh sách, Timeline, Dashboard, modal chi tiết -->
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=6)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-board-custom-columns.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-board-fullscreen.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-backlog.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-timeline-dashboard-detail.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-task-comments-drawer.css(v=1)}">
 </head>
 
 <body>
@@ -452,78 +499,38 @@
     <div th:replace="~{fragments/sidebar :: sidebar('work-reports')}"></div>
 
     <div class="main-content" id="main-content">
-        <!-- TOPBAR -->
-        <div class="topbar">
-            <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display: none; cursor: pointer; font-size: 22px; color: #4f46e5; margin-right: 15px;"></i>
-                <div>
-                    <h4 class="fw-bold m-0" style="color: #1e293b;">BÁO CÁO CÔNG VIỆC &amp; QUẢN LÝ DỰ ÁN</h4>
-                    <small class="text-muted">Quản lý dự án, theo dõi tiến độ & Báo cáo công việc</small>
-                </div>
-            </div>
-            <div class="d-flex align-items-center gap-3 ms-auto">
-                <a th:href="@{/work-reports/export(assignee=${currentAssignee}, project=${currentProject}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-                   class="btn btn-success fw-bold px-3 py-2 text-nowrap flex-shrink-0" style="border-radius: 12px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);" title="Xuất báo cáo ra Excel">
-                    <i class="fa-solid fa-file-excel me-2"></i>Xuất Excel
-                </a>
-                <button class="btn btn-primary fw-bold px-4 py-2 text-nowrap flex-shrink-0" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border: none; border-radius: 12px; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);" data-bs-toggle="modal" data-bs-target="#createReportModal" onclick="openCreateParentReportModal()">
-                    <i class="fa-solid fa-plus me-2"></i>Thêm Công Việc / Báo Cáo
-                </button>
-                <i class="fa-solid fa-bell fs-5 ms-2 d-inline-block" style="color: #6b7280; cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='#1e3a8a'" onmouseout="this.style.color='#6b7280'"></i>
-            </div>
-        </div>
-
-        <!-- VIEW TOOLBAR (REPLACING BANNER & STAT CARDS) -->
-        <div class="view-toolbar mt-4">
-            <div class="view-tabs">
-                <a href="/work-reports?view=list" class="view-tab" th:classappend="${currentView == null || currentView == 'list' ? 'active' : ''}"><i class="fa-solid fa-list"></i> Danh sách (List)</a>
-                <a href="/work-reports?view=calendar" class="view-tab" th:classappend="${currentView == 'calendar' ? 'active' : ''}"><i class="fa-regular fa-calendar"></i> Lịch (Calendar)</a>
-            </div>
-            <div class="view-actions">
-                <form method="get" action="/work-reports" class="d-flex align-items-center gap-2 m-0">
-                    <input type="hidden" name="view" th:value="${currentView != null ? currentView : 'list'}">
-                    <select name="dateFilter" class="form-select form-select-sm" style="width: 140px; border-radius: 8px;" onchange="this.form.submit()">
-                        <option value="ALL" th:selected="${currentDateFilter == 'ALL' || currentDateFilter == null}">-- Tất cả ngày --</option>
-                        <option value="TODAY" th:selected="${currentDateFilter == 'TODAY'}">Hôm nay</option>
-                        <option value="YESTERDAY" th:selected="${currentDateFilter == 'YESTERDAY'}">Hôm qua</option>
-                        <option value="WEEK" th:selected="${currentDateFilter == 'WEEK'}">7 ngày qua</option>
-                    </select>
-                    <select name="project" class="form-select form-select-sm" style="width: 160px; border-radius: 8px;" onchange="this.form.submit()">
-                        <option value="ALL" th:selected="${currentProject == 'ALL' || currentProject == null}">-- Tất cả dự án --</option>
-                        <option th:each="p : ${projectNames}" th:value="${p}" th:text="${p}" th:selected="${currentProject == p}"></option>
-                    </select>
-                    <select name="assignee" class="form-select form-select-sm" style="width: 140px; border-radius: 8px;" onchange="this.form.submit()">
-                        <option value="ALL" th:selected="${currentAssignee == 'ALL' || currentAssignee == null}">-- Tất cả IT --</option>
-                        <option th:each="a : ${assignees}" th:value="${a}" th:text="${a.toUpperCase()}" th:selected="${currentAssignee == a}"></option>
-                    </select>
-                </form>
-            </div>
-        </div>
+        <!-- ĐẦU TRANG + KHUNG NHÓM IT + 5 TAB + BỘ LỌC (bản thiết kế bảng công việc Kamito) -->
+        <div th:replace="~{fragments/work-report-page-header-and-filters :: head}"></div>
 
         <!-- CLICKUP GENERAL GROUP VIEW CONTAINER (GROUPED BY PROJECT) -->
-        <div class="list-view-container" th:if="${currentView == null || (currentView != 'calendar' && currentView != 'daily')}">
+        <!-- Chế độ BẢNG kiểu Trello: kéo-thả thẻ giữa các cột trạng thái -->
+        <th:block th:if="${currentView == 'board'}">
+            <div th:replace="~{fragments/work-report-board-view :: board}"></div>
+        </th:block>
+
+        <div class="list-view-container" th:if="${currentView == null || (currentView != 'calendar' && currentView != 'daily' && currentView != 'board' && currentView != 'timeline' && currentView != 'dashboard' && currentView != 'backlog')}">
             <!-- If no tasks at all -->
             <div class="text-center py-5 text-muted bg-white rounded-4 shadow-sm border mt-3" th:if="${#maps.isEmpty(reportsByProjectMap)}">
                 <i class="fa-regular fa-folder-open d-block fs-2 mb-2 text-secondary"></i>
-                <span th:if="${currentDateFilter != null && currentDateFilter != 'ALL'}">Không có công việc nào trong khoảng thời gian đang lọc. Chọn "-- Tất cả ngày --" để xem toàn bộ.</span>
+                <span th:if="${currentDateFilter != null && currentDateFilter != 'ALL'}">Không có công việc nào trong khoảng thời gian đang lọc. Chọn "Tất cả ngày" ở ô lọc ngày để xem toàn bộ.</span>
                 <span th:if="${currentDateFilter == null || currentDateFilter == 'ALL'}">Chưa có công việc nào. Nhấn "+ Thêm Công Việc / Báo Cáo" ở góc phải để bắt đầu!</span>
             </div>
 
             <th:block th:each="entry, iter : ${reportsByProjectMap}">
                 <!-- Mặc định THU GỌN cho trang đỡ dài — ai cần thì bấm mũi tên bung nhóm ra -->
-                <div class="task-group mb-4 collapsed" th:id="'group-' + ${iter.index}">
+                <div class="task-group mb-4 collapsed" th:id="'group-' + ${iter.index}"
+                     th:attr="data-group-key=${entry.key}">
                     <!-- GROUP HEADER (CLICKUP STYLE THEO DỰ ÁN) -->
                     <div class="group-header" th:onclick="'toggleGroup(\'group-' + ${iter.index} + '\')'" style="cursor: pointer;">
                         <div class="group-title-wrapper">
                             <div class="collapse-toggle">
                                 <i class="fa-solid fa-chevron-down"></i>
                             </div>
-                            <div class="status-badge" style="background-color: #1e3a8a; color: white; padding: 4px 14px; border-radius: 16px;">
-                                <span class="status-dot" style="background-color: #60a5fa;"></span>
-                                <span class="fw-bold" th:text="${entry.key.toUpperCase()}">TÊN DỰ ÁN</span>
-                            </div>
+                            <span class="wr-pj" th:classappend="'wr-c' + ${wrColors.get(entry.key) ?: 1}" th:text="${entry.key}">TÊN DỰ ÁN</span>
                             <span class="task-count" th:text="${#lists.size(entry.value)}">0</span>
                         </div>
+                        <small class="wr-grp-over" th:with="over=${#lists.size(entry.value.?[slaStatus == 'Quá hạn'])}"
+                               th:if="${over > 0}" th:text="${over + ' quá hạn'}">1 quá hạn</small>
                     </div>
 
                     <!-- GROUP CONTENT (GRID TABLE) -->
@@ -531,22 +538,24 @@
                         <div class="grid-table">
                             <!-- HEADER ROW -->
                             <div class="grid-row grid-header px-3">
-                                <div class="grid-cell">Tên công việc / Báo cáo</div>
-                                <div class="grid-cell">Người phụ trách</div>
-                                <div class="grid-cell">Hạn chót / Ngày tạo</div>
+                                <div class="grid-cell">Công việc / Báo cáo</div>
+                                <div class="grid-cell">IT phụ trách</div>
+                                <div class="grid-cell">Hạn chót</div>
                                 <div class="grid-cell">Trạng thái</div>
-                                <div class="grid-cell">Tiến độ (%)</div>
-                                <div class="grid-cell">Diễn giải ghi chú</div>
-                                <div class="grid-cell">SLA / Hạn định</div>
-                                <div class="grid-cell justify-content-end">Hành động</div>
+                                <div class="grid-cell">Tiến độ</div>
+                                <div class="grid-cell">Nhật ký</div>
+                                <div class="grid-cell">SLA</div>
+                                <div class="grid-cell justify-content-end">Thao tác</div>
                             </div>
 
                             <!-- PARENT TASK ROWS -->
                             <th:block th:each="r : ${entry.value}">
-                                <div class="task-wrapper" style="display: flex; flex-direction: column; width: 100%;">
+                                <div class="task-wrapper" style="display: flex; flex-direction: column; width: 100%;"
+                                     th:data-sla="${r.slaStatus}"
+                                     th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + (r.assignee ?: '')}">
                                     <!-- PARENT ROW -->
                                     <!-- hasKids: việc này có việc con thật → tiến độ & trạng thái TỰ TÍNH, khoá sửa tay -->
-                                    <div th:id="'task-row-' + ${r.id}" class="grid-row task-row px-3" style="background-color: #ffffff;"
+                                    <div th:id="'task-row-' + ${r.id}" class="grid-row task-row px-3" style="background-color: #ffffff; border-left: 3px solid transparent;"
                                          th:with="hasKids=${childReportsMap != null && childReportsMap.get(r.id) != null && !childReportsMap.get(r.id).empty},
                                                   autoProgress=${(childReportsMap != null && childReportsMap.get(r.id) != null && !childReportsMap.get(r.id).empty)
                                                                  || (subtasksMap != null && subtasksMap.get(r.id) != null && !subtasksMap.get(r.id).empty)},
@@ -572,17 +581,15 @@
                                                         th:data-id="${r.id}"
                                                         onclick="toggleSubtaskTree(this.getAttribute('data-id'), event); event.stopPropagation();"
                                                         title="Bấm để mở rộng / thu gọn danh sách việc con">
-                                                    <i class="fa-solid fa-caret-right" th:id="'icon-subtask-' + ${r.id}" style="transition: transform 0.2s; pointer-events: none;"></i>
-                                                    <span style="pointer-events: none;" th:text="${(#lists.size(subtasksMap.get(r.id) ?: {})) + (#lists.size(childReportsMap.get(r.id) ?: {}))}"></span>
+                                                    <i class="fa-solid fa-caret-right" th:id="'icon-subtask-' + ${r.id}" style="transition: transform 0.2s; pointer-events: none; font-size: 11px;"></i>
+                                                    <span style="pointer-events: none;" th:with="kidTotal=${(#lists.size(subtasksMap.get(r.id) ?: {})) + (#lists.size(childReportsMap.get(r.id) ?: {}))}"
+                                                          th:text="${kidTotal == 0 ? 'Thêm việc con' : (#lists.size((childReportsMap.get(r.id) ?: {}).?[status == 'COMPLETED']) + #lists.size((subtasksMap.get(r.id) ?: {}).?[completed == true])) + '/' + kidTotal + ' việc con'}"></span>
                                                 </button>
                                                 <span class="task-name text-truncate text-dark" style="cursor: pointer; font-size: 14px; font-weight: 600;" th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Task Title</span>
-                                                <span class="badge bg-secondary text-white ms-2 flex-shrink-0" style="font-size: 10px;" th:if="${r.createdBy != null}">
-                                                    <i class="fa-solid fa-user-check me-1"></i><span th:text="${r.createdBy}">creator</span>
-                                                </span>
-                                                <span class="badge bg-light text-secondary border ms-2 flex-shrink-0" style="font-size: 11px;" th:if="${r.startDate != null}">
-                                                    <i class="fa-regular fa-clock me-1"></i><span th:text="${#temporals.format(r.startDate, 'dd/MM/yyyy HH:mm')}">14/07</span>
-                                                </span>
                                             </div>
+                                            <small class="wr-row-meta">
+                                                <span th:text="'#' + ${r.id}">#1</span><th:block th:if="${r.createdBy != null}"> · tạo bởi <span th:text="${r.createdBy}">creator</span></th:block><th:block th:if="${r.startDate != null}"> · bắt đầu <span th:text="${#temporals.format(r.startDate, 'dd/MM HH:mm')}">14/07</span></th:block>
+                                            </small>
                                         </div>
 
                                         <!-- Cell 2: Assignee (Inline Edit Dropdown) — Công việc cha: Chỉ người tạo công việc mới được đổi người phụ trách -->
@@ -624,16 +631,16 @@
                                                  th:title="${locked ? 'Trạng thái tự suy ra từ việc con' : (hasKids ? 'Bạn là người tạo: được tự chốt kết thúc' : '')}"
                                                  th:classappend="${r.status == 'PROGRESS' ? 'progress' : (r.status == 'COMPLETED' ? 'done' : 'todo')}">
                                                 <i class="fa-solid fa-circle" style="font-size: 7px;"></i>
-                                                <span th:text="${r.status == 'PROGRESS' ? 'IN PROGRESS' : (r.status == 'COMPLETED' ? 'COMPLETED' : 'TO DO')}">TODO</span>
+                                                <span th:text="${r.status == 'PROGRESS' ? 'Đang thực hiện' : (r.status == 'COMPLETED' ? 'Hoàn thành' : 'Chưa bắt đầu')}">TODO</span>
                                                 <i class="fa-solid fa-lock ms-1" style="font-size: 9px; opacity: .55;" th:if="${locked}"></i>
                                             </div>
                                             <ul class="dropdown-menu shadow-sm" style="font-size: 13px; min-width: 150px;" th:if="${!locked}">
-                                                <li><a class="dropdown-item py-1" href="#" th:data-id="${r.id}" data-status-val="PLANNING" onclick="updateStatusAjaxEl(this, 'PLANNING', this); return false;"><i class="fa-solid fa-circle text-secondary me-2"></i>TO DO</a></li>
-                                                <li><a class="dropdown-item py-1" href="#" th:data-id="${r.id}" data-status-val="PROGRESS" onclick="updateStatusAjaxEl(this, 'PROGRESS', this); return false;"><i class="fa-solid fa-circle text-primary me-2"></i>IN PROGRESS</a></li>
+                                                <li><a class="dropdown-item py-1" href="#" th:data-id="${r.id}" data-status-val="PLANNING" onclick="updateStatusAjaxEl(this, 'PLANNING', this); return false;"><i class="fa-solid fa-circle text-secondary me-2"></i>Chưa bắt đầu</a></li>
+                                                <li><a class="dropdown-item py-1" href="#" th:data-id="${r.id}" data-status-val="PROGRESS" onclick="updateStatusAjaxEl(this, 'PROGRESS', this); return false;"><i class="fa-solid fa-circle text-primary me-2"></i>Đang thực hiện</a></li>
                                                 <li><a class="dropdown-item py-1" href="#" th:data-id="${r.id}" data-status-val="COMPLETED"
                                                        th:data-due="${r.effectiveDueDate != null ? #temporals.format(r.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                                                        th:data-delay="${r.delayReason != null ? r.delayReason : ''}"
-                                                       onclick="updateStatusAjaxEl(this, 'COMPLETED', this); return false;"><i class="fa-solid fa-circle text-success me-2"></i>COMPLETED</a></li>
+                                                       onclick="updateStatusAjaxEl(this, 'COMPLETED', this); return false;"><i class="fa-solid fa-circle text-success me-2"></i>Hoàn thành</a></li>
                                             </ul>
                                         </div>
 
@@ -729,41 +736,21 @@
             </nav>
         </div>
 
-        <!-- CLICKUP CALENDAR VIEW CONTAINER -->
-        <div class="calendar-view-container px-4 pb-4" th:if="${currentView == 'calendar'}">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
-                <div class="card-header bg-white border-bottom p-3 d-flex align-items-center justify-content-between">
-                    <h5 class="fw-bold m-0" style="color: #1e3a8a;"><i class="fa-regular fa-calendar-days me-2"></i>Lịch Triển Khai Công Việc (Tháng 07/2026)</h5>
-                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2">ClickUp Calendar View</span>
-                </div>
-                <div class="card-body p-4">
-                    <div class="row g-3">
-                        <div class="col-12" th:if="${#lists.isEmpty(reports)}">
-                            <div class="text-center py-5 text-muted">Chưa có công việc nào trên lịch.</div>
-                        </div>
-                        <div class="col-md-4 col-sm-6" th:each="r : ${reports}">
-                            <div class="p-3 bg-white border rounded-3 shadow-sm d-flex flex-column justify-content-between h-100"
-                                 style="border-left: 4px solid #1e3a8a !important; cursor: pointer;"
-                                 th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))">
-                                <div>
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="badge" th:classappend="${r.status == 'PROGRESS' ? 'bg-primary-subtle text-primary' : (r.status == 'COMPLETED' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary')}"
-                                              th:text="${r.status != null ? r.status : 'PLANNING'}">STATUS</span>
-                                        <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i><span th:text="${r.dueDate != null ? #temporals.format(r.dueDate, 'dd/MM/yyyy') : 'Chưa đặt hạn'}"></span></small>
-                                    </div>
-                                    <h6 class="fw-bold text-dark mb-1" th:text="${r.taskTitle}">Task Title</h6>
-                                    <small class="text-secondary d-block mb-2" th:text="${r.projectName}">Project</small>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2">
-                                    <span class="small text-muted"><i class="fa-regular fa-user me-1"></i><span th:text="${r.assignee != null ? r.assignee : 'Chưa chỉ định'}">Assignee</span></span>
-                                    <span class="badge bg-light text-dark border" th:text="${r.progressPercentage + '%'}">0%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Chế độ LỊCH (FullCalendar): tháng / tuần / danh sách, kéo sự kiện để đổi hạn chót -->
+        <th:block th:if="${currentView == 'calendar'}">
+            <div th:replace="~{fragments/work-report-calendar-view :: calendar}"></div>
+        </th:block>
+
+        <!-- Chế độ TIMELINE (gantt 24 ngày) và DASHBOARD (số liệu + biểu đồ) -->
+        <th:block th:if="${currentView == 'timeline'}">
+            <div th:replace="~{fragments/work-report-timeline-view :: timeline}"></div>
+        </th:block>
+        <th:block th:if="${currentView == 'dashboard'}">
+            <div th:replace="~{fragments/work-report-dashboard-view :: dashboard}"></div>
+        </th:block>
+        <th:block th:if="${currentView == 'backlog'}">
+            <div th:replace="~{fragments/work-report-backlog-view :: backlog}"></div>
+        </th:block>
 
 
     </div> <!-- End main-content -->
@@ -836,7 +823,7 @@
                     </div>
                     <div class="modal-footer bg-light px-4 py-3">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary fw-bold px-4" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border: none;"><i class="fa-solid fa-paper-plane me-2"></i>Lưu Hạng Mục</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4" style="border: none;"><i class="fa-solid fa-paper-plane me-2"></i>Lưu Hạng Mục</button>
                     </div>
                 </form>
             </div>
@@ -913,7 +900,7 @@
                     </div>
                     <div class="modal-footer bg-light px-4 py-3">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-primary fw-bold px-4" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border: none;"><i class="fa-solid fa-floppy-disk me-2"></i>Cập Nhật</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4" style="border: none;"><i class="fa-solid fa-floppy-disk me-2"></i>Cập Nhật</button>
                     </div>
                 </form>
             </div>
@@ -990,112 +977,8 @@
         </div>
     </div>
 
-    <!-- MODAL 6: TASK DETAIL (ClickUp Style) -->
-    <div class="modal fade task-detail-modal" id="taskDetailModal" tabindex="-1">
-        <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 1100px;">
-            <div class="modal-content" style="height: 85vh;">
-                <!-- HEADER -->
-                <div class="task-detail-header d-flex align-items-start">
-                    <div>
-                        <div class="d-flex align-items-center gap-3 mb-2">
-                            <span class="project-badge fs-6" id="detailProjectName">Project Name</span>
-                            <span class="status-badge fs-6" id="detailStatusBadge">Status</span>
-                        </div>
-                        <h4 class="fw-bold m-0 text-dark" id="detailTaskTitle" style="font-size: 24px;">Task Title</h4>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-outline-secondary rounded-circle" style="width: 40px; height: 40px;" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                </div>
-                
-                <!-- BODY -->
-                <div class="modal-body p-0 d-flex flex-row" style="height: calc(85vh - 100px);">
-                    <!-- LEFT COLUMN: Details & Subtasks -->
-                    <div class="flex-grow-1 p-4" style="overflow-y: auto; background: #ffffff; border-right: 1px solid #e2e8f0; width: 65%;">
-                        <div class="row mb-4 bg-light p-3 rounded-3 border">
-                            <div class="col-md-4">
-                                <label class="text-muted fw-bold small text-uppercase mb-1">Người Phụ Trách</label>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="assignee-avatar bg-primary m-0" style="width: 24px; height: 24px; font-size: 11px;"><i class="fa-solid fa-user"></i></span>
-                                    <span class="fw-bold text-dark" id="detailAssignee">TIN</span>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="text-muted fw-bold small text-uppercase mb-1">Người Theo Dõi</label>
-                                <div class="d-flex align-items-center gap-1 flex-wrap" id="detailWatchersContainer">
-                                    <span class="text-muted small">-- Không có --</span>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="text-muted fw-bold small text-uppercase mb-1">Hạn Chót</label>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fa-regular fa-calendar text-danger"></i>
-                                    <span class="fw-bold text-dark" id="detailDueDate">01/07/2026</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- OVERDUE DELAY REASON ALERT IN DETAIL -->
-                        <div class="alert alert-warning border-warning border-start border-4 d-none mb-4 shadow-sm" id="detailDelayReasonContainer" style="border-radius: 10px; background-color: #fffbeb;">
-                            <div class="fw-bold text-dark mb-1 small d-flex align-items-center gap-2">
-                                <i class="fa-solid fa-triangle-exclamation text-warning"></i> Lý Do Giải Trình Trễ Hạn Deadline:
-                            </div>
-                            <div class="small text-secondary fw-semibold" id="detailDelayReasonText" style="white-space: pre-wrap;"></div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold text-dark m-0"><i class="fa-solid fa-align-left text-muted me-2"></i>Mô tả & Ghi chú Báo Cáo</h6>
-                                <button type="button" class="btn btn-xs btn-outline-primary fw-bold" id="btn-edit-detail-report" style="font-size: 11px; padding: 2px 8px;" onclick="toggleEditDetailReport()">Chỉnh sửa</button>
-                            </div>
-                            <!-- View Mode -->
-                            <div class="p-3 bg-light rounded-3 border text-dark" id="detailDailyReport" style="min-height: 100px; white-space: pre-wrap; cursor: pointer;" onclick="toggleEditDetailReport(true)">
-                                Mô tả chi tiết...
-                            </div>
-                            <!-- Edit Mode (initially hidden) -->
-                            <div id="detailDailyReportEditContainer" class="d-none">
-                                <textarea class="form-control mb-2" id="detailDailyReportTextarea" rows="4" style="font-size: 13px;" placeholder="Nhập diễn giải giao việc hoặc phản hồi tiến độ..."></textarea>
-                                <div class="d-flex justify-content-end gap-2">
-                                    <button type="button" class="btn btn-sm btn-light border px-3" style="font-size: 11px;" onclick="toggleEditDetailReport(false)">Hủy</button>
-                                    <button type="button" class="btn btn-sm btn-primary px-3 fw-bold" style="font-size: 11px;" onclick="saveDetailReportNote()">Lưu</button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="fw-bold text-dark m-0"><i class="fa-solid fa-diagram-project text-muted me-2"></i>Nhiệm vụ con (<span id="detailSubtaskCount">0</span>)</h6>
-                            </div>
-                            <div id="detailSubtaskList" class="d-flex flex-column gap-2 mb-3">
-                                <!-- Subtasks injected here via JS -->
-                            </div>
-                            <div class="d-flex align-items-center gap-2 mt-2">
-                                <i class="fa-solid fa-plus text-primary"></i>
-                                <input type="text" class="form-control border-0 bg-light shadow-none flex-grow-1" id="detailNewSubtaskInput" placeholder="Thêm việc con mới... [Nhấn Enter hoặc nút Thêm]" onkeydown="if(event.key === 'Enter' || event.keyCode === 13) { addDetailSubtask(); }">
-                                <button type="button" class="btn btn-sm btn-primary px-3 fw-bold" onclick="addDetailSubtask()">Thêm</button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- RIGHT COLUMN: Comments & Activity -->
-                    <div class="d-flex flex-column bg-light" style="width: 35%;">
-                        <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                            <h6 class="fw-bold text-dark m-0"><i class="fa-solid fa-comments text-primary me-2"></i>Thảo luận & Hoạt động</h6>
-                        </div>
-                        <div class="flex-grow-1 p-3" id="detailCommentsFeed" style="overflow-y: auto;">
-                            <!-- Comments injected here via JS -->
-                        </div>
-                        <div class="p-3 bg-white border-top">
-                            <div class="input-group">
-                                <input type="text" class="form-control shadow-none border-secondary" id="detailNewCommentText" placeholder="Gõ @ để tag người khác...">
-                                <button class="btn btn-primary fw-bold" onclick="sendTaskComment()"><i class="fa-solid fa-paper-plane"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- MODAL 6: CHI TIẾT CÔNG VIỆC (fragment riêng, JS: /js/work-report-task-detail-modal.js) -->
+    <div th:replace="~{fragments/work-report-task-detail-modal :: modal}"></div>
 
     <!-- MODAL 7: DELAY EXPLANATION (REQUIREMENT WHEN OVERDUE DEADLINE) -->
     <div class="modal fade" id="delayExplanationModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
@@ -1152,7 +1035,7 @@
                     },
                     menuItemTemplate: function (item) {
                         return '<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px;">' +
-                               '<span style="background: #3b82f6; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold;">' +
+                               '<span style="background: #070B3A; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold;">' +
                                item.original.value.charAt(0).toUpperCase() + '</span>' +
                                '<span style="font-weight: 600; color: #1e293b;">' + item.original.value + '</span>' +
                                '</div>';
@@ -1202,10 +1085,105 @@
             });
         }
 
+        // ===== GHI NHỚ NHÓM ĐANG MỞ (CHỈ QUA MỘT LẦN CẬP NHẬT) =====
+        // Mặc định vào trang là thu gọn hết cho gọn. Nhưng sau khi cập nhật, trang tự
+        // reload và trước đây bung nhóm nào cũng bị đóng lại — mất chỗ đang làm.
+        // Nên chỉ khôi phục đúng MỘT lần ngay sau thao tác cập nhật: cờ RESTORE_ONCE_KEY
+        // được đặt ngay trước khi reload/submit, và bị xoá ngay khi dùng xong.
+        // Lưu theo TÊN DỰ ÁN (không theo chỉ số) để lọc/sắp xếp lại vẫn bám đúng nhóm.
+        const OPEN_GROUPS_KEY = 'workReportsOpenGroups';
+        const RESTORE_ONCE_KEY = 'workReportsRestoreOnce';
+
+        function readOpenGroups() {
+            try {
+                return new Set(JSON.parse(sessionStorage.getItem(OPEN_GROUPS_KEY) || '[]'));
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function writeOpenGroups(set) {
+            try {
+                sessionStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify([...set]));
+            } catch (e) {
+                /* chế độ ẩn danh chặn storage: bỏ qua, chỉ mất tính năng ghi nhớ */
+            }
+        }
+
+        /** Đánh dấu "lần tải trang kế tiếp là do vừa cập nhật" — gọi ngay trước khi reload/submit. */
+        function markUpdateReload() {
+            try {
+                sessionStorage.setItem(RESTORE_ONCE_KEY, '1');
+            } catch (e) { /* storage bị chặn: chỉ mất tính năng ghi nhớ */ }
+        }
+
+        /** Reload nhưng giữ lại các nhóm đang mở. Dùng thay cho location.reload() sau khi cập nhật. */
+        function reloadKeepingGroups() {
+            markUpdateReload();
+            location.reload();
+        }
+
+        function restoreOpenGroups() {
+            let fromUpdate = false;
+            try {
+                fromUpdate = sessionStorage.getItem(RESTORE_ONCE_KEY) === '1';
+                sessionStorage.removeItem(RESTORE_ONCE_KEY);
+            } catch (e) { /* bỏ qua */ }
+
+            // Vào trang bình thường (bấm menu, F5, mở link): thu gọn hết như mặc định
+            if (!fromUpdate) {
+                writeOpenGroups(new Set());
+                return;
+            }
+
+            const open = readOpenGroups();
+            if (!open.size) return;
+            document.querySelectorAll('.task-group[data-group-key]').forEach(el => {
+                if (open.has(el.dataset.groupKey)) el.classList.remove('collapsed');
+            });
+        }
+
+        // Mọi form POST của trang báo cáo (lưu modal, thêm việc con...) cũng là cập nhật.
+        // Bắt chung ở đây thay vì gắn tay vào từng form. Form lọc dùng GET nên không dính.
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || !form.action) return;
+            const method = (form.method || 'get').toLowerCase();
+            if (method === 'post' && form.action.includes('/work-reports')) {
+                markUpdateReload();
+            }
+        }, true);
+
         // TOGGLE GROUP IN CLICKUP LIST VIEW
         function toggleGroup(groupId) {
             const el = document.getElementById(groupId);
-            if (el) el.classList.toggle('collapsed');
+            if (!el) return;
+            el.classList.toggle('collapsed');
+
+            const key = el.dataset.groupKey;
+            if (!key) return;
+            const open = readOpenGroups();
+            if (el.classList.contains('collapsed')) open.delete(key);
+            else open.add(key);
+            writeOpenGroups(open);
+        }
+
+        document.addEventListener('DOMContentLoaded', restoreOpenGroups);
+
+        /**
+         * Xử lý phản hồi của /work-reports/update-inline.
+         * Server trả "error: <lý do>" cho lỗi nghiệp vụ (vd: còn việc con chưa xong)
+         * — hiện đúng lý do đó thay vì thông báo chung chung.
+         */
+        function handleInlineResult(data, fallbackMsg) {
+            if (data === 'success') {
+                reloadKeepingGroups();
+                return true;
+            }
+            alert(typeof data === 'string' && data.startsWith('error: ')
+                ? data.slice(7)
+                : fallbackMsg);
+            return false;
         }
 
         // CREATE PARENT OR CHILD REPORT MODAL HANDLERS
@@ -1356,7 +1334,7 @@
                     <button type="button" class="btn btn-sm btn-light py-0 px-2 ms-1 btn-cancel-quick" style="font-size: 11px; height: 24px;">Hủy</button>
                 </div>
                 <div class="grid-cell">
-                    <div class="assignee-chip d-inline-flex align-items-center gap-1" style="background-color: #eff6ff; color: #1e3a8a; padding: 4px 10px; border-radius: 16px; font-size: 12px;">
+                    <div class="assignee-chip d-inline-flex align-items-center gap-1" style="background-color: #E8ECFD; color: #141C6E; padding: 4px 10px; border-radius: 16px; font-size: 12px;">
                         <span class="assignee-avatar">+</span>
                         <span>Chỉ định</span>
                     </div>
@@ -1416,7 +1394,7 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data && data.status === 'success') {
-                        location.reload();
+                        reloadKeepingGroups();
                     } else {
                         alert('Lỗi khi tạo công việc: ' + (data.message || 'Không xác định'));
                         inputEl.disabled = false;
@@ -1532,7 +1510,7 @@
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formData.toString()
             }).then(res => {
-                location.reload();
+                reloadKeepingGroups();
             });
         }
 
@@ -1546,7 +1524,7 @@
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formData.toString()
             }).then(res => {
-                location.reload();
+                reloadKeepingGroups();
             });
         }
 
@@ -1559,7 +1537,7 @@
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: formData.toString()
             }).then(res => {
-                location.reload();
+                reloadKeepingGroups();
             });
         }
 
@@ -1756,8 +1734,7 @@
             })
             .then(res => res.text())
             .then(data => {
-                if (data === 'success') location.reload();
-                else alert('Lỗi khi cập nhật phân công!');
+                handleInlineResult(data, 'Lỗi khi cập nhật phân công!');
             });
         }
 
@@ -1787,7 +1764,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'success') {
-                    location.reload();
+                    reloadKeepingGroups();
                 } else {
                     alert(data.message || 'Không xác nhận được báo cáo.');
                 }
@@ -1887,8 +1864,7 @@
                 })
                 .then(res => res.text())
                 .then(data => {
-                    if (data === 'success') location.reload();
-                    else alert('Lỗi khi cập nhật trạng thái!');
+                    handleInlineResult(data, 'Lỗi khi cập nhật trạng thái!');
                 });
             });
         }
@@ -1922,163 +1898,7 @@
             })
             .then(res => res.text())
             .then(data => {
-                if (data === 'success') location.reload();
-                else alert('Lỗi khi cập nhật hạn chót!');
-            });
-        }
-
-        // TASK DETAIL MODAL & COMMENTS
-        let currentDetailReportId = null;
-        function openTaskDetailModal(id) {
-            currentDetailReportId = id;
-            fetch('/work-reports/detail/' + id)
-            .then(res => res.json())
-            .then(data => {
-                if (!data.report) { alert('Không tìm thấy thông tin tác vụ!'); return; }
-                const r = data.report;
-                document.getElementById('detailTaskTitle').innerText = r.taskTitle;
-                document.getElementById('detailProjectName').innerText = r.projectName || '--';
-                document.getElementById('detailAssignee').innerText = r.assignee ? r.assignee.toUpperCase() : '--';
-                
-                const wContainer = document.getElementById('detailWatchersContainer');
-                if (wContainer) {
-                    if (r.watchers && r.watchers.trim() !== '') {
-                        const list = r.watchers.split(',').map(s => s.trim()).filter(s => s);
-                        wContainer.innerHTML = list.map(w => `<span class="badge bg-white text-dark border small py-1 px-2 shadow-sm"><i class="fa-solid fa-eye text-success me-1"></i>${w.toUpperCase()}</span>`).join(' ');
-                    } else {
-                        wContainer.innerHTML = '<span class="text-muted small">-- Không có --</span>';
-                    }
-                }
-
-                if (r.dueDate) {
-                    const dt = new Date(r.dueDate);
-                    document.getElementById('detailDueDate').innerText = dt.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-                } else {
-                    document.getElementById('detailDueDate').innerText = '-- Chưa đặt --';
-                }
-                document.getElementById('detailDailyReport').innerText = r.dailyReport && r.dailyReport.trim() !== '' ? r.dailyReport : 'Chưa có ghi chú báo cáo...';
-
-                // Display Delay Reason if present
-                const delayBox = document.getElementById('detailDelayReasonContainer');
-                const delayText = document.getElementById('detailDelayReasonText');
-                if (delayBox && delayText) {
-                    if (r.delayReason && r.delayReason.trim() !== '') {
-                        delayBox.classList.remove('d-none');
-                        delayText.innerText = r.delayReason;
-                    } else {
-                        delayBox.classList.add('d-none');
-                    }
-                }
-                
-                const badge = document.getElementById('detailStatusBadge');
-                if (badge) {
-                    badge.className = 'status-badge m-0 ' + (r.status === 'PLANNING' ? 'status-planning' : (r.status === 'PROGRESS' ? 'status-progress' : 'status-completed'));
-                    badge.innerHTML = '<i class="fa-solid ' + (r.status === 'PLANNING' ? 'fa-lightbulb' : (r.status === 'PROGRESS' ? 'fa-spinner fa-spin' : 'fa-check')) + '"></i> ' + (r.status === 'PLANNING' ? 'TO DO' : (r.status === 'PROGRESS' ? 'IN PROGRESS' : 'DONE'));
-                }
-
-                // Render Subtasks and Child Reports
-                const subListEl = document.getElementById('detailSubtaskList');
-                const subtasks = data.subtasks || [];
-                const childReports = data.childReports || [];
-                document.getElementById('detailSubtaskCount').innerText = subtasks.length + childReports.length;
-                subListEl.innerHTML = '';
-                subtasks.forEach(st => {
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'd-flex align-items-center justify-content-between p-2 bg-white border rounded-3';
-                    itemDiv.innerHTML = `
-                        <div class="d-flex align-items-center gap-2">
-                            <input type="checkbox" class="form-check-input m-0 cursor-pointer" ${st.completed ? 'checked' : ''} onchange="toggleSubTaskStatus(${st.id}, this.checked)">
-                            <span class="small fw-medium ${st.completed ? 'text-decoration-line-through text-muted' : ''}">${st.title}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-light text-dark border small">${st.assignee || 'Assignee'}</span>
-                            <i class="fa-solid fa-trash text-danger cursor-pointer" title="Xóa việc con" onclick="deleteSubTaskItem(${st.id})"></i>
-                        </div>
-                    `;
-                    subListEl.appendChild(itemDiv);
-                });
-                childReports.forEach(cr => {
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'd-flex align-items-center justify-content-between p-2 bg-white border rounded-3 border-start border-primary border-4';
-                    itemDiv.innerHTML = `
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-diagram-project text-primary small"></i>
-                            <span class="small fw-bold text-dark">${cr.taskTitle}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-primary-subtle text-primary border small">${cr.status || 'PLANNING'}</span>
-                            <span class="badge bg-light text-dark border small">${cr.assignee || 'Assignee'}</span>
-                        </div>
-                    `;
-                    subListEl.appendChild(itemDiv);
-                });
-
-                // Render Comments
-                renderCommentsList(data.comments || []);
-
-                // Show modal
-                const modalEl = document.getElementById('taskDetailModal');
-                const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                modal.show();
-            })
-            .catch(err => {
-                console.error(err);
-                alert('Lỗi kết nối khi tải chi tiết tác vụ!');
-            });
-        }
-
-        function renderCommentsList(comments) {
-            const feedEl = document.getElementById('detailCommentsFeed');
-            if (!comments || comments.length === 0) {
-                feedEl.innerHTML = '<div class="text-center py-5 text-muted small"><i class="fa-regular fa-comments fs-3 d-block mb-2"></i>Chưa có thảo luận nào. Hãy là người bắt đầu cuộc trò chuyện!</div>';
-                return;
-            }
-            feedEl.innerHTML = '';
-            comments.forEach(c => {
-                const bubble = document.createElement('div');
-                bubble.className = 'comment-bubble';
-                const timeStr = c.createdAt ? new Date(c.createdAt).toLocaleString('vi-VN') : 'Vừa xong';
-                // highlight @mentions in content
-                let formattedContent = (c.content || '').replace(/@(\w+)/g, '<span class="mention-tag">@$1</span>');
-                bubble.innerHTML = `
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <strong class="text-primary small"><i class="fa-solid fa-user-circle me-1"></i>${c.author || 'Anonymous'}</strong>
-                        <span class="text-muted" style="font-size: 11px;">${timeStr}</span>
-                    </div>
-                    <div class="small text-dark mt-1">${formattedContent}</div>
-                `;
-                feedEl.appendChild(bubble);
-            });
-            feedEl.scrollTop = feedEl.scrollHeight;
-        }
-
-        function sendTaskComment() {
-            if (!currentDetailReportId) return;
-            const inputEl = document.getElementById('detailNewCommentText');
-            const content = inputEl.value;
-            if (!content || !content.trim()) return;
-
-            const formData = new URLSearchParams();
-            formData.append('workReportId', currentDetailReportId);
-            formData.append('author', 'user');
-            formData.append('content', content.trim());
-
-            fetch('/work-reports/comments/add', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: formData.toString()
-            })
-            .then(res => res.json())
-            .then(newComment => {
-                inputEl.value = '';
-                // Reload detail to update feed
-                fetch('/work-reports/detail/' + currentDetailReportId)
-                .then(res => res.json())
-                .then(data => { renderCommentsList(data.comments || []); });
-            })
-            .catch(err => {
-                console.error(err);
-                alert('Lỗi!');
+                handleInlineResult(data, 'Lỗi khi cập nhật hạn chót!');
             });
         }
 
@@ -2105,7 +1925,7 @@
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
                     if (data && data.status === 'success') {
-                        location.reload();
+                        reloadKeepingGroups();
                     } else {
                         alert('Lỗi khi tạo công việc: ' + (data.message || 'Không xác định'));
                         inputEl.disabled = false;
@@ -2185,8 +2005,7 @@
                 })
                 .then(res => res.text())
                 .then(data => {
-                    if (data === 'success') location.reload();
-                    else alert('Lỗi khi thay đổi trạng thái hoàn thành!');
+                    handleInlineResult(data, 'Lỗi khi thay đổi trạng thái hoàn thành!');
                 });
             });
         }
@@ -2213,8 +2032,7 @@
                 })
                 .then(res => res.text())
                 .then(data => {
-                    if (data === 'success') location.reload();
-                    else alert('Lỗi khi cập nhật trạng thái!');
+                    handleInlineResult(data, 'Lỗi khi cập nhật trạng thái!');
                 });
             });
         }
@@ -2232,7 +2050,7 @@
             .then(res => res.text())
             .then(data => {
                 if (data === 'success') {
-                    location.reload();
+                    reloadKeepingGroups();
                 } else {
                     alert('Lỗi khi cập nhật người phụ trách!');
                 }
@@ -2241,14 +2059,6 @@
                 console.error(err);
                 alert('Lỗi kết nối khi cập nhật!');
             });
-        }
-
-        function addDetailSubtask() {
-            if (!currentDetailReportId) return;
-            const inputEl = document.getElementById('detailNewSubtaskInput');
-            if (inputEl && inputEl.value.trim()) {
-                addSubTaskInline(currentDetailReportId, inputEl.value.trim());
-            }
         }
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -2294,16 +2104,6 @@
                 setTimeout(function() { toggleSubtaskTree(expandId); }, 100);
             }
 
-            const detailSubInput = document.getElementById('detailNewSubtaskInput');
-            if (detailSubInput) {
-                detailSubInput.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        addDetailSubtask();
-                    }
-                });
-            }
-
             // @MENTION AUTOCOMPLETE LOGIC WITH TRIBUTE.JS
             const rawUsers = window.allAssigneeNames || [];
             const allUserNames = rawUsers.map(u => ({ key: u, value: u }));
@@ -2313,7 +2113,7 @@
             
             if (typeof Tribute !== 'undefined') {
                 const mentionMenuItem = function (item) {
-                    return '<div class="mention-item" style="padding: 5px 10px; display: flex; align-items: center; gap: 10px;"><div class="mention-avatar" style="width: 24px; height: 24px; border-radius: 50%; background: #4f46e5; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px;">' + item.original.value.substring(0, 1).toUpperCase() + '</div><span class="fw-bold small text-dark">@' + item.original.value + '</span></div>';
+                    return '<div class="mention-item" style="padding: 5px 10px; display: flex; align-items: center; gap: 10px;"><div class="mention-avatar" style="width: 24px; height: 24px; border-radius: 50%; background: #070B3A; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px;">' + item.original.value.substring(0, 1).toUpperCase() + '</div><span class="fw-bold small text-dark">@' + item.original.value + '</span></div>';
                 };
 
                 // Dùng cho ô văn bản tự do (bình luận, ghi chú): chèn "@ten ".
@@ -2348,92 +2148,6 @@
             }
         });
 
-        function toggleEditDetailReport(showEdit = null) {
-            const viewEl = document.getElementById('detailDailyReport');
-            const editContainer = document.getElementById('detailDailyReportEditContainer');
-            const textarea = document.getElementById('detailDailyReportTextarea');
-            const btn = document.getElementById('btn-edit-detail-report');
-            if (!viewEl || !editContainer || !textarea || !btn) return;
-
-            if (showEdit === null) {
-                showEdit = editContainer.classList.contains('d-none');
-            }
-
-            if (showEdit) {
-                let currentText = viewEl.innerText.trim();
-                if (currentText === 'Chưa có ghi chú báo cáo...' || currentText === 'Mô tả chi tiết...' || currentText === '--') {
-                    currentText = '';
-                }
-                textarea.value = currentText;
-                
-                viewEl.classList.add('d-none');
-                editContainer.classList.remove('d-none');
-                btn.innerText = 'Hủy chỉnh sửa';
-                btn.classList.replace('btn-outline-primary', 'btn-outline-secondary');
-                textarea.focus();
-            } else {
-                viewEl.classList.remove('d-none');
-                editContainer.classList.add('d-none');
-                btn.innerText = 'Chỉnh sửa';
-                btn.classList.replace('btn-outline-secondary', 'btn-outline-primary');
-            }
-        }
-
-        function saveDetailReportNote() {
-            if (!currentDetailReportId) return;
-            const textarea = document.getElementById('detailDailyReportTextarea');
-            const noteVal = textarea.value.trim();
-
-            const saveBtn = document.querySelector('#detailDailyReportEditContainer .btn-primary');
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Đang lưu...';
-
-            const formData = new URLSearchParams();
-            formData.append('id', currentDetailReportId);
-            formData.append('dailyReport', noteVal);
-
-            fetch('/work-reports/update-inline', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: formData.toString()
-            })
-            .then(res => res.text())
-            .then(data => {
-                saveBtn.disabled = false;
-                saveBtn.innerText = 'Lưu';
-                if (data === 'success') {
-                    const viewEl = document.getElementById('detailDailyReport');
-                    viewEl.innerText = noteVal ? noteVal : 'Chưa có ghi chú báo cáo...';
-                    toggleEditDetailReport(false);
-                    
-                    const rowNoteEl = document.querySelector('#task-row-' + currentDetailReportId + ' .grid-cell.text-muted.small span');
-                    if (rowNoteEl) {
-                        rowNoteEl.innerText = noteVal ? noteVal : '--';
-                    }
-                    const rowNoteCell = document.querySelector('#task-row-' + currentDetailReportId + ' .grid-cell.text-muted.small');
-                    if (rowNoteCell) {
-                        rowNoteCell.setAttribute('title', noteVal);
-                    }
-                    
-                    const childNoteEl = document.querySelector('#subreport-item-' + currentDetailReportId + ' .grid-cell.text-muted.small span');
-                    if (childNoteEl) {
-                        childNoteEl.innerText = noteVal ? noteVal : '--';
-                    }
-                    const childNoteCell = document.querySelector('#subreport-item-' + currentDetailReportId + ' .grid-cell.text-muted.small');
-                    if (childNoteCell) {
-                        childNoteCell.setAttribute('title', noteVal);
-                    }
-                } else {
-                    alert('Lỗi khi cập nhật mô tả!');
-                }
-            })
-            .catch(err => {
-                saveBtn.disabled = false;
-                saveBtn.innerText = 'Lưu';
-                console.error(err);
-                alert('Lỗi kết nối khi cập nhật mô tả!');
-            });
-        }
     </script>
 
     <!-- SCRIPT ĐỘC LẬP: XỬ LÝ NÚT + VIỆC CON -->
@@ -2480,9 +2194,9 @@
                             '<span id="subtask-status-text">TO DO</span>' +
                         '</button>' +
                         '<ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 13px;" id="subtask-status-menu">' +
-                            '<li><a class="dropdown-item py-1" href="#" data-val="PLANNING" data-color="text-secondary" data-label="TO DO"><i class="fa-solid fa-circle text-secondary me-2"></i>TO DO</a></li>' +
-                            '<li><a class="dropdown-item py-1" href="#" data-val="PROGRESS" data-color="text-primary" data-label="IN PROGRESS"><i class="fa-solid fa-circle text-primary me-2"></i>IN PROGRESS</a></li>' +
-                            '<li><a class="dropdown-item py-1" href="#" data-val="COMPLETED" data-color="text-success" data-label="COMPLETED"><i class="fa-solid fa-circle text-success me-2"></i>COMPLETED</a></li>' +
+                            '<li><a class="dropdown-item py-1" href="#" data-val="PLANNING" data-color="text-secondary" data-label="TO DO"><i class="fa-solid fa-circle text-secondary me-2"></i>Chưa bắt đầu</a></li>' +
+                            '<li><a class="dropdown-item py-1" href="#" data-val="PROGRESS" data-color="text-primary" data-label="IN PROGRESS"><i class="fa-solid fa-circle text-primary me-2"></i>Đang thực hiện</a></li>' +
+                            '<li><a class="dropdown-item py-1" href="#" data-val="COMPLETED" data-color="text-success" data-label="COMPLETED"><i class="fa-solid fa-circle text-success me-2"></i>Hoàn thành</a></li>' +
                         '</ul>' +
                     '</div>' +
                     
@@ -2594,7 +2308,7 @@
             .then(function(data) {
                 if (data && (data.status === 'success' || data.id)) {
                     sessionStorage.setItem('expandSubtasksOf', parentId);
-                    location.reload();
+                    reloadKeepingGroups();
                 } else {
                     alert('Lỗi khi tạo việc con: ' + (data.message || 'Lỗi không xác định'));
                     inputField.disabled = false;
@@ -2640,6 +2354,13 @@
 
 
     </script>
+
+    <!-- Modal chi tiết kiểu Trello navy + lọc tìm kiếm/SLA ngay trên trang (bản thiết kế bảng công việc Kamito) -->
+    <script src="/js/work-report-ui-helpers.js?v=1"></script>
+    <script src="/js/work-report-task-detail-modal.js?v=4"></script>
+    <script src="/js/work-report-task-detail-return-flow.js?v=1"></script>
+    <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=1"></script>
+    <script src="/js/work-report-search-and-sla-filter.js?v=2"></script>
 
 </body>
 </html>

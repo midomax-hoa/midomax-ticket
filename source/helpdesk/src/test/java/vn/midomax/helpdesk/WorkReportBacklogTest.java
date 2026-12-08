@@ -1,0 +1,85 @@
+package vn.midomax.helpdesk;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Tab Backlog: việc "để sau" chỉ hiện ở tab riêng, không lên Bảng / Danh sách; đưa lên Bảng = đổi trạng thái. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class WorkReportBacklogTest {
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private WorkReportRepository workReportRepository;
+
+    private MockHttpServletRequestBuilder asAdmin(MockHttpServletRequestBuilder req) {
+        OidcIdToken token = new OidcIdToken("token", Instant.now(), Instant.now().plusSeconds(3600),
+                Map.of("sub", "sub", "name", "Nguoi Tao", "email", "nguoitao@midomax.vn"));
+        return req.with(oidcLogin().oidcUser(new DefaultOidcUser(List.of(new SimpleGrantedAuthority("ROLE_ADMIN")), token, "name")));
+    }
+
+    private String page(String view) throws Exception {
+        return mockMvc.perform(asAdmin(get("/work-reports").param("view", view).param("dateFilter", "ALL")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void backlogItemsLiveOnlyInBacklogTabUntilMovedToBoard() throws Exception {
+        String created = mockMvc.perform(asAdmin(post("/work-reports/api/quick-create")
+                        .param("taskTitle", "Ý tưởng để sau <x>").param("status", "BACKLOG")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(created).contains("\"status\":\"success\"");
+        WorkReport item = workReportRepository.findAll().stream()
+                .filter(r -> "Ý tưởng để sau <x>".equals(r.getTaskTitle())).findFirst().orElseThrow();
+        assertThat(item.isBacklog()).isTrue();
+        String marker = "data-id=\"" + item.getId() + "\"";
+
+        String backlog = page("backlog");
+        assertThat(backlog).contains("class=\"wr-panel wr-bl\"", marker, "Ý tưởng để sau &lt;x&gt;", "/js/work-report-backlog.js", "wr-tab-count");
+        assertThat(page("board")).doesNotContain(marker);
+        assertThat(page("list")).doesNotContain("Ý tưởng để sau &lt;x&gt;");
+
+        String body = mockMvc.perform(asAdmin(post("/work-reports/update-inline")
+                        .param("id", String.valueOf(item.getId())).param("status", "PLANNING")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(body).isEqualTo("success");
+        assertThat(page("board")).contains(marker);
+        assertThat(page("backlog")).doesNotContain(marker);
+    }
+
+    @Test
+    void backlogBuilderKeepsParentsOnlyAndSortsByPriority() {
+        WorkReport low = backlog(1L, "LOW"), urgent = backlog(2L, "URGENT"), child = backlog(3L, "URGENT");
+        child.setParentId(1L);
+        WorkReport onBoard = backlog(4L, "URGENT");
+        onBoard.setStatus("PLANNING");
+        assertThat(WorkReportBacklogViewBuilder.build(List.of(low, urgent, child, onBoard), "ALL", "ALL"))
+                .extracting(WorkReport::getId).containsExactly(2L, 1L);
+    }
+
+    private WorkReport backlog(Long id, String priority) {
+        WorkReport r = new WorkReport();
+        r.setId(id);
+        r.setStatus("BACKLOG");
+        r.setPriority(priority);
+        return r;
+    }
+}

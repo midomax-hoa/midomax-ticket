@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Chế độ xem BẢNG (Board) kiểu Trello trên nền "tường sân tập" Kamito (bản thiết kế bảng công việc).
+  Dữ liệu: boardColumns / boardChildTallies / boardChecklistTallies (WorkReportBoardAndCalendarViewBuilder).
+  Kéo-thả: SortableJS + /js/work-report-board-drag-drop.js (dựa vào #wrBoard, .wr-col, .wr-col-body, .wr-card, .wr-count).
+  Bấm thẻ mở modal chi tiết của trang. data-sla / data-q cho ô tìm kiếm + lọc SLA phía client.
+  Cột tự đặt tên (thêm / đổi tên / xoá / sắp cột, thêm thẻ nhanh): /js/work-report-board-columns-editor.js.
+  Giao diện: /css/work-report-kamito-board-and-list.css + /css/work-report-board-custom-columns.css.
+-->
+<div th:fragment="board" class="wr-court">
+    <div class="court-floor" aria-hidden="true"></div>
+
+    <button type="button" class="wr-board-max" data-board-max title="Xem toàn màn hình (Esc để thoát)" aria-label="Xem toàn màn hình">
+        <i class="fa-solid fa-expand"></i>
+    </button>
+
+    <div class="wr-board" id="wrBoard">
+        <section class="wr-col" th:each="col : ${boardColumns}" th:data-status="${col.status}" th:data-col-id="${col.id}"
+                 th:with="colOwner=${isAdmin or (col.createdBy != null and #strings.equalsIgnoreCase(col.createdBy, currentUser))}">
+            <header class="wr-col-head">
+                <i class="fa-solid fa-grip-vertical wr-col-grip" th:if="${col.id != null}" title="Kéo để đổi vị trí cột"></i>
+                <h3 class="wr-col-title" th:text="${col.label}">Cột</h3>
+                <span class="wr-col-st" th:title="'Kéo thẻ vào cột này → ' + ${col.status == 'COMPLETED' ? 'Hoàn thành' : (col.status == 'PROGRESS' ? 'Đang thực hiện' : 'Chưa bắt đầu')}"
+                      th:text="${col.status == 'COMPLETED' ? 'Xong' : (col.status == 'PROGRESS' ? 'Đang làm' : 'Chưa làm')}">Chưa làm</span>
+                <span class="wr-count" th:text="${#lists.size(col.cards) + col.hiddenCount}">0</span>
+                <div class="dropdown" th:if="${col.id != null}">
+                    <button type="button" class="wr-col-menu" data-bs-toggle="dropdown" aria-label="Tuỳ chọn cột"
+                            data-bs-popper-config='{"strategy":"fixed"}'><i class="fa-solid fa-ellipsis"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button type="button" class="dropdown-item" data-col-act="rename"><i class="fa-solid fa-pen me-2"></i>Đổi tên cột</button></li>
+                        <li th:if="${colOwner}"><button type="button" class="dropdown-item text-danger" data-col-act="delete"><i class="fa-regular fa-trash-can me-2"></i>Xoá cột</button></li>
+                    </ul>
+                </div>
+            </header>
+
+            <div class="wr-col-body" th:data-status="${col.status}" th:data-col-id="${col.id}" th:classappend="${#lists.isEmpty(col.cards) ? 'is-empty' : ''}">
+                <article class="wr-card" th:each="r : ${col.cards}"
+                         th:with="kids=${boardChildTallies.get(r.id)}, checks=${boardChecklistTallies.get(r.id)},
+                                  mine=${r.createdBy != null && #strings.equalsIgnoreCase(#strings.trim(r.createdBy), currentUser)},
+                                  locked=${kids != null && kids.total > 0 && !mine},
+                                  pri=${r.priority != null ? #strings.toUpperCase(r.priority) : 'NORMAL'},
+                                  done=${r.status == 'COMPLETED'}"
+                         th:classappend="${(locked ? 'is-locked ' : '') + (done ? 'is-done' : '')}"
+                         th:data-id="${r.id}"
+                         th:title="${locked ? 'Việc có việc con do ' + r.createdBy + ' giao: trạng thái tự tính theo việc con, không kéo được' : null}"
+                         th:data-status="${r.status}"
+                         th:data-due="${r.effectiveDueDate != null ? #temporals.format(r.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                         th:data-delay="${r.delayReason != null ? r.delayReason : ''}"
+                         th:data-sla="${r.slaStatus}"
+                         th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + (r.projectName ?: '')}">
+                    <div class="wr-labels">
+                        <span class="wr-pri" th:classappend="'p-' + ${#strings.toLowerCase(pri)}"
+                              th:text="${pri == 'URGENT' ? 'Khẩn cấp' : (pri == 'HIGH' ? 'Cao' : (pri == 'LOW' ? 'Thấp' : 'Bình thường'))}">Ưu tiên</span>
+                        <span class="wr-proj" th:with="pj=${r.projectName != null && !#strings.isEmpty(#strings.trim(r.projectName)) ? #strings.trim(r.projectName) : 'Dự án chung'}"
+                              th:classappend="'wr-c' + ${wrColors.get(pj) ?: 1}" th:text="${pj}">Dự án</span>
+                        <th:block th:if="${r.tags != null && !#strings.isEmpty(r.tags)}">
+                            <span class="wr-tag" th:each="t : ${#strings.arraySplit(r.tags, ',')}" th:if="${!#strings.isEmpty(#strings.trim(t))}" th:text="${#strings.trim(t)}">tag</span>
+                        </th:block>
+                    </div>
+
+                    <button type="button" class="wr-title" th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))">
+                        <span th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Tên công việc</span>
+                    </button>
+
+                    <div class="wr-wait" th:if="${r.awaitingOwnerConfirm}">
+                        <i class="fa-regular fa-clock"></i><span th:text="${'Chờ ' + (r.createdBy ?: 'người tạo') + ' chốt'}">Chờ chốt</span>
+                        <button type="button" class="btn btn-sm" th:if="${mine}" th:data-id="${r.id}"
+                                onclick="confirmReportCompletion(this.getAttribute('data-id')); event.stopPropagation();"><i class="fa-solid fa-check me-1"></i>Xác nhận</button>
+                    </div>
+
+                    <div class="wr-prog" th:title="${'Tiến độ ' + (r.progressPercentage ?: 0) + '%'}">
+                        <div class="wr-bar" th:classappend="${done ? 'is-done' : (r.awaitingOwnerConfirm ? 'is-wait' : '')}">
+                            <i th:style="'width:' + ${r.progressPercentage ?: 0} + '%'"></i>
+                        </div>
+                        <b th:text="${(r.progressPercentage ?: 0) + '%'}">0%</b>
+                    </div>
+
+                    <div class="wr-badges">
+                        <span class="wr-b due" th:if="${r.effectiveDueDate != null}"
+                              th:classappend="${r.slaStatus == 'Quá hạn' ? 'over' : (r.slaStatus == 'Trễ hẹn' ? 'late' : (done ? 'done' : ''))}"
+                              th:title="${'Hạn chót · ' + r.slaStatus}">
+                            <i class="fa-regular fa-clock"></i><span th:text="${#temporals.format(r.effectiveDueDate, 'dd/MM')}">01/01</span>
+                        </span>
+                        <span class="wr-b" th:if="${kids != null && kids.total > 0}" th:classappend="${kids.done == kids.total ? 'ck-done' : ''}" title="Việc con đã xong">
+                            <i class="fa-solid fa-layer-group"></i><span th:text="${kids.done + '/' + kids.total}">0/0</span>
+                        </span>
+                        <span class="wr-b" th:if="${checks != null && checks.total > 0}" th:classappend="${checks.done == checks.total ? 'ck-done' : ''}" title="Checklist">
+                            <i class="fa-regular fa-square-check"></i><span th:text="${checks.done + '/' + checks.total}">0/0</span>
+                        </span>
+                        <span class="wr-b" th:if="${r.delayReason != null && !#strings.isEmpty(r.delayReason)}" title="Có giải trình trễ hạn"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <span class="wr-b" th:if="${locked}" title="Bạn chỉ xem được — việc cha có việc con chỉ người tạo được đổi trạng thái"><i class="fa-solid fa-lock"></i></span>
+                        <span class="wr-mems">
+                            <span class="wr-av lead" th:if="${r.assignee != null && !#strings.isEmpty(r.assignee)}"
+                                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + r.assignee}"
+                                  th:text="${#strings.toUpperCase(#strings.substring(r.assignee, 0, 1))}">A</span>
+                            <th:block th:if="${r.watchers != null && !#strings.isEmpty(r.watchers)}">
+                                <th:block th:each="w, it : ${#strings.arraySplit(r.watchers, ',')}" th:with="wn=${#strings.trim(w)}">
+                                    <span class="wr-av" th:if="${it.index < 3 && !#strings.isEmpty(wn)}" th:classappend="'wr-c' + ${wrColors.get(wn) ?: 1}"
+                                          th:title="${'Theo dõi: ' + wn}" th:text="${#strings.toUpperCase(#strings.substring(wn, 0, 1))}">W</span>
+                                </th:block>
+                            </th:block>
+                        </span>
+                    </div>
+                </article>
+                <div class="wr-empty">Kéo thẻ vào đây</div>
+            </div>
+
+            <div class="wr-more" th:if="${col.hiddenCount > 0}">
+                <i class="fa-solid fa-box-archive me-1"></i><span th:text="${'Còn ' + col.hiddenCount + ' thẻ cũ hơn — xem ở chế độ Danh sách'}"></span>
+            </div>
+            <footer class="wr-col-foot" th:if="${col.status != 'COMPLETED'}">
+                <form class="wr-addcard" hidden>
+                    <textarea rows="2" maxlength="255" placeholder="Nhập tên công việc… (Enter để thêm)" aria-label="Tên công việc"></textarea>
+                    <div class="wr-addcard-row">
+                        <button type="submit" class="wr-btn-go">Thêm thẻ</button>
+                        <button type="button" class="wr-btn-x" data-add-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
+                        <button type="button" class="wr-btn-full" th:data-status="${col.status}" title="Mở form đầy đủ (hạn chót, người phụ trách…)"
+                                onclick="openQuickCreateModal(this.getAttribute('data-status'))">Form đầy đủ</button>
+                    </div>
+                </form>
+                <button type="button" class="wr-add" data-add-card><i class="fa-solid fa-plus"></i>Thêm thẻ</button>
+            </footer>
+        </section>
+
+        <section class="wr-col-new">
+            <button type="button" class="wr-col-new-btn" data-col-new><i class="fa-solid fa-plus"></i>Thêm cột</button>
+            <form class="wr-col-new-form" hidden>
+                <input type="text" maxlength="80" required placeholder="Tên cột (vd: Chờ duyệt)" aria-label="Tên cột">
+                <label>Thẻ trong cột là việc
+                    <select aria-label="Trạng thái của cột">
+                        <option value="PLANNING">Chưa bắt đầu</option>
+                        <option value="PROGRESS" selected>Đang thực hiện</option>
+                        <option value="COMPLETED">Hoàn thành</option>
+                    </select>
+                </label>
+                <div class="wr-addcard-row">
+                    <button type="submit" class="wr-btn-go">Thêm cột</button>
+                    <button type="button" class="wr-btn-x" data-col-new-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="/js/work-report-board-drag-drop.js?v=3"></script>
+    <script src="/js/work-report-board-columns-editor.js?v=1"></script>
+    <script src="/js/work-report-board-fullscreen.js?v=1"></script>
+</div>
+</body>
+</html>

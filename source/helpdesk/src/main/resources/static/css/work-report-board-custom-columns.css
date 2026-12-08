@@ -1,0 +1,37 @@
+/* Bảng công việc kiểu Trello: cột tự đặt tên (tay nắm kéo cột, nhãn trạng thái, menu ⋯),
+   thêm thẻ nhanh cuối cột và ô "Thêm cột" — đi kèm work-report-board-columns-editor.js. */
+.wr-col-grip { color: var(--k-text-500, #5B6080); font-size: 12px; cursor: grab; opacity: .45; padding: 2px; }
+.wr-col:hover .wr-col-grip { opacity: 1; }
+.wr-col-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: text; }
+.wr-col-st { flex: none; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.wr-col-menu { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px;
+  background: none; color: var(--k-text-500, #5B6080); }
+.wr-col-menu:hover, .wr-col-menu[aria-expanded="true"] { background: var(--k-concrete-200, #E4E4E0); color: var(--k-text-900, #0E1233); }
+.wr-col-head .dropdown-menu { font-size: 13px; min-width: 170px; }
+.wr-col-rename { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 2px solid var(--k-blue-500, #2440E6); border-radius: 6px;
+  font: 600 13px var(--k-font-body, inherit); color: var(--k-text-900, #0E1233); outline: none; }
+.wr-col-ghost { opacity: .35; }
+
+/* Thêm thẻ nhanh */
+.wr-addcard textarea { width: 100%; resize: none; padding: 8px 10px; border: 0; border-radius: 8px; background: #fff;
+  box-shadow: 0 1px 0 rgba(14,18,51,.18), 0 0 0 2px var(--k-blue-500, #2440E6); font: 14px/1.38 var(--k-font-body, inherit); outline: none; }
+.wr-addcard-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.wr-btn-go { padding: 6px 12px; border: 0; border-radius: 6px; background: var(--k-blue-500, #2440E6); color: #fff; font: 600 13px var(--k-font-body, inherit); }
+.wr-btn-go:hover { background: var(--k-navy-700, #1B2590); }
+.wr-btn-x { width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--k-text-500, #5B6080); font-size: 16px; }
+.wr-btn-x:hover { background: var(--k-concrete-200, #E4E4E0); color: var(--k-text-900, #0E1233); }
+.wr-btn-full { margin-left: auto; border: 0; background: none; color: var(--k-text-500, #5B6080); font-size: 12px; text-decoration: underline; }
+
+/* Ô "Thêm cột" cuối bảng */
+.wr-col-new { flex: 0 0 260px; }
+.wr-col-new-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 0; border-radius: 12px;
+  background: rgba(255,255,255,.16); color: #fff; font: 600 14px var(--k-font-body, inherit); transition: background .15s; }
+.wr-col-new-btn:hover { background: rgba(255,255,255,.28); }
+.wr-col-new-form { padding: 10px; border-radius: 12px; background: rgba(240,240,237,.97); box-shadow: 0 14px 28px -16px rgba(5,8,50,.85); }
+.wr-col-new-form input, .wr-col-new-form select { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--k-concrete-300, #D3D3CE);
+  border-radius: 6px; background: #fff; font: 14px var(--k-font-body, inherit); color: var(--k-text-900, #0E1233); }
+.wr-col-new-form input:focus { outline: none; border-color: var(--k-blue-500, #2440E6); box-shadow: 0 0 0 2px rgba(36,64,230,.2); }
+.wr-col-new-form label { display: block; margin-top: 8px; color: var(--k-text-500, #5B6080); font-size: 12px; font-weight: 600; }
+.wr-col-new-form select { margin-top: 4px; }
+@media (max-width: 768px) { .wr-col-new { flex-basis: 70vw; } }
