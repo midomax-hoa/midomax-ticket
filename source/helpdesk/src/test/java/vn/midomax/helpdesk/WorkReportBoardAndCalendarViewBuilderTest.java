@@ -143,6 +143,34 @@ class WorkReportBoardAndCalendarViewBuilderTest {
     }
 
     @Test
+    void completedColumnIgnoresManualOrderSoNewestCompletionStaysOnTop() {
+        List<WorkBoardColumn> cols = List.of(new WorkBoardColumn(1L, "Cần làm", "PLANNING", 0),
+                new WorkBoardColumn(2L, "Đang làm", "PROGRESS", 1), new WorkBoardColumn(3L, "Xong", "COMPLETED", 2));
+        WorkReport pinnedOld = report(1, "COMPLETED", "NORMAL", null);
+        pinnedOld.setCompletedAt(today.minusDays(3).atStartOfDay());
+        pinnedOld.setBoardColumnId(3L);
+        pinnedOld.setBoardPosition(0);                                      // từng được kéo sắp trong cột Xong
+        WorkReport justDone = report(2, "COMPLETED", "NORMAL", null);       // vừa xong ở nơi khác, chưa có vị trí
+        justDone.setCompletedAt(today.atStartOfDay());
+
+        assertThat(ids(builder.buildBoard(List.of(pinnedOld, justDone), "ALL", today, cols).get(2)))
+                .containsExactly(2L, 1L);
+    }
+
+    @Test
+    void statusWithoutAnyColumnFallsBackToDefaultColumnInsteadOfLosingCards() {
+        List<WorkBoardColumn> cols = List.of(new WorkBoardColumn(2L, "Đang làm", "PROGRESS", 0),
+                new WorkBoardColumn(3L, "Xong", "COMPLETED", 1));               // không còn cột PLANNING
+        WorkReport planned = report(1, "PLANNING", "NORMAL", null);
+
+        List<WorkReportBoardAndCalendarViewBuilder.BoardColumn> board =
+                builder.buildBoard(List.of(planned), "ALL", today, cols);
+
+        assertThat(board.stream().filter(c -> "PLANNING".equals(c.getStatus())).flatMap(c -> c.getCards().stream()))
+                .extracting(WorkReport::getId).containsExactly(1L);
+    }
+
+    @Test
     void calendarEventsUseDueDateAndOnlyOwnDeadlinesAreDraggable() {
         LocalDateTime due = today.plusDays(3).atTime(17, 0);
         WorkReport own = report(1, "PROGRESS", "NORMAL", due);

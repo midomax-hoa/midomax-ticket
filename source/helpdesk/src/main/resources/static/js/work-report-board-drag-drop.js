@@ -69,7 +69,11 @@
                 if (data.status === 'success') flash(card, 'is-saved');
                 else { flash(card, 'is-error'); alert(data.message || 'Không lưu được vị trí thẻ.'); }
             })
-            .catch(function () { card.classList.remove('is-saving'); flash(card, 'is-error'); });
+            .catch(function () {
+                card.classList.remove('is-saving');
+                flash(card, 'is-error');
+                alert('Mất kết nối, chưa lưu được vị trí thẻ. Vui lòng tải lại trang.');
+            });
     }
 
     /** Đổi trạng thái (luật nghiệp vụ ở server) rồi mới lưu vị trí. */
@@ -88,9 +92,15 @@
                 card.setAttribute('data-status', status);
                 card.classList.toggle('is-done', status === 'COMPLETED');
                 if (reason) card.setAttribute('data-delay', reason);
-                // Server đặt tiến độ 100% khi hoàn thành — phản ánh ngay trên thanh tiến độ của thẻ.
-                var bar = card.querySelector('.wr-bar i');
-                if (bar && status === 'COMPLETED') bar.style.width = '100%';
+                // Server đặt 100% khi hoàn thành, mở lại việc đã xong thì hạ về 90% (Đang làm) / 0% — hiện ngay trên thẻ.
+                var bar = card.querySelector('.wr-bar i'), label = card.querySelector('.wr-prog b');
+                var pct = status === 'COMPLETED' ? 100
+                    : (bar && bar.style.width === '100%' ? (status === 'PROGRESS' ? 90 : 0) : null);
+                if (bar && pct !== null) {
+                    bar.style.width = pct + '%';
+                    if (label) label.textContent = pct + '%';
+                    bar.parentNode.classList.toggle('is-done', pct === 100);
+                }
                 savePlace(evt);
             })
             .catch(function () { fail(evt, 'Mất kết nối hoặc không có quyền sửa công việc này.'); });
@@ -141,6 +151,8 @@
     board.querySelectorAll('.wr-col-body').forEach(function (body) {
         Sortable.create(body, {
             group: 'wr-board',
+            // Cột Hoàn thành luôn xếp theo mốc hoàn thành (mới nhất trên) — chỉ nhận thẻ vào, không sắp tay
+            sort: body.getAttribute('data-status') !== 'COMPLETED',
             animation: 180,
             draggable: '.wr-card',
             filter: '.is-locked, .wr-empty',   // thẻ cha của người khác: trạng thái tự tính theo việc con

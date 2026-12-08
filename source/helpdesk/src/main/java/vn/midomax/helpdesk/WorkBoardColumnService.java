@@ -16,6 +16,8 @@ import java.util.*;
 public class WorkBoardColumnService {
 
     public static final List<String> STATUSES = List.of("PLANNING", "PROGRESS", "COMPLETED");
+    /** Bảng dùng chung cả nhóm: chặn tạo cột vô hạn. */
+    static final int MAX_COLUMNS = 30;
 
     private final WorkBoardColumnRepository columnRepository;
     private final WorkReportRepository reportRepository;
@@ -33,10 +35,12 @@ public class WorkBoardColumnService {
     public WorkBoardColumn create(String name, String status, String user) {
         String st = status == null ? "" : status.trim().toUpperCase();
         if (!STATUSES.contains(st)) throw bad("Trạng thái cột không hợp lệ.");
+        List<WorkBoardColumn> existing = list();
+        if (existing.size() >= MAX_COLUMNS) throw bad("Bảng đã đủ " + MAX_COLUMNS + " cột, hãy xoá bớt cột không dùng.");
         WorkBoardColumn c = new WorkBoardColumn();
         c.setName(cleanName(name));
         c.setStatus(st);
-        c.setPosition(list().stream().mapToInt(WorkBoardColumn::getPosition).max().orElse(-1) + 1);
+        c.setPosition(existing.stream().mapToInt(WorkBoardColumn::getPosition).max().orElse(-1) + 1);
         c.setCreatedBy(user);
         return columnRepository.save(c);
     }

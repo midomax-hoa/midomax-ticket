@@ -116,6 +116,7 @@ public class WorkReportServiceImpl implements WorkReportService {
         if (report.getParentId() != null && report.getParentId() <= 0) {
             report.setParentId(null);
         }
+        if (report.getParentId() != null && report.isBacklog()) report.setStatus("PLANNING"); // Backlog chỉ dành cho việc cha
         WorkReport saved = workReportRepository.save(report);
         if (saved.getParentId() != null && saved.getParentId() > 0) {
             recalculateParentProgress(saved.getParentId());
@@ -156,6 +157,24 @@ public class WorkReportServiceImpl implements WorkReportService {
     private void assertNotClosed(WorkReport parent) {
         if (parent != null && parent.getOwnerConfirmed()) {
             throw new IllegalStateException("Báo cáo đã được chủ báo cáo chốt hoàn thành nên không thêm việc con được nữa.");
+        }
+    }
+
+    /** Backlog chỉ dành cho việc cha: việc con vào Backlog sẽ bị ẩn khỏi mọi chế độ xem mà vẫn chặn việc cha hoàn thành. */
+    private static void assertBacklogOnlyForParent(WorkReport report, String status) {
+        if (WorkReport.STATUS_BACKLOG.equalsIgnoreCase(status == null ? "" : status.trim())
+                && report.getParentId() != null && report.getParentId() > 0) {
+            throw new IllegalStateException("Việc con không đưa vào Backlog được — hãy đưa cả việc cha vào Backlog.");
+        }
+    }
+
+    /**
+     * Mở lại việc đã xong (vd kéo thẻ ra khỏi cột Hoàn thành): hạ tiến độ khỏi 100% — nếu không, việc vẫn bị
+     * tính là xong (SLA, việc cha gom tiến độ, mốc hoàn thành).
+     */
+    private static void lowerProgressIfReopened(WorkReport report) {
+        if (report.getProgressPercentage() != null && report.getProgressPercentage() >= 100) {
+            report.setProgressPercentage("PROGRESS".equalsIgnoreCase(report.getStatus()) ? 90 : 0);
         }
     }
 
@@ -220,9 +239,12 @@ public class WorkReportServiceImpl implements WorkReportService {
                 }
             }
             if (status != null && !status.isEmpty()) {
+                assertBacklogOnlyForParent(existing, status);
                 existing.setStatus(status);
                 if ("COMPLETED".equalsIgnoreCase(status) && (progress == null || progress < 100)) {
                     existing.setProgressPercentage(100);
+                } else if (!"COMPLETED".equalsIgnoreCase(status) && progress == null) {
+                    lowerProgressIfReopened(existing);
                 }
             }
             if (dailyReport != null) {
@@ -409,9 +431,12 @@ public class WorkReportServiceImpl implements WorkReportService {
             if ("COMPLETED".equalsIgnoreCase(status)) {
                 assertChildrenFinished(id);
             }
+            assertBacklogOnlyForParent(existing, status);
             existing.setStatus(status.toUpperCase());
             if ("COMPLETED".equalsIgnoreCase(status)) {
                 existing.setProgressPercentage(100);
+            } else {
+                lowerProgressIfReopened(existing);
             }
         }
         if (priority != null && !priority.isEmpty()) {
@@ -472,6 +497,7 @@ public class WorkReportServiceImpl implements WorkReportService {
         }
         child.setProjectName(parent != null ? parent.getProjectName() : "Dự án chung");
         child.setStatus((status != null && !status.trim().isEmpty()) ? status.trim() : (parent != null && parent.getStatus() != null ? parent.getStatus() : "PLANNING"));
+        if (child.isBacklog()) child.setStatus("PLANNING"); // việc con không nằm trong Backlog (kể cả khi cha đang ở Backlog)
         child.setProgressPercentage(0);
         if ("COMPLETED".equalsIgnoreCase(child.getStatus())) {
             child.setProgressPercentage(100);

@@ -75,6 +75,55 @@ class WorkReportBacklogTest {
                 .extracting(WorkReport::getId).containsExactly(2L, 1L);
     }
 
+    @Test
+    void excludeBacklogDropsBacklogParentsAndTheirChildren() {
+        WorkReport parked = backlog(1L, "NORMAL"), childOfParked = backlog(2L, "NORMAL"), normal = backlog(3L, "NORMAL");
+        childOfParked.setStatus("PROGRESS");
+        childOfParked.setParentId(1L);
+        normal.setStatus("PLANNING");
+        assertThat(WorkReportBacklogViewBuilder.excludeBacklog(List.of(parked, childOfParked, normal)))
+                .extracting(WorkReport::getId).containsExactly(3L);
+    }
+
+    @Test
+    void childTaskCannotBeMovedToBacklog() throws Exception {
+        WorkReport parent = saved("Cha backlog test", "PLANNING", 0, null);
+        WorkReport child = saved("Con backlog test", "PLANNING", 0, parent.getId());
+
+        String body = mockMvc.perform(asAdmin(post("/work-reports/update-inline")
+                        .param("id", String.valueOf(child.getId())).param("status", "BACKLOG")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(body).startsWith("error: ").contains("Backlog");
+        assertThat(workReportRepository.findById(child.getId()).orElseThrow().isBacklog()).isFalse();
+    }
+
+    @Test
+    void reopeningCompletedTaskLowersProgressSoItIsNoLongerDone() throws Exception {
+        WorkReport done = saved("Mo lai test", "COMPLETED", 100, null);
+
+        String body = mockMvc.perform(asAdmin(post("/work-reports/update-inline")
+                        .param("id", String.valueOf(done.getId())).param("status", "PROGRESS")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(body).isEqualTo("success");
+        workReportRepository.flush(); // mốc hoàn thành được chấm ở @PreUpdate lúc flush
+        WorkReport reopened = workReportRepository.findById(done.getId()).orElseThrow();
+        assertThat(reopened.getProgressPercentage()).isEqualTo(90);
+        assertThat(reopened.getCompletedAt()).isNull();
+        assertThat(reopened.getOwnerConfirmed()).isFalse();
+    }
+
+    private WorkReport saved(String title, String status, int progress, Long parentId) {
+        WorkReport r = new WorkReport();
+        r.setTaskTitle(title);
+        r.setProjectName("Helpdesk");
+        r.setAssignee("nguoitao");
+        r.setCreatedBy("nguoitao");
+        r.setStatus(status);
+        r.setProgressPercentage(progress);
+        r.setParentId(parentId);
+        return workReportRepository.save(r);
+    }
+
     private WorkReport backlog(Long id, String priority) {
         WorkReport r = new WorkReport();
         r.setId(id);

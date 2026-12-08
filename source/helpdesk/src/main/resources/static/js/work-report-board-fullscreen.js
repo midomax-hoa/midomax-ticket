@@ -21,8 +21,12 @@
     btn.addEventListener('click', function () { setMax(!court.classList.contains('is-max')); });
 
     // Pha capture trên window chạy TRƯỚC Bootstrap: Esc khi đang mở popup chỉ đóng popup, không thoát toàn màn hình.
+    // Esc đang gõ (đổi tên cột, thêm thẻ/cột) hay đang mở menu ⋯ thì chỉ huỷ thao tác đó.
     window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && court.classList.contains('is-max') && !document.querySelector('.modal.show')) setMax(false);
+        if (e.key !== 'Escape' || !court.classList.contains('is-max')) return;
+        var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+        if (typing || document.querySelector('.modal.show, .wr-court .dropdown-menu.show')) return;
+        setMax(false);
     }, true);
 
     var saved = null;

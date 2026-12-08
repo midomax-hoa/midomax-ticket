@@ -72,7 +72,11 @@ public class WorkReportBoardAndCalendarViewBuilder {
      */
     public List<BoardColumn> buildBoard(List<WorkReport> filtered, String dateFilter, LocalDate today,
                                         List<WorkBoardColumn> boardColumns) {
-        List<WorkBoardColumn> cols = boardColumns == null || boardColumns.isEmpty() ? DEFAULT_COLUMNS : boardColumns;
+        List<WorkBoardColumn> cols = new ArrayList<>(boardColumns == null || boardColumns.isEmpty() ? DEFAULT_COLUMNS : boardColumns);
+        // Trạng thái nào không còn cột (vd 2 người xoá cùng lúc) thì thêm cột mặc định — thẻ không được biến mất
+        for (WorkBoardColumn d : DEFAULT_COLUMNS) {
+            if (cols.stream().noneMatch(c -> d.getStatus().equals(c.getStatus()))) cols.add(d);
+        }
         Map<Long, WorkBoardColumn> byId = new HashMap<>();
         Map<String, WorkBoardColumn> firstOfStatus = new HashMap<>();
         Map<WorkBoardColumn, List<WorkReport>> buckets = new IdentityHashMap<>();
@@ -109,8 +113,12 @@ public class WorkReportBoardAndCalendarViewBuilder {
         return columns;
     }
 
-    /** Vị trí sắp tay chỉ có nghĩa khi thẻ đang nằm đúng cột đã lưu. */
+    /**
+     * Vị trí sắp tay chỉ có nghĩa khi thẻ đang nằm đúng cột đã lưu. Cột Hoàn thành luôn xếp theo mốc hoàn thành
+     * (mới nhất lên đầu): nếu giữ thứ tự tay, việc vừa xong (chưa có vị trí) bị đẩy xuống cuối và bị cắt mất.
+     */
     private static Integer manualPosition(WorkReport r, WorkBoardColumn c) {
+        if ("COMPLETED".equals(c.getStatus())) return null;
         return c.getId() != null && c.getId().equals(r.getBoardColumnId()) ? r.getBoardPosition() : null;
     }
 
