@@ -24,6 +24,10 @@ public class LeaveRequest {
 
     public static final String TYPE_LEAVE = "LEAVE";           // Phiếu đăng ký nghỉ (QĐ-NSHT.MDM-03.03)
     public static final String TYPE_SUPPLEMENT = "SUPPLEMENT"; // Giấy bổ sung thông tin chấm công (QĐ-NSHT.MDM-03.01)
+    public static final String TYPE_ONLINE = "ONLINE";         // Đăng ký làm việc online — mỗi ngày tính 0,5 công
+
+    /** Số công của một ngày làm việc online theo quy định công ty. */
+    public static final double ONLINE_WORK_DAYS = 0.5;
 
     public static final String ST_PENDING = "PENDING";
     public static final String ST_HEAD_APPROVED = "HEAD_APPROVED";
@@ -53,7 +57,7 @@ public class LeaveRequest {
     @Column(length = 10)
     private String department;
 
-    /** TYPE_LEAVE hoặc TYPE_SUPPLEMENT. */
+    /** TYPE_LEAVE, TYPE_SUPPLEMENT hoặc TYPE_ONLINE. */
     @Column(nullable = false, length = 12)
     private String type;
 
@@ -100,6 +104,18 @@ public class LeaveRequest {
     @Column(length = 500)
     private String rejectReason;
 
+    /** Chữ ký điện tử (data URL PNG base64) — người xin ký lúc gửi đơn. */
+    @Column(columnDefinition = "MEDIUMTEXT")
+    private String requesterSignature;
+
+    /** Chữ ký điện tử của trưởng bộ phận lúc duyệt cấp 1. */
+    @Column(columnDefinition = "MEDIUMTEXT")
+    private String headSignature;
+
+    /** Chữ ký điện tử của phòng NSHT lúc chốt đơn. */
+    @Column(columnDefinition = "MEDIUMTEXT")
+    private String hrSignature;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }
@@ -131,6 +147,12 @@ public class LeaveRequest {
     public void setRejectBy(String rejectBy) { this.rejectBy = rejectBy; }
     public String getRejectReason() { return rejectReason; }
     public void setRejectReason(String rejectReason) { this.rejectReason = rejectReason; }
+    public String getRequesterSignature() { return requesterSignature; }
+    public void setRequesterSignature(String requesterSignature) { this.requesterSignature = requesterSignature; }
+    public String getHeadSignature() { return headSignature; }
+    public void setHeadSignature(String headSignature) { this.headSignature = headSignature; }
+    public String getHrSignature() { return hrSignature; }
+    public void setHrSignature(String hrSignature) { this.hrSignature = hrSignature; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
@@ -157,7 +179,21 @@ public class LeaveRequest {
 
     /** Nhãn loại đơn cho template. */
     public String getTypeLabel() {
-        return TYPE_SUPPLEMENT.equals(type) ? "Bổ sung công" : "Nghỉ phép";
+        if (TYPE_SUPPLEMENT.equals(type)) return "Bổ sung công";
+        if (TYPE_ONLINE.equals(type)) return "Làm việc online";
+        return "Nghỉ phép";
+    }
+
+    /** Đơn đăng ký làm việc online — mỗi ngày trong khoảng tính 0,5 công. */
+    public boolean isOnline() {
+        return TYPE_ONLINE.equals(type);
+    }
+
+    /** Dòng mô tả phụ dưới nhãn loại đơn (lịch chấm công, trang duyệt đơn). */
+    public String getDetailLabel() {
+        if (TYPE_SUPPLEMENT.equals(type)) return getDurationLabel();
+        if (TYPE_ONLINE.equals(type)) return "0,5 công mỗi ngày";
+        return getLeaveTypeLabel();
     }
 
     /** Nhãn loại phép (Phiếu đăng ký nghỉ). */

@@ -8,23 +8,32 @@
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #eef2f7; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 14px; padding: 22px; border: 1px solid #e5e7eb; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
         .table td, .table th { vertical-align: middle; font-size: 13.5px; }
-        .row-nocode td { color: #94a3b8; }
-        .badge-gps { background: #ccfbf1; color: #0f766e; }
-        .badge-free { background: #e0f2fe; color: #0369a1; }
-        .badge-off { background: #f1f5f9; color: #94a3b8; }
+        .table td { padding: 12px 16px; border-bottom-color: var(--k-concrete-200, #E8E8E2); }
+        .table tbody tr:hover > * { background: #FAFAF8; }
+        .form-control, .form-select { border-radius: 8px; border-color: var(--k-concrete-300, #D9D9D2); }
+        .row-nocode td { color: var(--k-concrete-600, #8C8C84); }
+        /* Nhãn trạng thái = .tag mockup (chấm + chữ hoa) */
+        #permTable .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; }
+        #permTable .badge i { display: none; }
+        #permTable .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .badge-gps { background: #E3F6F3; color: #0E7D72; }
+        .badge-free { background: var(--k-blue-50, #E8ECFD); color: var(--k-blue-500, #2440E6); }
+        .badge-off { background: var(--k-concrete-200, #E8E8E2); color: var(--k-navy-700, #1B2170); }
+        .widget-card .btn-success, .widget-card .btn-info { background: var(--k-navy-950, #070B3A); border-color: var(--k-navy-950, #070B3A); color: #fff !important; }
+        .widget-card .btn-info { background: var(--k-blue-500, #2440E6); border-color: var(--k-blue-500, #2440E6); }
         .inp-code { width: 96px; }
         .inp-device { width: 190px; }
         /* Nút lưu chỉ hiện ở dòng đang có thay đổi chưa lưu */
         .btn-save-assign { display: none; }
         tr.dirty .btn-save-assign { display: inline-block; }
-        tr.dirty .inp-code, tr.dirty .inp-device { border-color: #f59e0b; }
-        .save-note { font-size: 12px; color: #15803d; white-space: nowrap; }
+        tr.dirty .inp-code, tr.dirty .inp-device { border-color: #F5821F; }
+        .save-note { font-size: 12px; color: #0E7D72; white-space: nowrap; }
         @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
     </style>
 </head>
@@ -149,7 +158,7 @@
             </div>
 
             <!-- Phân trang tại chỗ: 10 người/trang, lọc theo từ khóa trước rồi mới chia trang -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3" style="border-top:1px solid #f1f5f9;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3" style="border-top:1px solid var(--k-concrete-200,#E8E8E2);">
                 <span class="text-muted" style="font-size:13px;" id="pageInfo"></span>
                 <nav aria-label="Phân trang"><ul class="pagination pagination-sm mb-0" id="pager"></ul></nav>
             </div>

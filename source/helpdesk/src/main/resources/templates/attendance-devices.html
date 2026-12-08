@@ -9,16 +9,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 15px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
+        .table-custom th { color: var(--k-text-500, #5B5F7A); background: var(--k-concrete-100, #F2F2EE); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); padding: 12px 16px; white-space: nowrap; }
+        .table-custom td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); color: var(--k-text-900, #0B0F2E); font-size: 14px; }
+        .table-custom tbody tr:hover { background-color: #FAFAF8; box-shadow: inset 3px 0 0 var(--k-red, #ED1C24); }
+        .form-label { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--k-text-500, #5B5F7A); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); padding: 8px 12px; font-size: 14px; }
+        /* Nhãn trạng thái = .tag mockup */
+        .table-custom .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; }
+        .table-custom .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .table-custom .badge.bg-success { background: #E3F6F3 !important; color: #0E7D72; }
+        .table-custom .badge.bg-secondary { background: var(--k-concrete-200, #E8E8E2) !important; color: var(--k-navy-700, #1B2170); }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
     </style>
@@ -38,7 +43,7 @@
             </div>
             <div class="d-flex gap-2">
                 <a th:href="@{/attendance}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> Về lịch công</a>
-                <button class="btn btn-primary" style="background:#1e3a8a; border:none;" onclick="openDeviceForm()">
+                <button class="btn btn-primary" onclick="openDeviceForm()">
                     <i class="fa-solid fa-plus"></i> Thêm máy
                 </button>
             </div>
@@ -106,7 +111,7 @@
             </div>
 
             <div class="alert alert-light border mt-3 mb-0" style="font-size:13px;">
-                <i class="fa-solid fa-circle-info me-1" style="color:#1e3a8a;"></i>
+                <i class="fa-solid fa-circle-info me-1" style="color:var(--k-blue-500,#2440E6);"></i>
                 Máy trong cùng mạng LAN thì điền IP nội bộ (ví dụ <code>192.168.100.10</code>).
                 Máy ở chi nhánh xa cần NAT cổng 4370 ra IP public rồi điền IP public đó.
                 Ô <strong>Khoá kết nối</strong> là mật khẩu giao tiếp cài trên máy — để <code>0</code> nếu máy không đặt.
@@ -150,7 +155,7 @@
                     <!-- Toạ độ chấm công GPS đặt ở trang riêng của nhân sự (Địa Điểm Chấm Công),
                          form này chỉ còn phần kỹ thuật của IT: IP, cổng, khoá kết nối. -->
                     <div class="alert alert-light border mb-3 py-2" style="font-size:12px;">
-                        <i class="fa-solid fa-map-location-dot me-1" style="color:#0d9488;"></i>
+                        <i class="fa-solid fa-map-location-dot me-1" style="color:var(--k-red,#ED1C24);"></i>
                         Vị trí + bán kính chấm công GPS đặt tại
                         <a href="/attendance/locations" class="fw-semibold">Địa Điểm Chấm Công</a>.
                     </div>
@@ -163,7 +168,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Huỷ</button>
-                    <button type="submit" class="btn btn-primary" style="background:#1e3a8a;">Lưu</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
                 </div>
             </form>
         </div>

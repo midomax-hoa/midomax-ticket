@@ -10,26 +10,67 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Inter', 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Inter', 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); padding: 8px 12px; font-size: 14px; }
         .form-select { padding-right: 34px; }
 
-        .ts-scroll { overflow: auto; max-height: calc(100vh - 320px); min-height: 300px; border: 1px solid #e5e7eb; border-radius: 10px; }
+        /* 3 ô tổng quan = .stat-card mockup: nhãn caps nhỏ + số Saira + vạch màu trên */
+        .main-content > .d-flex.gap-3 > .widget-card { border-top: 3px solid var(--k-navy-900, #0B1150) !important; border-radius: 10px; }
+        .main-content > .d-flex.gap-3 > .widget-card > div:first-child { font-size: 11px !important; font-weight: 600; letter-spacing: .08em !important; text-transform: uppercase; color: var(--k-text-500, #5B5F7A) !important; }
+        .main-content > .d-flex.gap-3 > .widget-card > div:last-child { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 30px !important; }
+        .main-content > .d-flex.gap-3 > .widget-card > div:first-child i { display: none; }
+
+        .ts-scroll { overflow: auto; max-height: calc(100vh - 320px); min-height: 300px; border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 10px; }
         .ts-table { border-collapse: separate; border-spacing: 0; font-size: 13px; margin: 0; width: 100%; }
-        .ts-table th, .ts-table td { border-bottom: 1px solid #f1f5f9; padding: 9px 10px; white-space: nowrap; }
-        .ts-table thead th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 11.5px; text-transform: uppercase; position: sticky; top: 0; z-index: 2; }
-        .ts-table tbody tr:hover td { background: #f8fafc; }
+        .ts-table th, .ts-table td { border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); padding: 11px 12px; white-space: nowrap; }
+        .ts-table thead th { background: var(--k-concrete-100, #F2F2EE); color: var(--k-text-500, #5B5F7A); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); }
+        .ts-table tbody tr:hover td { background: #FAFAF8; }
         .ts-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-        .emp-name { font-weight: 600; color: #1e3a8a; }
-        .emp-meta { font-size: 11px; color: #6b7280; }
-        .total-cell { font-weight: 800; color: #0d9488; font-size: 14px; }
-        .warn { color: #b45309; font-weight: 600; }
-        .bad { color: #b91c1c; font-weight: 600; }
-        .muted0 { color: #cbd5e1; }
+        .emp-name { font-weight: 600; color: var(--k-navy-950, #070B3A); }
+        .emp-meta { font-size: 11px; color: var(--k-text-500, #5B5F7A); }
+        .total-cell { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-weight: 700; color: var(--k-navy-950, #070B3A); font-size: 17px; }
+        .warn { color: #B35400; font-weight: 600; }
+        .bad { color: var(--k-red-700, #C4141B); font-weight: 600; }
+        .muted0 { color: var(--k-concrete-300, #D9D9D2); }
+
+        /* ===== MOBILE =====
+           3 thẻ thống kê có min-width:170px nên không xếp nổi 2 thẻ/hàng (170*2+16 > 349),
+           rơi thành 3 hàng chiếm 294px. Ép 2 thẻ/hàng và thu nhỏ số. */
+        @media (max-width: 991.98px) {
+            .main-content { padding: 12px !important; }
+
+            .topbar {
+                padding: 12px 14px !important;
+                margin-bottom: 14px !important;
+            }
+
+            .topbar h5 { font-size: 16px !important; }
+
+            .main-content > .d-flex.gap-3 > .widget-card {
+                min-width: 0 !important;
+                flex: 1 1 calc(50% - 8px) !important;
+                padding: 10px 12px !important;
+            }
+
+            .main-content > .d-flex.gap-3 > .widget-card > div:last-child {
+                font-size: 19px !important;
+            }
+
+            .main-content > .d-flex.gap-3 > .widget-card > div:first-child {
+                font-size: 10.5px !important;
+            }
+
+            .widget-card { padding: 14px !important; }
+
+            /* Bảng bớt chật để đọc được nhiều cột hơn trên màn hẹp */
+            .ts-table { font-size: 12px !important; }
+            .ts-table th, .ts-table td { padding: 8px !important; }
+            .ts-scroll { max-height: none !important; }
+        }
     </style>
 </head>
 
@@ -38,12 +79,16 @@
 
     <div class="main-content" id="main-content">
         <div class="topbar">
-            <div>
+            <div class="d-flex align-items-center">
+                <!-- Thiếu nút này thì trên mobile không mở được sidebar -->
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <div>
                 <h5 class="fw-bold mb-0" style="color:#1e3a8a;">
                     <i class="fa-solid fa-calculator me-2"></i>Bảng công tháng
                     <span th:text="${month} + '/' + ${year}">9/2026</span>
                 </h5>
                 <small class="text-muted">Mỗi nhân viên một dòng tổng kết — số liệu lấy từ bảng công đã chốt bên Lịch Chấm Công</small>
+                </div>
             </div>
             <div class="d-flex gap-2 align-items-center">
                 <a class="btn btn-light border" th:href="@{/attendance/timesheet(month=${prevMonth.monthValue},year=${prevMonth.year},department=${selectedDept},deviceId=${selectedDeviceId},search=${searchQuery})}">
@@ -60,7 +105,7 @@
                         <i class="fa-solid fa-rotate me-1"></i>Tính lại công
                     </button>
                 </form>
-                <a class="btn text-white fw-bold" style="background:#15803d;"
+                <a class="btn text-white fw-bold" style="background:var(--k-navy-950,#070B3A);"
                    th:href="@{/attendance/timesheet/export(month=${month},year=${year},department=${selectedDept},deviceId=${selectedDeviceId},search=${searchQuery})}">
                     <i class="fa-solid fa-file-excel me-1"></i>Xuất Excel
                 </a>
@@ -71,7 +116,7 @@
                     <input type="hidden" name="department" th:value="${selectedDept}">
                     <input type="hidden" name="deviceId" th:value="${selectedDeviceId}">
                     <input type="hidden" name="search" th:value="${searchQuery}">
-                    <button class="btn text-white fw-bold" style="background:#0078d4;">
+                    <button class="btn text-white fw-bold" style="background:var(--k-blue-500,#2440E6);">
                         <i class="fa-solid fa-envelope me-1"></i>Gửi mail bảng công
                     </button>
                 </form>
@@ -85,22 +130,22 @@
         <div class="d-flex gap-3 mb-3 flex-wrap">
             <div class="widget-card py-3 px-4" style="min-width:170px;">
                 <div class="text-muted fw-semibold" style="font-size:12px; letter-spacing:0.4px;">Tổng nhân viên</div>
-                <div class="fw-bold" style="font-size:24px; color:#1e3a8a;" th:text="${totalCount}">0</div>
+                <div class="fw-bold" style="font-size:24px; color:var(--k-navy-950,#070B3A);" th:text="${totalCount}">0</div>
             </div>
-            <div class="widget-card py-3 px-4" style="min-width:170px; border-color:#86efac;">
+            <div class="widget-card py-3 px-4" style="min-width:170px; border-top-color:#14A89B !important;">
                 <div class="text-muted fw-semibold" style="font-size:12px; letter-spacing:0.4px;">
                     <i class="fa-solid fa-circle-check me-1" style="color:#15803d;"></i>Công hợp lệ
                 </div>
-                <div class="fw-bold" style="font-size:24px; color:#15803d;" th:text="${okCount}">0</div>
+                <div class="fw-bold" style="font-size:24px; color:var(--k-navy-950,#070B3A);" th:text="${okCount}">0</div>
             </div>
-            <a class="widget-card py-3 px-4 text-decoration-none" style="min-width:170px; border-color:#fca5a5;"
+            <a class="widget-card py-3 px-4 text-decoration-none" style="min-width:170px; border-top-color:var(--k-red,#ED1C24) !important;"
                th:href="@{/attendance/timesheet(month=${month},year=${year},department=${selectedDept},deviceId=${selectedDeviceId},search=${searchQuery},issuesOnly=${!issuesOnly})}"
                th:title="${issuesOnly} ? 'Đang lọc — bấm để hiện lại tất cả' : 'Bấm để chỉ hiện người cần kiểm tra'">
                 <div class="text-muted fw-semibold" style="font-size:12px; letter-spacing:0.4px;">
                     <i class="fa-solid fa-triangle-exclamation me-1" style="color:#b91c1c;"></i>Cần kiểm tra
                     <span th:text="${issuesOnly} ? '· đang lọc' : '· bấm để lọc'" style="font-weight:400;"></span>
                 </div>
-                <div class="fw-bold" style="font-size:24px; color:#b91c1c;" th:text="${reviewCount}">0</div>
+                <div class="fw-bold" style="font-size:24px; color:var(--k-red-700,#C4141B);" th:text="${reviewCount}">0</div>
             </a>
         </div>
 
@@ -121,7 +166,7 @@
                     <option th:each="dv : ${devices}" th:value="${dv.id}" th:text="${dv.name}"
                             th:selected="${selectedDeviceId == dv.id}"></option>
                 </select>
-                <button class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                <button class="btn btn-primary">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
                 <span class="ms-auto align-self-center text-muted" style="font-size:13px;"
@@ -138,6 +183,7 @@
                             <th class="num" title="Tổng công được tính (cộng dồn 0 / 0,5 / 1)">Tổng công</th>
                             <th class="num">Ngày đi làm</th>
                             <th class="num" title="Nghỉ phép đã duyệt">Nghỉ phép</th>
+                            <th class="num" title="Nghỉ lễ nhà nước, hưởng nguyên công">Nghỉ lễ</th>
                             <th class="num" title="Vắng không phép">Vắng KP</th>
                             <th class="num" title="Ngày chỉ chấm một lần, thiếu giờ vào/ra">Thiếu chấm</th>
                             <th class="num">Đi trễ (lần)</th>
@@ -147,7 +193,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="r : ${rows}" th:style="${r.needsReview} ? 'background:#fef2f2;'">
+                        <tr th:each="r : ${rows}" th:style="${r.needsReview} ? 'background:#FDF3F3;'">
                             <td>
                                 <!-- Bấm tên là qua lịch công chi tiết từng ngày của người đó -->
                                 <a th:href="@{/attendance/user(employeeCode=${r.employeeCode},month=${month},year=${year})}"
@@ -160,11 +206,12 @@
                                     </div>
                                 </a>
                             </td>
-                            <td th:text="${r.shiftName}" style="color:#475569;">Ca HC</td>
+                            <td th:text="${r.shiftName}" style="color:var(--k-text-500,#5B5F7A);">Ca HC</td>
                             <td class="num" th:text="${r.standardDays}">26</td>
                             <td class="num total-cell" th:text="${#numbers.formatDecimal(r.totalWorkDays,1,1)}">22.5</td>
                             <td class="num" th:text="${r.presentDays}">21</td>
                             <td class="num" th:classappend="${r.leaveDays == 0} ? 'muted0'" th:text="${r.leaveDays}">1</td>
+                            <td class="num" th:classappend="${r.holidayDays == 0} ? 'muted0'" th:text="${r.holidayDays}">0</td>
                             <td class="num" th:classappend="${r.absentDays > 0} ? 'bad' : 'muted0'" th:text="${r.absentDays}">0</td>
                             <td class="num" th:classappend="${r.missingDays > 0} ? 'bad' : 'muted0'" th:text="${r.missingDays}">0</td>
                             <td class="num" th:classappend="${r.lateCount > 0} ? 'warn' : 'muted0'" th:text="${r.lateCount}">2</td>
@@ -182,7 +229,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(rows)}">
-                            <td colspan="12" class="text-center text-muted py-4">
+                            <td colspan="13" class="text-center text-muted py-4">
                                 Không có dữ liệu công trong tháng này. Kiểm tra bộ lọc, hoặc bấm "Tính lại công" bên trang Lịch Chấm Công.
                             </td>
                         </tr>

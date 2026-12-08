@@ -27,6 +27,7 @@ public class AttendanceService {
     private final EmployeeRepository employeeRepo;
     private final AttendanceDeviceUserRepository deviceUserRepo;
     private final LeaveRequestRepository leaveRequestRepo;
+    private final HolidayRepository holidayRepo;
     private final ZkTecoClient zkClient;
 
     public AttendanceService(AttendanceDeviceRepository deviceRepo,
@@ -37,7 +38,9 @@ public class AttendanceService {
                              EmployeeRepository employeeRepo,
                              AttendanceDeviceUserRepository deviceUserRepo,
                              LeaveRequestRepository leaveRequestRepo,
+                             HolidayRepository holidayRepo,
                              ZkTecoClient zkClient) {
+        this.holidayRepo = holidayRepo;
         this.leaveRequestRepo = leaveRequestRepo;
         this.deviceUserRepo = deviceUserRepo;
         this.deviceRepo = deviceRepo;
@@ -327,6 +330,9 @@ public class AttendanceService {
             }
         }
 
+        // Lịch nghỉ lễ nhà nước (và ngày làm bù hoán đổi) trong kỳ: trải sẵn theo ngày.
+        Map<LocalDate, String> specialDays = holidayRepo.dayTypeMap(from, to);
+
         int touched = 0;
         for (Person person : roster()) {
             String code = person.code;
@@ -346,8 +352,11 @@ public class AttendanceService {
                 if (record != null && Boolean.TRUE.equals(record.getManualOverride())) continue;
 
                 List<LocalDateTime> punches = byWorkDate.getOrDefault(day, Collections.emptyList());
-                boolean workingDay = shift.isWorkingDay(day.getDayOfWeek());
-                if (punches.isEmpty() && !workingDay) {
+                boolean holiday = Holiday.TYPE_HOLIDAY.equals(specialDays.get(day));
+                // Ngày làm bù (hoán đổi): dù ca nghỉ cuối tuần vẫn tính như ngày làm việc.
+                boolean workingDay = !holiday && (Holiday.TYPE_MAKEUP.equals(specialDays.get(day))
+                        || shift.isWorkingDay(day.getDayOfWeek()));
+                if (punches.isEmpty() && !workingDay && !holiday) {
                     // Ngày nghỉ theo ca và không ai quét: không cần lưu dòng nào.
                     if (record != null) recordRepo.delete(record);
                     continue;
@@ -367,12 +376,18 @@ public class AttendanceService {
 
                 compute(record, punches, shift, workingDay);
 
-                // Đơn đã duyệt phủ lên kết quả máy chấm công
-                LeaveRequest approved = approvedByPersonDay.get(leaveKey(code, person.deviceId, day));
-                if (approved == null && person.deviceId != null) {
-                    approved = approvedByPersonDay.get(leaveKey(code, null, day)); // đơn cũ chưa gắn máy
+                if (holiday) {
+                    // Nghỉ lễ hưởng nguyên công nên không cần áp đơn nghỉ phép nữa —
+                    // ngày lễ không được trừ vào phép năm.
+                    applyHoliday(record);
+                } else {
+                    // Đơn đã duyệt phủ lên kết quả máy chấm công
+                    LeaveRequest approved = approvedByPersonDay.get(leaveKey(code, person.deviceId, day));
+                    if (approved == null && person.deviceId != null) {
+                        approved = approvedByPersonDay.get(leaveKey(code, null, day)); // đơn cũ chưa gắn máy
+                    }
+                    applyApprovedRequest(record, approved);
                 }
-                applyApprovedRequest(record, approved);
 
                 recordRepo.save(record);
                 touched++;
@@ -568,6 +583,24 @@ public class AttendanceService {
         }
     }
 
+    /**
+     * Ngày nghỉ lễ nhà nước: hưởng nguyên công (Điều 112 BLLĐ) dù không quét máy.
+     * Ai vẫn đi làm thì giữ số phút đã làm để đối chiếu lương lễ, không phạt
+     * trễ / về sớm, và công không thấp hơn 1.
+     */
+    private void applyHoliday(AttendanceRecord record) {
+        double worked = record.getWorkDays() == null ? 0.0 : record.getWorkDays();
+        boolean cameToWork = record.getFirstIn() != null;
+
+        record.setStatus(AttendanceRecord.ST_HOLIDAY);
+        record.setWorkDays(Math.max(1.0, worked));
+        record.setLateMinutes(0);
+        record.setEarlyMinutes(0);
+        if (cameToWork) {
+            record.setNote("Đi làm ngày lễ");
+        }
+    }
+
     /** Khóa tra đơn theo người + ngày. */
     private String leaveKey(String code, Long deviceId, LocalDate day) {
         return (deviceId == null ? "-" : deviceId) + "|" + code + "|" + day;
@@ -578,10 +611,13 @@ public class AttendanceService {
      * bỏ mọi khoản phạt trễ / về sớm.
      *
      * - Phiếu đăng ký nghỉ  -> trạng thái Nghỉ phép, 1 công.
+     * - Đăng ký làm việc online -> trạng thái Online, 0,5 công cố định (không phụ thuộc máy chấm công).
      * - Giấy bổ sung công   -> cộng bù phần vắng: bổ sung cả ngày thành 1 công;
      *   bổ sung nửa buổi thì cộng thêm 0,5 vào phần đã chấm được (tối đa 1 công).
      */
-    private void applyApprovedRequest(AttendanceRecord record, LeaveRequest request) {
+    // Để package-private cho AttendanceOnlineRequestTest gọi trực tiếp — chạy qua rebuild()
+    // sẽ phải dựng cả roster, ca làm và máy chấm công chỉ để kiểm một quy tắc cộng công.
+    void applyApprovedRequest(AttendanceRecord record, LeaveRequest request) {
         if (request == null) return;
 
         record.setLateMinutes(0);
@@ -590,6 +626,12 @@ public class AttendanceService {
         if (LeaveRequest.TYPE_LEAVE.equals(request.getType())) {
             record.setStatus(AttendanceRecord.ST_LEAVE);
             record.setWorkDays(1.0);
+            return;
+        }
+
+        if (request.isOnline()) {
+            record.setStatus(AttendanceRecord.ST_ONLINE);
+            record.setWorkDays(LeaveRequest.ONLINE_WORK_DAYS);
             return;
         }
 

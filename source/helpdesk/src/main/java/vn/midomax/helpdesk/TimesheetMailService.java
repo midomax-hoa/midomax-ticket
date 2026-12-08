@@ -77,6 +77,7 @@ public class TimesheetMailService {
 
         section(sb, "Bảng chi tiết tháng đang xét");
         num(sb, "", "Số ngày nghỉ có phép (đã gửi đơn xác nhận)", fmt(r.getLeaveDays()), false);
+        num(sb, "", "Số ngày nghỉ lễ nhà nước (hưởng nguyên công)", fmt(r.getHolidayDays()), false);
         num(sb, "", "<span style='color:#dc2626;'><b>Nghỉ không phép</b></span>"
                 + "<br><small>Nếu trong tháng không có ngày nghỉ không phép, vui lòng nhanh chóng bổ sung"
                 + " xác nhận của trưởng Bộ phận đến P. HCNS</small>",

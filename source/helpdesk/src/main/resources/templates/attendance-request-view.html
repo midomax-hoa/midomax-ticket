@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isLeave} ? 'Phiếu Đăng Ký Nghỉ' : (${isOnline} ? 'Đơn Đăng Ký Làm Việc Online' : 'Giấy Bổ Sung Thông Tin Chấm Công')">Phiếu</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: var(--k-concrete-200, #E8E8E2); font-family: 'Times New Roman', serif; margin: 0; }
+        .toolbar { position: sticky; top: 0; z-index: 10; background: var(--k-navy-950, #070B3A); padding: 10px 16px;
+                   display: flex; gap: 8px; align-items: center; font-family: var(--k-font-body, 'Segoe UI', sans-serif); }
+        .toolbar .btn { border-radius: 8px; }
+        .paper { background: #fff; max-width: 800px; margin: 24px auto; padding: 48px 56px;
+                 border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 4px;
+                 box-shadow: none; font-size: 15.5px; color: #111; }
+        .paper .small-code { text-align: right; font-size: 13px; color: #333; }
+        .head-table { width: 100%; margin-bottom: 8px; }
+        .head-table td { text-align: center; vertical-align: top; width: 50%; }
+        .title { text-align: center; font-size: 22px; font-weight: bold; margin: 18px 0 14px; }
+        .line { margin: 6px 0; }
+        .sup-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .sup-table th, .sup-table td { border: 1px solid #333; padding: 6px 8px; font-size: 14.5px; }
+        .sign-table { width: 100%; margin-top: 36px; text-align: center; }
+        .sign-table td { vertical-align: top; padding: 0 4px; }
+        .sign-img { max-height: 70px; max-width: 160px; display: block; margin: 8px auto 2px; }
+        .sign-blank { height: 78px; }
+        .trace { margin-top: 36px; font-size: 13px; font-style: italic; color: #444;
+                 border-top: 1px dashed #999; padding-top: 8px; }
+        @media print { .toolbar { display: none; } body { background: #fff; } .paper { box-shadow: none; margin: 0; } }
+        @media (max-width: 640px) { .paper { padding: 24px 18px; margin: 12px 8px; font-size: 14px; } }
+    </style>
+</head>
+<body>
+    <!-- Thanh công cụ: xem tại chỗ, cần mới tải Word về -->
+    <div class="toolbar">
+        <a href="javascript:history.back()" class="btn btn-sm btn-outline-light fw-semibold">
+            <i class="fa-solid fa-arrow-left me-1"></i>Quay lại
+        </a>
+        <span class="text-white fw-semibold ms-1 d-none d-sm-inline" style="font-size:14px;"
+              th:text="${isLeave} ? 'Phiếu Đăng Ký Nghỉ' : (${isOnline} ? 'Đơn Đăng Ký Làm Việc Online' : 'Giấy Bổ Sung Thông Tin Chấm Công')">Phiếu</span>
+        <div class="ms-auto d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-sm btn-outline-light fw-semibold">
+                <i class="fa-solid fa-print me-1"></i>In
+            </button>
+            <a th:href="@{'/attendance/requests/' + ${r.id} + '/file'}" class="btn btn-sm btn-light fw-semibold" style="color:var(--k-navy-950,#070B3A);">
+                <i class="fa-solid fa-file-word me-1"></i>Tải file Word
+            </a>
+        </div>
+    </div>
+
+    <div class="paper">
+        <div class="small-code" th:text="${isLeave} ? 'QĐ-NSHT.MDM-03.03' : (${isOnline} ? '' : 'QĐ-NSHT.MDM-03.01')">QĐ</div>
+        <table class="head-table">
+            <tr>
+                <td><b>CÔNG TY CỔ PHẦN<br>MIDOMAX VIỆT NAM</b></td>
+                <td><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br><i>Độc lập – Tự do – Hạnh phúc</i></b></td>
+            </tr>
+        </table>
+        <div style="text-align:right; font-style:italic;"
+             th:text="'TP.HCM, ngày ' + ${#temporals.day(#temporals.createNow())} + ' tháng ' + ${#temporals.month(#temporals.createNow())} + ' năm ' + ${#temporals.year(#temporals.createNow())}">TP.HCM</div>
+
+        <div class="title" th:text="${isLeave} ? 'PHIẾU ĐĂNG KÝ NGHỈ' : (${isOnline} ? 'ĐƠN ĐĂNG KÝ LÀM VIỆC ONLINE' : 'GIẤY BỔ SUNG THÔNG TIN CHẤM CÔNG')">PHIẾU</div>
+
+        <!-- ===== Thân phiếu đăng ký nghỉ ===== -->
+        <div th:if="${isLeave}">
+            <div class="line"><i>Kính gửi:</i></div>
+            <div class="line" style="padding-left:60px;"><b>BGĐ CÔNG TY</b></div>
+            <div class="line" style="padding-left:60px;"><b th:text="'Quản lý BP/ Phòng ban: ' + (${r.department} ?: '................')">Quản lý</b></div>
+            <div class="line" style="padding-left:60px;"><b>Phòng Nhân sự hệ thống.</b></div>
+            <div class="line" th:text="'Họ và Tên: ' + (${r.requesterFullName} ?: ${r.requesterName})">Họ tên</div>
+            <div class="line">
+                <span th:text="'Bộ phận: ' + (${r.department} ?: '—')">Bộ phận</span>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span th:text="'SĐT liên lạc: ' + (${r.phone} ?: '................')">SĐT</span>
+            </div>
+            <div class="line">Nay tôi viết đơn này xin Ban Giám Đốc và Quản lý BP/ Phòng ban cho tôi được nghỉ phép:</div>
+            <div class="line" style="display:flex; flex-wrap:wrap; gap:4px 28px; padding-left:12px;">
+                <span th:style="${r.leaveType == 'CHE_DO'} ? 'font-weight:bold' : ''" th:text="(${r.leaveType == 'CHE_DO'} ? '[ X ] ' : '[    ] ') + 'Phép theo chế độ'"></span>
+                <span th:style="${r.leaveType == null or r.leaveType == 'NAM'} ? 'font-weight:bold' : ''" th:text="(${r.leaveType == null or r.leaveType == 'NAM'} ? '[ X ] ' : '[    ] ') + 'Phép năm'"></span>
+                <span th:style="${r.leaveType == 'BHXH'} ? 'font-weight:bold' : ''" th:text="(${r.leaveType == 'BHXH'} ? '[ X ] ' : '[    ] ') + 'Phép chính sách BHXH'"></span>
+                <span th:style="${r.leaveType == 'KHONG_LUONG'} ? 'font-weight:bold' : ''" th:text="(${r.leaveType == 'KHONG_LUONG'} ? '[ X ] ' : '[    ] ') + 'Nghỉ không lương'"></span>
+            </div>
+            <div class="line" th:text="'Lý do: ' + ${r.reason}">Lý do</div>
+            <div class="line">
+                <span th:text="'Từ ngày: ' + ${#temporals.format(r.requestDate,'dd/MM/yyyy')}">Từ</span>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span th:text="'Đến hết ngày: ' + ${#temporals.format(r.effectiveToDate,'dd/MM/yyyy')}">Đến</span>
+            </div>
+            <div class="line" th:text="'Tổng số ngày nghỉ: ' + ${r.totalDays}">Tổng</div>
+            <div class="line" th:text="'Người hỗ trợ công việc: ' + (${r.supporter} ?: '................')">Hỗ trợ</div>
+            <div class="line" style="padding-left:24px;">Rất mong nhận được sự chấp thuận từ BGĐ và cấp Quản lý.</div>
+            <div class="line" style="padding-left:24px;">Xin chân thành cảm ơn!</div>
+        </div>
+
+        <!-- ===== Thân đơn đăng ký làm việc online ===== -->
+        <div th:if="${isOnline}">
+            <div class="line" style="text-align:center;">
+                Kính gửi: Trưởng BP/ Phòng ban <span th:text="${r.department} ?: '................'">BP</span><br>
+                <i>Phòng NSHT phụ trách chấm công</i>
+            </div>
+            <div class="line" th:text="'Người đề nghị: ' + (${r.requesterFullName} ?: ${r.requesterName})">Người đề nghị</div>
+            <div class="line">
+                <span th:text="'Bộ phận: ' + (${r.department} ?: '—')">Bộ phận</span>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                <span th:text="'SĐT liên lạc: ' + (${r.phone} ?: '................')">SĐT</span>
+            </div>
+            <div class="line">Đề nghị đăng ký làm việc online trong thời gian sau:</div>
+            <table class="sup-table">
+                <tr style="text-align:center; font-weight:bold;">
+                    <th>STT</th><th>Từ</th><th>Đến</th><th>Hình thức</th><th>Lý do</th>
+                </tr>
+                <tr style="text-align:center;">
+                    <td>1</td>
+                    <td th:text="${#temporals.format(r.requestDate,'dd/MM/yyyy')}">01/09</td>
+                    <td th:text="${#temporals.format(r.effectiveToDate,'dd/MM/yyyy')}">01/09</td>
+                    <td>Làm việc online</td>
+                    <td style="text-align:left;" th:text="${r.reason}">Lý do</td>
+                </tr>
+                <tr style="font-weight:bold; text-align:center;">
+                    <td>Tổng công</td><td></td><td></td><td th:text="${r.totalDays}">0.5</td><td></td>
+                </tr>
+            </table>
+            <div class="line" style="font-size:13px;"><b><i>Lưu ý:</i></b></div>
+            <div class="line" style="font-size:13px; font-style:italic;">- Mỗi ngày làm việc online được ghi nhận 0,5 ngày công theo quy định công ty.</div>
+            <div class="line" style="font-size:13px; font-style:italic;">- CBNV giữ liên lạc trong giờ hành chính và bàn giao kết quả công việc theo yêu cầu của Quản lý BP/ Phòng ban.</div>
+        </div>
+
+        <!-- ===== Thân giấy bổ sung công ===== -->
+        <div th:unless="${isLeave or isOnline}">
+            <div class="line" style="text-align:center;">
+                Kính gửi: Trưởng BP/ Phòng ban <span th:text="${r.department} ?: '................'">BP</span><br>
+                <i>Phòng NSHT phụ trách chấm công</i>
+            </div>
+            <div class="line" th:text="'Người đề nghị: ' + (${r.requesterFullName} ?: ${r.requesterName})">Người đề nghị</div>
+            <div class="line" th:text="'Bộ phận: ' + (${r.department} ?: '—')">Bộ phận</div>
+            <div class="line">Đề nghị bổ sung thông tin chấm công:</div>
+            <table class="sup-table">
+                <tr style="text-align:center; font-weight:bold;">
+                    <th>STT</th><th>Từ</th><th>Đến</th><th>Số thời gian</th><th>Lý do</th>
+                </tr>
+                <tr style="text-align:center;">
+                    <td>1</td>
+                    <td th:text="${#temporals.format(r.requestDate,'dd/MM/yyyy')}">01/09</td>
+                    <td th:text="${#temporals.format(r.effectiveToDate,'dd/MM/yyyy')}">01/09</td>
+                    <td th:text="${r.durationLabel}">Cả ngày</td>
+                    <td style="text-align:left;" th:text="${r.reason}">Lý do</td>
+                </tr>
+                <tr style="font-weight:bold; text-align:center;">
+                    <td>Tổng cộng</td><td></td><td></td><td th:text="${r.totalDays}">1</td><td></td>
+                </tr>
+            </table>
+            <div class="line" style="font-size:13px;"><b><i>Lưu ý:</i></b></div>
+            <div class="line" style="font-size:13px; font-style:italic;">- Sử dụng trong trường hợp mất điện, máy chấm công hỏng, ra ngoài làm việc đầu và cuối giờ, quên chấm công.</div>
+            <div class="line" style="font-size:13px; font-style:italic;">- CBNV có trách nhiệm chuyển cho phòng HCNS giấy bổ sung thông tin chấm công vào ngày đi làm kế tiếp để được ghi nhận thời gian làm việc.</div>
+        </div>
+
+        <!-- ===== Ô chữ ký (chữ ký điện tử hiện ngay tại ô) ===== -->
+        <table class="sign-table">
+            <tr>
+                <td><b th:text="${isLeave} ? 'Người viết đơn' : 'Người đề nghị'">Người viết đơn</b><br><i style="font-size:13px;">(Ký, ghi rõ họ tên)</i></td>
+                <td><b>Trưởng bộ phận</b><br><i style="font-size:13px;">(Ký, ghi rõ họ tên)</i></td>
+                <td th:if="${isLeave}"><b>Ban lãnh đạo công ty</b><br><i style="font-size:13px;">(Ký, ghi rõ họ tên)</i></td>
+                <td><b th:text="${isLeave} ? 'Bộ phận nhân sự' : 'Phòng NSHT'">Bộ phận nhân sự</b><br><i style="font-size:13px;">(Ký, ghi rõ họ tên)</i></td>
+            </tr>
+            <tr>
+                <td>
+                    <img th:if="${r.requesterSignature != null}" th:src="${r.requesterSignature}" class="sign-img" alt="Chữ ký">
+                    <div th:if="${r.requesterSignature == null}" class="sign-blank"></div>
+                    <b th:text="${r.requesterFullName} ?: ${r.requesterName}">Tên</b>
+                </td>
+                <td>
+                    <img th:if="${r.headSignature != null}" th:src="${r.headSignature}" class="sign-img" alt="Chữ ký">
+                    <div th:if="${r.headSignature == null}" class="sign-blank"></div>
+                    <b th:text="${r.headBy} ?: ''">TP</b>
+                </td>
+                <td th:if="${isLeave}"><div class="sign-blank"></div></td>
+                <td>
+                    <img th:if="${r.hrSignature != null}" th:src="${r.hrSignature}" class="sign-img" alt="Chữ ký">
+                    <div th:if="${r.hrSignature == null}" class="sign-blank"></div>
+                    <b th:text="${r.hrBy} ?: ''">NS</b>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Vết duyệt trên hệ thống để đối chiếu -->
+        <div class="trace">
+            <b>Ghi nhận trên hệ thống Helpdesk Midomax:</b>
+            Trạng thái: <span th:text="${r.statusLabel}">Đã duyệt</span>
+            <span th:if="${r.headBy != null}" th:text="' • Trưởng bộ phận duyệt: ' + ${r.headBy} + (${r.headAt != null} ? ' lúc ' + ${#temporals.format(r.headAt,'HH:mm dd/MM/yyyy')} : '')"></span>
+            <span th:if="${r.hrBy != null}" th:text="' • Phòng NSHT duyệt: ' + ${r.hrBy} + (${r.hrAt != null} ? ' lúc ' + ${#temporals.format(r.hrAt,'HH:mm dd/MM/yyyy')} : '')"></span>
+            <span th:if="${r.rejectBy != null}" th:text="' • Từ chối bởi: ' + ${r.rejectBy} + (${r.rejectReason != null} ? ' (' + ${r.rejectReason} + ')' : '')"></span>
+        </div>
+    </div>
+</body>
+</html>

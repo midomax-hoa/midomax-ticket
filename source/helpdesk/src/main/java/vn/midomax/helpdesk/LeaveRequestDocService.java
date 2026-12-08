@@ -20,8 +20,9 @@ import java.time.format.DateTimeFormatter;
  *   - PHIẾU ĐĂNG KÝ NGHỈ            (QĐ-NSHT.MDM-03.03)
  *   - GIẤY BỔ SUNG THÔNG TIN CHẤM CÔNG (QĐ-NSHT.MDM-03.01)
  *
- * Ô chữ ký để trống cho người ký tay sau khi in; phần đã duyệt trên hệ thống
- * được ghi chú bên dưới để đối chiếu.
+ * Ô chữ ký chèn ảnh chữ ký điện tử đã ký trên hệ thống (người xin ký lúc gửi,
+ * trưởng phòng và nhân sự ký lúc duyệt); ô chưa ký để trống cho người ký tay
+ * sau khi in. Phần đã duyệt trên hệ thống được ghi chú bên dưới để đối chiếu.
  */
 @Service
 public class LeaveRequestDocService {
@@ -39,11 +40,16 @@ public class LeaveRequestDocService {
     public ByteArrayInputStream build(LeaveRequest req) throws IOException {
         try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             boolean isLeave = LeaveRequest.TYPE_LEAVE.equals(req.getType());
+            boolean isOnline = req.isOnline();
             writeHeader(doc, isLeave ? "QĐ-NSHT.MDM-03.03" : "QĐ-NSHT.MDM-03.01",
-                    isLeave ? "PHIẾU ĐĂNG KÝ NGHỈ" : "GIẤY BỔ SUNG THÔNG TIN CHẤM CÔNG");
+                    isLeave ? "PHIẾU ĐĂNG KÝ NGHỈ"
+                            : isOnline ? "ĐƠN ĐĂNG KÝ LÀM VIỆC ONLINE"
+                            : "GIẤY BỔ SUNG THÔNG TIN CHẤM CÔNG");
 
             if (isLeave) {
                 writeLeaveBody(doc, req);
+            } else if (isOnline) {
+                writeOnlineBody(doc, req);
             } else {
                 writeSupplementBody(doc, req);
             }
@@ -59,7 +65,8 @@ public class LeaveRequestDocService {
     /** Tên file tải về, không dấu để mọi trình duyệt đều mở được. */
     public String fileName(LeaveRequest req) {
         String who = req.getRequesterFullName() != null ? req.getRequesterFullName() : req.getRequesterName();
-        String prefix = LeaveRequest.TYPE_LEAVE.equals(req.getType()) ? "PhieuDangKyNghi" : "GiayBoSungCong";
+        String prefix = LeaveRequest.TYPE_LEAVE.equals(req.getType()) ? "PhieuDangKyNghi"
+                : req.isOnline() ? "DonLamViecOnline" : "GiayBoSungCong";
         return prefix + "_" + noAccent(who) + "_" + req.getRequestDate() + ".docx";
     }
 
@@ -185,15 +192,60 @@ public class LeaveRequestDocService {
                 + " làm kế tiếp để được ghi nhận thời gian làm việc.", 10, true);
     }
 
+    // ===== Thân đơn đăng ký làm việc online =====
+
+    private void writeOnlineBody(XWPFDocument doc, LeaveRequest req) {
+        XWPFParagraph to = doc.createParagraph();
+        to.setAlignment(ParagraphAlignment.CENTER);
+        run(to, "Kính gửi: Trưởng BP/ Phòng ban " + orDash(req.getDepartment()), 12, false, false);
+        addBreak(to);
+        run(to, "Phòng NSHT phụ trách chấm công", 12, false, true);
+
+        line(doc, "Người đề nghị: " + orDash(displayName(req))
+                + "                    Chức danh: " + dots(20));
+        line(doc, "Bộ phận: " + orDash(req.getDepartment())
+                + "                          SĐT liên lạc: " + orDash(req.getPhone()));
+        line(doc, "Đề nghị đăng ký làm việc online trong thời gian sau:");
+
+        XWPFTable t = doc.createTable(3, 5);
+        t.setWidth("100%");
+        String[] headers = {"STT", "Từ", "Đến", "Hình thức", "Lý do"};
+        for (int i = 0; i < headers.length; i++) {
+            cell(t.getRow(0).getCell(i), headers[i], true, ParagraphAlignment.CENTER);
+        }
+        String[] data = {"1", req.getRequestDate().format(D), req.getEffectiveToDate().format(D),
+                "Làm việc online", orDash(req.getReason())};
+        for (int i = 0; i < data.length; i++) {
+            cell(t.getRow(1).getCell(i), data[i], false,
+                    i == 4 ? ParagraphAlignment.LEFT : ParagraphAlignment.CENTER);
+        }
+        cell(t.getRow(2).getCell(0), "Tổng công", true, ParagraphAlignment.CENTER);
+        cell(t.getRow(2).getCell(3), fmtDays(req.getTotalDays()), true, ParagraphAlignment.CENTER);
+
+        XWPFParagraph note = doc.createParagraph();
+        note.setSpacingBefore(200);
+        run(note, "Lưu ý:", 11, true, true);
+        line(doc, " - Mỗi ngày làm việc online được ghi nhận 0,5 ngày công theo quy định công ty.", 10, true);
+        line(doc, " - CBNV giữ liên lạc trong giờ hành chính và bàn giao kết quả công việc theo yêu cầu"
+                + " của Quản lý BP/ Phòng ban.", 10, true);
+    }
+
     // ===== Ô chữ ký =====
 
     private void writeSignatures(XWPFDocument doc, LeaveRequest req, boolean isLeave) {
         XWPFParagraph gap = doc.createParagraph();
         gap.setSpacingBefore(300);
 
+        // Mỗi cột: tiêu đề, chữ ký điện tử (nếu đã ký), tên người ký
         String[] titles = isLeave
                 ? new String[]{"Người viết đơn", "Trưởng bộ phận", "Ban lãnh đạo công ty", "Bộ phận nhân sự"}
                 : new String[]{"Người đề nghị", "Trưởng bộ phận", "Phòng NSHT"};
+        String[] signatures = isLeave
+                ? new String[]{req.getRequesterSignature(), req.getHeadSignature(), null, req.getHrSignature()}
+                : new String[]{req.getRequesterSignature(), req.getHeadSignature(), req.getHrSignature()};
+        String[] names = isLeave
+                ? new String[]{orDash(displayName(req)), req.getHeadBy(), null, req.getHrBy()}
+                : new String[]{orDash(displayName(req)), req.getHeadBy(), req.getHrBy()};
 
         XWPFTable sign = doc.createTable(2, titles.length);
         sign.setWidth("100%");
@@ -205,11 +257,42 @@ public class LeaveRequestDocService {
             addBreak(p);
             run(p, "(Ký, ghi rõ họ tên)", 10, false, true);
 
-            // Chừa khoảng trống ký tay, riêng cột đầu ghi sẵn tên người làm đơn
             XWPFParagraph name = firstParagraph(sign.getRow(1).getCell(i));
             name.setAlignment(ParagraphAlignment.CENTER);
-            name.setSpacingBefore(700);
-            run(name, i == 0 ? orDash(displayName(req)) : "", 12, true, true);
+            boolean signed = addSignatureImage(name, signatures[i]);
+            if (signed) {
+                addBreak(name);
+            } else {
+                name.setSpacingBefore(700); // chưa ký thì chừa trống để ký tay sau khi in
+            }
+            run(name, names[i] == null ? "" : names[i], 12, true, true);
+        }
+    }
+
+    /**
+     * Chèn ảnh chữ ký điện tử (data URL PNG base64) vào ô ký.
+     * @return true nếu chèn được ảnh.
+     */
+    private boolean addSignatureImage(XWPFParagraph p, String dataUrl) {
+        if (dataUrl == null || !dataUrl.startsWith("data:image")) return false;
+        int comma = dataUrl.indexOf(',');
+        if (comma < 0) return false;
+        try {
+            byte[] png = java.util.Base64.getDecoder().decode(dataUrl.substring(comma + 1));
+            // Co dãn theo đúng tỉ lệ ảnh, lọt trong khung 120x55 pt của ô ký
+            int wPt = 120, hPt = 50;
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new ByteArrayInputStream(png));
+            if (img != null && img.getWidth() > 0 && img.getHeight() > 0) {
+                double scale = Math.min(120.0 / img.getWidth(), 55.0 / img.getHeight());
+                wPt = (int) Math.round(img.getWidth() * scale);
+                hPt = (int) Math.round(img.getHeight() * scale);
+            }
+            XWPFRun r = p.createRun();
+            r.addPicture(new ByteArrayInputStream(png), XWPFDocument.PICTURE_TYPE_PNG,
+                    "signature.png", Units.toEMU(wPt), Units.toEMU(hPt));
+            return true;
+        } catch (Exception e) {
+            return false; // chữ ký lỗi thì phiếu vẫn dùng được, ký tay sau khi in
         }
     }
 

@@ -9,12 +9,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background: linear-gradient(160deg, #eef2ff 0%, #f0fdfa 50%, #fefce8 100%); color: #333;
-               font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; min-height: 100vh; }
+        body { background: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E);
+               font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; min-height: 100vh; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 18px; padding: 24px; border: 1px solid #e5e7eb; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
 
         /* KHỐI TRUNG TÂM: nền gradient xanh đậm cho nổi, chữ trắng */
         .hero-card {
@@ -54,14 +54,22 @@
         #gpsResult span { text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
 
         /* Ô thống kê hôm nay: mỗi ô một màu cho vui mắt */
-        .stat-tile { border-radius: 14px; padding: 14px 10px; text-align: center; border: none; }
-        .stat-tile .lbl { font-size: 12px; font-weight: 600; opacity: 0.85; }
-        .stat-tile .val { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .tile-in  { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #15803d; }
-        .tile-out { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #c2410c; }
-        .tile-cnt { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: #4338ca; }
+        .stat-tile { border-radius: 10px; padding: 10px 10px 12px; text-align: left; background: #fff; border: 1px solid var(--k-concrete-300, #D9D9D2); border-top-width: 3px; }
+        .stat-tile .lbl { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-500, #5B5F7A); }
+        .stat-tile .lbl i { display: none; }
+        .stat-tile .val { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 24px; font-weight: 700; color: var(--k-navy-950, #070B3A); font-variant-numeric: tabular-nums; margin-top: 4px; }
+        .tile-in  { border-top-color: #14A89B; }
+        .tile-out { border-top-color: var(--k-blue-500, #2440E6); }
+        .tile-cnt { border-top-color: var(--k-navy-900, #0B1150); }
+        /* Nhãn VÀO / RA dạng tag mockup */
+        .tag-in, .tag-out { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+        .tag-in::before, .tag-out::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .tag-in { background: #E3F6F3; color: #0E7D72; }
+        .tag-out { background: #FFF1E0; color: #B35400; }
+        .panel-title { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-size: 16px; font-weight: 700; color: var(--k-navy-950, #070B3A); }
+        .panel-title i { display: none; }
 
-        .hist-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13px; }
+        .hist-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--k-concrete-300, #D9D9D2); font-size: 13px; }
         .hist-row:last-child { border-bottom: none; }
 
         @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } .clock-big { font-size: 44px; } }
@@ -110,10 +118,10 @@
                             Chấm công
                         </button>
                         <div class="mt-2">
-                            <span th:if="${nextPunchType == 'IN'}" class="badge" style="background:#dcfce7; color:#15803d; font-size:12px;">
+                            <span th:if="${nextPunchType == 'IN'}" class="tag-in" style="background:#E3F6F3; color:#0E7D72; font-size:11px; padding:4px 10px;">
                                 <i class="fa-solid fa-right-to-bracket me-1"></i>Lần chấm này sẽ tính là GIỜ VÀO
                             </span>
-                            <span th:if="${nextPunchType == 'OUT'}" class="badge" style="background:#ffedd5; color:#c2410c; font-size:12px;">
+                            <span th:if="${nextPunchType == 'OUT'}" class="tag-out" style="background:#FFF1E0; color:#B35400; font-size:11px; padding:4px 10px;">
                                 <i class="fa-solid fa-right-from-bracket me-1"></i>Lần chấm này sẽ tính là GIỜ RA
                             </span>
                         </div>
@@ -157,8 +165,8 @@
             <!-- HÔM NAY + LỊCH SỬ -->
             <div class="col-lg-4">
                 <div class="widget-card mb-3">
-                    <div class="fw-bold mb-2" style="font-size:14px; color:#0f172a;">
-                        <i class="fa-solid fa-sun me-1" style="color:#f59e0b;"></i>Hôm nay
+                    <div class="panel-title mb-2">
+                        <i class="fa-solid fa-sun me-1"></i>Hôm nay
                     </div>
                     <div class="row g-2">
                         <div class="col-4"><div class="stat-tile tile-in">
@@ -182,19 +190,19 @@
                 <!-- Các lần chấm GPS HÔM NAY của chính mình: hình + vị trí + giờ để tự đối chiếu.
                      Các ngày trước xem trong Lịch Công (nút dưới) — trang này giữ cho nhẹ. -->
                 <div class="widget-card">
-                    <div class="fw-bold mb-2" style="font-size:14px; color:#0f172a;">
-                        <i class="fa-solid fa-camera-retro me-1" style="color:#0d9488;"></i>Hôm nay đã chấm
+                    <div class="panel-title mb-2">
+                        <i class="fa-solid fa-camera-retro me-1"></i>Hôm nay đã chấm
                     </div>
                     <div class="hist-row" th:each="c : ${myCheckins}">
                         <!-- Selfie của chính mình — bấm để xem to -->
                         <img th:src="@{'/attendance/gps/selfie/' + ${c.id}}" loading="lazy" alt="selfie"
-                             style="width:44px; height:44px; object-fit:cover; border-radius:10px; border:2px solid #99f6e4; cursor:zoom-in; flex-shrink:0;"
+                             style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--k-concrete-300, #D9D9D2); cursor:zoom-in; flex-shrink:0;"
                              th:attr="onclick=|window.open('/attendance/gps/selfie/${c.id}','_blank')|">
                         <div style="flex:1; min-width:0;">
                             <div class="fw-semibold">
                                 <span th:text="${#temporals.format(c.punchTime,'HH:mm:ss')}">08:30:15</span>
-                                <span th:if="${c.punchType == 'IN'}" class="badge ms-1" style="background:#dcfce7; color:#15803d; font-size:10px;">VÀO</span>
-                                <span th:if="${c.punchType == 'OUT'}" class="badge ms-1" style="background:#ffedd5; color:#c2410c; font-size:10px;">RA</span>
+                                <span th:if="${c.punchType == 'IN'}" class="tag-in ms-1">VÀO</span>
+                                <span th:if="${c.punchType == 'OUT'}" class="tag-out ms-1">RA</span>
                             </div>
                             <div class="text-muted" style="font-size:11.5px;">
                                 <!-- Công tác: hiện địa chỉ thật nơi chấm; trong bán kính: tên văn phòng + khoảng cách -->
@@ -203,7 +211,7 @@
                                     <span th:text="${c.deviceName}">188Bis</span>
                                     <span th:if="${c.distanceM != null}" th:text="' · cách ' + ${#numbers.formatDecimal(c.distanceM,0,0)} + 'm'"></span>
                                 </span>
-                                <span th:if="${c.freeLocation}" class="badge bg-info ms-1" style="font-size:9px;">công tác</span>
+                                <span th:if="${c.freeLocation}" class="badge ms-1" style="font-size:9px; background:var(--k-blue-50,#E8ECFD) !important; color:var(--k-blue-500,#2440E6); border-radius:4px; letter-spacing:.06em; text-transform:uppercase;">công tác</span>
                             </div>
                         </div>
                         <a th:if="${c.mapUrl != null}" th:href="${c.mapUrl}" target="_blank"
@@ -214,7 +222,7 @@
                     <div class="text-muted" style="font-size:12.5px;" th:if="${#lists.isEmpty(myCheckins)}">
                         Hôm nay chưa có lần chấm GPS nào.
                     </div>
-                    <a th:href="@{/attendance/my}" class="btn btn-light border w-100 mt-2" style="font-size:13px;">
+                    <a th:href="@{/attendance/my}" class="btn btn-light border w-100 mt-2" style="font-size:13px; background:#fff; border-color:var(--k-concrete-300,#D9D9D2) !important; border-radius:8px; font-weight:600;">
                         <i class="fa-solid fa-calendar-days me-1"></i>Xem các ngày khác trong Lịch Công
                     </a>
                 </div>

@@ -9,20 +9,24 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
+        .widget-card > .fw-bold.mb-2 { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-size: 16px !important; color: var(--k-navy-950, #070B3A) !important; }
+        .widget-card > .fw-bold.mb-2 i { display: none; }
 
-        .person-item { display: block; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px;
-                       margin-bottom: 8px; text-decoration: none; color: inherit; transition: 0.15s; }
-        .person-item:hover { border-color: #99f6e4; background: #f0fdfa; color: inherit; }
-        .person-item.active { border-color: #0d9488; background: #f0fdfa; box-shadow: 0 4px 10px -4px rgba(13,148,136,0.35); }
+        .person-item { display: block; border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 10px; padding: 12px 14px;
+                       margin-bottom: 8px; text-decoration: none; color: inherit; transition: 0.15s; background: #fff; }
+        .person-item:hover { border-color: var(--k-navy-300, #8A92D6); background: #FAFAF8; color: inherit; }
+        .person-item.active { border-color: var(--k-navy-950, #070B3A); background: var(--k-blue-50, #E8ECFD); box-shadow: inset 3px 0 0 var(--k-red, #ED1C24); }
+        .person-item .fw-bold[style*="0d9488"] { color: var(--k-navy-950, #070B3A) !important; font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 16px; }
 
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 12px 10px; white-space: nowrap; }
-        .table-custom td { padding: 10px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 13px; }
-        .selfie-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e7eb; cursor: zoom-in; }
+        .table-custom th { color: var(--k-text-500, #5B5F7A); background: var(--k-concrete-100, #F2F2EE); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); padding: 12px 10px; white-space: nowrap; }
+        .table-custom td { padding: 10px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); color: var(--k-text-900, #0B0F2E); font-size: 13px; }
+        .table-custom .badge.bg-info { display: inline-flex; background: var(--k-blue-50, #E8ECFD) !important; color: var(--k-blue-500, #2440E6); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; }
+        .selfie-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); cursor: zoom-in; }
         @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
     </style>
 </head>
@@ -64,7 +68,7 @@
                                 </div>
                             </div>
                             <div class="text-end">
-                                <div class="fw-bold" style="color:#0d9488;" th:text="${p.count} + ' lần'">12 lần</div>
+                                <div class="fw-bold" style="color:var(--k-red,#ED1C24);" th:text="${p.count} + ' lần'">12 lần</div>
                                 <div class="text-muted" style="font-size:11px;" th:text="${p.lastPunchStr}">04/09 10:58</div>
                             </div>
                         </div>
@@ -86,7 +90,7 @@
                 <div class="widget-card" th:if="${selCode != null}">
                     <div class="fw-bold mb-2" style="font-size:14px; color:#475569;">
                         <i class="fa-solid fa-clock-rotate-left me-1"></i>
-                        100 lần gần nhất của <span style="color:#0d9488;" th:text="${selCode}">398</span>
+                        100 lần gần nhất của <span style="color:var(--k-red,#ED1C24);" th:text="${selCode}">398</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-custom">
@@ -121,7 +125,7 @@
                                     </td>
                                     <td>
                                         <span th:text="${c.accuracyM != null} ? '±' + ${#numbers.formatDecimal(c.accuracyM,0,0)} + ' m' : '—'"
-                                              th:style="${c.accuracyM != null and c.accuracyM > 200} ? 'color:#dc2626; font-weight:700;' : ''">±15 m</span>
+                                              th:style="${c.accuracyM != null and c.accuracyM > 200} ? 'color:var(--k-red,#ED1C24); font-weight:700;' : ''">±15 m</span>
                                     </td>
                                     <td style="font-family:Consolas,monospace; font-size:12px;" th:text="${c.ipAddress}">192.168.1.5</td>
                                     <td>

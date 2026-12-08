@@ -30,6 +30,7 @@ public class AttendanceController {
     private final AttendanceDeviceUserRepository deviceUserRepo;
     private final AttendanceSyncScheduler syncScheduler;
     private final GpsCheckinService gpsCheckinService;
+    private final HolidayRepository holidayRepo;
 
     public AttendanceController(AttendanceService attendanceService,
                                 AttendanceDeviceRepository deviceRepo,
@@ -42,7 +43,9 @@ public class AttendanceController {
                                 EmailService emailService,
                                 AttendanceDeviceUserRepository deviceUserRepo,
                                 AttendanceSyncScheduler syncScheduler,
-                                GpsCheckinService gpsCheckinService) {
+                                GpsCheckinService gpsCheckinService,
+                                HolidayRepository holidayRepo) {
+        this.holidayRepo = holidayRepo;
         this.gpsCheckinService = gpsCheckinService;
         this.syncScheduler = syncScheduler;
         this.leaveRequestDocService = leaveRequestDocService;
@@ -441,15 +444,100 @@ public class AttendanceController {
         // Bảng gán ca theo NGƯỜI = (máy, mã): khóa map là personKey để trùng mã
         // khác văn phòng không đè ca của nhau. Dòng gán cũ chưa phân máy vẫn hiện
         // nhờ fallback trong assignedShiftId.
-        List<AttendanceService.Person> people = attendanceService.roster();
+        List<AttendanceService.Person> people = new ArrayList<>(attendanceService.roster());
+        people.sort(Comparator.comparing((AttendanceService.Person p) -> p.getName() == null ? "" : p.getName(),
+                String.CASE_INSENSITIVE_ORDER));
         Map<String, Long> assignments = new HashMap<>();
+        // Phòng ban thật nằm ở Quản lý user (app_users, mã chuẩn B2B/ITD...) — hồ sơ
+        // nhân sự (Employee) thường bỏ trống nên roster hay thiếu. Overlay từ app_users
+        // theo (máy, mã), rơi về mã khi user chưa gắn máy; văn phòng bù thêm từ máy
+        // đã khai trên user cho người chưa đồng bộ danh bạ máy.
+        Map<Long, String> deviceNames = new HashMap<>();
+        for (AttendanceDevice d : deviceRepo.findAll()) deviceNames.put(d.getId(), d.getName());
+
+        Map<String, String> deptByKey = new HashMap<>();
+        Map<String, String> deptByCode = new HashMap<>();
+        Map<String, String> officeByCode = new HashMap<>();
+        for (AppUser u : appUserRepository.findAll()) {
+            if (u.getEmployeeCode() == null || u.getEmployeeCode().isBlank()) continue;
+            String code = u.getEmployeeCode().trim();
+            Department d = Department.fromString(u.getDepartment());
+            String label = d != null ? d.getLabel() : u.getDepartment();
+            if (label != null && !label.isBlank()) {
+                deptByKey.put((u.getAttendanceDeviceId() == null ? "-" : u.getAttendanceDeviceId()) + "|" + code, label);
+                deptByCode.putIfAbsent(code, label);
+            }
+            String office = deviceNames.get(u.getAttendanceDeviceId());
+            if (office != null) officeByCode.putIfAbsent(code, office);
+        }
+
+        TreeSet<String> departments = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        TreeSet<String> offices = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Map<String, String> personDept = new HashMap<>();
+        Map<String, String> personOffice = new HashMap<>();
         for (AttendanceService.Person p : people) {
             attendanceService.assignedShiftId(p.getCode(), p.getDeviceId())
                     .ifPresent(sid -> assignments.put(p.personKey(), sid));
+
+            String dept = deptByKey.get(p.personKey());
+            if (dept == null) dept = deptByCode.get(p.getCode());
+            // Roster cũ đổ tên máy vào phòng ban khi hồ sơ trống — đừng coi đó là phòng ban
+            if (dept == null && p.getDepartment() != null && !p.getDepartment().isBlank()
+                    && !p.getDepartment().equals(p.getDeviceName())) {
+                dept = p.getDepartment();
+            }
+            if (dept != null && !dept.isBlank()) {
+                personDept.put(p.personKey(), dept);
+                departments.add(dept);
+            }
+
+            String office = p.getDeviceName() != null && !p.getDeviceName().isBlank()
+                    ? p.getDeviceName() : officeByCode.get(p.getCode());
+            if (office != null && !office.isBlank()) {
+                personOffice.put(p.personKey(), office);
+                offices.add(office);
+            }
         }
         model.addAttribute("assignments", assignments);
         model.addAttribute("people", people);
+        model.addAttribute("departments", departments);
+        model.addAttribute("offices", offices);
+        model.addAttribute("personDept", personDept);
+        model.addAttribute("personOffice", personOffice);
+        model.addAttribute("holidays", holidayRepo.findAll(
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "dateFrom")));
         return "attendance-shifts";
+    }
+
+    /**
+     * Lưu một đợt nghỉ lễ / làm bù theo lịch nhà nước công bố từng năm. Sau khi
+     * lưu cần bấm "Tính lại công" (hoặc chờ tổng hợp tự động) để áp vào bảng công.
+     */
+    @PostMapping("/shifts/holidays/save")
+    public String saveHoliday(@ModelAttribute Holiday holiday, RedirectAttributes redirect) {
+        if (holiday.getName() == null || holiday.getName().isBlank()
+                || holiday.getDateFrom() == null || holiday.getDateTo() == null) {
+            redirect.addFlashAttribute("errorMessage", "Cần nhập tên và khoảng ngày của đợt nghỉ.");
+            return "redirect:/attendance/shifts";
+        }
+        if (holiday.getDateTo().isBefore(holiday.getDateFrom())) {
+            redirect.addFlashAttribute("errorMessage", "Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+            return "redirect:/attendance/shifts";
+        }
+        if (!Holiday.TYPE_HOLIDAY.equals(holiday.getType()) && !Holiday.TYPE_MAKEUP.equals(holiday.getType())) {
+            holiday.setType(Holiday.TYPE_HOLIDAY);
+        }
+        holidayRepo.save(holiday);
+        redirect.addFlashAttribute("successMessage",
+                "Đã lưu đợt \"" + holiday.getName() + "\". Bấm \"Tính lại công\" ở lịch công để áp dụng.");
+        return "redirect:/attendance/shifts";
+    }
+
+    @GetMapping("/shifts/holidays/delete/{id}")
+    public String deleteHoliday(@PathVariable Long id, RedirectAttributes redirect) {
+        holidayRepo.deleteById(id);
+        redirect.addFlashAttribute("successMessage", "Đã xoá đợt nghỉ lễ / làm bù.");
+        return "redirect:/attendance/shifts";
     }
 
     @PostMapping("/shifts/save")
@@ -501,6 +589,49 @@ public class AttendanceController {
     }
 
     /**
+     * Gán một ca cho NHIỀU người cùng lúc. Mỗi phần tử của {@code persons} là
+     * personKey dạng "deviceId|code" ("-" = chưa gắn máy) — đúng khóa định danh
+     * (máy, mã) nên trùng mã khác văn phòng không bị gán nhầm.
+     * shiftId trống = bỏ gán, cả nhóm quay về ca mặc định.
+     */
+    @PostMapping("/shifts/assign-bulk")
+    public String assignShiftBulk(@RequestParam(required = false) List<String> persons,
+                                  @RequestParam(required = false) Long shiftId,
+                                  RedirectAttributes redirect) {
+        if (persons == null || persons.isEmpty()) {
+            redirect.addFlashAttribute("errorMessage", "Chưa tick chọn nhân viên nào.");
+            return "redirect:/attendance/shifts";
+        }
+        int updated = 0;
+        for (String key : persons) {
+            int sep = key.indexOf('|');
+            if (sep < 0) continue;
+            Long deviceId = "-".equals(key.substring(0, sep)) ? null : Long.valueOf(key.substring(0, sep));
+            String employeeCode = key.substring(sep + 1);
+            if (employeeCode.isBlank()) continue;
+
+            EmployeeShift assignment = employeeShiftRepo.findByPerson(employeeCode, deviceId)
+                    .orElseGet(() -> {
+                        EmployeeShift fresh = new EmployeeShift();
+                        fresh.setEmployeeCode(employeeCode);
+                        fresh.setDeviceId(deviceId);
+                        return fresh;
+                    });
+            if (shiftId == null) {
+                if (assignment.getId() != null) employeeShiftRepo.delete(assignment);
+            } else {
+                assignment.setShiftId(shiftId);
+                employeeShiftRepo.save(assignment);
+            }
+            updated++;
+        }
+        redirect.addFlashAttribute("successMessage", shiftId == null
+                ? "Đã bỏ gán ca cho " + updated + " nhân viên (quay về ca mặc định)."
+                : "Đã gán ca cho " + updated + " nhân viên.");
+        return "redirect:/attendance/shifts";
+    }
+
+    /**
      * Lịch chấm công CỦA CHÍNH nhân viên đang đăng nhập — ai cũng vào được
      * (ModuleAccessInterceptor miễn khóa HR cho đường dẫn này). Mã chấm công do
      * admin nhập trong Phân quyền User (AppUser.employeeCode); chưa có mã thì báo hướng dẫn.
@@ -540,6 +671,13 @@ public class AttendanceController {
         return u != null && (u.isDeptHead() || isHr(u));
     }
 
+    /** Chuẩn hoá loại đơn gửi lên từ form; giá trị lạ coi như Phiếu đăng ký nghỉ. */
+    private String resolveRequestType(String type) {
+        if (LeaveRequest.TYPE_SUPPLEMENT.equalsIgnoreCase(type)) return LeaveRequest.TYPE_SUPPLEMENT;
+        if (LeaveRequest.TYPE_ONLINE.equalsIgnoreCase(type)) return LeaveRequest.TYPE_ONLINE;
+        return LeaveRequest.TYPE_LEAVE;
+    }
+
     /** Nhân viên gửi đơn từ lịch cá nhân (Phiếu đăng ký nghỉ / Giấy bổ sung công). */
     @PostMapping("/my/request")
     public String submitRequest(@RequestParam String type,
@@ -550,6 +688,7 @@ public class AttendanceController {
                                 @RequestParam(required = false) String duration,
                                 @RequestParam(required = false) String supporter,
                                 @RequestParam(required = false) String phone,
+                                @RequestParam(required = false) String signature,
                                 @RequestParam(required = false) Integer month,
                                 @RequestParam(required = false) Integer year,
                                 org.springframework.security.core.Authentication authentication,
@@ -578,8 +717,7 @@ public class AttendanceController {
             ra.addFlashAttribute("errorMessage", "Vui lòng nhập lý do.");
             return back;
         }
-        String cleanType = LeaveRequest.TYPE_SUPPLEMENT.equalsIgnoreCase(type)
-                ? LeaveRequest.TYPE_SUPPLEMENT : LeaveRequest.TYPE_LEAVE;
+        String cleanType = resolveRequestType(type);
 
         // Chặn gửi trùng: đã có đơn chưa bị từ chối GIAO NHAU với khoảng ngày xin
         final LocalDate f = fromDate, t = toDate;
@@ -592,10 +730,14 @@ public class AttendanceController {
             return back;
         }
 
-        // Tổng số ngày: mỗi ngày trong khoảng tính 1 (cả ngày) hoặc 0.5 (sáng/chiều)
+        // Tổng số ngày: mỗi ngày trong khoảng tính 1 (cả ngày), 0.5 (sáng/chiều)
+        // hoặc 0.5 với đơn làm việc online (mỗi ngày online hưởng nửa công).
         long dayCount = java.time.temporal.ChronoUnit.DAYS.between(fromDate, toDate) + 1;
-        boolean halfDay = "MORNING".equals(duration) || "AFTERNOON".equals(duration);
-        double totalDays = dayCount * (halfDay ? 0.5 : 1.0);
+        boolean halfDay = LeaveRequest.TYPE_SUPPLEMENT.equals(cleanType)
+                && ("MORNING".equals(duration) || "AFTERNOON".equals(duration));
+        double perDay = LeaveRequest.TYPE_ONLINE.equals(cleanType)
+                ? LeaveRequest.ONLINE_WORK_DAYS : (halfDay ? 0.5 : 1.0);
+        double totalDays = dayCount * perDay;
 
         LeaveRequest req = new LeaveRequest();
         req.setEmployeeCode(me.getEmployeeCode());
@@ -611,11 +753,14 @@ public class AttendanceController {
         if (LeaveRequest.TYPE_LEAVE.equals(cleanType)) {
             req.setLeaveType(leaveType == null || leaveType.isBlank() ? "NAM" : leaveType.trim());
             req.setSupporter(supporter == null || supporter.isBlank() ? null : supporter.trim());
-        } else {
+        } else if (LeaveRequest.TYPE_SUPPLEMENT.equals(cleanType)) {
             req.setDuration(duration == null || duration.isBlank() ? "FULL" : duration.trim());
         }
+        // Đơn online không có loại phép / số thời gian — mỗi ngày mặc định nửa công.
         req.setPhone(phone == null || phone.isBlank() ? null : phone.trim());
+        req.setRequesterSignature(cleanSignature(signature));
         leaveRequestRepo.save(req);
+        rememberSignature(me, req.getRequesterSignature());
 
         // Chuông cho các trưởng phòng cùng phòng ban
         if (me.getDepartment() != null) {
@@ -669,13 +814,16 @@ public class AttendanceController {
                 .findByRequestDateBetweenOrderByRequestDateAsc(ym.atDay(1), ym.atEndOfMonth()).stream()
                 .filter(r -> LeaveRequest.ST_APPROVED.equals(r.getStatus()))
                 .collect(java.util.stream.Collectors.toList());
-        Map<String, double[]> summary = new java.util.TreeMap<>(); // tên -> [ngày nghỉ phép, ngày bổ sung công]
+        // tên -> [ngày nghỉ phép, ngày bổ sung công, ngày công online]
+        Map<String, double[]> summary = new java.util.TreeMap<>();
         for (LeaveRequest r : monthApproved) {
             String key = (r.getRequesterFullName() != null ? r.getRequesterFullName() : r.getRequesterName())
                     + " (" + r.getEmployeeCode() + ")";
-            double[] c = summary.computeIfAbsent(key, k -> new double[2]);
+            double[] c = summary.computeIfAbsent(key, k -> new double[3]);
             double days = r.getTotalDays() != null ? r.getTotalDays() : 1.0;
-            if (LeaveRequest.TYPE_LEAVE.equals(r.getType())) c[0] += days; else c[1] += days;
+            if (LeaveRequest.TYPE_LEAVE.equals(r.getType())) c[0] += days;
+            else if (r.isOnline()) c[2] += days;
+            else c[1] += days;
         }
 
         model.addAttribute("waitingForMe", waitingForMe);
@@ -719,9 +867,57 @@ public class AttendanceController {
                 .body(new org.springframework.core.io.InputStreamResource(in));
     }
 
+    /** Chỉ nhận chữ ký hợp lệ dạng data URL ảnh PNG base64, chặn chuỗi lạ. */
+    private String cleanSignature(String signature) {
+        if (signature == null || !signature.startsWith("data:image/png;base64,")) return null;
+        if (signature.length() > 200_000) return null; // canvas chữ ký thật chỉ vài chục KB
+        return signature;
+    }
+
+    /** Lưu chữ ký gần nhất vào hồ sơ để lần ký sau tự đổ sẵn. */
+    private void rememberSignature(AppUser u, String signature) {
+        if (u == null || signature == null || signature.equals(u.getSignaturePng())) return;
+        u.setSignaturePng(signature);
+        appUserRepository.save(u);
+    }
+
+    /** Chữ ký đã lưu của chính mình, để đổ sẵn vào ô ký trên form. */
+    @GetMapping("/signature/mine")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<String, String> mySignature(org.springframework.security.core.Authentication authentication) {
+        AppUser me = currentAppUser(authentication);
+        Map<String, String> out = new HashMap<>();
+        out.put("signature", me != null ? me.getSignaturePng() : null);
+        return out;
+    }
+
+    /**
+     * Xem phiếu ngay trên màn hình (bản HTML dựng theo mẫu, kèm chữ ký điện tử).
+     * Cần tải bản Word thì bấm nút tải trong trang này (endpoint /file bên dưới).
+     */
+    @GetMapping("/requests/{id}/view")
+    public String viewRequestFile(@PathVariable Long id,
+                                  org.springframework.security.core.Authentication authentication,
+                                  Model model) {
+        LeaveRequest req = leaveRequestRepo.findById(id).orElse(null);
+        AppUser me = currentAppUser(authentication);
+        if (req == null || me == null) {
+            return "redirect:/attendance/my";
+        }
+        boolean own = req.getEmployeeCode() != null && req.getEmployeeCode().equals(me.getEmployeeCode());
+        if (!own && !canApproveRequests(me)) {
+            return "redirect:/attendance/my";
+        }
+        model.addAttribute("r", req);
+        model.addAttribute("isLeave", LeaveRequest.TYPE_LEAVE.equals(req.getType()));
+        model.addAttribute("isOnline", req.isOnline());
+        return "attendance-request-view";
+    }
+
     /** Duyệt một đơn: trưởng phòng đẩy lên HEAD_APPROVED, nhân sự chốt APPROVED. */
     @PostMapping("/requests/{id}/approve")
     public String approveRequest(@PathVariable Long id,
+                                 @RequestParam(required = false) String signature,
                                  org.springframework.security.core.Authentication authentication,
                                  org.springframework.web.servlet.mvc.support.RedirectAttributes ra) {
         AppUser me = currentAppUser(authentication);
@@ -741,11 +937,13 @@ public class AttendanceController {
             r.setStatus(LeaveRequest.ST_HEAD_APPROVED);
             r.setHeadBy(approver);
             r.setHeadAt(LocalDateTime.now());
+            r.setHeadSignature(cleanSignature(signature));
             // Nhân sự duyệt thẳng từ PENDING thì coi như qua luôn cả 2 cấp
             if (isHr(me)) {
                 r.setStatus(LeaveRequest.ST_APPROVED);
                 r.setHrBy(approver);
                 r.setHrAt(LocalDateTime.now());
+                r.setHrSignature(cleanSignature(signature));
             }
         } else if (LeaveRequest.ST_HEAD_APPROVED.equals(r.getStatus())) {
             if (!isHr(me)) {
@@ -755,10 +953,12 @@ public class AttendanceController {
             r.setStatus(LeaveRequest.ST_APPROVED);
             r.setHrBy(approver);
             r.setHrAt(LocalDateTime.now());
+            r.setHrSignature(cleanSignature(signature));
         } else {
             return "redirect:/attendance/requests";
         }
         leaveRequestRepo.save(r);
+        rememberSignature(me, cleanSignature(signature));
 
         // Chuông cho người xin; nếu mới qua cấp 1 thì báo thêm phòng nhân sự
         String stageMsg = LeaveRequest.ST_APPROVED.equals(r.getStatus())

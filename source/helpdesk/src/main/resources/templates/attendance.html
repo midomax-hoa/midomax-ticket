@@ -10,96 +10,188 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
+        .form-label { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--k-text-500, #5B5F7A); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); padding: 8px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus, .form-select:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30,58,138,0.12); }
+        .form-control:focus, .form-select:focus { border-color: var(--k-navy-700, #1B2170); box-shadow: 0 0 0 0.2rem rgba(36,64,230,0.14); }
 
         /* ===== LỊCH CHẤM CÔNG ===== */
         /* Bảng rất rộng (tới 31 cột ngày) nên cuộn ngang trong khung, cột tên ghim trái. */
         /* Nút chọn văn phòng (máy chấm công) — bấm là lọc ngay người của văn phòng đó */
-        .office-chip { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 30px;
-                       border: 1px solid #e5e7eb; background: #fff; color: #475569; font-size: 13.5px; font-weight: 600;
-                       text-decoration: none; transition: all 0.2s; white-space: nowrap; }
-        .office-chip:hover { border-color: #99f6e4; background: #f0fdfa; color: #0d9488; }
-        .office-chip.active { background: #0d9488; border-color: #0d9488; color: #fff; box-shadow: 0 4px 10px -2px rgba(13,148,136,0.4); }
-        .office-chip .count { background: rgba(0,0,0,0.06); border-radius: 20px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; }
-        .office-chip.active .count { background: rgba(255,255,255,0.25); }
+        .office-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px;
+                       border: 1px solid var(--k-concrete-300, #D9D9D2); background: #fff; color: var(--k-navy-950, #070B3A); font-size: 13px; font-weight: 600;
+                       text-decoration: none; transition: all 0.15s; white-space: nowrap; }
+        .office-chip:hover { border-color: var(--k-navy-300, #8A92D6); background: #FAFAF8; color: var(--k-navy-950, #070B3A); }
+        .office-chip.active { background: var(--k-navy-950, #070B3A); border-color: var(--k-navy-950, #070B3A); color: #fff; box-shadow: inset 0 -3px 0 var(--k-red, #ED1C24); }
+        .office-chip .count { background: var(--k-concrete-200, #E8E8E2); border-radius: 4px; padding: 1px 8px; font-size: 11px; font-weight: 700; color: var(--k-navy-700, #1B2170); }
+        .office-chip.active .count { background: rgba(255,255,255,0.18); color: #fff; }
 
         /* Khung bảng gọn trong màn hình: cuộn cả ngang lẫn dọc BÊN TRONG khung,
            header dính trên, cột nhân viên dính trái — không kéo dài cả trang nữa */
-        .calendar-scroll { overflow: auto; max-height: calc(100vh - 330px); min-height: 320px; border: 1px solid #e5e7eb; border-radius: 10px; }
+        .calendar-scroll { overflow: auto; max-height: calc(100vh - 330px); min-height: 320px; border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 10px; }
         .calendar-table { border-collapse: separate; border-spacing: 0; font-size: 12px; margin: 0; width: auto; min-width: 100%; }
-        .calendar-table th, .calendar-table td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f1f5f9; padding: 6px 4px; text-align: center; white-space: nowrap; }
-        .calendar-table thead th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 11px; text-transform: uppercase; position: sticky; top: 0; z-index: 3; }
-        .calendar-table thead th.weekend { background: #fef2f2; color: #b91c1c; }
+        .calendar-table th, .calendar-table td { border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); border-right: 1px solid var(--k-concrete-200, #E8E8E2); padding: 6px 4px; text-align: center; white-space: nowrap; }
+        .calendar-table thead th { background: var(--k-concrete-100, #F2F2EE); color: var(--k-text-500, #5B5F7A); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; position: sticky; top: 0; z-index: 3; border-bottom-color: var(--k-concrete-300, #D9D9D2); }
+        .calendar-table thead th.weekend { background: var(--k-red-50, #FDE8E9); color: var(--k-red-700, #C4141B); }
 
-        .col-emp { position: sticky; left: 0; z-index: 4; background: #fff; text-align: left !important; min-width: 200px; box-shadow: 2px 0 4px rgba(0,0,0,0.04); }
-        .calendar-table thead th.col-emp { z-index: 6; background: #f8fafc; }
-        .calendar-table tbody tr:hover td { background-color: #f8fafc; }
-        .calendar-table tbody tr:hover td.col-emp { background-color: #f1f5f9; }
+        .col-emp { position: sticky; left: 0; z-index: 4; background: #fff; text-align: left !important; min-width: 200px; box-shadow: 2px 0 0 var(--k-concrete-200, #E8E8E2); }
+        .calendar-table thead th.col-emp { z-index: 6; background: var(--k-concrete-100, #F2F2EE); }
+        .calendar-table tbody tr:hover td { background-color: #FAFAF8; }
+        .calendar-table tbody tr:hover td.col-emp { background-color: var(--k-concrete-100, #F2F2EE); box-shadow: 2px 0 0 var(--k-concrete-200, #E8E8E2), inset 3px 0 0 var(--k-red, #ED1C24); }
 
-        .emp-name { font-weight: 600; color: #1e3a8a; font-size: 13px; }
-        .emp-meta { font-size: 11px; color: #6b7280; }
+        .emp-name { font-weight: 600; color: var(--k-navy-950, #070B3A); font-size: 13px; }
+        .emp-meta { font-size: 11px; color: var(--k-text-500, #5B5F7A); }
 
         .day-cell { cursor: pointer; min-width: 42px; height: 44px; transition: 0.15s; }
-        .day-cell:hover { outline: 2px solid #1e3a8a; outline-offset: -2px; }
+        .day-cell:hover { outline: 2px solid var(--k-navy-950, #070B3A); outline-offset: -2px; }
         /* background/padding: đè lại .mark của BOOTSTRAP — nó trùng tên class và tô nền
            vàng + đệm cho mọi phần tử .mark, làm mỗi ô lịch hiện một vạch vàng vô nghĩa. */
-        .day-cell .mark { font-weight: 700; font-size: 13px; line-height: 1.1; background: transparent; padding: 0; }
+        .day-cell .mark { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-weight: 700; font-size: 14px; line-height: 1.1; background: transparent; padding: 0; }
         .day-cell .mark span { background: transparent; padding: 0; }
-        .day-cell .sub { font-size: 9px; color: #6b7280; line-height: 1.1; }
+        .day-cell .sub { font-size: 9px; color: var(--k-text-500, #5B5F7A); line-height: 1.1; }
 
-        /* Màu theo trạng thái — đọc được ý nghĩa chỉ bằng cách liếc bảng. */
-        .st-OK      { background: #dcfce7; } .st-OK .mark      { color: #15803d; }
-        .st-LATE    { background: #fef9c3; } .st-LATE .mark    { color: #a16207; }
-        .st-MISSING { background: #ffedd5; } .st-MISSING .mark { color: #c2410c; }
+        /* Màu theo trạng thái (tint Kamito) — đọc được ý nghĩa chỉ bằng cách liếc bảng.
+           teal = đủ công, vàng cam = muộn / thiếu quét, xanh = nghỉ phép, xám = lễ / nghỉ. */
+        .st-OK      { background: #E3F6F3; } .st-OK .mark      { color: #0E7D72; }
+        .st-LATE    { background: #FFF6D6; } .st-LATE .mark    { color: #8A6100; }
+        .st-MISSING { background: #FFE9D1; } .st-MISSING .mark { color: #B35400; }
         /* Nửa buổi (đi công tác) — chờ Giấy bổ sung công, không tính đi trễ */
-        .st-HALF    { background: #f0fdfa; } .st-HALF .mark    { color: #0d9488; }
+        .st-HALF    { background: #F1FAF8; } .st-HALF .mark    { color: #14A89B; }
         /* Dấu đơn nghỉ phép / bổ sung công trên ô ngày */
         .req-dot { position: absolute; top: 2px; left: 3px; font-size: 9px; line-height: 1; opacity: 0.9; }
         .req-wait { filter: grayscale(0.2); }
         .req-no { opacity: 0.4; }
         /* Vắng: nền rất nhạt, chỉ chữ V đỏ. Nền đậm thì vài chục ô vắng liền nhau
            thành một mảng đỏ đặc, màu đỏ mất luôn vai trò tín hiệu ngoại lệ. */
-        .st-ABSENT  { background: #fef7f7; } .st-ABSENT .mark  { color: #dc2626; }
-        .st-LEAVE   { background: #dbeafe; } .st-LEAVE .mark   { color: #1d4ed8; }
-        .st-HOLIDAY { background: #ede9fe; } .st-HOLIDAY .mark { color: #6d28d9; }
-        .st-OFF     { background: #f8fafc; } .st-OFF .mark     { color: #cbd5e1; }
+        .st-ABSENT  { background: #FEF5F5; } .st-ABSENT .mark  { color: var(--k-red, #ED1C24); }
+        .st-LEAVE   { background: var(--k-blue-50, #E8ECFD); } .st-LEAVE .mark   { color: var(--k-blue-500, #2440E6); }
+        .st-HOLIDAY { background: var(--k-concrete-200, #E8E8E2); } .st-HOLIDAY .mark { color: var(--k-navy-700, #1B2170); }
+        .st-OFF     { background: var(--k-concrete-100, #F2F2EE); } .st-OFF .mark     { color: var(--k-concrete-300, #D9D9D2); }
         /* Chưa đến ngày làm việc: ô để TRỐNG hẳn. Một tháng có ~6.000 ô như vậy,
            in số 0 vào từng ô chỉ tạo nhiễu chứ không thêm thông tin nào. */
-        .st-NONE    { background: #ffffff; } .st-NONE .mark    { color: #cbd5e1; }
+        .st-NONE    { background: #ffffff; } .st-NONE .mark    { color: var(--k-concrete-300, #D9D9D2); }
         /* Hôm nay đã vào ca, chưa quét ra */
-        .st-WORKING { background: #ecfeff; } .st-WORKING .mark { color: #0891b2; }
-        .manual-dot { position: absolute; top: 2px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #1e3a8a; }
+        .st-WORKING { background: var(--k-blue-50, #E8ECFD); } .st-WORKING .mark { color: var(--k-blue-500, #2440E6); }
+        .manual-dot { position: absolute; top: 2px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--k-navy-950, #070B3A); }
         .day-cell-wrap { position: relative; }
 
         /* Cột cuối tuần tô nhạt suốt chiều dọc cho mắt có nhịp tuần — chỉ áp lên ô
            chưa có dữ liệu, ô có trạng thái thật vẫn giữ nguyên màu trạng thái. */
-        td.col-weekend.st-NONE, td.col-weekend.st-OFF { background: #faf6f6; }
+        td.col-weekend.st-NONE, td.col-weekend.st-OFF { background: #FAF6F6; }
 
-        /* Cột HÔM NAY: hai vạch xanh dọc làm mốc neo, đè được lên mọi màu nền. */
-        td.col-today { box-shadow: inset 2px 0 0 #60a5fa, inset -2px 0 0 #60a5fa; }
-        .calendar-table thead th.col-today { background: #dbeafe; color: #1d4ed8; }
+        /* Cột HÔM NAY: hai vạch đỏ dọc làm mốc neo, đè được lên mọi màu nền. */
+        td.col-today { box-shadow: inset 2px 0 0 var(--k-red, #ED1C24), inset -2px 0 0 var(--k-red, #ED1C24); }
+        .calendar-table thead th.col-today { background: var(--k-navy-950, #070B3A); color: #fff; }
 
         /* Sọc nền xen kẽ dòng để theo hàng ngang 35 cột không bị lệch mắt.
            Chỉ áp lên ô trống / cột tên / cột tổng — không đè màu trạng thái. */
-        .calendar-table tbody tr:nth-child(even) td.st-NONE { background: #fafbfd; }
-        .calendar-table tbody tr:nth-child(even) td.col-emp { background: #fafbfd; }
-        .calendar-table tbody tr:nth-child(even) td.col-weekend.st-NONE { background: #f8f4f5; }
+        .calendar-table tbody tr:nth-child(even) td.st-NONE { background: #FBFBF9; }
+        .calendar-table tbody tr:nth-child(even) td.col-emp { background: #FBFBF9; }
+        .calendar-table tbody tr:nth-child(even) td.col-weekend.st-NONE { background: #F8F4F5; }
 
-        .col-total { background: #f8fafc; font-weight: 700; color: #1e3a8a; min-width: 60px; }
+        .col-total { background: var(--k-concrete-100, #F2F2EE); font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-weight: 700; color: var(--k-navy-950, #070B3A); min-width: 60px; }
         /* Tổng bằng 0 thì làm mờ: liếc một phát là thấy ngay ai có muộn / tăng ca / vắng */
-        .col-total.t-zero { color: #cbd5e1; font-weight: 400; }
-        .legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #475569; margin-right: 14px; }
+        .col-total.t-zero { color: var(--k-concrete-300, #D9D9D2); font-weight: 400; }
+        .legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--k-text-500, #5B5F7A); margin-right: 14px; }
         .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+        /* Desktop: chú thích luôn hiện, giấu nút gấp — chỉ mobile mới cần gấp lại */
+        .legend-box > summary { display: none; }
+        .legend-box > .legend { display: block; }
+
+        /* ===== MOBILE =====
+           Trước khi sửa, phần đầu trang chiếm 787px (chip văn phòng 230 + form lọc 267
+           + chú thích 120 + topbar 116 + dòng đồng bộ 54) nên bảng lịch nằm hết dưới
+           nếp gấp. Thu gọn còn ~290px. */
+        @media (max-width: 991.98px) {
+            /* Chip văn phòng: 1 hàng cuộn ngang thay vì 5 dòng xuống dòng */
+            .office-chips {
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+            }
+
+            .office-chips::-webkit-scrollbar { display: none; }
+
+            .office-chip {
+                flex: 0 0 auto;
+                padding: 7px 12px;
+                font-size: 12.5px;
+                white-space: nowrap;
+            }
+
+            .office-chip .count { font-size: 10.5px; padding: 1px 7px; }
+
+            /* Form lọc: hàng 1 = mũi tên + Tháng + Năm, hàng 2 = Địa điểm + Tìm nhân viên */
+            .widget-card form .col-auto[style*="width: 120px"] {
+                width: auto !important;
+                flex: 1 1 140px !important;
+            }
+
+            .widget-card form .col-auto[style*="width: 110px"] {
+                width: 88px !important;
+                flex: 0 0 88px !important;
+            }
+
+            .widget-card .form-label {
+                font-size: 11.5px;
+                margin-bottom: 2px;
+            }
+
+            .widget-card .form-select,
+            .widget-card .form-control {
+                font-size: 13px;
+                padding: 7px 10px;
+            }
+
+            /* Địa điểm & tìm nhân viên xếp cạnh nhau thay vì mỗi ô một hàng */
+            .widget-card form .col-md-3 {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+            }
+
+            /* Chú thích màu: gấp lại, bấm mới mở — tiết kiệm ~116px đầu trang */
+            .legend-box > summary {
+                display: list-item;
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--k-text-500, #5B5F7A);
+                cursor: pointer;
+                padding: 4px 0;
+            }
+
+            .legend-box:not([open]) > .legend {
+                display: none !important;
+            }
+
+            .legend-box[open] > .legend {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px 10px;
+                margin-top: 6px;
+            }
+
+            .legend span {
+                font-size: 10.5px;
+                margin-right: 0;
+                line-height: 1.3;
+            }
+
+            .legend i {
+                width: 10px;
+                height: 10px;
+                flex: 0 0 10px;
+            }
+        }
     </style>
 </head>
 
@@ -121,7 +213,7 @@
                 <form th:action="@{/attendance/sync}" method="post" class="d-inline">
                     <input type="hidden" name="month" th:value="${month}">
                     <input type="hidden" name="year" th:value="${year}">
-                    <button type="submit" class="btn btn-primary fw-semibold shadow-sm" style="background:#1e3a8a; border:none;" title="Tải dữ liệu từ tất cả máy chấm công">
+                    <button type="submit" class="btn btn-primary fw-semibold shadow-sm" title="Tải dữ liệu từ tất cả máy chấm công">
                         <i class="fa-solid fa-download"></i><span class="d-none d-md-inline ms-1"> Tải từ máy</span>
                     </button>
                 </form>
@@ -146,8 +238,8 @@
 
         <!-- Trạng thái tự động đồng bộ: để nhân sự biết số liệu có đang tự cập nhật không,
              và phát hiện sớm máy chấm công mất mạng thay vì tưởng nhân viên nghỉ. -->
-        <div class="d-flex align-items-center gap-2 mb-3" style="font-size:12px; color:#64748b;">
-            <i class="fa-solid fa-rotate" style="color:#16a34a;"></i>
+        <div class="d-flex align-items-center gap-2 mb-3" style="font-size:12px; color:var(--k-text-500,#5B5F7A);">
+            <i class="fa-solid fa-rotate" style="color:#14A89B;"></i>
             <span th:if="${autoSyncAt != null}">
                 Hệ thống tự tải dữ liệu lúc 12h trưa và 12h khuya. Lần gần nhất:
                 <b th:text="${#temporals.format(autoSyncAt,'HH:mm dd/MM')}"></b>
@@ -170,7 +262,7 @@
         </div>
 
         <!-- CHỌN VĂN PHÒNG: bấm một nút là ra người chấm công ở máy đó -->
-        <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="office-chips d-flex flex-wrap gap-2 mb-3">
             <a th:href="@{/attendance(month=${month}, year=${year}, department=${selectedDept}, search=${searchQuery})}"
                class="office-chip" th:classappend="${selectedDeviceId == null} ? 'active' : ''">
                 <i class="fa-solid fa-building-user"></i> Tất cả văn phòng
@@ -221,7 +313,7 @@
                         <input type="text" name="search" th:value="${searchQuery}" class="form-control" placeholder="🔍 Mã NV hoặc tên...">
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a;"><i class="fa-solid fa-filter"></i> Lọc</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Lọc</button>
                     </div>
                     <div class="col-auto">
                         <a class="btn btn-outline-secondary"
@@ -231,20 +323,24 @@
                 </div>
             </form>
 
-            <!-- CHÚ THÍCH MÀU -->
-            <div class="legend mb-3">
-                <span><i style="background:#dcfce7"></i> Đủ công</span>
-                <span><i style="background:#fef9c3"></i> Muộn / về sớm</span>
-                <span><i style="background:#f0fdfa; border:1px solid #99f6e4"></i> Nửa buổi (chờ bổ sung công)</span>
-                <span><i style="background:#ffedd5"></i> Thiếu lần quét</span>
-                <span><i style="background:#fef7f7; border:1px solid #fecaca"></i> Vắng (V)</span>
-                <span><i style="background:#dbeafe"></i> Nghỉ phép</span>
-                <span><i style="background:#ede9fe"></i> Nghỉ lễ</span>
-                <span><i style="background:#f8fafc; border:1px solid #e5e7eb"></i> Ngày nghỉ</span>
-                <span><i style="background:#ffffff; border:1px dashed #cbd5e1"></i> Trống = chưa đến ngày</span>
-                <span><i style="background:#fff; border-left:2px solid #60a5fa; border-right:2px solid #60a5fa; border-radius:0;"></i> Hôm nay</span>
-                <span><i style="background:#1e3a8a; border-radius:50%; width:8px; height:8px;"></i> Đã sửa tay</span>
+            <!-- CHÚ THÍCH MÀU — mở sẵn; script cuối trang gấp lại trên mobile để nhường
+                 chỗ cho bảng lịch. Không dùng CSS thuần vì không ép mở được <details> đã đóng. -->
+            <details class="legend-box mb-3" id="legendBox" open>
+            <summary>Chú thích màu</summary>
+            <div class="legend">
+                <span><i style="background:#E3F6F3; border:1px solid #14A89B"></i> Đủ công</span>
+                <span><i style="background:#FFF6D6; border:1px solid #D9A400"></i> Muộn / về sớm</span>
+                <span><i style="background:#F1FAF8; border:1px solid #14A89B"></i> Nửa buổi (chờ bổ sung công)</span>
+                <span><i style="background:#FFE9D1; border:1px solid #F5821F"></i> Thiếu lần quét</span>
+                <span><i style="background:#FEF5F5; border:1px solid #ED1C24"></i> Vắng (V)</span>
+                <span><i style="background:#E8ECFD; border:1px solid #2440E6"></i> Nghỉ phép</span>
+                <span><i style="background:#E8E8E2; border:1px solid #1B2170"></i> Nghỉ lễ</span>
+                <span><i style="background:#F2F2EE; border:1px solid #D9D9D2"></i> Ngày nghỉ</span>
+                <span><i style="background:#ffffff; border:1px dashed #D9D9D2"></i> Trống = chưa đến ngày</span>
+                <span><i style="background:#fff; border-left:2px solid #ED1C24; border-right:2px solid #ED1C24; border-radius:0;"></i> Hôm nay</span>
+                <span><i style="background:#070B3A; border-radius:50%; width:8px; height:8px;"></i> Đã sửa tay</span>
             </div>
+            </details>
 
             <!-- BẢNG LỊCH -->
             <div class="calendar-scroll">
@@ -272,11 +368,11 @@
                                     <div class="emp-name">
                                         <span th:text="${row.fullName}">Nguyễn Văn A</span>
                                         <span th:if="${row.employeeCode != row.fullName}"
-                                              style="font-weight:400; color:#94a3b8;" th:text="'· ' + ${row.employeeCode}">· NV001</span>
+                                              style="font-weight:400; color:var(--k-concrete-600,#8C8C84);" th:text="'· ' + ${row.employeeCode}">· NV001</span>
                                     </div>
                                     <div class="emp-meta">
                                         <!-- Văn phòng (máy) — phân biệt người trùng mã giữa các văn phòng -->
-                                        <span th:if="${row.deviceName != null}" style="color:#0d9488; font-weight:600;"
+                                        <span th:if="${row.deviceName != null}" style="color:var(--k-blue-500,#2440E6); font-weight:600;"
                                               th:text="${row.deviceName}">188Bis</span>
                                         <span th:if="${row.deviceName != null}"> · </span><span th:text="${row.shiftName}">Hành chính</span>
                                     </div>
@@ -303,7 +399,7 @@
                                          data-req-status=${req != null} ? ${req.statusLabel} : '',
                                          data-req-state=${req != null} ? ${req.status} : '',
                                          data-req-reason=${req != null} ? ${req.reason} : '',
-                                         data-req-detail=${req != null} ? (${req.type == 'SUPPLEMENT'} ? ${req.durationLabel} : ${req.leaveTypeLabel}) : '',
+                                         data-req-detail=${req != null} ? ${req.detailLabel} : '',
                                          data-req-range=${req != null} ? (${#temporals.format(req.requestDate,'dd/MM/yyyy')} + ' → ' + ${#temporals.format(req.effectiveToDate,'dd/MM/yyyy')}) : '',
                                          data-req-id=${req != null} ? ${req.id} : '',
                                          data-req-who=${req != null} ? (${req.requesterFullName} ?: ${req.requesterName}) : '',
@@ -326,6 +422,9 @@
                                 <div th:if="${rec != null}">
                                     <div class="mark" th:switch="${rec.status}">
                                         <span th:case="'LEAVE'">P</span>
+                                        <!-- Làm việc online: 0,5 công -->
+                                        <span th:case="'ONLINE'" title="Làm việc online — 0,5 công"
+                                              th:text="${#numbers.formatDecimal(rec.workDays, 1, 1)}">0.5</span>
                                         <span th:case="'HOLIDAY'">L</span>
                                         <span th:case="'ABSENT'">V</span>
                                         <span th:case="'MISSING'">?</span>
@@ -484,6 +583,7 @@
                             <option value="HALF">Nửa buổi (chờ bổ sung công)</option>
                             <option value="ABSENT">Vắng không phép</option>
                             <option value="LEAVE">Nghỉ phép</option>
+                            <option value="ONLINE">Làm việc online (0,5 công)</option>
                             <option value="HOLIDAY">Nghỉ lễ</option>
                             <option value="OFF">Ngày nghỉ</option>
                         </select>
@@ -510,7 +610,7 @@
                         <i class="fa-solid fa-rotate-left"></i> Bỏ sửa tay
                     </button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                    <button type="submit" class="btn btn-primary" style="background:#1e3a8a;">Lưu</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
                 </div>
             </form>
         </div>
@@ -633,7 +733,7 @@
                 putRow('dm-req-hr-row', 'dm-req-hr', g('hr'));
                 putRow('dm-req-reject-row', 'dm-req-reject', g('reject'));
 
-                document.getElementById('dm-req-file').href = '/attendance/requests/' + g('id') + '/file';
+                document.getElementById('dm-req-file').href = '/attendance/requests/' + g('id') + '/view';
 
                 // Nút gọn: màu + tóm tắt theo trạng thái, chi tiết chỉ mở khi bấm
                 var btn = document.getElementById('dm-req-toggle');
@@ -641,13 +741,13 @@
                 var base = 'border:1px solid; border-radius:10px; padding:10px 14px; text-align:left;'
                          + ' font-size:13.5px; font-weight:600; width:100%; display:flex; align-items:center; gap:8px;';
                 if (reqState === 'APPROVED') {
-                    btn.style.cssText = base + 'background:#dcfce7; border-color:#86efac; color:#15803d;';
+                    btn.style.cssText = base + 'background:#E3F6F3; border-color:#14A89B; color:#0E7D72;';
                     hint.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>Đơn đã duyệt đủ 2 cấp — ngày này đã được tính <b>đủ công</b>.';
                 } else if (reqState === 'REJECTED') {
-                    btn.style.cssText = base + 'background:#fee2e2; border-color:#fca5a5; color:#b91c1c;';
+                    btn.style.cssText = base + 'background:#FDE8E9; border-color:#ED1C24; color:#C4141B;';
                     hint.innerHTML = '<i class="fa-solid fa-circle-xmark me-1"></i>Đơn bị từ chối — công giữ nguyên theo máy chấm công.';
                 } else {
-                    btn.style.cssText = base + 'background:#fef3c7; border-color:#fcd34d; color:#b45309;';
+                    btn.style.cssText = base + 'background:#FFF1E0; border-color:#F5821F; color:#B35400;';
                     hint.innerHTML = '<i class="fa-solid fa-hourglass-half me-1"></i>Đơn <b>chưa duyệt xong</b> — duyệt ở mục '
                         + '<a href="/attendance/requests">Duyệt Đơn Từ</a> thì hệ thống tự tính đủ công cho ngày này.';
                 }
@@ -667,6 +767,13 @@
         document.getElementById('dm-reset').addEventListener('click', function() {
             document.getElementById('resetForm').submit();
         });
+
+        // Trên mobile gấp chú thích màu lại để bảng lịch lên trên nếp gấp.
+        // Mặc định <details open> nên desktop vẫn thấy đầy đủ.
+        var legendBox = document.getElementById('legendBox');
+        if (legendBox && window.matchMedia('(max-width: 991.98px)').matches) {
+            legendBox.open = false;
+        }
         /*]]>*/
     </script>
 </body>

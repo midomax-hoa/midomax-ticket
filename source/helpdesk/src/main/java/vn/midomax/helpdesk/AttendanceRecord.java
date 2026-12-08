@@ -11,7 +11,8 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "attendance_records",
-       uniqueConstraints = @UniqueConstraint(columnNames = {"employeeCode", "workDate"}),
+       uniqueConstraints = @UniqueConstraint(name = "uk_att_rec_person_day",
+               columnNames = {"employeeCode", "workDate", "deviceId"}),
        indexes = @Index(name = "idx_att_rec_date", columnList = "workDate"))
 public class AttendanceRecord {
 
@@ -22,6 +23,7 @@ public class AttendanceRecord {
     /** Chỉ quét được 1 lần trong ngày. */ public static final String ST_MISSING = "MISSING";
     /** Ngày làm việc nhưng không có lần quét nào. */ public static final String ST_ABSENT = "ABSENT";
     /** Nghỉ phép. */ public static final String ST_LEAVE = "LEAVE";
+    /** Làm việc online (đơn đã duyệt) — tính 0,5 công. */ public static final String ST_ONLINE = "ONLINE";
     /** Nghỉ lễ. */ public static final String ST_HOLIDAY = "HOLIDAY";
     /** Ngày nghỉ theo ca (cuối tuần). */ public static final String ST_OFF = "OFF";
     /**

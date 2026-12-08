@@ -9,20 +9,27 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 15px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
+        .table-custom th { color: var(--k-text-500, #5B5F7A); background: var(--k-concrete-100, #F2F2EE); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); padding: 12px 16px; white-space: nowrap; }
+        .table-custom td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); color: var(--k-text-900, #0B0F2E); font-size: 14px; }
+        .table-custom tbody tr:hover { background-color: #FAFAF8; box-shadow: inset 3px 0 0 var(--k-red, #ED1C24); }
+        .form-label { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--k-text-500, #5B5F7A); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); padding: 8px 12px; font-size: 14px; }
+        /* Nhãn = .tag mockup */
+        .table-custom .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; }
+        .table-custom .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .table-custom .badge.bg-dark { background: var(--k-navy-950, #070B3A) !important; color: #fff; }
+        .table-custom .badge.bg-primary { background: var(--k-blue-50, #E8ECFD) !important; color: var(--k-blue-500, #2440E6); }
+        .table-custom .badge.bg-warning { background: #FFF1E0 !important; color: #B35400 !important; }
+        .table-custom .badge.tag-holiday { background: var(--k-concrete-200, #E8E8E2) !important; color: var(--k-navy-700, #1B2170); }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .nav-tabs .nav-link { color: #64748b; font-weight: 500; border: none; border-bottom: 2px solid transparent; padding: 10px 15px; font-size: 14px; }
-        .nav-tabs .nav-link.active { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; background: transparent; font-weight: 600; }
+        .nav-tabs .nav-link { color: var(--k-text-500, #5B5F7A); font-weight: 500; border: none; border-bottom: 2px solid transparent; padding: 10px 15px; font-size: 14px; }
+        .nav-tabs .nav-link.active { color: var(--k-navy-950, #070B3A); border-bottom: 2px solid var(--k-red, #ED1C24); background: transparent; font-weight: 600; }
         .weekday-check { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; font-size: 13px; }
     </style>
 </head>
@@ -41,7 +48,7 @@
             </div>
             <div class="d-flex gap-2">
                 <a th:href="@{/attendance}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> Về lịch công</a>
-                <button class="btn btn-primary" style="background:#1e3a8a; border:none;" onclick="openShiftForm()">
+                <button class="btn btn-primary" onclick="openShiftForm()">
                     <i class="fa-solid fa-plus"></i> Thêm ca
                 </button>
             </div>
@@ -60,6 +67,7 @@
             <ul class="nav nav-tabs mb-4">
                 <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-shifts">Danh sách ca</button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-assign">Gán ca cho nhân viên</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-holidays">Nghỉ lễ &amp; làm bù</button></li>
             </ul>
 
             <div class="tab-content">
@@ -120,25 +128,82 @@
                 <div class="tab-pane fade" id="tab-assign">
                     <p class="text-muted" style="font-size:13px;">
                         Nhân viên không gán ca riêng sẽ dùng ca được đánh dấu <strong>Mặc định</strong>.
+                        Tick chọn nhiều người rồi gán đồng loạt ở thanh bên dưới bộ lọc.
                     </p>
+
+                    <!-- Bộ lọc (lọc ngay trên trình duyệt, không tải lại trang) -->
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <input type="text" id="as-search" class="form-control form-control-sm" style="max-width:240px;"
+                               placeholder="Tìm tên hoặc mã NV..." oninput="filterAssignRows()">
+                        <select id="as-dept" class="form-select form-select-sm" style="max-width:220px;" onchange="filterAssignRows()">
+                            <option value="">-- Tất cả phòng ban --</option>
+                            <option th:each="d : ${departments}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                        <select id="as-office" class="form-select form-select-sm" style="max-width:220px;" onchange="filterAssignRows()">
+                            <option value="">-- Tất cả văn phòng --</option>
+                            <option th:each="o : ${offices}" th:value="${o}" th:text="${o}"></option>
+                            <option value="__none__">— Chưa gắn máy —</option>
+                        </select>
+                        <select id="as-shift-filter" class="form-select form-select-sm" style="max-width:220px;" onchange="filterAssignRows()">
+                            <option value="">-- Mọi ca --</option>
+                            <option value="default">Đang dùng ca mặc định</option>
+                            <option th:each="s : ${shifts}" th:value="${s.id}" th:text="'Đang gán: ' + ${s.name}"></option>
+                        </select>
+                        <span class="text-muted align-self-center" style="font-size:13px;" id="as-count"></span>
+                        <div class="ms-auto d-flex gap-1 align-items-center">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="as-prev" onclick="assignPage(-1)">
+                                <i class="fa-solid fa-chevron-left"></i></button>
+                            <span class="text-muted px-1" style="font-size:13px; white-space:nowrap;" id="as-page-info">1/1</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="as-next" onclick="assignPage(1)">
+                                <i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Gán đồng loạt cho các dòng đã tick -->
+                    <form th:action="@{/attendance/shifts/assign-bulk}" method="post"
+                          class="d-flex flex-wrap gap-2 align-items-center mb-3 p-2"
+                          style="background:var(--k-concrete-100,#F2F2EE); border:1px solid var(--k-concrete-300,#D9D9D2); border-radius:10px;"
+                          onsubmit="return confirmBulkAssign(this)">
+                        <span style="font-size:13px; font-weight:600; color:var(--k-navy-950,#070B3A);">
+                            <i class="fa-solid fa-users me-1"></i>Đã chọn <span id="as-picked">0</span> người →
+                        </span>
+                        <select name="shiftId" class="form-select form-select-sm" style="max-width:240px;">
+                            <option value="">-- Dùng ca mặc định --</option>
+                            <option th:each="s : ${shifts}" th:value="${s.id}" th:text="${s.name}"></option>
+                        </select>
+                        <button class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-check-double"></i> Gán đồng loạt
+                        </button>
+                        <span id="as-bulk-holder"></span>
+                    </form>
+
                     <div class="table-responsive">
-                        <table class="table table-custom">
+                        <table class="table table-custom" id="assign-table">
                             <thead>
                                 <tr>
+                                    <th style="width:36px;"><input type="checkbox" class="form-check-input" id="as-check-all"
+                                            title="Chọn tất cả người khớp bộ lọc (kể cả các trang sau)" onclick="toggleAllAssign(this)"></th>
                                     <th>Mã NV</th>
-                                    <th>Văn phòng (máy)</th>
                                     <th>Họ và tên</th>
                                     <th>Phòng ban</th>
-                                    <th style="width: 320px;">Ca làm việc</th>
+                                    <th>Văn phòng (máy)</th>
+                                    <th style="width: 300px;">Ca làm việc</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- Mỗi (máy, mã) một dòng: trùng mã khác văn phòng gán ca riêng được (ca kho ≠ ca văn phòng) -->
-                                <tr th:each="p : ${people}">
+                                <tr th:each="p : ${people}" class="as-row"
+                                    th:attr="data-name=${#strings.toLowerCase((p.name ?: '') + ' ' + p.code)},
+                                             data-dept=${personDept.get(p.personKey())} ?: '',
+                                             data-office=${personOffice.get(p.personKey())} ?: '__none__',
+                                             data-shift=${assignments.get(p.personKey())} ?: 'default'">
+                                    <td><input type="checkbox" class="form-check-input as-pick" th:value="${p.personKey()}"
+                                               onchange="updatePickedCount()"></td>
                                     <td th:text="${p.code}">NV001</td>
-                                    <td style="color:#0d9488; font-weight:600;" th:text="${p.deviceName} ?: '— chưa gắn máy —'">188Bis</td>
                                     <td class="fw-semibold" th:text="${p.name}">Nguyễn Văn A</td>
-                                    <td th:text="${p.department}">Kinh doanh</td>
+                                    <td th:text="${personDept.get(p.personKey())} ?: '—'">Kinh doanh</td>
+                                    <td style="color:var(--k-navy-700,#1B2170); font-weight:600;"
+                                        th:text="${personOffice.get(p.personKey())} ?: '— chưa gắn máy —'">188Bis</td>
                                     <td>
                                         <form th:action="@{/attendance/shifts/assign}" method="post" class="d-flex gap-2">
                                             <input type="hidden" name="employeeCode" th:value="${p.code}">
@@ -156,7 +221,100 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- NGHỈ LỄ & LÀM BÙ -->
+                <div class="tab-pane fade" id="tab-holidays">
+                    <p class="text-muted" style="font-size:13px;">
+                        Nhập theo thông báo nghỉ lễ của Chính phủ từng năm. <strong>Nghỉ lễ</strong>: cả đợt hưởng nguyên công,
+                        không quét máy không bị tính vắng. <strong>Làm bù</strong>: ngày cuối tuần nhưng đi làm như ngày thường
+                        (hoán đổi ngày nghỉ). Sau khi lưu, bấm <strong>Tính lại công</strong> ở lịch công để áp vào tháng đang xem.
+                    </p>
+                    <div class="text-end mb-3">
+                        <button class="btn btn-primary btn-sm" onclick="openHolidayForm()">
+                            <i class="fa-solid fa-plus"></i> Thêm đợt nghỉ lễ / làm bù
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Tên đợt</th>
+                                    <th>Từ ngày</th>
+                                    <th>Đến ngày</th>
+                                    <th>Loại</th>
+                                    <th class="text-center">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="h : ${holidays}">
+                                    <td class="fw-semibold" th:text="${h.name}">Tết Nguyên đán</td>
+                                    <td th:text="${#temporals.format(h.dateFrom, 'dd/MM/yyyy')}">26/01/2026</td>
+                                    <td th:text="${#temporals.format(h.dateTo, 'dd/MM/yyyy')}">01/02/2026</td>
+                                    <td>
+                                        <span th:if="${h.type == 'HOLIDAY'}" class="badge tag-holiday">Nghỉ lễ</span>
+                                        <span th:if="${h.type == 'MAKEUP'}" class="badge bg-warning text-dark">Làm bù</span>
+                                    </td>
+                                    <td class="text-center" style="white-space:nowrap;">
+                                        <button class="btn btn-sm btn-outline-secondary" title="Sửa"
+                                                th:attr="data-id=${h.id}, data-name=${h.name}, data-from=${h.dateFrom},
+                                                         data-to=${h.dateTo}, data-type=${h.type}"
+                                                onclick="editHoliday(this)"><i class="fa-solid fa-pen"></i></button>
+                                        <a th:href="@{'/attendance/shifts/holidays/delete/' + ${h.id}}" class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Xoá đợt này? Cần Tính lại công để gỡ khỏi bảng công.')" title="Xoá">
+                                            <i class="fa-solid fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(holidays)}">
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        Chưa khai báo đợt nghỉ lễ nào. Nếu không khai, ngày lễ nhân viên sẽ bị tính là vắng.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM/SỬA ĐỢT NGHỈ LỄ / LÀM BÙ -->
+    <div class="modal fade" id="holidayModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/attendance/shifts/holidays/save}" method="post" class="modal-content">
+                <input type="hidden" name="id" id="hl-id">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="color:#6d28d9;"><i class="fa-solid fa-umbrella-beach me-2"></i>Nghỉ lễ / làm bù</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Tên đợt <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="hl-name" class="form-control" required
+                                   placeholder="VD: Tết Nguyên đán 2026, Làm bù thứ 7 sau Tết...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Từ ngày <span class="text-danger">*</span></label>
+                            <input type="date" name="dateFrom" id="hl-from" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Đến ngày <span class="text-danger">*</span></label>
+                            <input type="date" name="dateTo" id="hl-to" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Loại</label>
+                            <select name="type" id="hl-type" class="form-select">
+                                <option value="HOLIDAY">Nghỉ lễ — nghỉ hưởng nguyên công</option>
+                                <option value="MAKEUP">Làm bù — cuối tuần nhưng đi làm như ngày thường</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -244,7 +402,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Huỷ</button>
-                    <button type="submit" class="btn btn-primary" style="background:#1e3a8a;">Lưu</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
                 </div>
             </form>
         </div>
@@ -316,6 +474,105 @@
             document.getElementById('sh-active').checked = g('data-active') === 'true';
             setWeekdays(g('data-days'));
             new bootstrap.Modal(document.getElementById('shiftModal')).show();
+        }
+
+        function openHolidayForm() {
+            document.getElementById('hl-id').value = '';
+            document.getElementById('hl-name').value = '';
+            document.getElementById('hl-from').value = '';
+            document.getElementById('hl-to').value = '';
+            document.getElementById('hl-type').value = 'HOLIDAY';
+            new bootstrap.Modal(document.getElementById('holidayModal')).show();
+        }
+
+        // --- Tab Gán ca: lọc + phân trang + chọn đồng loạt ---
+        const AS_PAGE_SIZE = 20;
+        let asPage = 0;          // trang hiện tại (0-based)
+        let asMatched = [];      // các dòng khớp bộ lọc, theo thứ tự trên bảng
+
+        function filterAssignRows(keepPage) {
+            const q = document.getElementById('as-search').value.trim().toLowerCase();
+            const dept = document.getElementById('as-dept').value;
+            const office = document.getElementById('as-office').value;
+            const shift = document.getElementById('as-shift-filter').value;
+
+            asMatched = [];
+            document.querySelectorAll('#assign-table .as-row').forEach(row => {
+                const ok = (!q || row.getAttribute('data-name').includes(q))
+                        && (!dept || row.getAttribute('data-dept') === dept)
+                        && (!office || row.getAttribute('data-office') === office)
+                        && (!shift || row.getAttribute('data-shift') === shift);
+                if (ok) asMatched.push(row);
+                else {
+                    // Dòng bị lọc loại thì bỏ tick để không gán nhầm người ngoài tầm nhìn.
+                    const cb = row.querySelector('.as-pick'); if (cb) cb.checked = false;
+                }
+                row.hidden = true;
+            });
+
+            if (!keepPage) asPage = 0;
+            renderAssignPage();
+        }
+
+        function renderAssignPage() {
+            const pages = Math.max(1, Math.ceil(asMatched.length / AS_PAGE_SIZE));
+            asPage = Math.min(Math.max(0, asPage), pages - 1);
+
+            asMatched.forEach((row, i) => {
+                row.hidden = !(i >= asPage * AS_PAGE_SIZE && i < (asPage + 1) * AS_PAGE_SIZE);
+            });
+
+            document.getElementById('as-count').textContent = 'Khớp ' + asMatched.length + ' người';
+            document.getElementById('as-page-info').textContent = (asPage + 1) + '/' + pages;
+            document.getElementById('as-prev').disabled = asPage === 0;
+            document.getElementById('as-next').disabled = asPage >= pages - 1;
+
+            // Tick "chọn tất cả" phản ánh trạng thái: bật khi mọi dòng khớp lọc đều đã tick
+            const master = document.getElementById('as-check-all');
+            master.checked = asMatched.length > 0
+                && asMatched.every(r => r.querySelector('.as-pick').checked);
+            updatePickedCount();
+        }
+
+        function assignPage(delta) { asPage += delta; renderAssignPage(); }
+
+        // Chọn tất cả các dòng KHỚP BỘ LỌC (kể cả trang sau) — lọc phòng ban/văn phòng
+        // rồi tick một phát là gán được cho cả nhóm, không phải lật từng trang.
+        function toggleAllAssign(master) {
+            asMatched.forEach(row => { row.querySelector('.as-pick').checked = master.checked; });
+            updatePickedCount();
+        }
+
+        function updatePickedCount() {
+            const n = document.querySelectorAll('#assign-table .as-pick:checked').length;
+            document.getElementById('as-picked').textContent = n;
+        }
+
+        // Checkbox nằm ngoài form gán đồng loạt nên trước khi gửi phải chép các
+        // personKey đã tick vào form dưới dạng input ẩn.
+        function confirmBulkAssign(form) {
+            const picked = Array.from(document.querySelectorAll('#assign-table .as-pick:checked'));
+            if (picked.length === 0) { alert('Chưa tick chọn nhân viên nào.'); return false; }
+            const holder = document.getElementById('as-bulk-holder');
+            holder.innerHTML = '';
+            picked.forEach(cb => {
+                const input = document.createElement('input');
+                input.type = 'hidden'; input.name = 'persons'; input.value = cb.value;
+                holder.appendChild(input);
+            });
+            const shiftName = form.shiftId.selectedOptions[0].textContent.trim();
+            return confirm('Gán "' + shiftName + '" cho ' + picked.length + ' nhân viên?');
+        }
+        filterAssignRows();
+
+        function editHoliday(btn) {
+            const g = n => btn.getAttribute(n) || '';
+            document.getElementById('hl-id').value = g('data-id');
+            document.getElementById('hl-name').value = g('data-name');
+            document.getElementById('hl-from').value = g('data-from');
+            document.getElementById('hl-to').value = g('data-to');
+            document.getElementById('hl-type').value = g('data-type');
+            new bootstrap.Modal(document.getElementById('holidayModal')).show();
         }
     </script>
 </body>

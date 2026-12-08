@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #f1f5f9; color: #1e293b; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--k-concrete-100, #F2F2EE); color: var(--k-text-900, #0B0F2E); font-family: var(--k-font-body, 'Inter', sans-serif); margin: 0; padding: 0; }
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
@@ -20,82 +20,86 @@
         .calendar-section { flex: 1; min-width: 0; }
         .stats-section { width: 380px; flex-shrink: 0; }
 
-        .widget-card { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02); }
+        .widget-card { background: #fff; border-radius: 14px; padding: 20px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); box-shadow: none; }
 
         /* ===== USER HEADER CARD ===== */
-        .user-header-card { display: flex; align-items: center; justify-content: space-between; background: #ffffff; border-radius: 16px; padding: 20px 24px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .user-header-card { display: flex; align-items: center; justify-content: space-between; background: #ffffff; border-radius: 14px; padding: 18px 24px; border: 1px solid var(--k-concrete-300, #D9D9D2); margin-bottom: 20px; }
         .user-info { display: flex; align-items: center; gap: 16px; }
-        .user-avatar { width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(30,58,138,0.15); }
-        .user-details h5 { margin: 0 0 4px 0; font-weight: 700; color: #1e3a8a; }
-        .user-details span { font-size: 13px; color: #64748b; font-weight: 500; }
+        .user-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--k-red, #ED1C24); color: #fff; font-family: var(--k-font-display, 'Saira', sans-serif); font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; box-shadow: none; }
+        .user-details h5 { margin: 0 0 4px 0; font-weight: 700; color: var(--k-navy-950, #070B3A); }
+        .user-details span { font-size: 13px; color: var(--k-text-500, #5B5F7A); font-weight: 500; }
+        .user-details strong { color: var(--k-text-900, #0B0F2E); }
 
         /* ===== MONTH NAVIGATOR ===== */
         .month-navigator { display: flex; align-items: center; gap: 12px; }
-        
+        .month-navigator > span { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-size: 15px !important; color: var(--k-navy-950, #070B3A) !important; }
+        .month-navigator .btn { border-radius: 8px; border: 1px solid var(--k-concrete-300, #D9D9D2); background: #fff; color: var(--k-navy-950, #070B3A); }
+
         /* ===== CALENDAR GRID ===== */
-        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 14px; overflow: hidden; background: var(--k-concrete-100, #F2F2EE); }
         .calendar-header { display: contents; }
-        .calendar-header-day { background: #ffffff; padding: 14px; text-align: center; font-weight: 600; font-size: 13px; color: #475569; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }
+        .calendar-header-day { background: var(--k-concrete-600, #8C8C84); padding: 10px 12px; text-align: left; font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #fff; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); border-right: 1px solid rgba(255,255,255,.2); }
         .calendar-header-day:last-child { border-right: none; }
-        .calendar-header-day.weekend { background: #fef2f2; color: #ef4444; }
+        .calendar-header-day.weekend { background: var(--k-concrete-600, #8C8C84); color: #fff; }
 
         .calendar-body { display: contents; }
-        .calendar-day-cell { background: #ffffff; min-height: 120px; padding: 12px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.15s ease, transform 0.15s ease; cursor: pointer; position: relative; }
+        .calendar-day-cell { background: #ffffff; min-height: 120px; padding: 10px 12px; border-bottom: 1px solid var(--k-concrete-200, #E8E8E2); border-right: 1px solid var(--k-concrete-200, #E8E8E2); display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.15s ease; cursor: pointer; position: relative; }
         .calendar-day-cell:nth-child(7n) { border-right: none; }
         .calendar-day-cell:nth-last-child(-n+7) { border-bottom: none; }
-        .calendar-day-cell:hover { background-color: #f8fafc; }
-        
-        .day-num { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 8px; }
-        .calendar-day-cell.inactive { background-color: #f8fafc; }
-        .calendar-day-cell.inactive .day-num { color: #cbd5e1; }
+        .calendar-day-cell:hover { background-color: #FAFAF8; }
+
+        .day-num { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 15px; font-weight: 700; color: var(--k-navy-950, #070B3A); margin-bottom: 8px; }
+        .calendar-day-cell.inactive { background-color: var(--k-concrete-100, #F2F2EE); }
+        .calendar-day-cell.inactive .day-num { color: var(--k-concrete-600, #8C8C84); }
         .calendar-day-cell.inactive .cell-content { opacity: 0.5; }
-        
+
         .cell-content { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
-        
+
         /* Status Badges */
-        .status-badge { font-size: 16px; font-weight: 800; text-align: center; border-radius: 8px; padding: 2px 8px; min-width: 32px; display: inline-block; }
-        
-        .st-ok-full   { color: #10b981; } /* 1 */
-        .st-ok-part   { color: #f59e0b; } /* 0.5, 0.49... */
-        .st-missing   { color: #3b82f6; } /* 0 */
-        .st-absent    { color: #ef4444; } /* X */
-        .st-leave     { color: #3b82f6; } /* P */
-        .st-half      { color: #0d9488; } /* ½ — nửa buổi, chờ bổ sung công */
-        .st-holiday   { color: #8b5cf6; } /* L */
-        .st-off       { color: #94a3b8; } /* N */
-        .st-none      { color: #cbd5e1; } /* Grey 0 - chưa đến ngày làm */
-        .st-working   { color: #0891b2; } /* Đang trong ca, chưa quét ra */
+        .status-badge { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 20px; font-weight: 700; text-align: center; border-radius: 4px; padding: 2px 8px; min-width: 32px; display: inline-block; }
 
-        .cell-time { font-size: 11px; font-weight: 500; color: #475569; margin-top: 4px; }
-        .cell-shift { font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; }
+        .st-ok-full   { color: #0E7D72; } /* 1 */
+        .st-ok-part   { color: #B35400; } /* 0.5, 0.49... */
+        .st-missing   { color: #B35400; } /* 0 */
+        .st-absent    { color: var(--k-red, #ED1C24); } /* X */
+        .st-leave     { color: var(--k-blue-500, #2440E6); } /* P */
+        .st-online    { color: #0E7D72; } /* 0.5 — làm việc online */
+        .st-half      { color: #14A89B; } /* ½ — nửa buổi, chờ bổ sung công */
+        .st-holiday   { color: var(--k-navy-700, #1B2170); } /* L */
+        .st-off       { color: var(--k-concrete-600, #8C8C84); } /* N */
+        .st-none      { color: var(--k-concrete-300, #D9D9D2); } /* Grey 0 - chưa đến ngày làm */
+        .st-working   { color: var(--k-blue-500, #2440E6); } /* Đang trong ca, chưa quét ra */
 
-        .manual-indicator { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background-color: #1e3a8a; }
+        .cell-time { font-size: 11px; font-weight: 500; color: var(--k-text-500, #5B5F7A); margin-top: 4px; }
+        .cell-shift { font-size: 10px; font-weight: 600; color: var(--k-concrete-600, #8C8C84); text-transform: uppercase; }
+
+        .manual-indicator { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background-color: var(--k-navy-950, #070B3A); }
 
         /* ===== STATS SIDEBAR ===== */
-        .stats-sidebar { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
-        .stats-title { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 20px; }
-        
+        .stats-sidebar { background: #ffffff; border-radius: 14px; border: 1px solid var(--k-concrete-300, #D9D9D2); padding: 20px 24px; box-shadow: none; }
+        .stats-title { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-size: 16px; font-weight: 700; color: var(--k-navy-950, #070B3A); margin-bottom: 20px; }
+
         .stats-card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-        .stats-mini-card { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; }
-        .mini-card-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-        .icon-green { background: #ecfdf5; color: #10b981; }
-        .icon-blue { background: #eff6ff; color: #3b82f6; }
-        .mini-card-details span { font-size: 11px; color: #64748b; font-weight: 500; display: block; margin-bottom: 2px; }
-        .mini-card-details strong { font-size: 16px; color: #1e293b; font-weight: 700; }
-        .mini-card-details strong span { display: inline; font-size: 13px; color: #94a3b8; font-weight: 500; }
+        .stats-mini-card { background: #fff; border: 1px solid var(--k-concrete-300, #D9D9D2); border-top: 3px solid var(--k-navy-900, #0B1150); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+        .mini-card-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+        .icon-green { background: #E3F6F3; color: #0E7D72; }
+        .icon-blue { background: var(--k-blue-50, #E8ECFD); color: var(--k-blue-500, #2440E6); }
+        .mini-card-details span { font-size: 10px; color: var(--k-text-500, #5B5F7A); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+        .mini-card-details strong { font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 22px; color: var(--k-navy-950, #070B3A); font-weight: 700; }
+        .mini-card-details strong span { display: inline; font-size: 13px; color: var(--k-text-500, #5B5F7A); font-weight: 500; letter-spacing: 0; text-transform: none; }
 
         /* Tab Layout */
-        .stats-tabs { display: flex; border-bottom: 2px solid #f1f5f9; margin-bottom: 16px; }
-        .stats-tab-btn { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 600; color: #64748b; background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: 0.15s; }
-        .stats-tab-btn:hover { color: #1e3a8a; }
-        .stats-tab-btn.active { color: #1e3a8a; border-bottom-color: #ef4444; }
+        .stats-tabs { display: flex; border-bottom: 1px solid var(--k-concrete-300, #D9D9D2); margin-bottom: 16px; }
+        .stats-tab-btn { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 600; color: var(--k-text-500, #5B5F7A); background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: 0.15s; }
+        .stats-tab-btn:hover { color: var(--k-navy-950, #070B3A); }
+        .stats-tab-btn.active { color: var(--k-navy-950, #070B3A); border-bottom-color: var(--k-red, #ED1C24); }
 
         /* Metric Rows */
         .metric-list { display: flex; flex-direction: column; }
-        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--k-concrete-300, #D9D9D2); font-size: 13px; }
         .metric-row:last-child { border-bottom: none; }
-        .metric-label { color: #475569; font-weight: 500; }
-        .metric-value { color: #0f172a; font-weight: 700; }
+        .metric-label { color: var(--k-text-900, #0B0F2E); font-weight: 500; }
+        .metric-value { color: var(--k-navy-950, #070B3A); font-family: var(--k-font-display, 'Saira', sans-serif); font-stretch: 75%; font-size: 16px; font-weight: 700; }
 
         /* Panel thống kê chiếm cứng 380px. Trước đây tới 1199px mới xuống hàng, nên trong
            khoảng 1200-1450px mỗi ô ngày chỉ còn ~50px: "8:30 - 17:30" và tên ca bị xuống
@@ -154,7 +158,7 @@
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <a th:if="${canApprove != null and canApprove}" href="/attendance/requests" class="btn btn-primary fw-semibold shadow-sm" style="background:#1e3a8a; border:none;">
+                <a th:if="${canApprove != null and canApprove}" href="/attendance/requests" class="btn btn-primary fw-semibold">
                     <i class="fa-solid fa-clipboard-check me-1"></i> Duyệt đơn nghỉ / bổ sung công
                 </a>
                 <a th:if="${selfView == null}" th:href="@{/attendance(month=${month}, year=${year})}" class="btn btn-outline-secondary fw-semibold shadow-sm">
@@ -177,12 +181,12 @@
         <!-- Nút sang trang chấm công riêng (kiểu MISA) — chỉ hiện với người được cấp GPS -->
         <a th:href="@{/attendance/checkin}" th:if="${gpsAllowed != null and gpsAllowed}"
            class="widget-card mb-3 d-flex align-items-center justify-content-between text-decoration-none"
-           style="border-left: 4px solid #0d9488; padding: 16px 20px;">
+           style="border-left: 4px solid var(--k-red, #ED1C24); padding: 16px 20px;">
             <div>
-                <div class="fw-bold" style="color:#0d9488;"><i class="fa-solid fa-fingerprint me-2"></i>Chấm công GPS</div>
+                <div class="fw-bold" style="color:var(--k-navy-950,#070B3A); font-family:var(--k-font-display,'Saira',sans-serif); font-stretch:125%; text-transform:uppercase; letter-spacing:.04em;"><i class="fa-solid fa-fingerprint me-2" style="color:var(--k-red,#ED1C24);"></i>Chấm công GPS</div>
                 <div class="text-muted" style="font-size:12px;">Mở trang chấm công — đồng hồ, nút chấm và lịch sử của bạn</div>
             </div>
-            <i class="fa-solid fa-chevron-right" style="color:#0d9488;"></i>
+            <i class="fa-solid fa-chevron-right" style="color:var(--k-red,#ED1C24);"></i>
         </a>
 
         <div class="layout-container">
@@ -253,7 +257,7 @@
                                           data-req-who=${requestsByDate != null and requestsByDate.containsKey(day.date)} ? (${requestsByDate.get(day.date).requesterFullName} ?: ${requestsByDate.get(day.date).requesterName}) : '',
                                           data-req-dept=${requestsByDate != null and requestsByDate.containsKey(day.date) and requestsByDate.get(day.date).department != null} ? ${requestsByDate.get(day.date).department} : '',
                                           data-req-phone=${requestsByDate != null and requestsByDate.containsKey(day.date) and requestsByDate.get(day.date).phone != null} ? ${requestsByDate.get(day.date).phone} : '',
-                                          data-req-detail=${requestsByDate != null and requestsByDate.containsKey(day.date)} ? (${requestsByDate.get(day.date).type == 'SUPPLEMENT'} ? ${requestsByDate.get(day.date).durationLabel} : ${requestsByDate.get(day.date).leaveTypeLabel}) : '',
+                                          data-req-detail=${requestsByDate != null and requestsByDate.containsKey(day.date)} ? ${requestsByDate.get(day.date).detailLabel} : '',
                                           data-req-days=${requestsByDate != null and requestsByDate.containsKey(day.date) and requestsByDate.get(day.date).totalDays != null} ? ${requestsByDate.get(day.date).totalDays} : '',
                                           data-req-supporter=${requestsByDate != null and requestsByDate.containsKey(day.date) and requestsByDate.get(day.date).supporter != null} ? ${requestsByDate.get(day.date).supporter} : '',
                                           data-req-sent=${requestsByDate != null and requestsByDate.containsKey(day.date) and requestsByDate.get(day.date).createdAt != null} ? ${#temporals.format(requestsByDate.get(day.date).createdAt,'dd/MM/yyyy HH:mm')} : '',
@@ -274,6 +278,9 @@
                                             <span th:case="'ABSENT'" class="st-absent">X</span>
                                             <!-- Leave: show blue P -->
                                             <span th:case="'LEAVE'" class="st-leave">P</span>
+                                            <!-- Làm việc online: 0,5 công -->
+                                            <span th:case="'ONLINE'" class="st-online" title="Làm việc online — 0,5 công"
+                                                  th:text="${#numbers.formatDecimal(day.record.workDays, 1, 1)}">0.5</span>
                                             <!-- Holiday: show purple L -->
                                             <span th:case="'HOLIDAY'" class="st-holiday">L</span>
                                             <!-- Weekend Off: show grey N -->
@@ -298,10 +305,10 @@
                                     <div class="cell-shift" th:text="${day.shiftName}">8h30HCM</div>
                                     <!-- Dấu đơn nghỉ/đi trễ của ngày này (trang cá nhân) -->
                                     <div th:if="${requestsByDate != null and requestsByDate.containsKey(day.date)}"
-                                         style="font-size: 10px; font-weight: 700; margin-top: 2px; padding: 1px 5px; border-radius: 8px; display: inline-block;"
-                                         th:styleappend="${requestsByDate.get(day.date).status == 'APPROVED'} ? 'background:#dcfce7; color:#15803d;'
-                                                        : (${requestsByDate.get(day.date).status == 'REJECTED'} ? 'background:#fee2e2; color:#b91c1c;'
-                                                        : 'background:#fef3c7; color:#b45309;')"
+                                         style="font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; padding: 2px 6px; border-radius: 4px; display: inline-block;"
+                                         th:styleappend="${requestsByDate.get(day.date).status == 'APPROVED'} ? 'background:#E3F6F3; color:#0E7D72;'
+                                                        : (${requestsByDate.get(day.date).status == 'REJECTED'} ? 'background:#FDE8E9; color:#C4141B;'
+                                                        : 'background:#FFF1E0; color:#B35400;')"
                                          th:text="'📝 ' + ${requestsByDate.get(day.date).typeLabel}">📝 Nghỉ phép</div>
                                 </div>
                             </div>
@@ -489,6 +496,7 @@
                             <option value="HALF">Nửa buổi (chờ bổ sung công)</option>
                             <option value="ABSENT">Vắng không phép</option>
                             <option value="LEAVE">Nghỉ phép</option>
+                            <option value="ONLINE">Làm việc online (0,5 công)</option>
                             <option value="HOLIDAY">Nghỉ lễ</option>
                             <option value="OFF">Ngày nghỉ</option>
                         </select>
@@ -515,7 +523,7 @@
                         <i class="fa-solid fa-rotate-left"></i> Bỏ sửa tay
                     </button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                    <button type="submit" class="btn btn-primary" style="background:#1e3a8a;">Lưu</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
                 </div>
             </form>
         </div>
@@ -537,7 +545,7 @@
                     <input type="hidden" name="type" id="req-type" value="LEAVE">
                     <input type="hidden" name="month" th:value="${month}">
                     <input type="hidden" name="year" th:value="${year}">
-                    <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius: 16px 16px 0 0;">
+                    <div class="modal-header" style="background:var(--k-navy-950,#070B3A); color:#fff; border-radius: 14px 14px 0 0;">
                         <h5 class="modal-title" id="req-modal-title"><i class="fa-solid fa-file-pen me-2"></i>Phiếu Đăng Ký Nghỉ</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
@@ -545,8 +553,8 @@
                         <!-- Các lần chấm GPS của CHÍNH MÌNH trong ngày đang xem: hình + giờ + vị trí.
                              Nạp bằng fetch khi mở popup, ngày không có thì mục này tự ẩn. -->
                         <div id="req-gps" class="d-none mb-3 p-2 rounded"
-                             style="background:#f0fdfa; border:1px solid #99f6e4;">
-                            <div class="fw-bold mb-1" style="font-size:13px; color:#0d9488;">
+                             style="background:var(--k-blue-50,#E8ECFD); border:1px solid var(--k-concrete-300,#D9D9D2);">
+                            <div class="fw-bold mb-1" style="font-size:13px; color:var(--k-navy-900,#0B1150);">
                                 <i class="fa-solid fa-location-dot me-1"></i>Chấm GPS ngày này
                             </div>
                             <div id="req-gps-list"></div>
@@ -563,14 +571,19 @@
                             </div>
                         </div>
                         <div id="req-form-body">
-                            <div class="d-flex gap-2 mb-3">
+                            <!-- Ba loại đơn: nghỉ phép, bổ sung công, làm việc online (0,5 công/ngày) -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
                                 <button type="button" class="btn flex-fill req-type-btn active" data-type="LEAVE"
-                                        style="border:2px solid #1e3a8a; color:#1e3a8a; font-weight:700;">
+                                        style="border:2px solid #070B3A; color:#070B3A; font-weight:700; font-size:13px;">
                                     🌴 Phiếu đăng ký nghỉ
                                 </button>
                                 <button type="button" class="btn flex-fill req-type-btn" data-type="SUPPLEMENT"
-                                        style="border:2px solid #e5e7eb; color:#64748b; font-weight:700;">
+                                        style="border:2px solid #D9D9D2; color:#5B5F7A; font-weight:700; font-size:13px;">
                                     🕐 Bổ sung công
+                                </button>
+                                <button type="button" class="btn flex-fill req-type-btn" data-type="ONLINE"
+                                        style="border:2px solid #D9D9D2; color:#5B5F7A; font-weight:700; font-size:13px;">
+                                    💻 Làm việc online
                                 </button>
                             </div>
                             <div class="text-muted mb-3" style="font-size:12px;" id="req-form-code">
@@ -628,6 +641,21 @@
                                 <textarea name="reason" id="req-reason" class="form-control" rows="2" required
                                           placeholder="VD: Việc gia đình / Đi công tác kho Tân Bình, quên chấm công..."></textarea>
                             </div>
+                            <!-- Ô ký điện tử của người viết đơn -->
+                            <div class="mb-2">
+                                <label class="form-label fw-medium mb-1">Chữ ký của bạn
+                                    <span class="text-muted fw-normal" style="font-size:12px;">(vẽ bằng chuột / ngón tay — sẽ in vào ô "Người viết đơn" trên phiếu)</span>
+                                </label>
+                                <div style="position:relative;">
+                                    <canvas id="req-sign-canvas"
+                                            style="width:100%; height:110px; border:1.5px dashed #8C8C84; border-radius:10px; background:#F2F2EE; touch-action:none; cursor:crosshair;"></canvas>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="req-sign-clear"
+                                            style="position:absolute; top:6px; right:6px; font-size:11.5px;">
+                                        <i class="fa-solid fa-eraser me-1"></i>Ký lại
+                                    </button>
+                                </div>
+                                <input type="hidden" name="signature" id="req-signature">
+                            </div>
                             <div class="text-muted" style="font-size:12.5px;">
                                 <i class="fa-solid fa-circle-info me-1"></i>Tổng số ngày: <b id="req-total-days">1</b> —
                                 đơn sẽ được <b>Trưởng bộ phận</b> ký xác nhận, sau đó <b>Phòng NSHT</b> chốt. Bạn sẽ nhận thông báo ở chuông 🔔.
@@ -636,7 +664,7 @@
                     </div>
                     <div class="modal-footer" id="req-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-paper-plane me-1"></i> Gửi đơn
                         </button>
                     </div>
@@ -646,6 +674,7 @@
     </div>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/signature-pad.js"></script>
 
 
     <script th:inline="javascript">
@@ -688,12 +717,12 @@
                     list.innerHTML = items.map(c =>
                         '<div class="d-flex align-items-center gap-2 py-1">'
                         + '<img src="/attendance/gps/selfie/' + c.id + '" loading="lazy" alt="selfie" onerror="this.style.display=\'none\'"'
-                        + ' style="width:38px; height:38px; object-fit:cover; border-radius:8px; border:1px solid #99f6e4; cursor:zoom-in;"'
+                        + ' style="width:38px; height:38px; object-fit:cover; border-radius:8px; border:1px solid #D9D9D2; cursor:zoom-in;"'
                         + ' onclick="window.open(\'/attendance/gps/selfie/' + c.id + '\',\'_blank\')">'
                         + '<div style="flex:1; font-size:12.5px;">'
                         + '<b>' + c.time + '</b>'
-                        + (c.type === 'IN' ? ' <span class="badge" style="background:#dcfce7; color:#15803d; font-size:9.5px;">VÀO</span>'
-                          : c.type === 'OUT' ? ' <span class="badge" style="background:#ffedd5; color:#c2410c; font-size:9.5px;">RA</span>' : '')
+                        + (c.type === 'IN' ? ' <span class="badge" style="background:#E3F6F3; color:#0E7D72; font-size:9.5px; border-radius:4px;">VÀO</span>'
+                          : c.type === 'OUT' ? ' <span class="badge" style="background:#FFF1E0; color:#B35400; font-size:9.5px; border-radius:4px;">RA</span>' : '')
                         + '<span class="text-muted"> · ' + (c.free
                             ? ((c.location || 'Vị trí theo định vị') + ' · công tác')
                             : ((c.deviceName || '') + (c.distance != null ? ' · cách ' + c.distance + 'm' : '')))
@@ -727,7 +756,7 @@
                 document.getElementById('req-existing-status').textContent = cell.getAttribute('data-req-status');
                 document.getElementById('req-existing-reason').textContent = cell.getAttribute('data-req-reason');
                 document.getElementById('req-existing-file').href =
-                    '/attendance/requests/' + cell.getAttribute('data-req-id') + '/file';
+                    '/attendance/requests/' + cell.getAttribute('data-req-id') + '/view';
                 const box = document.getElementById('req-existing-box');
                 box.className = 'alert mb-0 ' + (existingState === 'APPROVED' ? 'alert-success' : 'alert-warning');
             } else {
@@ -743,22 +772,34 @@
             new bootstrap.Modal(modal).show();
         }
 
+        /** Nội dung riêng của từng loại đơn: tiêu đề modal và dòng mã biểu mẫu. */
+        const REQ_TYPE_INFO = {
+            LEAVE: {
+                title: '<i class="fa-solid fa-file-pen me-2"></i>Phiếu Đăng Ký Nghỉ',
+                code: 'Theo mẫu QĐ-NSHT.MDM-03.03 — Kính gửi: BGĐ Công ty, Quản lý BP/Phòng ban, Phòng Nhân sự hệ thống'
+            },
+            SUPPLEMENT: {
+                title: '<i class="fa-solid fa-clock me-2"></i>Giấy Bổ Sung Thông Tin Chấm Công',
+                code: 'Theo mẫu QĐ-NSHT.MDM-03.01 — Kính gửi: Trưởng BP/Phòng ban, Phòng NSHT phụ trách chấm công'
+            },
+            ONLINE: {
+                title: '<i class="fa-solid fa-laptop me-2"></i>Đơn Đăng Ký Làm Việc Online',
+                code: 'Kính gửi: Trưởng BP/Phòng ban, Phòng NSHT phụ trách chấm công — mỗi ngày làm việc online được tính 0,5 ngày công'
+            }
+        };
+
         function setReqType(type) {
             document.getElementById('req-type').value = type;
-            const isLeave = type === 'LEAVE';
-            document.getElementById('req-leave-fields').style.display = isLeave ? '' : 'none';
-            document.getElementById('req-supplement-fields').style.display = isLeave ? 'none' : '';
-            document.getElementById('req-modal-title').innerHTML = isLeave
-                ? '<i class="fa-solid fa-file-pen me-2"></i>Phiếu Đăng Ký Nghỉ'
-                : '<i class="fa-solid fa-clock me-2"></i>Giấy Bổ Sung Thông Tin Chấm Công';
-            document.getElementById('req-form-code').textContent = isLeave
-                ? 'Theo mẫu QĐ-NSHT.MDM-03.03 — Kính gửi: BGĐ Công ty, Quản lý BP/Phòng ban, Phòng Nhân sự hệ thống'
-                : 'Theo mẫu QĐ-NSHT.MDM-03.01 — Kính gửi: Trưởng BP/Phòng ban, Phòng NSHT phụ trách chấm công';
+            const info = REQ_TYPE_INFO[type] || REQ_TYPE_INFO.LEAVE;
+            document.getElementById('req-leave-fields').style.display = type === 'LEAVE' ? '' : 'none';
+            document.getElementById('req-supplement-fields').style.display = type === 'SUPPLEMENT' ? '' : 'none';
+            document.getElementById('req-modal-title').innerHTML = info.title;
+            document.getElementById('req-form-code').textContent = info.code;
             document.querySelectorAll('.req-type-btn').forEach(btn => {
                 const on = btn.getAttribute('data-type') === type;
-                btn.style.border = on ? '2px solid #1e3a8a' : '2px solid #e5e7eb';
-                btn.style.color = on ? '#1e3a8a' : '#64748b';
-                btn.style.background = on ? '#eff6ff' : '#fff';
+                btn.style.border = on ? '2px solid #070B3A' : '2px solid #D9D9D2';
+                btn.style.color = on ? '#070B3A' : '#5B5F7A';
+                btn.style.background = on ? '#E8ECFD' : '#fff';
             });
             updateTotalDays();
         }
@@ -766,7 +807,7 @@
             btn.addEventListener('click', () => setReqType(btn.getAttribute('data-type')));
         });
 
-        /** Tổng số ngày = số ngày trong khoảng × (1 cả ngày | 0.5 sáng/chiều). */
+        /** Tổng số ngày = số ngày trong khoảng × (1 cả ngày | 0.5 sáng/chiều | 0.5 online). */
         function updateTotalDays() {
             const fromEl = document.getElementById('req-from');
             const toEl = document.getElementById('req-to');
@@ -778,12 +819,32 @@
             const type = document.getElementById('req-type').value;
             const dur = document.getElementById('req-duration').value;
             const half = type === 'SUPPLEMENT' && (dur === 'MORNING' || dur === 'AFTERNOON');
-            document.getElementById('req-total-days').textContent = (days * (half ? 0.5 : 1)) + ' ngày';
+            const perDay = type === 'ONLINE' ? 0.5 : (half ? 0.5 : 1);
+            document.getElementById('req-total-days').textContent = (days * perDay)
+                + (type === 'ONLINE' ? ' công (0,5 công mỗi ngày online)' : ' ngày');
         }
         ['req-from', 'req-to', 'req-duration'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('change', updateTotalDays);
         });
+
+        // ===== Ô ký điện tử của người viết đơn =====
+        var reqSignPad = null;
+        var reqSignCanvas = document.getElementById('req-sign-canvas');
+        if (reqSignCanvas) {
+            reqSignPad = initSignaturePad(reqSignCanvas);
+            document.getElementById('req-sign-clear').addEventListener('click', () => reqSignPad.clear());
+            // Modal mở xong canvas mới có kích thước — chỉnh cỡ và đổ chữ ký đã lưu
+            // Mở modal là ô ký trắng: không dính chữ ký của người ký trước đó
+            document.getElementById('requestModal').addEventListener('shown.bs.modal', () => {
+                reqSignPad.fitSize();
+                reqSignPad.clear();
+            });
+            document.getElementById('requestModal').addEventListener('hidden.bs.modal', () => reqSignPad.clear());
+            document.getElementById('requestForm').addEventListener('submit', () => {
+                document.getElementById('req-signature').value = reqSignPad.isEmpty() ? '' : reqSignPad.toDataURL();
+            });
+        }
 
         document.addEventListener('click', function(e) {
             if (window.innerWidth <= 991 && sidebar.classList.contains('active')) {
@@ -861,7 +922,7 @@
             putRow('dm-req-head-row', 'dm-req-head', g('head'));
             putRow('dm-req-hr-row', 'dm-req-hr', g('hr'));
             putRow('dm-req-reject-row', 'dm-req-reject', g('reject'));
-            document.getElementById('dm-req-file').href = '/attendance/requests/' + g('id') + '/file';
+            document.getElementById('dm-req-file').href = '/attendance/requests/' + g('id') + '/view';
 
             // Nút gọn: màu + tóm tắt theo trạng thái, chi tiết chỉ mở khi bấm
             var btn = document.getElementById('dm-req-toggle');
@@ -869,13 +930,13 @@
             var base = 'border:1px solid; border-radius:10px; padding:10px 14px; text-align:left;'
                      + ' font-size:13.5px; font-weight:600; width:100%; display:flex; align-items:center; gap:8px;';
             if (state === 'APPROVED') {
-                btn.style.cssText = base + 'background:#dcfce7; border-color:#86efac; color:#15803d;';
+                btn.style.cssText = base + 'background:#E3F6F3; border-color:#14A89B; color:#0E7D72;';
                 hint.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>Đơn đã duyệt đủ 2 cấp — ngày này đã được tính <b>đủ công</b>.';
             } else if (state === 'REJECTED') {
-                btn.style.cssText = base + 'background:#fee2e2; border-color:#fca5a5; color:#b91c1c;';
+                btn.style.cssText = base + 'background:#FDE8E9; border-color:#ED1C24; color:#C4141B;';
                 hint.innerHTML = '<i class="fa-solid fa-circle-xmark me-1"></i>Đơn bị từ chối — công giữ nguyên theo máy chấm công.';
             } else {
-                btn.style.cssText = base + 'background:#fef3c7; border-color:#fcd34d; color:#b45309;';
+                btn.style.cssText = base + 'background:#FFF1E0; border-color:#F5821F; color:#B35400;';
                 hint.innerHTML = '<i class="fa-solid fa-hourglass-half me-1"></i>Đơn <b>chưa duyệt xong</b> — duyệt ở mục '
                     + '<a href="/attendance/requests">Duyệt Đơn Từ</a> thì hệ thống tự tính đủ công.';
             }

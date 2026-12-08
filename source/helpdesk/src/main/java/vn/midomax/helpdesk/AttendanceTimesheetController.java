@@ -39,13 +39,16 @@ public class AttendanceTimesheetController {
     private final ExcelService excelService;
     private final AppUserRepository appUserRepository;
     private final TimesheetMailService timesheetMailService;
+    private final HolidayRepository holidayRepo;
 
     public AttendanceTimesheetController(AttendanceService attendanceService,
                                          AttendanceDeviceRepository deviceRepo,
                                          ShiftRepository shiftRepo,
                                          ExcelService excelService,
                                          AppUserRepository appUserRepository,
-                                         TimesheetMailService timesheetMailService) {
+                                         TimesheetMailService timesheetMailService,
+                                         HolidayRepository holidayRepo) {
+        this.holidayRepo = holidayRepo;
         this.attendanceService = attendanceService;
         this.deviceRepo = deviceRepo;
         this.shiftRepo = shiftRepo;
@@ -66,6 +69,7 @@ public class AttendanceTimesheetController {
         double totalWorkDays;   // tổng công (0/0.5/1 cộng dồn)
         int presentDays;        // số ngày có đi làm (công > 0, không tính nghỉ phép)
         int leaveDays;          // số ngày nghỉ phép được duyệt
+        int holidayDays;        // số ngày nghỉ lễ nhà nước (hưởng nguyên công)
         int absentDays;         // số ngày vắng không phép
         int lateCount;          // số lần đi trễ
         int lateMinutes;        // tổng phút đi trễ
@@ -82,6 +86,7 @@ public class AttendanceTimesheetController {
         public double getTotalWorkDays() { return totalWorkDays; }
         public int getPresentDays() { return presentDays; }
         public int getLeaveDays() { return leaveDays; }
+        public int getHolidayDays() { return holidayDays; }
         public int getAbsentDays() { return absentDays; }
         public int getLateCount() { return lateCount; }
         public int getLateMinutes() { return lateMinutes; }
@@ -276,6 +281,9 @@ public class AttendanceTimesheetController {
         Department deptFilter = Department.fromString(department);
         String needle = search == null ? null : search.trim().toLowerCase(Locale.ROOT);
 
+        // Lịch nghỉ lễ / làm bù trong tháng: công chuẩn trừ ngày lễ, cộng ngày làm bù.
+        Map<LocalDate, String> specialDays = holidayRepo.dayTypeMap(from, to);
+
         List<TimesheetRow> rows = new ArrayList<>();
         for (AppUser u : appUserRepository.findAll()) {
             // Mã "0" là quy ước chưa có mã chấm công (dữ liệu cũ có thể còn lưu) — bỏ qua như trống
@@ -300,7 +308,12 @@ public class AttendanceTimesheetController {
             row.shiftName = shift == null ? "— chưa gán ca —" : shift.getName();
             if (shift != null) {
                 for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
-                    if (shift.isWorkingDay(day.getDayOfWeek())) row.standardDays++;
+                    // Ngày lễ vẫn nằm trong công chuẩn — nhân viên tự được 1 công lễ nên đủ
+                    // công, giống cách nghỉ phép được duyệt tính 1 công. Ngày làm bù cộng thêm.
+                    String special = specialDays.get(day);
+                    if (Holiday.TYPE_MAKEUP.equals(special) || shift.isWorkingDay(day.getDayOfWeek())) {
+                        row.standardDays++;
+                    }
                 }
             }
 
@@ -313,7 +326,9 @@ public class AttendanceTimesheetController {
                 double workDays = r.getWorkDays() == null ? 0 : r.getWorkDays();
                 row.totalWorkDays += workDays;
                 boolean leave = AttendanceRecord.ST_LEAVE.equals(r.getStatus());
+                boolean holiday = AttendanceRecord.ST_HOLIDAY.equals(r.getStatus());
                 if (leave) row.leaveDays++;
+                else if (holiday) row.holidayDays++;
                 else if (workDays > 0) row.presentDays++;
                 if (AttendanceRecord.ST_ABSENT.equals(r.getStatus())) row.absentDays++;
                 if (AttendanceRecord.ST_MISSING.equals(r.getStatus())) row.missingDays++;
