@@ -71,6 +71,16 @@ public interface TicketService {
 
     Map<String, Long> getStatisticsForUser(String username);
 
+    /** Phạm vi xem ticket của người đang đăng nhập (khớp màn hình Quản lý Ticket). */
+    enum SuggestScope { ALL, IT, DEPT_HEAD, OWN }
+
+    /**
+     * Gợi ý tìm ticket: tối đa SearchSuggestionResponse.LIMIT + 1 dòng (mới nhất trước) trong đúng phạm vi.
+     * identity = tài khoản người gửi/IT; groups dùng cho IT; reporterNames dùng cho trưởng phòng.
+     */
+    List<Ticket> suggestTickets(SuggestScope scope, String identity, List<String> groups,
+                                List<String> reporterNames, String search);
+
     /**
      * Danh sách ticket một nhân viên IT được phép thấy: danh mục thuộc nhóm của họ,
      * ticket giao cho họ, hoặc ticket họ tự gửi. Hỗ trợ cả tab và bộ lọc nâng cao.

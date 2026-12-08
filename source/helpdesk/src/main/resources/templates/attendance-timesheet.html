@@ -155,6 +155,9 @@
                 <input type="hidden" name="year" th:value="${year}">
                 <input type="hidden" name="issuesOnly" th:value="${issuesOnly}">
                 <input type="text" name="search" class="form-control" style="max-width:230px;"
+                       data-typeahead="/attendance/timesheet/api/suggest"
+                       data-typeahead-extra="form[action='/attendance/timesheet'] [name=month], form[action='/attendance/timesheet'] [name=year], form[action='/attendance/timesheet'] [name=department], form[action='/attendance/timesheet'] [name=deviceId]"
+                       aria-label="Tìm nhân viên theo tên, email hoặc mã chấm công"
                        placeholder="🔍 Tìm theo tên, email hoặc mã chấm công..." th:value="${searchQuery}">
                 <select name="department" class="form-select" style="max-width:220px;" onchange="this.form.submit()">
                     <option value="">— Tất cả phòng ban —</option>

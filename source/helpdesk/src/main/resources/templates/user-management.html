@@ -136,6 +136,8 @@
             <!-- Tìm kiếm + lọc phòng ban / vai trò / nguồn — các bộ lọc AND với nhau, làm tại chỗ bằng JS -->
             <div class="user-filters">
                 <input type="text" class="form-control form-control-sm" id="userSearch" style="max-width:260px;"
+                       data-typeahead="/api/admin/users/suggest" data-typeahead-mode="pick"
+                       aria-label="Tìm user theo tên, email, mã chấm công hoặc ID"
                        placeholder="🔍 Tìm tên / email / mã chấm công / ID...">
                 <label>
                     <i class="fa-solid fa-building me-1"></i>Phòng ban:
@@ -632,6 +634,17 @@
         $('#user-prev').click(function() { userPage--; renderUserTable(); });
         $('#user-next').click(function() { userPage++; renderUserTable(); });
         renderUserTable();
+
+        // Chọn gợi ý từ server (tối đa 10): thu hẹp bảng về đúng user đó (khớp theo email — duy nhất)
+        // rồi mở modal phân quyền của họ, dùng lại chính handler của nút .btn-edit-role.
+        document.getElementById('userSearch').addEventListener('typeahead:select', function(e) {
+            const it = e.detail || {};
+            $('#userSearch').val(it.subtitle ? String(it.subtitle).split(' · ')[0] : (it.title || ''));
+            userPage = 1;
+            renderUserTable();
+            $('.btn-edit-role').filter(function() { return String($(this).data('id')) === String(it.id); })
+                .first().trigger('click');
+        });
 
 
 

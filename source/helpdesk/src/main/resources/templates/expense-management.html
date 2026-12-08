@@ -471,6 +471,14 @@
                 </a>
             </div>
 
+            <div class="mb-3" style="max-width:480px;" th:if="${expenseCount > 0 or selectedMonth != null}">
+                <input type="search" id="expenseSearch" class="form-control"
+                       placeholder="🔍 Tìm chi phí theo nội dung, nhà cung cấp…"
+                       aria-label="Tìm khoản chi theo nội dung, số hóa đơn, ghi chú"
+                       data-typeahead-mode="pick"
+                       th:attr="data-typeahead=@{/expenses/fund/{fid}/api/suggest(fid=${fund.id})}">
+            </div>
+
             <div class="table-responsive" th:if="${expenseCount > 0}">
                 <table class="table table-custom">
                     <thead>
@@ -802,6 +810,38 @@
                     document.querySelectorAll('#mp-months input').forEach(function (i) { i.value = ''; });
                     recalcTotal();
                 });
+            }
+        });
+
+        // ===== Gợi ý tìm khoản chi (server trả tối đa 10) → mở modal sửa đúng khoản chi =====
+        document.addEventListener('DOMContentLoaded', function () {
+            var OPEN_KEY = 'openExpenseId';
+
+            function showExpenseTab() {
+                var tabBtn = document.getElementById('tab-expenses-btn');
+                if (tabBtn && !tabBtn.classList.contains('active')) bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+            }
+            function editButtonOf(id) {
+                return document.querySelector('.btn-expense-edit[data-id="' + String(id).replace(/[^0-9]/g, '') + '"]');
+            }
+            // Mở khoản chi; nếu đang lọc theo tháng mà khoản chi nằm ngoài → tải lại trang đầy đủ rồi mở
+            function openExpense(id) {
+                var btn = editButtonOf(id);
+                if (btn) { showExpenseTab(); btn.click(); return; }
+                sessionStorage.setItem(OPEN_KEY, String(id));
+                window.location.href = window.location.pathname;
+            }
+
+            var search = document.getElementById('expenseSearch');
+            if (search) {
+                search.addEventListener('typeahead:select', function (e) { openExpense(e.detail.id); });
+            }
+
+            var pending = sessionStorage.getItem(OPEN_KEY);
+            if (pending) {
+                sessionStorage.removeItem(OPEN_KEY);
+                var btn = editButtonOf(pending);
+                if (btn) { showExpenseTab(); btn.click(); }
             }
         });
     </script>

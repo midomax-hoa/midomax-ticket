@@ -310,7 +310,11 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Tìm nhân viên</label>
-                        <input type="text" name="search" th:value="${searchQuery}" class="form-control" placeholder="🔍 Mã NV hoặc tên...">
+                        <input type="text" name="search" th:value="${searchQuery}" class="form-control"
+                               data-typeahead="/attendance/api/suggest-people"
+                               data-typeahead-extra="form[action='/attendance'] [name=month], form[action='/attendance'] [name=year], form[action='/attendance'] [name=department], form[action='/attendance'] [name=deviceId]"
+                               aria-label="Tìm nhân viên theo mã hoặc tên"
+                               placeholder="🔍 Mã NV hoặc tên...">
                     </div>
                     <div class="col-auto">
                         <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Lọc</button>

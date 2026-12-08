@@ -1,0 +1,22 @@
+/* Dropdown gợi ý tìm kiếm từ server (server-typeahead-suggestions.js) — màu theo biến --k-* của kamito-theme.css.
+   position: fixed + z-index trên modal Bootstrap (1055) để ô tìm trong modal vẫn thấy gợi ý. */
+.kta-box { position: fixed; z-index: 1090; max-height: 420px; display: flex; flex-direction: column; background: #fff;
+  border: 1px solid var(--k-concrete-300, #d6d6d0); border-radius: 12px; overflow: hidden;
+  box-shadow: 0 18px 40px -12px rgba(7, 11, 58, .35); font-family: var(--k-font-body, inherit); }
+.kta-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.kta-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.kta-item.is-active { background: var(--k-blue-50, #eef1fe); }
+.kta-main { flex: 1; min-width: 0; }
+.kta-title { font-weight: 600; color: var(--k-text-900, #16171d); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kta-title mark { background: #FFE9A8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.kta-sub { color: var(--k-text-500, #6b6c68); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kta-badge { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--k-concrete-100, #f1f1ee); color: var(--k-navy-800, #1b2470); white-space: nowrap; }
+.kta-msg { padding: 12px 10px; color: var(--k-text-500, #6b6c68); font-size: 13px; }
+.kta-msg.is-loading::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+  border: 2px solid var(--k-concrete-300, #d6d6d0); border-top-color: var(--k-red, #e82020); border-radius: 50%; animation: kta-spin .7s linear infinite; }
+.kta-msg.is-error { color: var(--k-red, #e82020); }
+.kta-foot { padding: 6px 12px; font-size: 11px; color: var(--k-text-500, #6b6c68); border-top: 1px solid var(--k-concrete-200, #e6e6e1); background: #fafaf8; }
+.kta-foot:empty { display: none; }
+@keyframes kta-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kta-msg.is-loading::before { animation: none; } }

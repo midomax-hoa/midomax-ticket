@@ -68,6 +68,14 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
 
+        <!-- TÌM ĐƠN: gợi ý từ server (tối đa 10), tìm trong TẤT CẢ đơn bạn được xem, không chỉ 30 đơn gần đây -->
+        <div class="mb-3">
+            <input type="search" id="requestSearch" class="form-control" style="max-width:420px;"
+                   data-typeahead="/attendance/requests/api/suggest"
+                   aria-label="Tìm đơn theo người gửi, loại đơn hoặc lý do"
+                   placeholder="🔍 Tìm đơn theo người gửi, loại đơn, lý do…">
+        </div>
+
         <!-- CHỜ TÔI DUYỆT -->
         <div class="widget-card">
             <h6 class="fw-bold mb-3" style="color:#1e293b;">

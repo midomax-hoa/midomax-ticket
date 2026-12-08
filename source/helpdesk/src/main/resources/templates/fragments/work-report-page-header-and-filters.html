@@ -63,7 +63,8 @@
         <div class="wr-filters">
             <label class="wr-fld wr-q" th:if="${v != 'calendar' && v != 'dashboard'}">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" id="wrSearch" placeholder="Tìm tên việc, nhật ký, #mã" autocomplete="off" aria-label="Tìm công việc">
+                <input type="search" id="wrSearch" placeholder="Tìm tên việc, nhật ký, #mã" autocomplete="off" aria-label="Tìm công việc"
+                       data-typeahead="/work-reports/api/suggest" data-typeahead-mode="pick">
             </label>
             <!-- Lọc IT phụ trách: gọn trong 1 nút dropdown (nhiều người cũng không tràn thanh lọc) -->
             <div class="dropdown" th:with="picked=${currentAssignee != null && currentAssignee != 'ALL' && assignees.contains(currentAssignee)}">

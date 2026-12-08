@@ -93,11 +93,22 @@ public class InvoiceController {
                        @RequestParam(value = "paymentStatus", required = false) String paymentStatus,
                        @RequestParam(value = "search", required = false) String search,
                        @RequestParam(value = "page", required = false) Integer page,
+                       @RequestParam(value = "focus", required = false) Long focus,
                        Model model) {
 
         List<InvoiceEntry> entries = invoiceRepository.filter(
                 blankToNull(period), blankToNull(category), blankToNull(vendor),
                 blankToNull(expenseType), blankToNull(paymentStatus), blankToNull(search));
+
+        // Chọn từ gợi ý tìm kiếm (?focus=id): nhảy tới đúng trang chứa dòng đó
+        if (focus != null && page == null) {
+            for (int i = 0; i < entries.size(); i++) {
+                if (focus.equals(entries.get(i).getId())) {
+                    page = i / PAGE_SIZE + 1;
+                    break;
+                }
+            }
+        }
 
         // Lọc theo hạng mục ngân sách (bấm từ Quỹ Chi Tiêu sang để xem hóa đơn của hạng mục đó)
         if (budgetItemId != null) {

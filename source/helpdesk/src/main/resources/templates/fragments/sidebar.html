@@ -1594,6 +1594,9 @@ document.addEventListener('DOMContentLoaded', function() {
      Bỏ 2 dòng dưới là quay về giao diện cũ. -->
 <link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
 <script th:src="@{/js/kamito-fit-scroll-frames.js(v=1)}" defer></script>
+<!-- Gợi ý tìm kiếm từ server (tối đa 10) cho mọi ô <input data-typeahead="..."> -->
+<link rel="stylesheet" th:href="@{/css/server-typeahead-suggestions.css(v=1)}">
+<script th:src="@{/js/server-typeahead-suggestions.js(v=1)}" defer></script>
 <!-- GLOBAL NOTIFICATION DROPDOWN MENU -->
 <div id="global-notif-dropdown" class="shadow-lg rounded-4 border-0" style="display: none; position: fixed; top: 70px; right: 25px; width: 380px; max-height: 520px; background: white; z-index: 999999; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important; border: 1px solid #cbd5e1 !important;">
     <div style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; color: white;">

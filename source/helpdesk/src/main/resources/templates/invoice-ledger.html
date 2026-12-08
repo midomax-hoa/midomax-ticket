@@ -194,7 +194,8 @@
                 <div class="col-md-3">
                     <label class="form-label">Tìm kiếm</label>
                     <div class="input-group">
-                        <input type="text" name="search" class="form-control" placeholder="Mô tả, NCC, số PO..." th:value="${fSearch}">
+                        <input type="text" name="search" class="form-control" placeholder="🔍 Tìm mô tả, NCC, số PO..." aria-label="Tìm hóa đơn theo mô tả, nhà cung cấp, số PO"
+                               data-typeahead="/expenses/invoices/api/suggest" th:value="${fSearch}">
                         <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
                 </div>
@@ -751,6 +752,20 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             setupLedgerPagination();
+
+            // Chọn từ gợi ý tìm kiếm: server đã nhảy tới đúng trang (?focus=id) — cuộn tới và nháy sáng dòng đó
+            var focusParam = new URLSearchParams(location.search).get('focus');
+            if (focusParam) {
+                var hit = document.querySelector('tbody .ledger-row[data-row-id="' + focusParam.replace(/[^0-9]/g, '') + '"]');
+                if (hit) {
+                    setTimeout(function () {
+                        hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        hit.style.transition = 'background-color 0.6s ease';
+                        hit.style.backgroundColor = '#fef9c3';
+                        setTimeout(function () { hit.style.backgroundColor = ''; }, 2400);
+                    }, 150);
+                }
+            }
 
             // Xóa hóa đơn: nhớ dòng để sau khi xóa vẫn ở lại trang đang xem
             document.querySelectorAll('tbody .ledger-row form[method="post"]').forEach(function (f) {

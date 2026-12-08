@@ -844,6 +844,30 @@ public class TicketServiceImpl implements TicketService {
                 cleanAssignee, dateFrom, dateTo, cleanSearch, searchId);
     }
 
+    @Override
+    public List<Ticket> suggestTickets(SuggestScope scope, String identity, List<String> groups,
+                                       List<String> reporterNames, String search) {
+        String clean = SearchSuggestionResponse.clean(search);
+        if (clean.isEmpty()) return List.of();
+        String searchId = resolveSearchId(clean);
+        Pageable p = SearchSuggestionResponse.page();
+        switch (scope) {
+            case ALL:
+                return ticketRepository.filterAndSearchTickets(null, null, null, clean, searchId, p).getContent();
+            case IT: {
+                int hasGroups = (groups != null && !groups.isEmpty()) ? 1 : 0;
+                List<String> effGroups = hasGroups == 1 ? groups : java.util.List.of("__NONE__");
+                return ticketRepository.filterTicketsForIt(identity, hasGroups, effGroups, null, null, null, null,
+                        null, null, null, null, clean, searchId, p).getContent();
+            }
+            case DEPT_HEAD:
+                if (reporterNames == null || reporterNames.isEmpty()) return List.of();
+                return ticketRepository.filterAndSearchTicketsForReporters(reporterNames, null, clean, searchId, p).getContent();
+            default:
+                return ticketRepository.filterAndSearchTicketsForUser(identity, null, clean, searchId, p).getContent();
+        }
+    }
+
     /** Helper: Giải mã searchId từ chuỗi tìm kiếm (ví dụ: "T47" → "47") */
     private String resolveSearchId(String cleanSearch) {
         if (cleanSearch == null) return null;

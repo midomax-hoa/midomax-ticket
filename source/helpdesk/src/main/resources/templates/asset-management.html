@@ -275,7 +275,9 @@
                     <div class="input-group">
                         <span class="input-group-text" style="background:#fff; border-right:none;"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
                         <input type="text" name="keyword" class="form-control" style="border-left:none;"
-                               th:value="${keyword}" placeholder="Mã kiểm kê, người dùng, model, serial, hãng...">
+                               th:value="${keyword}" placeholder="🔍 Tìm mã kiểm kê, người dùng, model, serial, hãng..."
+                               aria-label="Tìm tài sản theo mã kiểm kê, người dùng, model, serial, hãng"
+                               data-typeahead="/assets/api/suggest">
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -1642,6 +1644,22 @@
                 });
             }
             setupAssetPagination();
+        });
+
+        // Chọn từ gợi ý tìm kiếm: /assets?keyword=...&open=<id> tự mở form sửa đúng tài sản đó.
+        // Hàng nằm ở trang khác vẫn mở được vì ALL_ASSETS phủ toàn bộ kết quả khớp bộ lọc.
+        document.addEventListener('DOMContentLoaded', function () {
+            var openId = new URLSearchParams(location.search).get('open');
+            if (!openId || !/^\d+$/.test(openId)) return;
+            var row = Array.from(document.querySelectorAll('tbody tr[data-json]')).find(function (tr) {
+                try { return String(assetOf(tr).id) === openId; } catch (e) { return false; }
+            });
+            if (!row) {
+                var a = ALL_ASSETS.find(function (x) { return String(x.id) === openId; });
+                if (!a) return;
+                row = { dataset: { json: JSON.stringify(a) } };
+            }
+            openAssetModal(row);
         });
 
         // ===== Phân trang phía trình duyệt: 8 tài sản / trang =====

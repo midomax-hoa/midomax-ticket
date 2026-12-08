@@ -190,6 +190,56 @@ public class TicketController {
                 .body(new InputStreamResource(excelStream));
     }
 
+    /**
+     * Gợi ý tìm ticket (tối đa 10) cho ô tìm ở Quản lý Ticket. Cùng phạm vi với showTicketManagement:
+     * ADMIN/MANAGER tất cả; IT theo nhóm chuyên môn / được giao / tự gửi; trưởng phòng cả phòng;
+     * còn lại chỉ ticket mình gửi. Chọn gợi ý → trang mở chi tiết (/ticket/detail/{id} tự kiểm quyền lại).
+     */
+    @GetMapping("/ticket-management/api/suggest")
+    @ResponseBody
+    public Map<String, Object> suggestTickets(@RequestParam(name = "q", required = false) String q,
+                                              Authentication authentication) {
+        String query = SearchSuggestionResponse.clean(q);
+        if (query.startsWith("#")) query = query.substring(1).trim(); // "#47" như "47"
+        if (query.isEmpty() || authentication == null) return SearchSuggestionResponse.empty();
+
+        String username = resolveReporterIdentity(authentication);
+        List<Ticket> rows;
+        if (isAdminOrManager(authentication)) {
+            rows = ticketService.suggestTickets(TicketService.SuggestScope.ALL, username, null, null, query);
+        } else if (isIt(authentication)) {
+            rows = ticketService.suggestTickets(TicketService.SuggestScope.IT, username,
+                    itGroupsOf(authentication), null, query);
+        } else {
+            List<String> deptIdentities = deptHeadReporterIdentities(authentication, username);
+            rows = deptIdentities != null
+                    ? ticketService.suggestTickets(TicketService.SuggestScope.DEPT_HEAD, username, null, deptIdentities, query)
+                    : ticketService.suggestTickets(TicketService.SuggestScope.OWN, username, null, null, query);
+        }
+        reporterDisplayService.fillDisplayNames(rows); // hiện tên nhân viên thay vì email đăng nhập
+        return SearchSuggestionResponse.of(rows, t -> {
+            String reporter = t.getReporterDisplayName() != null && !t.getReporterDisplayName().isBlank()
+                    ? t.getReporterDisplayName() : t.getReporterName();
+            StringBuilder sub = new StringBuilder(t.getTicketCode());
+            if (reporter != null && !reporter.isBlank()) sub.append(" · ").append(reporter);
+            if (t.getCategory() != null && !t.getCategory().isBlank()) sub.append(" · ").append(t.getCategory());
+            return new SearchSuggestionResponse.Item(t.getId(), t.getTitle(), sub.toString(),
+                    ticketStatusLabel(t.getStatus()), null);
+        });
+    }
+
+    /** Nhãn trạng thái tiếng Việt, khớp bộ lọc trạng thái trên trang. */
+    private static String ticketStatusLabel(String status) {
+        if (status == null) return "";
+        switch (status.toUpperCase()) {
+            case "OPEN": return "Đang chờ";
+            case "PROGRESS": return "Đang xử lý";
+            case "RESOLVED":
+            case "CLOSED": return "Đã hoàn thành";
+            default: return status;
+        }
+    }
+
     /** Parse date string (yyyy-MM-dd) thành LocalDateTime */
     private LocalDateTime parseDate(String dateStr, boolean endOfDay) {
         if (dateStr == null || dateStr.isBlank()) return null;

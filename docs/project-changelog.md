@@ -1,8 +1,27 @@
 # Project Changelog
 
+## [2026-12-08] Tìm kiếm server-side: gợi ý tối đa 10 kết quả
+
+### Changes
+- Ô tìm kiếm dùng chung (`server-typeahead-suggestions.js/.css`, nạp từ sidebar): gõ → server trả tối đa 10 gợi ý (`{items, more}`), không phân biệt hoa thường và dấu tiếng Việt, chọn bằng ↑↓/Enter/chuột, Esc đóng; Enter khi chưa chọn vẫn tìm đầy đủ như cũ. `SearchSuggestionResponse` là dạng trả về chung (giới hạn 10, cắt từ khoá 100 ký tự).
+- Endpoint gợi ý mới (theo đúng phạm vi xem của trang gốc):
+  - Báo cáo công việc, tag @người (Tribute lấy từ server, ≤10), Ticket (theo vai trò ALL / IT / trưởng phòng / của mình).
+  - Quản lý user (ADMIN), Gia hạn & License, Nhân viên, Chấm công, Bảng công, Đơn từ (ô tìm mới; trưởng phòng chỉ thấy đơn của phòng mình).
+  - Tài sản (`?open=` mở đúng tài sản), Sổ hoá đơn (`?focus=` nhảy tới trang chứa dòng đó), Chi phí quỹ (ô tìm mới, mở modal sửa).
+- Giữ lọc tại chỗ ở các bảng tick chọn hàng loạt (quyền GPS, gán ca, đồng bộ user 365, người giữ license).
+
+### Fixes
+- Trang Quản lý ticket: hàm `saveChanges` bị cụt từ lần commit đầu làm hỏng cả khối script cuối trang (Lưu sửa ticket, đổi trạng thái, ngăn lọc, Xuất Excel không chạy). Đã khôi phục phần đuôi hàm.
+
 ## [2026-12-08] Báo cáo công việc theo bản thiết kế bảng công việc Kamito
 
 ### Changes
+- Sửa lỗi sau review Bảng công việc / Backlog:
+  - Cột Hoàn thành luôn xếp việc mới xong lên đầu. Trước đây, sau một lần kéo sắp trong cột, việc vừa hoàn thành bị đẩy xuống cuối hoặc bị cắt khỏi 60 thẻ đầu. Cột này giờ chỉ nhận thẻ kéo vào, không sắp tay.
+  - Kéo thẻ ra khỏi cột Hoàn thành (hoặc đổi trạng thái về Đang làm / Chưa làm) thì tiến độ hạ còn 90% / 0%. Trước đây việc vẫn giữ 100% nên vẫn bị tính là xong (SLA, gom tiến độ việc cha, mốc hoàn thành).
+  - Backlog chỉ dành cho việc cha: server từ chối đưa việc con vào Backlog (trước đây việc con đó bị ẩn khỏi mọi chế độ xem mà vẫn chặn việc cha hoàn thành). Việc Backlog và việc con của chúng không còn lọt vào thống kê, các chế độ xem hay file xuất Excel.
+  - Nếu một trạng thái không còn cột nào (2 người xoá cùng lúc), thẻ hiện ở cột mặc định thay vì biến mất.
+  - Giới hạn 30 cột mỗi bảng và 1000 thẻ mỗi lần sắp. Báo lỗi khi mất mạng lúc lưu vị trí thẻ. Esc khi đang gõ tên cột / thêm thẻ không còn thoát chế độ toàn màn hình.
 - Trang chủ (admin-home, user-home): banner chào lâu lâu đổi sang ảnh showroom thật. Nền tường bê tông hiện 12 giây, sau đó một ảnh showroom hiện mờ dần trong 8 giây rồi quay lại tường, lần sau sang ảnh kế tiếp. Có 3 ảnh trong `static/images/showroom/`, chỉ tải khi tới lượt. Phía trái ảnh phủ lớp navy để chữ chào vẫn rõ, sọc đỏ/xanh mờ đi khi đang hiện ảnh. Thay đổi nằm ở `fragments/home-showroom.html` và `kamito-home-showroom.css` (v=2).
 - Trang đăng nhập: thay logo Kamito cũ (`kamito-logo-red.png`) bằng logo mới `kamito-logo-moi-do.png` (chim + chữ KAMITO, như sidebar). Khung logo 52px → 62px, đúng tỉ lệ 900/513 để logo không đè lên dòng "IT Portal". Giữ nguyên bố cục và hiệu ứng luân phiên Midomax ↔ Kamito.
 - Đầu trang mới: tiêu đề biển hiệu và khung "Nhóm IT · Báo cáo công việc". Khung có avatar, bộ đếm "việc đang giao cho bạn · việc chờ bạn chốt" và 5 tab: Bảng / Danh sách / Lịch / Timeline / Dashboard (`fragments/work-report-page-header-and-filters.html`).

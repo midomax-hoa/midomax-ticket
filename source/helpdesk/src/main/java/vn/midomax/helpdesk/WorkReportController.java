@@ -79,6 +79,9 @@ public class WorkReportController {
 
     // ===== Chuông thông báo cho báo cáo công việc (chỉ trong app, không email) =====
 
+    /** Số thẻ tối đa trong 1 lần sắp thứ tự trên Bảng (/board/move). */
+    private static final int MAX_BOARD_ORDER_IDS = 1000;
+
     private static final Map<String, String> STATUS_LABELS = Map.of(
             "BACKLOG", "Backlog", "PLANNING", "Lên kế hoạch", "PROGRESS", "Đang thực hiện",
             "TESTING", "Đang kiểm thử", "COMPLETED", "Hoàn thành");
@@ -153,7 +156,7 @@ public class WorkReportController {
             ? workReportService.getAllReports()
             : workReportService.getVisibleReports(username), authentication, users);
         // Việc Backlog ("để sau") tách hẳn ra tab riêng: mọi chế độ xem, thống kê, bộ đếm bên dưới không thấy chúng.
-        List<WorkReport> allReports = scopedReports.stream().filter(r -> !r.isBacklog()).collect(Collectors.toList());
+        List<WorkReport> allReports = WorkReportBacklogViewBuilder.excludeBacklog(scopedReports);
         List<WorkReport> backlogItems = WorkReportBacklogViewBuilder.build(scopedReports, assignee, project);
         model.addAttribute("backlogCount", WorkReportBacklogViewBuilder.build(scopedReports, "ALL", "ALL").size());
         if ("backlog".equalsIgnoreCase(view)) model.addAttribute("backlogItems", backlogItems);
@@ -319,6 +322,86 @@ public class WorkReportController {
     }
 
     /**
+     * Gợi ý tìm việc (tối đa 10) cho ô #wrSearch — tìm trên TOÀN BỘ việc user được xem (cha, con, Backlog),
+     * không chỉ trang đang hiển thị. Cùng phạm vi với trang danh sách: Admin/IT/Manager xem tất cả,
+     * người thường chỉ việc liên quan tới mình, rồi lọc thêm theo nhóm chuyên môn.
+     * Thứ tự: khớp đúng #mã → khớp tên việc → khớp chỗ khác; trong mỗi nhóm việc mới nhất trước.
+     */
+    @GetMapping("/api/suggest")
+    @ResponseBody
+    public Map<String, Object> suggest(@RequestParam(name = "q", required = false) String q,
+                                       Authentication authentication) {
+        String query = SearchSuggestionResponse.clean(q);
+        if (query.isEmpty() || authentication == null) return SearchSuggestionResponse.empty();
+        boolean isManagerOrIT = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
+        List<WorkReport> scoped = filterByGroupScope(isManagerOrIT
+                ? workReportService.getAllReports()
+                : workReportService.getVisibleReports(currentHandle(authentication)),
+                authentication, appUserRepository.findAll());
+
+        String idPart = query.startsWith("#") ? query.substring(1).trim() : query;
+        Long exactId = null;
+        if (idPart.matches("\\d{1,18}")) exactId = Long.parseLong(idPart);
+        final Long wantedId = exactId;
+        // Ghi chú: bỏ "#" đầu để "#123" vẫn khớp được chữ "123" trong tên/nhật ký
+        final String text = idPart;
+
+        java.util.function.ToIntFunction<WorkReport> rank = r -> {
+            if (wantedId != null && wantedId.equals(r.getId())) return 0;
+            if (SearchSuggestionResponse.matches(text, r.getTaskTitle())) return 1;
+            if (SearchSuggestionResponse.matches(text, r.getDailyReport(), r.getAssignee(), r.getProjectName())) return 2;
+            return -1;
+        };
+        List<WorkReport> sorted = scoped.stream()
+                .filter(r -> r.getId() != null && rank.applyAsInt(r) >= 0)
+                .sorted(Comparator.<WorkReport>comparingInt(rank::applyAsInt)
+                        .thenComparing(WorkReport::getId, Comparator.reverseOrder()))
+                .limit(SearchSuggestionResponse.LIMIT + 1L)
+                .collect(Collectors.toList());
+        return SearchSuggestionResponse.of(sorted, r -> {
+            StringBuilder sub = new StringBuilder("#").append(r.getId());
+            if (r.getProjectName() != null && !r.getProjectName().isBlank()) sub.append(" · ").append(r.getProjectName());
+            if (r.getAssignee() != null && !r.getAssignee().isBlank()) sub.append(" · ").append(r.getAssignee());
+            if (r.getParentId() != null && r.getParentId() > 0) sub.append(" · việc con");
+            return new SearchSuggestionResponse.Item(r.getId(), r.getTaskTitle(), sub.toString(), statusLabel(r.getStatus()), null);
+        });
+    }
+
+    /**
+     * Gợi ý người cho ô gõ "@tên" (Tribute) — tối đa 10, cùng nguồn danh sách người với trang
+     * (handle = phần trước @ của email, mọi tài khoản), khớp không dấu theo handle / họ tên / email.
+     * Trả mảng [{key: tên hiển thị, value: handle}]; q rỗng trả 10 người đầu theo handle.
+     */
+    @GetMapping("/api/suggest-people")
+    @ResponseBody
+    public List<Map<String, String>> suggestPeople(@RequestParam(name = "q", required = false) String q,
+                                                   Authentication authentication) {
+        if (authentication == null) return List.of();
+        String query = SearchSuggestionResponse.clean(q);
+        String folded = SearchSuggestionResponse.fold(query);
+        Map<String, AppUser> byHandle = new TreeMap<>();
+        for (AppUser u : appUserRepository.findAll()) {
+            String handle = handleOf(u.getEmail());
+            if (handle == null || byHandle.containsKey(handle)) continue;
+            if (!query.isEmpty() && !SearchSuggestionResponse.matches(query, handle, u.getFullName(), u.getEmail())) continue;
+            byHandle.put(handle, u);
+        }
+        return byHandle.entrySet().stream()
+                .sorted(Comparator.comparing((Map.Entry<String, AppUser> e) -> !e.getKey().startsWith(folded))
+                        .thenComparing(Map.Entry::getKey))
+                .limit(SearchSuggestionResponse.LIMIT)
+                .map(e -> {
+                    String name = e.getValue().getFullName();
+                    Map<String, String> m = new LinkedHashMap<>();
+                    m.put("key", name == null || name.isBlank() ? e.getKey() : name.trim());
+                    m.put("value", e.getKey());
+                    return m;
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Fragment các hàng việc con của 1 báo cáo — tải lazy khi user mở cây lần đầu
      * (trang danh sách không render sẵn hàng con nữa để giảm DOM).
      * Quyền: assertCanAccessReport chốt quyền xem báo cáo cha; danh sách con
@@ -364,8 +447,9 @@ public class WorkReportController {
             Authentication authentication) throws java.io.IOException {
 
         // Xuất Excel cũng theo đúng phạm vi nhóm chuyên môn như trang danh sách
-        List<WorkReport> filtered = applyDateFilter(
-                filterByGroupScope(workReportService.getReportsFiltered(assignee, project, status), authentication, appUserRepository.findAll()),
+        // Bỏ việc Backlog ("để sau") như trên trang — tránh bị chấm "Quá hạn" trong file xuất
+        List<WorkReport> filtered = applyDateFilter(WorkReportBacklogViewBuilder.excludeBacklog(
+                filterByGroupScope(workReportService.getReportsFiltered(assignee, project, status), authentication, appUserRepository.findAll())),
                 dateFilter);
 
         java.io.ByteArrayInputStream in = excelService.exportWorkReportsToExcel(filtered);
@@ -854,6 +938,9 @@ public class WorkReportController {
                     "message", "Trạng thái công việc chưa khớp với cột, vui lòng tải lại trang."));
         }
         List<Long> ids = WorkBoardColumnController.parseIds(order);
+        if (ids.size() > MAX_BOARD_ORDER_IDS) { // mỗi id = vài truy vấn: chặn danh sách gửi lên bất thường
+            return ResponseEntity.badRequest().body(Map.of("status", "error", "message", "Cột có quá nhiều thẻ để sắp xếp."));
+        }
         if (!ids.contains(id)) ids.add(id);
         List<WorkReport> candidates = ids.stream().distinct().map(workReportService::getReportById)
                 .filter(Objects::nonNull)

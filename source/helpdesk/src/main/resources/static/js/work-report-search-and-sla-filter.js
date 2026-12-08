@@ -69,6 +69,12 @@
     }
 
     if (search) search.addEventListener('input', apply);
+    // Chọn gợi ý từ server (tìm cả việc ở trang khác / việc con / Backlog) → mở thẳng chi tiết việc đó
+    if (search) search.addEventListener('typeahead:select', function (e) {
+        if (e.detail && e.detail.id != null && typeof window.openTaskDetailModal === 'function') {
+            window.openTaskDetailModal(e.detail.id);
+        }
+    });
     if (sla) sla.addEventListener('change', apply);
 
     document.addEventListener('click', function (e) {

@@ -877,7 +877,9 @@
                             <span class="input-group-text bg-white border-end-0"><i
                                     class="fa-solid fa-search text-muted"></i></span>
                             <input type="text" name="search" id="searchInput" th:value="${searchQuery}"
-                                class="form-control border-start-0 ps-0" placeholder="Tìm mã, nội dung...">
+                                class="form-control border-start-0 ps-0" placeholder="Tìm mã, nội dung..."
+                                aria-label="Tìm ticket theo mã hoặc nội dung" autocomplete="off"
+                                data-typeahead="/ticket-management/api/suggest">
                         </div>
                         <button type="submit" class="btn btn-outline-secondary"><i
                                 class="fa-solid fa-search"></i></button>
@@ -1259,6 +1261,18 @@
                             viewAssigneeSelect.value = assignee;
                         }
 
+                        // Thoát chế độ sửa (phần đuôi hàm này từng bị mất, làm hỏng cả khối script của trang)
+                        toggleEditMode('row-' + ticketId, false);
+                    } else {
+                        alert('Lỗi cập nhật!');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Có lỗi xảy ra khi kết nối máy chủ!');
+                });
+        }
+
         function onStatusChange(ticketId, selectEl) {
             const newStatus = selectEl.value;
             const row = document.getElementById('row-' + ticketId);
@@ -1370,6 +1384,18 @@
                 btn.disabled = false;
             }, 2000);
         }
+
+        // Chọn gợi ý tìm kiếm từ server (tối đa 10, đúng phạm vi xem của user) → mở chi tiết ticket.
+        // Enter khi chưa chọn gợi ý vẫn gửi form tìm đầy đủ như cũ.
+        (function () {
+            const box = document.getElementById('searchInput');
+            if (!box) return;
+            box.addEventListener('typeahead:select', function (e) {
+                if (e.detail && e.detail.id != null && typeof openDetailModal === 'function') {
+                    openDetailModal(e.detail.id);
+                }
+            });
+        })();
 
     </script>
 

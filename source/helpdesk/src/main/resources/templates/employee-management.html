@@ -125,7 +125,10 @@
             <form action="/employees" method="get" class="emp-filters">
                 <div class="row g-2">
                     <div class="col-md-4">
-                        <input type="text" name="search" th:value="${searchQuery}" class="form-control" placeholder="🔍 Tìm theo Mã NV hoặc Tên...">
+                        <input type="text" name="search" th:value="${searchQuery}" class="form-control"
+                               data-typeahead="/employees/api/suggest"
+                               aria-label="Tìm nhân viên theo mã hoặc tên"
+                               placeholder="🔍 Tìm theo Mã NV hoặc Tên...">
                     </div>
                     <div class="col-md-3">
                         <select name="department" class="form-select">

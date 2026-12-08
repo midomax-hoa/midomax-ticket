@@ -1016,29 +1016,22 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
     <script src="https://unpkg.com/tributejs@5.1.3/dist/tribute.min.js"></script>
+    <script src="/js/work-report-people-mention-suggest.js"></script>
 
     <script th:inline="javascript">
         window.allAssigneeNames = /*[[${assignees}]]*/ [];
         document.addEventListener('DOMContentLoaded', function() {
-            let names = window.allAssigneeNames || [];
-            if (names.length === 0) names = ["tin", "admin", "user2"];
-            let mentionValues = names.map(function(n) {
-                return { key: n.toLowerCase(), value: n };
-            });
-
-            if (typeof Tribute !== 'undefined' && mentionValues.length > 0) {
+            // Gợi ý người lấy từ server (tối đa 10) qua WrPeopleSuggest; window.allAssigneeNames vẫn giữ cho code khác dùng.
+            if (typeof Tribute !== 'undefined' && window.WrPeopleSuggest) {
                 let tribute = new Tribute({
                     trigger: '@',
-                    values: mentionValues,
+                    values: window.WrPeopleSuggest.values,
+                    lookup: window.WrPeopleSuggest.lookup,
                     selectTemplate: function (item) {
                         return item.original.value;
                     },
                     menuItemTemplate: function (item) {
-                        return '<div style="display: flex; align-items: center; gap: 8px; padding: 4px 8px;">' +
-                               '<span style="background: #070B3A; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold;">' +
-                               item.original.value.charAt(0).toUpperCase() + '</span>' +
-                               '<span style="font-weight: 600; color: #1e293b;">' + item.original.value + '</span>' +
-                               '</div>';
+                        return window.WrPeopleSuggest.menuItem(item, false);
                     }
                 });
 
@@ -2105,27 +2098,22 @@
             }
 
             // @MENTION AUTOCOMPLETE LOGIC WITH TRIBUTE.JS
-            const rawUsers = window.allAssigneeNames || [];
-            const allUserNames = rawUsers.map(u => ({ key: u, value: u }));
-            if (allUserNames.length === 0) {
-                allUserNames.push({key:'tin', value:'tin'}, {key:'trinh', value:'trinh'}, {key:'dinh', value:'dinh'}, {key:'admin', value:'admin'}, {key:'support', value:'support'}, {key:'manager', value:'manager'});
-            }
-            
-            if (typeof Tribute !== 'undefined') {
-                const mentionMenuItem = function (item) {
-                    return '<div class="mention-item" style="padding: 5px 10px; display: flex; align-items: center; gap: 10px;"><div class="mention-avatar" style="width: 24px; height: 24px; border-radius: 50%; background: #070B3A; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px;">' + item.original.value.substring(0, 1).toUpperCase() + '</div><span class="fw-bold small text-dark">@' + item.original.value + '</span></div>';
-                };
+            // Danh sách người lấy từ server (tối đa 10 mỗi lần gõ) thay vì nạp sẵn toàn bộ tên.
+            if (typeof Tribute !== 'undefined' && window.WrPeopleSuggest) {
+                const mentionMenuItem = function (item) { return window.WrPeopleSuggest.menuItem(item, true); };
 
                 // Dùng cho ô văn bản tự do (bình luận, ghi chú): chèn "@ten ".
                 const tribute = new Tribute({
-                    values: allUserNames,
+                    values: window.WrPeopleSuggest.values,
+                    lookup: window.WrPeopleSuggest.lookup,
                     selectTemplate: function(item) { return '@' + item.original.value; },
                     menuItemTemplate: mentionMenuItem
                 });
 
                 // Dùng cho ô danh sách tên: chèn "ten, " để tách đúng theo dấu phẩy khi lưu.
                 const tributeNameList = new Tribute({
-                    values: allUserNames,
+                    values: window.WrPeopleSuggest.values,
+                    lookup: window.WrPeopleSuggest.lookup,
                     replaceTextSuffix: '',
                     selectTemplate: function(item) { return item.original.value + ', '; },
                     menuItemTemplate: mentionMenuItem

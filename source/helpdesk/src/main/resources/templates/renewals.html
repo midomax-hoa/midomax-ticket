@@ -182,6 +182,8 @@
             </div>
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <input type="text" id="renSearch" class="form-control" style="max-width:280px;"
+                       th:attr="data-typeahead=@{/renewals/api/suggest(type=${activeType})}"
+                       aria-label="Tìm khoản gia hạn theo tên hoặc nhà cung cấp"
                        placeholder="🔍 Tìm tên khoản / nhà cung cấp...">
                 <select id="renStatusFilter" class="form-select" style="max-width:220px;">
                     <option value="">Tất cả trạng thái</option>
