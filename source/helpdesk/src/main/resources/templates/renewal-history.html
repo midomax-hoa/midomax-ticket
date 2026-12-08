@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Gia Hạn - Midomax IT</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
+        .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid var(--k-concrete-300); box-shadow: none; }
+        .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+        .tbl th, .tbl td { border-bottom: 1px solid var(--k-concrete-200); padding: 12px 14px; vertical-align: middle; }
+        .tbl thead th { background: var(--k-concrete-100); color: var(--k-text-500); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300); white-space: nowrap; }
+        .hist-stat-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-500); }
+        .hist-stat-value { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 32px; line-height: 1.1; color: var(--k-navy-950); }
+        .tag-ok { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: #E2F5F2; color: #0E7D72; }
+        .tag-ok::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 991.98px) {
+            .main-content { margin-left: 0; width: 100%; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+            .topbar { padding: 14px 16px; flex-wrap: wrap; gap: 12px; }
+            .widget-card { padding: 16px; }
+
+            /* Bảng -> thẻ, cùng cách với trang danh sách */
+            .tbl-wrap { overflow: visible !important; }
+            #histTable, #histTable tbody, #histTable tr, #histTable td { display: block; width: 100%; }
+            #histTable thead { display: none; }
+            #histTable tbody tr {
+                background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+                padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            }
+            #histTable td {
+                border: 0; border-bottom: 1px dashed #f1f5f9; padding: 8px 0;
+                font-size: 15px; display: flex; align-items: flex-start; gap: 12px; justify-content: space-between;
+            }
+            #histTable td::before {
+                content: attr(data-label); flex: 0 0 40%;
+                font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+                color: #94a3b8; padding-top: 3px;
+            }
+            #histTable td > * { text-align: right; }
+            #histTable tbody tr.empty-row td { display: block; text-align: center; border: 0; }
+            #histTable tbody tr.empty-row td::before { content: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar('renewals')}"></div>
+
+    <div class="main-content" id="main-content">
+        <div class="topbar">
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn"
+                   style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
+                <div>
+                <h5 class="fw-bold mb-0">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i>Lịch Sử Gia Hạn
+                </h5>
+                <small class="text-muted">
+                    <span th:text="${item.name}">Tên khoản</span>
+                    · <span th:text="${item.typeLabel}">Loại</span>
+                    · <span th:text="${item.cycleLabel}">Chu kỳ</span>
+                    · Hết hạn hiện tại:
+                    <b th:text="${item.expiryDate != null} ? ${#temporals.format(item.expiryDate,'dd/MM/yyyy')} : 'không thời hạn'">—</b>
+                </small>
+                </div>
+            </div>
+            <a href="/renewals" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+
+        <div class="widget-card">
+            <div class="d-flex gap-4 mb-3 flex-wrap">
+                <div>
+                    <div class="hist-stat-label">SỐ LẦN GIA HẠN</div>
+                    <div class="hist-stat-value" th:text="${#lists.size(rows)}">0</div>
+                </div>
+                <div>
+                    <div class="hist-stat-label">TỔNG TIỀN ĐÃ GIA HẠN</div>
+                    <div class="hist-stat-value"
+                         th:text="${#numbers.formatInteger(totalAmount, 0, 'POINT')} + ' đ'">0 đ</div>
+                </div>
+            </div>
+
+            <div class="tbl-wrap" style="overflow-x:auto;">
+                <table class="tbl" id="histTable">
+                    <thead>
+                        <tr>
+                            <th>Ngày gia hạn</th>
+                            <th>Hạn cũ</th>
+                            <th>Hạn mới</th>
+                            <th class="num">Số tiền</th>
+                            <th>Số hóa đơn</th>
+                            <th>Phiếu chi</th>
+                            <th>Người thực hiện</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="h : ${rows}">
+                            <td data-label="Ngày gia hạn" class="fw-semibold" th:text="${h.renewedAtStr}">01/01/2026</td>
+                            <td data-label="Hạn cũ" th:text="${h.oldExpiryStr != '' ? h.oldExpiryStr : '—'}">—</td>
+                            <td data-label="Hạn mới" th:text="${h.newExpiryStr != '' ? h.newExpiryStr : '—'}">—</td>
+                            <td data-label="Số tiền" class="num" th:text="${h.amount > 0} ? ${#numbers.formatInteger(h.amount, 0, 'POINT')} + ' đ' : '—'">—</td>
+                            <td data-label="Số hóa đơn" th:text="${h.invoiceNumber != null ? h.invoiceNumber : '—'}">—</td>
+                            <td data-label="Phiếu chi">
+                                <span th:if="${h.toolExpenseId == null}" class="text-muted">Không ghi</span>
+                                <span th:if="${h.toolExpenseId != null}" class="tag-ok">
+                                    <i class="fa-solid fa-check"></i>Đã ghi
+                                </span>
+                            </td>
+                            <td data-label="Người thực hiện" class="text-muted" th:text="${h.createdBy != null ? h.createdBy : '—'}">—</td>
+                        </tr>
+                        <tr class="empty-row" th:if="${#lists.isEmpty(rows)}">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                Khoản này chưa từng được ghi nhận gia hạn.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

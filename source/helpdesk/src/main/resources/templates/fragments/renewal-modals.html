@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Modal của trang Gia hạn & Hợp đồng. Tách khỏi renewals.html để file trang không
+  phình quá khổ, cùng cách làm với fragments/expense-modals.html.
+-->
+<div th:fragment="modals">
+
+    <!-- ============ Thêm / sửa khoản gia hạn ============ -->
+    <div class="modal fade" id="renModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <form class="modal-content border-0" method="post" action="/renewals/save">
+                <div class="modal-header text-white">
+                    <h6 class="modal-title fw-bold" id="renModalTitle">Thêm Khoản Gia Hạn</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" name="id" id="renId">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold small">Tên khoản <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="renName" class="form-control" required maxlength="200"
+                                   placeholder="VD: Internet FTTH chi nhánh 1, midomax.vn, Adobe Creative Cloud">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small">Nhà cung cấp</label>
+                            <input type="text" name="vendor" id="renVendor" class="form-control" maxlength="200"
+                                   placeholder="VD: Viettel, GoDaddy, Adobe">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Loại <span class="text-danger">*</span></label>
+                            <select name="type" id="renType" class="form-select" required>
+                                <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}">Loại</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Chu kỳ gia hạn <span class="text-danger">*</span></label>
+                            <select name="renewCycle" id="renCycle" class="form-select" required>
+                                <option th:each="c : ${cycles}" th:value="${c.name()}" th:text="${c.label}">Chu kỳ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Chi phí mỗi kỳ (đ)</label>
+                            <input type="text" name="costAmount" id="renCost" class="form-control" placeholder="VD: 12.500.000">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Ngày hết hạn</label>
+                            <input type="date" name="expiryDate" id="renExpiry" class="form-control">
+                            <small class="text-muted">Trống = không thời hạn</small>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small">Người phụ trách</label>
+                            <select name="ownerUsername" id="renOwner" class="form-select">
+                                <option value="">— Chưa gán —</option>
+                                <option th:each="u : ${users}" th:value="${u.email}"
+                                        th:text="${u.fullName != null ? u.fullName + ' (' + u.email + ')' : u.email}">User</option>
+                            </select>
+                            <small class="text-muted">Người nhận chuông nhắc hạn</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Nhắc trước (ngày)</label>
+                            <input type="number" name="alertDays" id="renAlertDays" class="form-control" min="0" value="30">
+                            <small class="text-muted">0 = chỉ nhắc đúng ngày</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Quỹ ghi chi phí khi gia hạn</label>
+                            <select name="defaultFundId" id="renFund" class="form-select">
+                                <option value="">— Không ghi phiếu chi —</option>
+                                <option th:each="f : ${funds}" th:value="${f.id}" th:text="${f.name}">Quỹ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Hạng mục ngân sách</label>
+                            <select name="budgetItemId" id="renBudgetItem" class="form-select">
+                                <option value="">— Không khấu trừ hạng mục —</option>
+                                <option th:each="b : ${budgetItems}" th:value="${b.id}"
+                                        th:text="${b.itemName + (b.subCategory != null ? ' — ' + b.subCategory : '')}">Hạng mục</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Số ghế: chỉ hiện với license phần mềm, JS bật/tắt theo loại -->
+                    <div class="row g-3 mb-3" id="renSeatsRow" style="display:none;">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Số đã mua</label>
+                            <input type="number" name="purchasedQty" id="renPurchased" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Số đã cấp</label>
+                            <input type="number" name="assignedQty" id="renAssigned" class="form-control" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label fw-bold small">Ghi chú</label>
+                        <textarea name="note" id="renNote" class="form-control" rows="2" maxlength="500"
+                                  placeholder="Số hợp đồng, người liên hệ bên nhà cung cấp, điều kiện gia hạn..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-primary fw-bold">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ Ghi nhận đã gia hạn ============ -->
+    <div class="modal fade" id="renewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <form class="modal-content border-0" method="post"
+                  action="/renewals/renew" enctype="multipart/form-data">
+                <div class="modal-header text-white">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-rotate me-2"></i>Ghi Nhận Đã Gia Hạn</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" name="licenseId" id="rnwId">
+
+                    <div class="alert alert-light border mb-3 py-2">
+                        <div class="fw-bold" style="color:var(--k-navy-950);" id="rnwName">Tên khoản</div>
+                        <small class="text-muted">Hết hạn hiện tại: <span id="rnwOldExpiry">—</span></small>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Ngày gia hạn</label>
+                            <input type="date" name="renewedAt" id="rnwRenewedAt" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Hết hạn mới <span class="text-danger">*</span></label>
+                            <input type="date" name="newExpiry" id="rnwNewExpiry" class="form-control" required>
+                            <small class="text-muted">Tính sẵn theo chu kỳ, sửa được</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Số tiền (đ)</label>
+                            <input type="text" name="amount" id="rnwAmount" class="form-control" placeholder="VD: 12.500.000">
+                        </div>
+                    </div>
+
+                    <!-- Ghi phiếu chi là động vào sổ tài chính nên chỉ người có phân hệ Tài
+                         chính (hoặc Admin/IT/Manager) thấy phần này; xem RenewalAccessGuard. -->
+                    <div th:if="${canWriteExpense}">
+                        <div class="alert alert-warning py-2 mb-3" style="font-size:13px;">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            Nếu chọn quỹ, hệ thống <b>sẽ tạo một phiếu chi</b> trong quỹ đó và khấu trừ hạng mục ngân sách.
+                            <b>Bỏ trống quỹ</b> nếu kế toán đã nhập tay bên Quản lý tài chính — khoản vẫn được gia hạn và ghi vào lịch sử.
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Quỹ ghi phiếu chi</label>
+                                <select name="fundId" id="rnwFund" class="form-select">
+                                    <option value="">— Không ghi phiếu chi —</option>
+                                    <option th:each="f : ${funds}" th:value="${f.id}" th:text="${f.name}">Quỹ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Hạng mục ngân sách</label>
+                                <select name="budgetItemId" id="rnwBudgetItem" class="form-select">
+                                    <option value="">— Không khấu trừ hạng mục —</option>
+                                    <option th:each="b : ${budgetItems}" th:value="${b.id}"
+                                            th:text="${b.itemName + (b.subCategory != null ? ' — ' + b.subCategory : '')}">Hạng mục</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small">Số hóa đơn</label>
+                                <input type="text" name="invoiceNumber" id="rnwInvoiceNumber" class="form-control" maxlength="100">
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold small">Ảnh hóa đơn</label>
+                                <input type="file" name="invoiceFile" class="form-control" multiple accept="image/*,.pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:unless="${canWriteExpense}" class="alert alert-secondary py-2 mb-3" style="font-size:13px;">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        Khoản sẽ được gia hạn và ghi vào lịch sử. Phần chi phí do kế toán ghi bên
+                        Quản lý tài chính — bạn không có quyền ghi phiếu chi.
+                    </div>
+
+                    <div id="rnwOneTimeNote" class="alert alert-secondary py-2 mb-0" style="display:none; font-size:13px;">
+                        Khoản này có chu kỳ <b>Một lần</b> nên hệ thống không tự tính được hạn mới — nhập tay ngày hết hạn mới.
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-primary fw-bold">Xác nhận đã gia hạn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

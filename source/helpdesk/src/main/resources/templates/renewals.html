@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gia Hạn &amp; Hợp Đồng - Midomax IT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
+        .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid var(--k-concrete-300); box-shadow: none; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 8px 12px; font-size: 13px; height: 38px; }
+        .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+        .tbl th, .tbl td { border-bottom: 1px solid var(--k-concrete-200); padding: 12px 14px; vertical-align: middle; }
+        .tbl thead th { background: var(--k-concrete-100); color: var(--k-text-500); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300); white-space: nowrap; }
+        .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+        /* mockup .tag */
+        .badge-soft { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .badge-soft::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .b-ok { background: #E2F5F2; color: #0E7D72; }
+        .b-warn { background: #FDF0E3; color: #B35400; }
+        .b-over { background: var(--k-red-50); color: var(--k-red); }
+        .b-none { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .row-expired { background: #FFF6F6; }
+        .row-expiring { background: #FFF9F2; }
+        .row-inactive { opacity: .55; }
+        .type-tab { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--k-text-900); background: #fff; border: 1px solid var(--k-concrete-300); white-space: nowrap; transition: all .2s; }
+        .type-tab:hover { border-color: var(--k-navy-300); background: var(--k-concrete-100); color: var(--k-text-900); }
+        .type-tab.on { background: var(--k-navy-950); color: #fff; border-color: var(--k-navy-950); box-shadow: inset 3px 0 0 var(--k-red); }
+
+        /* Ô thống kê: lưới co giãn thay vì flex + min-width — flex làm mỗi ô chiếm
+           trọn một hàng trên màn hình hẹp, 5 ô ăn hết màn hình điện thoại.
+           Giao diện từng ô (nhãn, số lớn, dải đỏ) do kamito-theme.css lo qua .stat-info. */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+        .stat-grid .stat-card > .stat-info h3 { font-size: 36px !important; }
+
+        /* nut thao tac dong: o vuong nho vien mong */
+        .cell-actions .btn { border-radius: 8px; border: 1px solid var(--k-concrete-300); color: var(--k-navy-800); background: #fff; min-width: 30px; height: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+        .cell-actions .btn:hover { background: var(--k-concrete-100); border-color: var(--k-navy-300); color: var(--k-navy-950); }
+        .cell-actions .btn.btn-success { background: var(--k-red-50); border-color: var(--k-red-50); color: var(--k-red); }
+        .cell-actions .btn.btn-success:hover { background: var(--k-red); border-color: var(--k-red); color: #fff; }
+        .cell-actions .btn.btn-outline-danger:hover { color: var(--k-red); border-color: var(--k-red); background: var(--k-red-50); }
+
+        @media (max-width: 991.98px) {
+            .main-content { margin-left: 0; width: 100%; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+            .topbar { padding: 14px 0; flex-wrap: wrap; gap: 12px; }
+            .topbar > div { min-width: 0; }
+            .widget-card { padding: 16px; }
+
+            /* 2 ô mỗi hàng — 5 ô gọn trong khoảng 3 hàng thay vì 5 */
+            .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-grid .stat-card > .stat-info h3 { font-size: 28px !important; }
+
+            /* Tab loại: cuộn ngang một hàng thay vì xuống 3-4 dòng */
+            .type-tabs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+            .type-tabs::-webkit-scrollbar { display: none; }
+            .type-tab { min-height: 38px; display: inline-flex; align-items: center; }
+
+            /* Bảng -> thẻ: 9-12 cột không thể đọc trên điện thoại dù có cuộn ngang */
+            .tbl-wrap { overflow: visible !important; }
+            #renTable, #renTable tbody, #renTable tr, #renTable td { display: block; width: 100%; }
+            #renTable thead { display: none; }
+            #renTable tbody tr {
+                background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+                padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            }
+            #renTable td {
+                border: 0; border-bottom: 1px dashed #f1f5f9; padding: 8px 0;
+                font-size: 15px; display: flex; align-items: flex-start; gap: 12px; justify-content: space-between;
+            }
+            #renTable td::before {
+                content: attr(data-label); flex: 0 0 38%;
+                font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+                color: #94a3b8; padding-top: 3px;
+            }
+            #renTable td > * { text-align: right; min-width: 0; }
+            #renTable td.num { text-align: left; }
+
+            /* Tên khoản = tiêu đề thẻ, không cần nhãn */
+            #renTable td.cell-name { font-size: 17px; padding-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+            #renTable td.cell-name::before { content: none; }
+            #renTable td.cell-name > * { text-align: left; }
+
+            /* Hàng nút: trải ngang, vùng chạm >= 40px */
+            #renTable td.cell-actions { border-bottom: 0; padding-bottom: 0; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+            #renTable td.cell-actions::before { content: none; }
+            #renTable td.cell-actions .btn { min-height: 40px; min-width: 44px; }
+            #renTable td.cell-actions form { display: inline-block; }
+
+            /* Dòng "chưa có khoản nào" không phải thẻ dữ liệu */
+            #renTable tbody tr.empty-row td { display: block; text-align: center; border: 0; }
+            #renTable tbody tr.empty-row td::before { content: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar('renewals')}"></div>
+
+    <div class="main-content" id="main-content">
+        <div class="topbar">
+            <div class="d-flex align-items-center">
+                <!-- Nút mở menu trên điện thoại; .topbar là flex nên đặt trực tiếp -->
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn"
+                   style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
+                <div>
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-calendar-check me-2"></i>Gia Hạn &amp; Hợp Đồng
+                    </h5>
+                    <!-- Mô tả dài chiếm 2-3 dòng trên điện thoại mà không nói thêm gì -->
+                    <small class="text-muted d-none d-lg-block">Gói cước mạng, tên miền, SSL/cloud, license phần mềm, hợp đồng bảo trì — theo dõi ngày hết hạn và chi phí</small>
+                </div>
+            </div>
+            <button th:if="${canEdit}" class="btn btn-primary fw-bold"
+                    onclick="openRenModal()">
+                <i class="fa-solid fa-plus me-1"></i>Thêm Khoản
+            </button>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success py-2" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+        <!-- Ô tổng quan -->
+        <div class="stat-grid mb-3">
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <p>QUÁ HẠN</p>
+                    <h3 th:styleappend="${summary.expiredCount() > 0} ? '' : 'color:#9A9DB8;'"
+                        th:text="${summary.expiredCount()}">0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon yellow"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-info">
+                    <p>SẮP HẾT HẠN</p>
+                    <h3 th:styleappend="${summary.expiringCount() > 0} ? 'color:#E87511;' : 'color:#9A9DB8;'"
+                        th:text="${summary.expiringCount()}">0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+                <div class="stat-info">
+                    <p>CHI / THÁNG</p>
+                    <h3 th:text="${#numbers.formatInteger(summary.monthlyCost(), 0, 'POINT')} + ' đ'">0 đ</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fa-solid fa-calendar-days"></i></div>
+                <div class="stat-info">
+                    <p>CHI / NĂM</p>
+                    <h3 th:text="${#numbers.formatInteger(summary.yearlyCost(), 0, 'POINT')} + ' đ'">0 đ</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-user-slash"></i></div>
+                <div class="stat-info">
+                    <p>CHƯA GÁN PHỤ TRÁCH</p>
+                    <h3 th:styleappend="${summary.unassignedCount() > 0} ? 'color:#ED1C24;' : 'color:#9A9DB8;'"
+                        th:text="${summary.unassignedCount()}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab lọc theo loại -->
+        <div class="type-tabs d-flex gap-2 mb-3 flex-wrap">
+            <a href="/renewals" class="type-tab" th:classappend="${activeType == ''} ? 'on' : ''">Tất cả</a>
+            <a th:each="t : ${types}" th:href="@{/renewals(type=${t.name()})}" class="type-tab"
+               th:classappend="${activeType == t.name()} ? 'on' : ''" th:text="${t.label}">Loại</a>
+        </div>
+
+        <div class="widget-card">
+            <div class="mb-3">
+                <h6 class="m-0" style="font-family:var(--k-font-display); font-stretch:125%; text-transform:uppercase; letter-spacing:.06em; font-weight:700; font-size:16px; color:var(--k-navy-950);">Danh sách khoản gia hạn</h6>
+                <small class="text-muted d-block mt-1" style="font-size:12px;">Theo dõi ngày hết hạn, chi phí và người phụ trách</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="text" id="renSearch" class="form-control" style="max-width:280px;"
+                       placeholder="🔍 Tìm tên khoản / nhà cung cấp...">
+                <select id="renStatusFilter" class="form-select" style="max-width:220px;">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="EXPIRED">Đã quá hạn</option>
+                    <option value="EXPIRING">Sắp hết hạn</option>
+                    <option value="OK">Bình thường</option>
+                    <option value="OVER">Cấp vượt số mua</option>
+                    <option value="INACTIVE">Đã ngừng theo dõi</option>
+                </select>
+                <select id="renOwnerFilter" class="form-select" style="max-width:220px;">
+                    <option value="">Tất cả người phụ trách</option>
+                    <option value="__none__">Chưa gán người phụ trách</option>
+                </select>
+            </div>
+
+            <div class="tbl-wrap" style="overflow-x:auto;">
+                <table class="tbl" id="renTable">
+                    <thead>
+                        <tr>
+                            <th>Khoản</th>
+                            <th>Nhà cung cấp</th>
+                            <th>Loại</th>
+                            <th>Phụ trách</th>
+                            <th>Hết hạn</th>
+                            <th>Tình trạng</th>
+                            <th class="num">Chi phí / kỳ</th>
+                            <th>Chu kỳ</th>
+                            <th th:if="${activeType == 'PHAN_MEM'}" class="num">Đã mua</th>
+                            <th th:if="${activeType == 'PHAN_MEM'}" class="num">Đã cấp</th>
+                            <th th:if="${activeType == 'PHAN_MEM'}" class="num">Còn trống</th>
+                            <th style="width:150px;" class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${rows}"
+                            th:classappend="${r.status == 'EXPIRED'} ? 'row-expired' : (${r.status == 'EXPIRING'} ? 'row-expiring' : (${r.status == 'INACTIVE'} ? 'row-inactive' : ''))"
+                            th:attr="data-search=${r.name + ' ' + (r.vendor != null ? r.vendor : '')},
+                                     data-status=${r.status},
+                                     data-owner=${r.ownerUsername != null ? r.ownerUsername : '__none__'},
+                                     data-id=${r.id}, data-name=${r.name}, data-vendor=${r.vendor},
+                                     data-type=${r.type}, data-cycle=${r.renewCycle},
+                                     data-cost=${r.costAmount}, data-ownername=${r.ownerUsername},
+                                     data-budgetitem=${r.budgetItemId}, data-fund=${r.defaultFundId},
+                                     data-alertdays=${r.alertDays},
+                                     data-purchased=${r.purchasedQty}, data-assigned=${r.assignedQty},
+                                     data-expiry=${r.expiryDate}, data-note=${r.note}">
+                            <td class="fw-semibold cell-name" style="color:var(--k-navy-950);">
+                                <span th:text="${r.name}">Internet FTTH</span>
+                                <i th:if="${!r.activeFlag}" class="fa-solid fa-ban text-muted ms-1"
+                                   title="Đã ngừng theo dõi"></i>
+                            </td>
+                            <td data-label="Nhà cung cấp" th:text="${r.vendor != null ? r.vendor : '—'}">Viettel</td>
+                            <td data-label="Loại"><span class="badge-soft b-none" th:text="${r.typeLabel}">Gói cước mạng</span></td>
+                            <td data-label="Phụ trách" th:text="${r.ownerUsername != null ? r.ownerUsername : '—'}">it@midomax.vn</td>
+                            <td data-label="Hết hạn">
+                                <div th:text="${r.expiryDate != null} ? ${#temporals.format(r.expiryDate,'dd/MM/yyyy')} : '—'">31/12/2026</div>
+                                <small class="text-muted" th:text="${r.daysLeftText}">Còn 30 ngày</small>
+                            </td>
+                            <td data-label="Tình trạng">
+                                <span th:if="${r.status == 'OK'}" class="badge-soft b-ok">Bình thường</span>
+                                <span th:if="${r.status == 'EXPIRING'}" class="badge-soft b-warn">Sắp hết hạn</span>
+                                <span th:if="${r.status == 'EXPIRED'}" class="badge-soft b-over">Đã quá hạn</span>
+                                <span th:if="${r.status == 'OVER'}" class="badge-soft b-over">Cấp vượt số mua</span>
+                                <span th:if="${r.status == 'INACTIVE'}" class="badge-soft b-none">Ngừng theo dõi</span>
+                            </td>
+                            <td class="num" data-label="Chi phí / kỳ" th:text="${r.costAmount > 0} ? ${#numbers.formatInteger(r.costAmount, 0, 'POINT')} + ' đ' : '—'">0 đ</td>
+                            <td data-label="Chu kỳ" th:text="${r.cycleLabel}">Hàng năm</td>
+                            <td th:if="${activeType == 'PHAN_MEM'}" data-label="Đã mua" class="num fw-semibold" th:text="${r.purchasedQty}">10</td>
+                            <td th:if="${activeType == 'PHAN_MEM'}" data-label="Đã cấp" class="num" th:text="${r.assignedQty}">8</td>
+                            <td th:if="${activeType == 'PHAN_MEM'}" data-label="Còn trống" class="num fw-bold"
+                                th:style="${r.remaining < 0} ? 'color:#ED1C24;' : 'color:#0E7D72;'"
+                                th:text="${r.remaining}">2</td>
+                            <td class="text-center text-nowrap cell-actions" data-label="Thao tác">
+                                <!-- Chỉ hiện với người thực sự bấm được (IT/Admin hoặc người phụ trách
+                                     khoản này) — hiện cho tất cả rồi để bấm vào ăn 403 là UX tệ. -->
+                                <button class="btn btn-sm btn-success" onclick="openRenewModal(this)"
+                                        th:if="${r.activeFlag and renewableIds.contains(r.id)}"
+                                        title="Ghi nhận đã gia hạn">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                                <a th:href="@{/renewals/{id}/history(id=${r.id})}" class="btn btn-sm btn-outline-secondary"
+                                   title="Lịch sử gia hạn"><i class="fa-solid fa-clock-rotate-left"></i></a>
+                                <button th:if="${canEdit}" class="btn btn-sm btn-outline-primary"
+                                        onclick="editRen(this)" title="Sửa">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <form th:if="${canEdit}" method="post" action="/renewals/toggle-active" class="d-inline">
+                                    <input type="hidden" name="id" th:value="${r.id}">
+                                    <button class="btn btn-sm btn-outline-warning"
+                                            th:title="${r.activeFlag} ? 'Ngừng theo dõi' : 'Bật lại'">
+                                        <i class="fa-solid" th:classappend="${r.activeFlag} ? 'fa-ban' : 'fa-rotate-left'"></i>
+                                    </button>
+                                </form>
+                                <form th:if="${canEdit}" method="post" action="/renewals/delete" class="d-inline"
+                                      onsubmit="return confirm('Xóa khoản này? Nếu đã từng gia hạn thì hãy dùng Ngừng theo dõi.');">
+                                    <input type="hidden" name="id" th:value="${r.id}">
+                                    <button class="btn btn-sm btn-outline-danger" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr class="empty-row" th:if="${#lists.isEmpty(rows)}">
+                            <!-- Tab phần mềm có thêm 3 cột số ghế nên colspan phải đổi theo -->
+                            <td th:attr="colspan=${activeType == 'PHAN_MEM'} ? 12 : 9"
+                                class="text-center text-muted py-4">
+                                Chưa có khoản nào. <span th:if="${canEdit}">Bấm "Thêm Khoản" để tạo.</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <small class="text-muted d-block mt-2">
+                License Microsoft 365 theo dõi riêng tại mục <a href="/assets/licenses">License 365</a> (tự đồng bộ số đã cấp từ Microsoft).
+                Bảo hành thiết bị xem tại <a href="/assets">Danh sách tài sản</a>.
+            </small>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/renewal-modals :: modals}"></div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+    (function () {
+        'use strict';
+        var modal, renewModal;
+        function getModal() {
+            if (!modal) modal = new bootstrap.Modal(document.getElementById('renModal'));
+            return modal;
+        }
+        function getRenewModal() {
+            if (!renewModal) renewModal = new bootstrap.Modal(document.getElementById('renewModal'));
+            return renewModal;
+        }
+        // Phần chọn quỹ bị ẩn với người không có quyền ghi phiếu chi, nên element có
+        // thể không tồn tại — không được để cả hàm mở modal vỡ vì một id thiếu.
+        function set(id, val) {
+            var el = document.getElementById(id);
+            if (el) el.value = val == null ? '' : val;
+        }
+
+        window.openRenModal = function () {
+            document.getElementById('renModalTitle').textContent = 'Thêm Khoản Gia Hạn';
+            ['renId', 'renName', 'renVendor', 'renCost', 'renOwner', 'renBudgetItem',
+             'renFund', 'renExpiry', 'renNote'].forEach(function (id) { set(id, ''); });
+            set('renType', /*[[${activeType}]]*/ '' || 'MANG');
+            set('renCycle', 'YEARLY');
+            set('renAlertDays', 30);
+            set('renPurchased', 0);
+            set('renAssigned', 0);
+            toggleSeats();
+            getModal().show();
+        };
+
+        window.editRen = function (btn) {
+            var tr = btn.closest('tr');
+            document.getElementById('renModalTitle').textContent = 'Sửa Khoản Gia Hạn';
+            set('renId', tr.getAttribute('data-id'));
+            set('renName', tr.getAttribute('data-name'));
+            set('renVendor', tr.getAttribute('data-vendor'));
+            set('renType', tr.getAttribute('data-type'));
+            set('renCycle', tr.getAttribute('data-cycle'));
+            set('renCost', tr.getAttribute('data-cost'));
+            set('renOwner', tr.getAttribute('data-ownername'));
+            set('renBudgetItem', tr.getAttribute('data-budgetitem'));
+            set('renFund', tr.getAttribute('data-fund'));
+            set('renAlertDays', tr.getAttribute('data-alertdays') || 30);
+            set('renPurchased', tr.getAttribute('data-purchased') || 0);
+            set('renAssigned', tr.getAttribute('data-assigned') || 0);
+            set('renExpiry', tr.getAttribute('data-expiry'));
+            set('renNote', tr.getAttribute('data-note'));
+            toggleSeats();
+            getModal().show();
+        };
+
+        // Số ghế chỉ có nghĩa với license phần mềm — ẩn cho các loại khác để
+        // người nhập không tưởng gói cước Internet cũng phải khai số lượng.
+        function toggleSeats() {
+            var isSw = document.getElementById('renType').value === 'PHAN_MEM';
+            document.getElementById('renSeatsRow').style.display = isSw ? '' : 'none';
+        }
+        document.getElementById('renType').addEventListener('change', toggleSeats);
+
+        // Modal "Đã gia hạn": prefill từ dòng được bấm
+        window.openRenewModal = function (btn) {
+            var tr = btn.closest('tr');
+            var cycle = tr.getAttribute('data-cycle');
+            var oldExpiry = tr.getAttribute('data-expiry') || '';
+            set('rnwId', tr.getAttribute('data-id'));
+            document.getElementById('rnwName').textContent = tr.getAttribute('data-name') || '';
+            set('rnwRenewedAt', new Date().toISOString().slice(0, 10));
+            set('rnwAmount', tr.getAttribute('data-cost') || 0);
+            set('rnwFund', tr.getAttribute('data-fund'));
+            set('rnwBudgetItem', tr.getAttribute('data-budgetitem'));
+            set('rnwInvoiceNumber', '');
+            set('rnwNewExpiry', computeNextExpiry(oldExpiry, cycle));
+            document.getElementById('rnwOldExpiry').textContent = oldExpiry ? fmtVn(oldExpiry) : 'chưa có';
+            document.getElementById('rnwOneTimeNote').style.display = cycle === 'ONE_TIME' ? '' : 'none';
+            getRenewModal().show();
+        };
+
+        // Gia hạn sớm thì cộng từ ngày hết hạn cũ để không mất số ngày đã trả tiền;
+        // đã quá hạn thì cộng từ hôm nay vì nhà cung cấp tính lại từ lúc kích hoạt.
+        function computeNextExpiry(oldExpiry, cycle) {
+            var months = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 }[cycle];
+            if (!months) return '';
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            var base = oldExpiry ? new Date(oldExpiry + 'T00:00:00') : today;
+            if (base < today) base = today;
+            var day = base.getDate();
+            var d = new Date(base.getFullYear(), base.getMonth() + months, 1);
+            // Kẹp về ngày cuối tháng khi tháng đích ngắn hơn (31/01 + 1 tháng -> 28/02)
+            var lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+            d.setDate(Math.min(day, lastDay));
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        }
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function fmtVn(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+
+        // Lọc tại chỗ: từ khóa + trạng thái + người phụ trách
+        var rows = Array.prototype.slice.call(document.querySelectorAll('#renTable tbody tr[data-id]'));
+        var ownerSelect = document.getElementById('renOwnerFilter');
+        var seen = {};
+        rows.forEach(function (tr) {
+            var o = tr.getAttribute('data-owner');
+            if (o && o !== '__none__' && !seen[o]) {
+                seen[o] = true;
+                var opt = document.createElement('option');
+                opt.value = o; opt.textContent = o;
+                ownerSelect.appendChild(opt);
+            }
+        });
+        function applyFilters() {
+            var q = (document.getElementById('renSearch').value || '').toLowerCase();
+            var st = document.getElementById('renStatusFilter').value;
+            var ow = ownerSelect.value;
+            rows.forEach(function (tr) {
+                var okQ = !q || (tr.getAttribute('data-search') || '').toLowerCase().indexOf(q) >= 0;
+                var okS = !st || tr.getAttribute('data-status') === st;
+                var okO = !ow || tr.getAttribute('data-owner') === ow;
+                tr.style.display = (okQ && okS && okO) ? '' : 'none';
+            });
+        }
+        document.getElementById('renSearch').addEventListener('input', applyFilters);
+        document.getElementById('renStatusFilter').addEventListener('change', applyFilters);
+        ownerSelect.addEventListener('change', applyFilters);
+    })();
+    </script>
+</body>
+</html>
