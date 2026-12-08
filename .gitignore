@@ -30,6 +30,7 @@ source/helpdesk/backup_temp/
 source/helpdesk/recovered_june28/
 source/helpdesk/recovery_tools/
 source/helpdesk/restored_20h/
+/backup/
 
 # ===== Cau hinh cong cu AI tren may ca nhan (giu lai .claude/rules cho ca team) =====
 .agent/
@@ -37,6 +38,12 @@ source/helpdesk/restored_20h/
 .opencode/
 .claude/*
 !.claude/rules/
+.mcp.json
+.playwright-mcp/
+
+# ===== Anh thiet ke nang (~70MB) va log chay thu - chi giu tren may =====
+plans/visuals/
+plans/reports/*.log
 
 # ===== IDE =====
 .settings/

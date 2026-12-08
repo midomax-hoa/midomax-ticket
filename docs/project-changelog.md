@@ -1,5 +1,267 @@
 # Project Changelog
 
+## [2026-12-08] Báo cáo công việc theo bản thiết kế bảng công việc Kamito
+
+### Changes
+- Trang chủ (admin-home, user-home): banner chào lâu lâu đổi sang ảnh showroom thật. Nền tường bê tông hiện 12 giây, sau đó một ảnh showroom hiện mờ dần trong 8 giây rồi quay lại tường, lần sau sang ảnh kế tiếp. Có 3 ảnh trong `static/images/showroom/`, chỉ tải khi tới lượt. Phía trái ảnh phủ lớp navy để chữ chào vẫn rõ, sọc đỏ/xanh mờ đi khi đang hiện ảnh. Thay đổi nằm ở `fragments/home-showroom.html` và `kamito-home-showroom.css` (v=2).
+- Trang đăng nhập: thay logo Kamito cũ (`kamito-logo-red.png`) bằng logo mới `kamito-logo-moi-do.png` (chim + chữ KAMITO, như sidebar). Khung logo 52px → 62px, đúng tỉ lệ 900/513 để logo không đè lên dòng "IT Portal". Giữ nguyên bố cục và hiệu ứng luân phiên Midomax ↔ Kamito.
+- Đầu trang mới: tiêu đề biển hiệu và khung "Nhóm IT · Báo cáo công việc". Khung có avatar, bộ đếm "việc đang giao cho bạn · việc chờ bạn chốt" và 5 tab: Bảng / Danh sách / Lịch / Timeline / Dashboard (`fragments/work-report-page-header-and-filters.html`).
+- Bộ lọc:
+  - Chip người và chip dự án lọc ở server, dùng lại tham số `assignee` / `project` như cũ.
+  - Ô tìm (tên, nhật ký, #mã) và ô chọn SLA lọc ngay trên trang (`js/work-report-search-and-sla-filter.js`).
+- Bảng:
+  - Nền "tường sân tập" với cột "Chưa bắt đầu / Đang thực hiện / Hoàn thành".
+  - Thẻ hiện ưu tiên, dự án, % tiến độ, hạn (đỏ khi quá hạn), việc con, checklist, giải trình, khoá, avatar người làm + người theo dõi, nút "Thêm công việc".
+  - Kéo-thả giữ nguyên.
+- Danh sách: tiêu đề nhóm dự án có vạch màu và số việc quá hạn, dòng "#mã · tạo bởi · bắt đầu" dưới tên việc, nhãn trạng thái tiếng Việt.
+- Sửa lỗi cũ: ô trạng thái có class `progress` bị rule thanh tiến độ ép cao 6px.
+- Tab Timeline mới (`fragments/work-report-timeline-view.html`):
+  - Gantt 24 ngày quanh hôm nay, nhóm theo dự án, có vạch hôm nay.
+  - Thanh màu theo trạng thái / SLA.
+  - Việc con mở bằng nút "x/y".
+- Tab Dashboard mới (`fragments/work-report-dashboard-view.html`):
+  - 4 ô số liệu, tính cả việc con.
+  - Biểu đồ CSS theo trạng thái, IT phụ trách, dự án (donut) và chấm SLA.
+- Modal chi tiết công việc viết lại kiểu "mặt sau thẻ" nền navy (`fragments/work-report-task-detail-modal.html` + `js/work-report-task-detail-modal.js`):
+  - Nội dung: IT phụ trách, người theo dõi, ưu tiên, thời gian · SLA, nút trạng thái, tiến độ, nhật ký, việc con, checklist, bình luận @mention.
+  - Cột thao tác: thêm việc con / giao lại / đổi timeline / xoá.
+  - Dữ liệu người dùng được escape trước khi chèn HTML.
+- Timeline (sửa sau phản hồi):
+  - Khung ngày tự giãn để chứa mọi việc, giới hạn 90 ngày trước và 60 ngày sau hôm nay. Ngày 1 của tháng và ô đầu ghi kèm tháng.
+  - Mở tab tự cuộn tới hôm nay. Nhãn "%·tên" bám theo mép trái vùng đang xem.
+  - Việc quá hạn: thanh đỏ kéo tới hôm nay. Việc chưa có hạn: thanh sọc từ ngày bắt đầu tới hôm nay.
+- Sửa lỗi ô "x việc chờ bạn chốt" bị dính style khung cảnh báo của modal: đổi class thành `wr-mine-alert`, giới hạn `.wr-warn` trong `.wr-detail`.
+- Sửa lỗi kéo thẻ ở chế độ Bảng:
+  - Nắm vào tên việc (phần lớn nhất của thẻ) không kéo được, vì tên việc nằm trong `filter` của SortableJS và kéo HTML5 gốc không bắt đầu từ `<button>` trên một số trình duyệt. Nay dùng `forceFallback`: nắm ở đâu trên thẻ cũng kéo được. Nhích dưới 5px vẫn tính là bấm để mở chi tiết, và vừa kéo xong không mở nhầm chi tiết.
+  - Tạo nhanh (`/work-reports/api/quick-create`) ghi đè `createdBy` bằng `authentication.getName()`, mà với Microsoft OAuth đó là tên hiển thị. Hậu quả: chính người tạo bị khoá kéo việc cha có việc con, và không xoá được việc của mình. Nay lưu đúng handle.
+  - So sánh người tạo trên thẻ không phân biệt hoa/thường, khớp với backend. Thẻ bị khoá có tooltip giải thích lý do.
+  - Việc tạo nhanh trước bản sửa vẫn lưu tên hiển thị trong DB, cần sửa dữ liệu tay nếu muốn mở khoá.
+- Sidebar: logo Kamito bị thu nhỏ còn khoảng 40×23px. Nguyên nhân là CSS còn ép tỷ lệ `299/280` của file logo cũ, trong khi `kamito-logo-moi-do.png` có tỷ lệ 900×513. Nay dùng đúng tỷ lệ, cao 58px (khoảng 102×58px).
+- Thẻ số liệu: icon trong ô màu bị lệch lên góc trên trái ở các trang không tự khai báo flex cho `.stat-icon` (ví dụ Quản lý tài sản / công cụ dụng cụ). `kamito-theme.css` nay tự căn giữa icon.
+- Bộ lọc thu gọn còn 1 hàng: Tìm · Người · Dự án · SLA · Ngày.
+  - Dãy chip người và dãy chip dự án đổi thành 2 nút dropdown "Mọi người ▾" / "Mọi dự án ▾", dùng chung CSS `.wr-dd-*`. Menu có avatar hoặc chấm màu kèm tên.
+  - Khi đang lọc, nút hiện mục đang chọn và có viền đậm.
+  - Vẫn dùng tham số `assignee` / `project` cũ. Đã gỡ CSS chip `.wr-chip` / `.wr-fgroup` không còn dùng. Ô "+N" trong cụm avatar đầu khung đổi thành dạng viên thuốc, chữ không tràn.
+- Bình luận trong modal chi tiết chuyển sang khung trượt bên hông:
+  - Mở bằng nút 💬 (có số bình luận) ở đầu modal hoặc nút "Bình luận" ở cột Thao tác.
+  - Bình luận cũ ở trên, ô viết ở dưới như khung chat. Ctrl+Enter để gửi, @mention giữ nguyên.
+  - Đóng modal thì khung tự đóng.
+- Thả cảm xúc Thích 👍 / Tim ❤ cho bình luận: bấm lần 2 là gỡ. Rê chuột vào nút để xem ai đã thả.
+  - Bảng mới `work_comment_reactions` (migration `V22`), duy nhất theo bình luận + người + loại, tự xoá theo bình luận.
+  - Endpoint `POST /work-reports/comments/react` (`commentId`, `type=LIKE|HEART`). Kiểm tra quyền xem công việc như các endpoint khác. Loại lạ trả 400, bình luận không tồn tại trả 404.
+  - `GET /work-reports/detail/{id}` trả thêm `reactions`.
+  - Code: `WorkCommentReaction`, `WorkCommentReactionRepository`, `WorkCommentReactionService`. JS: `work-report-ui-helpers.js` (hàm dùng chung), `work-report-task-comments-drawer-and-reactions.js`. CSS: `work-report-task-comments-drawer.css`.
+- Popup chi tiết công việc không còn mất sau mỗi thao tác (`js/work-report-task-detail-return-flow.js`):
+  - Tick việc con hoặc đổi trạng thái: lưu ngay rồi popup hiện lại với dữ liệu mới, không tải lại trang.
+  - Việc quá hạn: tạm ẩn popup để hiện hộp giải trình. Gửi xong, hoặc bấm Huỷ, popup mở lại; chỉ mở lại khi hộp giải trình đã đóng hẳn để tránh kẹt modal.
+  - Danh sách phía sau tải lại khi đóng popup.
+  - Giao lại / Đổi timeline / Thêm việc con: popup tự mở lại sau khi trang tải lại. Id được nhớ trong `sessionStorage` và chỉ hiệu lực 60 giây. Bấm Huỷ thì popup mở lại ngay.
+- Bảng tuỳ biến kiểu Trello, cột tự đặt tên theo quy trình:
+  - Migration `V23__cot_bang_cong_viec_tuy_bien.sql`: bảng `work_board_columns` (tên, trạng thái gốc PLANNING/PROGRESS/COMPLETED, vị trí), 3 cột mặc định như cũ; `work_reports` thêm `board_column_id`, `board_position`.
+  - Cột: thêm cột (đặt tên + chọn thẻ trong cột là việc chưa bắt đầu / đang làm / hoàn thành), đổi tên (menu ⋯ hoặc bấm đúp tên), kéo tay nắm để sắp cột. Xoá cột chỉ người tạo cột hoặc quản lý; thẻ trong cột về cột đầu tiên cùng trạng thái; luôn giữ ≥ 1 cột cho mỗi trạng thái.
+  - Thẻ: kéo sắp thứ tự trong cột, kéo sang cột khác. Cột khác trạng thái thì đổi trạng thái qua `update-inline` như cũ (hoàn thành, kéo ngược để mở lại, hỏi giải trình khi quá hạn, server từ chối thì thẻ quay về). Lưu cột + thứ tự qua `POST /work-reports/board/move` (UPDATE thẳng, không đổi `updatedAt`).
+  - "+ Thêm thẻ" ngay cuối cột (Enter để thêm, theo dự án đang lọc), vẫn có link "Form đầy đủ".
+  - Việc đổi trạng thái ở nơi khác hoặc việc mới tự về cột đầu tiên cùng trạng thái.
+  - Code: `WorkBoardColumn`, `WorkBoardColumnRepository`, `WorkBoardColumnService`, `WorkBoardColumnController` (`/work-reports/board/columns`). JS: `work-report-board-drag-drop.js` (v3), `work-report-board-columns-editor.js`. CSS: `work-report-board-custom-columns.css`; bảng chuyển sang flex để số cột tuỳ ý.
+- Tab Backlog (việc "để sau") — `view=backlog`, `fragments/work-report-backlog-view.html`, `js/work-report-backlog.js`, `css/work-report-backlog.css`:
+  - Trạng thái mới `BACKLOG` (`WorkReport.STATUS_BACKLOG`, không cần migration). Chỉ dành cho việc cha.
+  - Việc Backlog không lên Bảng / Danh sách / Lịch / Timeline / Dashboard và không tính vào thống kê, bộ đếm đầu trang; tab có badge số việc.
+  - Ghi nhanh (Enter, theo dự án đang lọc), lọc người / dự án / ô tìm kiếm; xếp ưu tiên cao trước, cùng ưu tiên thì mới ghi lên trên (`WorkReportBacklogViewBuilder`).
+  - "Đưa lên Bảng" = `update-inline status=PLANNING`. Popup chi tiết có thêm nút trạng thái "Backlog" để đẩy việc trên Bảng về backlog.
+  - Việc Backlog có việc con bắt đầu làm → tự chuyển Đang thực hiện (`recalculateParentProgress`).
+  - Test: `WorkReportBacklogTest` (2 test).
+- Bảng: xem toàn màn hình (`js/work-report-board-fullscreen.js`, `css/work-report-board-fullscreen.css`):
+  - Nút icon ⛶ góc phải bảng (không chữ). Bảng phủ cả trang, cột cao vừa màn hình; không dùng Fullscreen API nên popup chi tiết / giải trình vẫn mở được.
+  - Esc thoát; Esc khi đang mở popup chỉ đóng popup. Nhớ trạng thái trong `localStorage`.
+  - Bỏ hẳn khung vạch "tường sân" ở mọi chế độ (vạch đè lên cột, ô "Thêm cột" và nút toàn màn hình); giữ nền navy + dải sàn. Thanh cuộn ngang của bảng làm mảnh.
+  - Kéo thẻ không còn bôi đen chữ trên thẻ.
+  - Bản phóng to / thu nhỏ (zoom) làm thử đã bỏ theo yêu cầu.
+- Backend: `WorkReportTimelineAndDashboardViewBuilder` chỉ đọc dữ liệu đã áp quyền xem. Không đổi luật nghiệp vụ hay endpoint.
+- CSS: `css/work-report-kamito-board-and-list.css`, `css/work-report-kamito-timeline-dashboard-detail.css`. Rule `.wr-*` cũ trong `kamito-theme.css` đã gỡ.
+
+### Testing
+- Thêm `WorkReportTimelineAndDashboardViewBuilderTest` (5 test) và `WorkReportTest.testTimelineAndDashboardViewsRender`.
+- Thêm `WorkBoardColumnTest` (5 test: thêm/đổi tên/sắp/xoá cột, kéo thẻ lưu cột + thứ tự, 409 khi trạng thái chưa khớp, thêm thẻ nhanh vào cột) và 2 test xếp thẻ theo cột trong `WorkReportBoardAndCalendarViewBuilderTest`.
+- Playwright: đổi tên cột, sắp thẻ trong cột, kéo Hoàn thành ↔ Chưa bắt đầu, kéo việc quá hạn vào Hoàn thành (hộp giải trình), server từ chối thì thẻ quay về, kéo đổi vị trí cột, thêm thẻ nhanh, thêm và xoá cột.
+- Cả bộ test: 112 test, 2 lỗi cũ không liên quan (InvoiceLedgerTest, ItdBudgetImportTest).
+- Snapshot + Playwright: 5 chế độ xem không lỗi JS. Đã thử tìm kiếm + lọc SLA và mở modal chi tiết.
+
+## [2026-12-07] Giao diện Kamito cho toàn hệ thống (giữ nguyên cấu trúc cũ)
+
+### Changes
+- Thêm `static/css/kamito-theme.css` — lớp áo chung: sidebar navy + vạch đỏ nghiêng ở mục đang chọn, nút chính đỏ Kamito, nền xám bê tông, chữ Be Vietnam Pro / Saira (tiêu đề trang, số liệu), đầu bảng chữ hoa nhỏ, tab gạch đỏ, popup đầu navy, banner & khối chấm công kiểu "tường sân" navy, bảng Board cột bê tông.
+- Thêm `static/js/kamito-fit-scroll-frames.js` — mỗi bảng trong trang nằm trong khung cao tối đa 600px, cuộn bên trong, tiêu đề cột dính → trang không dài ra theo dữ liệu. Bỏ qua bảng trong popup/lịch và bảng đã có khung cuộn; gắn `data-no-fit` để loại trừ thủ công.
+- `fragments/sidebar.html`: nạp 2 file trên ở cuối fragment (sau CSS của trang nên đè được), logo Kamito đổi sang `images/kamito-logo-moi-do.png`.
+- Bám sát bản thiết kế: đầu trang không khung (tiêu đề biển hiệu 26px + cụm nút phải + chuông ô vuông), ô số liệu kiểu mockup (nhãn chữ hoa + icon góc phải, số lớn, sọc màu chéo theo màu icon), nhãn trạng thái chữ hoa.
+- **Trang chủ Admin/User đổi sang bản showroom (trang-chu-v2)**: fragment chung `fragments/home-showroom.html` + `static/css/kamito-home-showroom.css` — banner tường bê tông + sọc đỏ/xanh + bảng 2 số lớn, hàng ô số liệu, lưới "Truy cập nhanh", khung "Ticket gần đây" (5 ticket mới nhất; user: của chính mình), lời chào theo giờ. Bỏ máy tính robot + nền thời tiết (`time-theme`, `ticket-rig` không còn nạp ở trang chủ; file vẫn giữ). `HomeController` thêm `homeTickets`, `homeNow`. `AdminHomeTest` viết lại theo bố cục mới.
+- Giữ nguyên: hiệu ứng nút quantum + đàn chim ở logo sidebar, trang đăng nhập, route/nghiệp vụ.
+- **Nội dung từng trang theo mockup** (chỉ đổi giao diện, giữ nguyên th:*, id, name, JS, phân quyền): Dashboard, Quản lý Ticket (+ popup ticket), Tài sản / License 365 / Gia hạn / Mạng, Tài chính (quỹ, ngân sách, đối chiếu, sổ hóa đơn — banner bê tông + sọc), Lịch trình, toàn bộ trang Chấm công & Duyệt đơn, Báo cáo công việc (danh sách / bảng / lịch; việc con vẫn thu gọn, nút "x/y việc con"), Nhân sự, Phân quyền User, Hồ sơ. Panel trắng viền mảnh, tiêu đề Saira chữ hoa, nhãn trạng thái chữ hoa có chấm màu cố định theo trạng thái, nút thao tác ô vuông viền.
+- Menu con sidebar thụt vào có đường kẻ dọc như mockup.
+- Chưa làm (cần dữ liệu/tính năng mới): biểu đồ "7 ngày qua" ở Dashboard, sơ đồ mạng/VLAN, ô tổng hợp & "luồng duyệt" ở Duyệt đơn, tab Timeline/Dashboard + popup kiểu Trello của bảng công việc.
+- Test tiện ích `UiSnapshotRenderTest` (chỉ chạy khi `-Dui.snapshot=true`): render HTML các trang chính ra `target/ui-snapshots/` để soát giao diện không cần mật khẩu.
+
+### Hoàn tác
+- Xoá 2 dòng `<link kamito-theme.css>` / `<script kamito-fit-scroll-frames.js>` cuối `fragments/sidebar.html`, hoặc chép lại từ `backup/giao-dien-cu-20261207-1625/` (có bản .zip cùng tên).
+
+### Testing
+- Soát 23 trang bằng Playwright (render MockMvc, ADMIN) trước/sau; không lỗi JS mới.
+- `mvnw test`: 106 test, 2 fail có sẵn từ trước, không liên quan giao diện (`InvoiceLedgerTest` 403↔302, `ItdBudgetImportTest` tổng OPEX).
+
+## [2026-12-03] Công Cụ Dụng Cụ — Xuất biên bản thu hồi theo mẫu Word mới
+
+### Changes
+- Thêm nút **Lập biên bản thu hồi** (từng dòng + thanh chọn nhiều) trên `/assets`, modal `fragments/asset-reclaim-modal.html`.
+- `POST /assets/reclaim` → `AssetReclaimDocService` điền mẫu `resources/docx-templates/bien-ban-thu-hoi-tai-san.docx` (tạo từ biên bản thật mới nhất, giữ nguyên định dạng).
+- Tự điền: ngày, bên giao (người đang giữ tài sản), bên nhận/IT kiểm tra (mặc định người đã bàn giao, sửa được), tick lý do thu hồi, bảng tài sản (tối thiểu 3 dòng, thừa để ghi tay).
+- Mục III–V, chữ ký: giữ ô trống để tick/ký tay.
+
+### Quyết định thiết kế
+- Điền placeholder vào file Word gốc thay vì dựng lại bằng code → đổi mẫu chỉ cần thay file, không sửa Java.
+- Không đổi trạng thái tài sản khi xuất biên bản (chỉ sinh file).
+
+### Testing
+- `AssetReclaimDocServiceTest` (2 test): điền đủ, không sót placeholder, nhân bản/bớt dòng bảng, lý do "Khác".
+- E2E Playwright: mở modal, POST trả docx 200, mở bằng Word khớp bố cục mẫu.
+
+## [2026-09-21] Gia Hạn & Hợp Đồng — theo dõi ngày gia hạn gói cước, license, bảo trì
+
+**Feature:** Trang mới `/renewals` gom mọi khoản có ngày hết hạn (gói cước mạng, tên miền/hosting, SSL/cloud, license phần mềm, hợp đồng bảo trì), kèm chuông nhắc hạn và nút gia hạn một bước có nối sang module tài chính.
+
+### Changes
+
+- **Schema** (`V19`, `V20`, `V21`): mở rộng `software_license` thêm 9 cột (`type`, `renew_cycle`, `cost_amount`, `owner_username`, `budget_item_id`, `default_fund_id`, `alert_days`, `active`, `last_alert_date`) + index `(active, expiry_date)`; bảng mới `renewal_history`; `assets` thêm `warranty_expiry`. Không tạo bảng gia hạn mới — `software_license` vốn đã là "thứ có ngày hết hạn", đẻ bảng thứ hai sẽ thành 2 chỗ cùng lưu một khái niệm.
+- **Entity `SoftwareLicense`**: thành "khoản phải gia hạn" nói chung. Trạng thái và số ngày còn lại tách sang `RenewalStatusCalculator` để scheduler và trang danh sách dùng chung một bộ quy tắc.
+- **Enum `RenewalType` / `RenewalCycle`**: lưu DB dạng chuỗi tên hằng (không dùng ordinal). `RenewalCycle.nextFrom()` là chỗ duy nhất tính hạn kế tiếp, dùng `plusMonths` để Java tự kẹp ngày cuối tháng.
+- **Trang `/renewals`** (`RenewalController` + `renewals.html`): 5 ô thống kê (quá hạn / sắp hết hạn / chi ước tính tháng + năm / chưa gán phụ trách), tab lọc theo loại, sort theo hạn gần nhất (`NULLS LAST` để khoản vĩnh viễn không chiếm đầu bảng), lọc tại chỗ theo từ khóa / trạng thái / người phụ trách.
+- **Nút "Đã gia hạn"** (`RenewalActionController` + `RenewalService`): một `@Transactional` làm trọn 5 việc — đẩy ngày, ghi `renewal_history`, tạo `ToolExpense`, khấu trừ `BudgetItem.spentAmount`, reset mốc nhắc. Bỏ trống quỹ thì vẫn gia hạn + ghi lịch sử, chỉ không tạo phiếu chi (van an toàn khi kế toán đã nhập tay).
+- **Trang lịch sử** `/renewals/{id}/history`: mỗi lần gia hạn, từ ngày → đến ngày, số tiền, số hóa đơn, người thực hiện, có nối sang phiếu chi.
+- **`RenewalAlertScheduler`**: chuông (`notifyBell`) cho người phụ trách ở mốc `alert_days`/7/1/0 ngày trước hạn, quá hạn nhắc lại mỗi 7 ngày. `last_alert_date` chống bắn lặp mỗi sáng. **Không tạo ticket tự động** — vài chục khoản gia hạn mà sinh ticket mỗi lần sẽ làm loãng hàng đợi ticket thật.
+- **Bảo hành thiết bị**: `Asset.warrantyExpiry` + `AssetWarranty` + cột "Bảo hành" tô màu trên trang tài sản. Cố tình KHÔNG đưa vào bảng gia hạn — 200 laptop sẽ thành 200 dòng rác, mà hết bảo hành thì không ai đi "gia hạn". Ranh giới: có trả tiền định kỳ = khoản gia hạn; không = thuộc tính tài sản.
+- **DRY**: rút `refreshBudgetItemSpent` (private trong `ExpenseController`) ra `BudgetSpentService` để luồng gia hạn dùng chung; rút `parseMoney` ra `MoneyParser` (trước đây `ExpenseController` và `InvoiceController` mỗi nơi một bản copy).
+- **Link cũ**: `/assets/software-licenses` chuyển hướng sang `/renewals?type=PHAN_MEM`; xóa template `software-licenses.html` đã chết. Sidebar thêm mục "Gia Hạn & Hợp Đồng"; card "Đường truyền Internet" trong phân hệ Mạng trỏ sang `/renewals?type=MANG`.
+
+### Quyết định thiết kế
+
+- **Phân quyền**: `/renewals` cố tình KHÔNG khai trong `ModuleAccessInterceptor` vì trang trộn nội dung hai phân hệ (gói cước thuộc Mạng, license thuộc Công cụ dụng cụ) mà interceptor chỉ map được một phân hệ cho mỗi URL. `RenewalAccessGuard` kiểm "có Mạng HOẶC Công cụ dụng cụ" ngay trong controller — cùng cách làm với `/attendance/requests`.
+- **Ghi phiếu chi đòi quyền riêng**: người phụ trách được bấm gia hạn nhưng chỉ người có phân hệ Tài chính (hoặc Admin/IT/Manager) mới ghi được phiếu chi. Nếu không chặn, nhân viên được gán phụ trách một gói Internet có thể POST `fundId` bất kỳ kèm số tiền tùy ý.
+- **So khớp người phụ trách** dùng cùng luật với `ModuleAccessService.userOf` và `NotificationController`: khớp email đầy đủ HOẶC phần trước dấu @, qua `ReporterIdentity.emailOf`. Không so thẳng `auth.getName()` vì tài khoản 365 có thể trả tên hiển thị, còn form login cho gõ prefix.
+- **Xóa cứng bị chặn** khi khoản đã có lịch sử gia hạn (`license_id` là khóa mềm, xóa sẽ để lại lịch sử mồ côi) — buộc dùng "Ngừng theo dõi".
+- **Trôi ngày theo chu kỳ tháng** (31/01 → 28/02 → 28/03) được chấp nhận và ghi chú: gói cước tính theo ngày kích hoạt thực tế chứ không theo lịch cứng; muốn đúng ngày thì sửa tay ở modal.
+
+### Testing
+
+- `RenewalFlowTest` (11): render trang + từng tab loại, cột số ghế chỉ hiện ở tab phần mềm, tạo/sửa qua form, loại sai bị chặn, gia hạn không chọn quỹ, gia hạn khoản quá hạn tính từ hôm nay, trang lịch sử, chặn xóa khoản đã gia hạn, chặn user không có phân hệ, link cũ còn sống.
+- `RenewalExpenseLinkTest` (9): gia hạn có quỹ tạo đúng phiếu chi + khấu trừ ngân sách + nối lịch sử; quỹ đã khóa thì rollback trọn (không đẩy ngày); chọn quỹ mà tiền 0 bị chặn; hạng mục lệch quỹ bị chặn; người phụ trách không có quyền tài chính không ghi được phiếu chi; owner khớp cả khi đăng nhập bằng prefix; người không liên quan bị 403.
+- `RenewalAlertAndWarrantyTest` (18): kẹp ngày cuối tháng + năm nhuận, `ONE_TIME` không tự đẩy, làm tròn chi phí tháng, trạng thái theo `alertDays` riêng từng khoản (kể cả 0), khoản ngừng theo dõi, cấp vượt số mua chỉ áp cho phần mềm, trạng thái bảo hành tài sản, đọc số tiền, enum trả null với mã lạ.
+- Tổng 38 test mới, pass hết. Flyway `V19`→`V21` áp thành công, Hibernate `ddl-auto=validate` pass.
+- **Còn nợ:** chưa chạy E2E Playwright trên browser thật (thiếu tài khoản có phân hệ trên DB local). Render template đã được phủ bằng `MockMvc` gọi thật vào view.
+- 4 test fail trong suite (`AdminHomeTest` x2, `InvoiceLedgerTest`, `ItdBudgetImportTest`) đã được xác nhận **fail y hệt trên HEAD sạch** — có sẵn từ trước, không liên quan thay đổi này.
+
+
+## [2026-09-21] Chấm Công — Badge online hiện "0.5" & ô ký luôn trắng
+
+**Fix:** Hai phản hồi từ người dùng sau khi chạy tính năng đơn làm việc online.
+
+### Changes
+
+- **Lịch chấm công**: ô ngày làm việc online không in ký hiệu `@` nữa mà in thẳng số công thực tế (`0.5`), cùng định dạng với các ô công khác — người xem không phải tra chú thích. Sửa ở `attendance-user.html` (`day.record.workDays`) và `attendance.html` (`rec.workDays`).
+- **Ô ký điện tử**: bỏ đổ sẵn chữ ký đã lưu và xoá canvas mỗi lần mở/đóng modal ở cả 3 chỗ ký (`attendance-requests.html` — ký duyệt đơn, `attendance-user.html` — ký đơn, `fragments/ticket-modals.html` — ký biên bản bàn giao tài sản). Trước đây chữ ký của người ký trước còn dính lại, người ký tiếp phải bấm "Ký lại" mới xoá được — rủi ro ký nhầm chữ ký người khác.
+
+### Testing
+
+- Playwright trên app đang chạy (localhost:8080): lịch `/attendance` render 650 ô, không còn ký hiệu `@`; các trang `/attendance/my`, `/attendance/user`, `/attendance/requests` render sạch.
+- Kịch bản ký: vẽ nét → đóng modal → mở lại → canvas không còn pixel mực (`inkAfterReopen = 0`).
+
+## [2026-09-21] Chấm Công — Đơn "Làm Việc Online" (0,5 công/ngày)
+
+**Feature:** Thêm loại đơn thứ ba `ONLINE` bên cạnh Phiếu đăng ký nghỉ (`LEAVE`) và Giấy bổ sung công (`SUPPLEMENT`). Mỗi ngày làm việc online được duyệt ghi nhận **0,5 ngày công**.
+
+### Changes
+
+- **Entity `LeaveRequest`**: thêm `TYPE_ONLINE`, hằng `ONLINE_WORK_DAYS = 0.5`, `isOnline()`, và `getDetailLabel()` — gom logic chọn nhãn phụ (loại phép / số thời gian / "0,5 công mỗi ngày") vào một chỗ thay vì lặp biểu thức điều kiện ở 3 template.
+- **Entity `AttendanceRecord`**: thêm trạng thái `ST_ONLINE`.
+- **`AttendanceService.applyApprovedRequest()`**: đơn online đã duyệt → `ST_ONLINE`, đúng 0,5 công, xoá phạt trễ/về sớm. Đổi sang package-private để test gọi trực tiếp.
+- **`AttendanceController`**: thêm `resolveRequestType()` nhận 3 loại; tính `perDay` theo loại đơn; bảng tổng kết tháng đổi `double[2]` → `double[3]` (thêm cột công online); trang xem phiếu nhận thêm attribute `isOnline`.
+- **`LeaveRequestDocService`**: thêm `writeOnlineBody()` — mẫu "ĐƠN ĐĂNG KÝ LÀM VIỆC ONLINE", tên file `DonLamViecOnline_*.docx`. Ô chữ ký dùng chung bố cục 3 cột với giấy bổ sung công.
+- **Templates**: nút loại đơn thứ ba + badge `@` màu teal trên lịch (`attendance-user.html`, `attendance.html`), badge `b-online` và cột tổng kết công online (`attendance-requests.html`), thân phiếu online (`attendance-request-view.html`).
+
+### Quyết định thiết kế
+
+- **0,5 công cố định, không cộng dồn với máy chấm công**: ngày đã duyệt online luôn 0,5 công kể cả khi có quét vân tay/GPS tại văn phòng. Cộng dồn sẽ khiến người vừa lên văn phòng vừa khai online được 1 công, không đúng quy định.
+- **Duyệt 2 cấp y hệt đơn nghỉ** (PENDING → HEAD_APPROVED → APPROVED): dùng lại toàn bộ luồng ký duyệt, chuông thông báo và file .docx sẵn có, không thêm nhánh nghiệp vụ mới.
+- **Không cần migration**: `leave_requests.type` đang là `varchar(12)`, `attendance_records.status` là `varchar(255)` — đủ chứa "ONLINE".
+- **Ngày lễ vẫn được ưu tiên**: ngày lễ hưởng nguyên 1 công nên đơn online trong ngày lễ không bị áp 0,5.
+
+### Testing
+
+- Compile sạch (`mvnw compile`).
+- Test mới `AttendanceOnlineRequestTest` — 8/8 pass: tính công 1 ngày (0,5) và 4 ngày (2,0), đơn online đã duyệt phủ lên bản ghi máy chấm công, đơn nghỉ phép vẫn giữ 1 công, render lịch cá nhân / trang duyệt đơn / phiếu online, và tải được file .docx đúng tên.
+- Full suite: 54 test, 4 lỗi **có sẵn từ trước** và không liên quan (`AdminHomeTest` chờ widget `dino-jump` chưa tồn tại trong bất kỳ template nào, `InvoiceLedgerTest` phân quyền sổ hóa đơn, `ItdBudgetImportTest` lệch tổng OPEX).
+- **Chưa chạy E2E Playwright trên browser thật** — không có mật khẩu tài khoản test local.
+
+### Related Files
+
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/LeaveRequest.java`
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/AttendanceRecord.java`
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/AttendanceService.java`
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/AttendanceController.java`
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/LeaveRequestDocService.java`
+- `source/helpdesk/src/main/resources/templates/attendance-user.html`
+- `source/helpdesk/src/main/resources/templates/attendance.html`
+- `source/helpdesk/src/main/resources/templates/attendance-requests.html`
+- `source/helpdesk/src/main/resources/templates/attendance-request-view.html`
+- `source/helpdesk/src/test/java/vn/midomax/helpdesk/AttendanceOnlineRequestTest.java` — mới
+
+### Còn bỏ ngỏ
+
+- Bảng công tháng (`attendance-timesheet`) và export Excel hiện gộp ngày online vào "ngày đi làm", chưa có cột riêng.
+- Chưa giới hạn số ngày online mỗi tháng.
+
+
+## [2026-09-18] Quản Lý Chi Tiêu — Thêm/Sửa/Xóa Hạng Mục Ngân Sách & Sửa Khoản Chi
+
+**Feature:** Bổ sung CRUD còn thiếu ở phân hệ Quản Lý Tài Chính (`/expenses`). Trước đó hạng mục ngân sách chỉ tạo được bằng import Excel (không sửa/xóa được), và khoản chi chỉ thêm/xóa chứ không sửa được.
+
+### Changes
+
+- **New Service**: `BudgetItemService` — nghiệp vụ thêm/sửa/xóa hạng mục ngân sách + tính lại tổng quỹ. Tách khỏi `ExpenseController` vì logic dùng chung nhiều chỗ.
+- **New Endpoints** (`ExpenseController`):
+  - `POST /expenses/update` — sửa khoản chi (ToolExpense), tự hoàn tiền hạng mục cũ khi đổi hạng mục.
+  - `POST /expenses/budget-item/add` — thêm hạng mục thủ công.
+  - `POST /expenses/budget-item/{id}/update` — sửa hạng mục.
+  - `POST /expenses/budget-item/{id}/delete` — xóa hạng mục.
+- **New Repository Method**: `ToolExpenseRepository.findByBudgetItemId()` — phục vụ gỡ liên kết khi xóa hạng mục.
+- **New Fragments**: tách modal khỏi `expense-management.html` (830 → 759 dòng):
+  - `fragments/expense-modals.html` — modal thêm/sửa khoản chi, sửa/xóa quỹ.
+  - `fragments/budget-item-modals.html` — modal thêm/sửa hạng mục, kế hoạch 12 tháng, import Excel.
+- **DRY**: `saveMonthlyPlan()` dùng lại `budgetItemService.recalcFundTotal()`; `addExpense()`/`updateExpense()` dùng chung `refreshBudgetItemSpent()`.
+
+### Quyết định thiết kế
+
+- **Xóa hạng mục KHÔNG xóa hóa đơn/khoản chi liên quan** — chỉ gỡ liên kết (`budgetItemId = null`). Xóa theo sẽ làm số liệu quyết toán hụt mà không ai biết.
+- **Hạng mục đã lập kế hoạch 12 tháng**: ô "Ngân sách cấp" bị khóa, số tiền luôn lấy theo tổng các tháng — tránh lệch số giữa hai màn hình.
+- **Tổng quỹ = tổng hạng mục, nhưng không ghi 0**: xóa hết hạng mục thì giữ nguyên số tiền cấp của quỹ (cùng quy ước với import Excel). Nếu ghi 0 thì cột "Còn lại" thành số âm trông như lỗi.
+- **Thành tiền tự tính** = đơn giá × số lượng khi người dùng chưa tự nhập.
+
+### Testing
+
+- Compile sạch (`mvnw compile`).
+- E2E trên browser thật (Playwright MCP) toàn workflow: thêm hạng mục → sửa hạng mục → thêm khoản chi gắn hạng mục → sửa khoản chi → xóa hạng mục → xóa khoản chi. Kiểm chứng khấu trừ ngân sách, tổng quỹ tự tính lại, và khoản chi được giữ lại sau khi xóa hạng mục.
+- Dữ liệu test đã dọn sạch khỏi DB local.
+
+### Related Files
+
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/BudgetItemService.java` — mới
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/ExpenseController.java` — 4 endpoint mới
+- `source/helpdesk/src/main/java/vn/midomax/helpdesk/ToolExpenseRepository.java` — thêm findByBudgetItemId
+- `source/helpdesk/src/main/resources/templates/fragments/expense-modals.html` — mới
+- `source/helpdesk/src/main/resources/templates/fragments/budget-item-modals.html` — mới
+- `source/helpdesk/src/main/resources/templates/expense-management.html` — nút Sửa/Xóa + JS nối modal
+
+### Nợ kỹ thuật
+
+- `ExpenseController` hiện 903 dòng (vượt ngưỡng 200 dòng của dự án). Đề xuất tách `BudgetItemController` (hạng mục + reconcile + import Excel) khỏi `ExpenseController` (quỹ + khoản chi) trong lần refactor riêng.
+
 ## [2026-09-07] Work Reports Performance Optimization — Phase 3: Lazy Load Subtasks
 
 **Feature:** Implemented lazy-load subtasks on `/work-reports` page to reduce DOM overhead and improve pageload performance.
