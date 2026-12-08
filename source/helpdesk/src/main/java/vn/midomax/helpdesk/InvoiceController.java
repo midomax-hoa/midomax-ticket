@@ -506,13 +506,6 @@ public class InvoiceController {
 
     /** "2.000.000", "2,000,000", "2000000 đ" -> 2000000 */
     private long parseMoney(String raw) {
-        if (raw == null) return 0L;
-        String digits = raw.replaceAll("[^0-9]", "");
-        if (digits.isEmpty()) return 0L;
-        try {
-            return Long.parseLong(digits);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
+        return MoneyParser.parse(raw);
     }
 }

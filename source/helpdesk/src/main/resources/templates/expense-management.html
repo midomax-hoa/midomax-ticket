@@ -11,59 +11,112 @@
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F0F0ED); color: var(--k-text-900, #14173F); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
+        .topbar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); }
+        /* Panel trắng 1px, không đổ bóng (như mockup .panel) */
+        .widget-card { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid var(--k-concrete-300); }
+        .tab-section { padding: 20px 24px 24px; }
+        .ph-title { font-family: var(--k-font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; font-size: 16px; color: var(--k-navy-950); margin: 0; }
+        .ph-sub { display: block; color: var(--k-text-500); font-size: 12px; margin-top: 4px; }
 
-        /* ===== BUDGET HERO ===== */
-        .budget-hero { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 20px; padding: 30px; color: #fff; box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.35); position: relative; overflow: hidden; }
-        .budget-hero::after { content: '\f0d6'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: -15px; bottom: -30px; font-size: 150px; color: rgba(255,255,255,0.08); transform: rotate(-12deg); }
-        .budget-stat { display: flex; flex-direction: column; }
-        .budget-stat .label { font-size: 13px; opacity: 0.85; font-weight: 500; margin-bottom: 4px; }
-        .budget-stat .value { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
-        .budget-stat .value.remaining { font-size: 34px; }
+        /* ===== BUDGET HERO: banner bê tông + sọc + bảng số navy ===== */
+        .budget-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 30px 34px; color: #fff;
+            background-color: var(--k-concrete-600);
+            background-image: radial-gradient(70% 110% at 60% -20%, rgba(255,255,255,.12), transparent 60%), linear-gradient(90deg, rgba(0,0,0,.22), transparent 55%), var(--k-grain);
+            background-size: auto, auto, 220px; background-blend-mode: normal, normal, overlay;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+        .k-stripes { position: absolute; right: -40px; top: -40px; bottom: -40px; width: 520px; display: flex; gap: 14px; transform: skewX(-22deg); pointer-events: none; }
+        .k-stripes i { display: block; height: 100%; }
+        .k-stripes i:nth-child(1) { width: 60px; background: var(--k-red); }
+        .k-stripes i:nth-child(2) { width: 16px; background: var(--k-navy-700); }
+        .k-stripes i:nth-child(3) { width: 16px; background: #fff; opacity: .8; }
+        .k-stripes i:nth-child(4) { width: 16px; background: var(--k-red); }
+        .k-stripes i:nth-child(5) { width: 160px; background: rgba(255,255,255,.05); }
+        .k-hero-row { position: relative; z-index: 2; display: flex; align-items: stretch; gap: 32px; flex-wrap: wrap; }
+        .k-hero-main { flex: 1; min-width: 280px; }
+        .k-caps { display: block; font-family: var(--k-font-display); font-stretch: 125%; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #E4E4E0; }
+        .k-score { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; line-height: 1; white-space: nowrap; }
+        .budget-hero .k-big { font-size: 56px; margin: 12px 0 18px; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        .k-hbar { position: relative; height: 14px; max-width: 600px; border-radius: 3px; background: rgba(0,0,0,.3); overflow: hidden; }
+        .k-hbar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0,0,0,.28) calc(10% - 2px) 10%); }
+        .progress-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; font-size: 0; transition: width 1.4s cubic-bezier(0.25, 1, 0.5, 1); }
+        .progress-fill::after { content: ''; position: absolute; right: -5px; top: 0; bottom: 0; width: 10px; background: var(--k-red); transform: skewX(-22deg); }
+        .progress-fill.danger { background: var(--k-red); }
+        .k-kpis { display: flex; gap: 40px; margin-top: 18px; flex-wrap: wrap; }
+        .k-kpis .k-score { display: block; font-size: 28px; margin-top: 6px; }
+        .k-warn { color: #F07A12; }
+        .k-board { align-self: center; display: flex; align-items: center; gap: 28px; padding: 20px 28px; border-radius: 12px; background: rgba(7,11,58,.78); border: 1px solid rgba(255,255,255,.10); }
+        .k-board .item { text-align: center; }
+        .k-board .k-score { font-size: 64px; }
+        .k-board .k-caps { color: var(--k-on-dark-muted); margin-top: 8px; }
+        .k-board .sep { width: 1px; height: 64px; background: rgba(255,255,255,.18); }
+        .k-hero-note { font-size: 12px; color: #E4E4E0; margin-top: 4px; }
+        .btn-ghost-light { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; }
+        .btn-ghost-light:hover { background: rgba(255,255,255,.12); color: #fff; border-color: #fff; }
 
-        .progress-track { height: 26px; background: rgba(255,255,255,0.22); border-radius: 30px; overflow: hidden; position: relative; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f97316); border-radius: 30px; width: 0; transition: width 1.4s cubic-bezier(0.25, 1, 0.5, 1); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; color: #fff; font-weight: 700; font-size: 13px; white-space: nowrap; }
-        .progress-fill.danger { background: linear-gradient(90deg, #f87171, #dc2626); }
+        /* Nhãn trạng thái .tag như mockup */
+        .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .tag.red { background: var(--k-red-50); color: var(--k-red); }
+        .tag.orange { background: #FEF0E3; color: #B35400; }
+        .tag.teal { background: #E2F5F2; color: #0E7D72; }
+        .tag.gray { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .tag.blue { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .tag.flat::before { display: none; }
 
-        .mini-stat { background: #fff; border-radius: 14px; border: 1px solid #e5e7eb; padding: 18px 20px; display: flex; align-items: center; gap: 15px; height: 100%; }
-        .mini-stat .icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-        .mini-stat .m-label { font-size: 12px; color: #6b7280; font-weight: 600; text-transform: uppercase; }
-        .mini-stat .m-value { font-size: 20px; font-weight: 800; color: #1e293b; }
+        /* Bảng: tiền Saira 75% đậm, nhãn nhóm nhỏ xanh, thanh tiến trình .prog */
+        .table-custom th { color: var(--k-text-500); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--k-concrete-300); padding: 12px; white-space: nowrap; }
+        .table-custom td { padding: 12px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200); color: var(--k-text-900); font-size: 14px; }
+        .table-custom tbody tr:hover { background-color: var(--k-concrete-100); }
+        .money { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--k-navy-950); }
+        .money.neg { color: var(--k-red); }
+        .grp3 { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k-blue-500); }
+        .inv-link { display: block; color: var(--k-blue-500); font-size: 11px; font-weight: 600; text-decoration: none; }
+        .prog { width: 96px; height: 8px; border-radius: 4px; background: var(--k-concrete-200); overflow: hidden; margin-bottom: 4px; }
+        .prog i { display: block; height: 100%; border-radius: 4px; background: var(--c, var(--k-red)); }
+        .plan-dot { position: relative; }
+        .plan-dot::after { content: ''; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #12A594; }
+        .acts { display: inline-flex; gap: 4px; justify-content: flex-end; align-items: center; }
+        .acts .btn { padding: 6px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--k-concrete-300); color: var(--k-navy-950); }
+        .acts .btn:hover { border-color: var(--k-navy-300); background: var(--k-concrete-100); }
+        .acts .btn-expense-edit, .acts .btn-budget-edit { color: var(--k-navy-950); }
+        .acts .btn-del:hover { color: var(--k-red); border-color: var(--k-red); }
 
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 14px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
+        .invoice-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--k-concrete-300); cursor: pointer; transition: 0.2s; }
+        .invoice-thumb:hover { transform: scale(1.08); border-color: var(--k-blue-500); }
+        .amount-cell { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 17px; color: var(--k-navy-950); white-space: nowrap; }
 
-        .invoice-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e7eb; cursor: pointer; transition: 0.2s; }
-        .invoice-thumb:hover { transform: scale(1.08); border-color: #3b82f6; }
-        .amount-cell { font-weight: 700; color: #dc2626; white-space: nowrap; }
-
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 9px 12px; font-size: 14px; }
+        .form-label { font-weight: 600; font-size: 13px; color: var(--k-text-500); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 9px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus, .form-select:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.12); }
-        .section-divider { font-weight: 700; font-size: 13px; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 12px; }
+        .form-control:focus, .form-select:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 0.2rem rgba(36, 64, 230, 0.12); }
+        .section-divider { font-family: var(--k-font-display); font-stretch: 125%; font-weight: 700; font-size: 12px; color: var(--k-navy-950); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--k-concrete-300); padding-bottom: 8px; margin-bottom: 12px; }
 
-        .empty-state { text-align: center; padding: 50px 20px; color: #94a3b8; }
-        .empty-state i { font-size: 46px; margin-bottom: 12px; }
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--k-text-500); }
+        .empty-state i { font-size: 46px; margin-bottom: 12px; color: var(--k-navy-300); }
 
-        /* Tabs điều hướng */
-        #fundTabs .nav-link { color: #475569; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 18px; font-size: 14px; }
-        #fundTabs .nav-link:hover { border-color: #93c5fd; color: #1e3a8a; }
-        #fundTabs .nav-link.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; box-shadow: 0 4px 10px -2px rgba(30,58,138,0.35); }
-        #fundTabs .nav-link.active .badge { background: #fff !important; color: #1e3a8a !important; }
+        /* Tabs điều hướng: gạch chân đỏ như mockup, đếm số trong pill xám */
+        #fundTabs { border-bottom: 1px solid var(--k-concrete-300); gap: 0 !important; }
+        #fundTabs .nav-link { color: var(--k-text-500); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 12px 18px; font-size: 14px; font-weight: 600 !important; }
+        #fundTabs .nav-link:hover { color: var(--k-navy-950); }
+        #fundTabs .nav-link.active { background: transparent; color: var(--k-navy-950); border-bottom-color: var(--k-red); }
+        #fundTabs .nav-link .badge { background: var(--k-concrete-200) !important; color: var(--k-navy-700) !important; border-radius: 10px; font-size: 11px; }
 
-        /* Nhóm OPEX/CAPEX đóng mở */
+        /* Nhóm OPEX/CAPEX đóng mở: thanh navy như mockup .grp */
+        .group-toggle { background: var(--k-navy-950); color: #fff; }
+        .group-toggle .gname { position: relative; padding-left: 20px; font-family: var(--k-font-display); font-stretch: 125%; letter-spacing: .08em; font-size: 14px; }
+        .group-toggle .gname::before { content: ''; position: absolute; left: 0; top: 50%; width: 12px; height: 4px; margin-top: -2px; background: var(--k-red); transform: skewX(-30deg); }
         .group-toggle .chev { transition: transform 0.25s ease; font-size: 13px; }
         .group-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
-        .group-toggle:hover { filter: brightness(1.08); }
+        .group-toggle:hover { filter: brightness(1.15); }
+        .group-toggle .gsum { color: var(--k-on-dark-muted); }
+        .group-toggle .gsum b { color: #fff; }
+        .group-wrap { border: 1px solid var(--k-concrete-300); border-radius: 14px; overflow: hidden; background: #fff; }
 
         @media (max-width: 991px) {
             .main-content { margin-left: 0; width: 100%; padding: 15px; }
@@ -72,7 +125,7 @@
         /* TomSelect trong modal: giữ dropdown nổi trên nội dung và giới hạn chiều cao */
         .modal .ts-dropdown { z-index: 1060; }
         .modal .ts-dropdown .ts-dropdown-content { max-height: 260px; }
-        #budgetItemSelect + .ts-wrapper .ts-control { background-color: #f0f7ff; border-color: #1e3a8a; border-radius: 8px; }
+        #budgetItemSelect + .ts-wrapper .ts-control { background-color: var(--k-blue-50); border-color: var(--k-navy-700); border-radius: 8px; }
     </style>
 </head>
 
@@ -86,12 +139,12 @@
         <!-- TOPBAR -->
         <div class="topbar">
             <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
                 <a th:href="@{/expenses}" class="btn btn-light border me-2" title="Về tổng quan">
                     <i class="fa-solid fa-arrow-left"></i>
                 </a>
                 <div class="overflow-hidden">
-                    <h5 class="fw-bold m-0 text-truncate" style="color:#1e3a8a; max-width: 420px;" th:text="${fund.name}" th:title="${fund.name}">Quỹ CCDC</h5>
+                    <h5 class="fw-bold m-0 text-truncate" style="max-width: 420px;" th:text="${fund.name}" th:title="${fund.name}">Quỹ CCDC</h5>
                     <small class="text-muted">Chi tiết chi tiêu của quỹ</small>
                 </div>
             </div>
@@ -101,16 +154,16 @@
                         onchange="if(this.value) window.location.href='/expenses/fund/' + this.value;">
                     <option th:each="f : ${funds}" th:value="${f.id}" th:text="${f.name}" th:selected="${f.id == fund.id}"></option>
                 </select>
-                <button class="btn btn-outline-success fw-semibold shadow-sm text-nowrap flex-shrink-0" data-bs-toggle="modal" data-bs-target="#importBudgetModal" title="Import Excel Ngân sách">
+                <button class="btn btn-outline-secondary fw-semibold text-nowrap flex-shrink-0" data-bs-toggle="modal" data-bs-target="#importBudgetModal" title="Import Excel Ngân sách">
                     <i class="fa-solid fa-file-import"></i><span class="d-none d-md-inline ms-1">Import Excel Ngân Sách</span>
                 </button>
-                <a th:href="@{/expenses/export(fundId=${fund.id}, month=${selectedMonth})}" class="btn btn-success fw-semibold shadow-sm text-nowrap flex-shrink-0" title="Xuất Báo Cáo Excel">
+                <a th:href="@{/expenses/export(fundId=${fund.id}, month=${selectedMonth})}" class="btn btn-outline-secondary fw-semibold text-nowrap flex-shrink-0" title="Xuất Báo Cáo Excel">
                     <i class="fa-solid fa-file-excel"></i><span class="d-none d-md-inline ms-1">Xuất Báo Cáo</span>
                 </a>
-                <button class="btn btn-primary fw-semibold shadow-sm text-nowrap flex-shrink-0" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#addExpenseModal" title="Thêm khoản chi">
+                <button class="btn btn-primary fw-semibold text-nowrap flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addExpenseModal" title="Thêm khoản chi">
                     <i class="fa-solid fa-plus"></i><span class="d-none d-md-inline ms-1">Thêm khoản chi</span>
                 </button>
-                <span class="position-relative ms-2 d-inline-block"><i class="fa-solid fa-bell fs-5" style="color: #6b7280; cursor: pointer;"></i></span>
+                <span class="position-relative ms-2 d-inline-block"><i class="fa-solid fa-bell fs-5" style="cursor: pointer;"></i></span>
             </div>
         </div>
 
@@ -126,59 +179,52 @@
 
         <!-- ===== BUDGET HERO ===== -->
         <div class="budget-hero mb-4">
-            <div class="d-flex justify-content-between align-items-start flex-wrap mb-3" style="position: relative; z-index: 2;">
-                <div class="budget-stat mb-2">
-                    <span class="label">
-                        <i class="fa-solid fa-sack-dollar me-1"></i> <span th:text="${fund.name}">Quỹ CCDC</span> · Ngân sách được cấp
-                        <!-- Kỳ ngân sách: cho biết đang tính hóa đơn của khoảng tháng nào -->
-                        <span class="badge bg-white text-dark ms-2" style="font-weight:700;"
-                              th:text="${fund.periodLabel}">T6–T12/2026</span>
-                    </span>
-                    <span class="value" th:text="${#numbers.formatInteger(allocated, 0, 'POINT')} + ' đ'">10.000.000 đ</span>
-                    <span th:if="${outOfPeriodCount != null and outOfPeriodCount > 0}"
-                          class="d-block mt-1" style="font-size:12px; opacity:.85;"
-                          th:text="'Đã bỏ qua ' + ${outOfPeriodCount} + ' hóa đơn nằm ngoài kỳ ngân sách'">Đã bỏ qua 0 hóa đơn</span>
-                </div>
-                <button class="btn btn-sm btn-light fw-semibold" data-bs-toggle="modal" data-bs-target="#editFundModal"
-                        sec:authorize="hasAnyRole('ADMIN','IT')" style="position: relative; z-index: 3;">
-                    <i class="fa-solid fa-pen me-1"></i> Sửa ngân sách
-                </button>
-            </div>
+            <div class="k-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="k-hero-row">
+                <div class="k-hero-main">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="k-caps">
+                            <span th:text="${fund.name}">Quỹ CCDC</span> · Ngân sách được cấp
+                            <!-- Kỳ ngân sách: cho biết đang tính hóa đơn của khoảng tháng nào -->
+                            · <span th:text="${fund.periodLabel}">T6–T12/2026</span>
+                        </span>
+                        <button class="btn btn-ghost-light" data-bs-toggle="modal" data-bs-target="#editFundModal"
+                                sec:authorize="hasAnyRole('ADMIN','IT')">
+                            <i class="fa-solid fa-pen me-1"></i> Sửa ngân sách
+                        </button>
+                    </div>
+                    <div class="k-score k-big" th:text="${#numbers.formatInteger(allocated, 0, 'POINT')} + ' đ'">10.000.000 đ</div>
+                    <div th:if="${outOfPeriodCount != null and outOfPeriodCount > 0}" class="k-hero-note mb-2"
+                         th:text="'Đã bỏ qua ' + ${outOfPeriodCount} + ' hóa đơn nằm ngoài kỳ ngân sách'">Đã bỏ qua 0 hóa đơn</div>
 
-            <!-- Progress bar chạy dần -->
-            <div class="progress-track mb-2" style="position: relative; z-index: 2;">
-                <div class="progress-fill" th:classappend="${overBudget} ? 'danger' : ''"
-                     th:attr="data-percent=${spentPercent}"
-                     th:text="'Đã chi ' + ${spentPercent} + '%'">Đã chi 0%</div>
-            </div>
+                    <!-- Progress bar chạy dần -->
+                    <div class="k-hbar" role="progressbar" aria-label="Đã chi">
+                        <div class="progress-fill" th:classappend="${overBudget} ? 'danger' : ''"
+                             th:attr="data-percent=${spentPercent}"
+                             th:text="'Đã chi ' + ${spentPercent} + '%'">Đã chi 0%</div>
+                    </div>
 
-            <div class="row g-3 mt-1" style="position: relative; z-index: 2;">
-                <div class="col-6 col-md-4">
-                    <div class="budget-stat">
-                        <span class="label"><i class="fa-solid fa-arrow-trend-down me-1"></i> Đã chi</span>
-                        <span class="value" th:text="${#numbers.formatInteger(spent, 0, 'POINT')} + ' đ'">0 đ</span>
+                    <div class="k-kpis">
+                        <div><span class="k-caps">Đã chi</span>
+                            <b class="k-score" th:text="${#numbers.formatInteger(spent, 0, 'POINT')} + ' đ'">0 đ</b></div>
+                        <div><span class="k-caps">Còn lại</span>
+                            <b class="k-score" th:classappend="${overBudget} ? 'k-warn' : ''"
+                               th:text="${#numbers.formatInteger(remaining, 0, 'POINT')} + ' đ'">10.000.000 đ</b></div>
+                        <div><span class="k-caps">Khoản chi</span>
+                            <b class="k-score" th:text="${expenseCount}">0</b></div>
                     </div>
                 </div>
-                <div class="col-6 col-md-4">
-                    <div class="budget-stat">
-                        <span class="label"><i class="fa-solid fa-wallet me-1"></i> Còn lại</span>
-                        <span class="value remaining" th:classappend="${overBudget} ? 'text-warning' : ''"
-                              th:text="${#numbers.formatInteger(remaining, 0, 'POINT')} + ' đ'">10.000.000 đ</span>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4 d-flex align-items-end">
-                    <span class="badge bg-light text-dark fw-semibold" style="font-size: 13px;">
-                        <i class="fa-solid fa-receipt me-1"></i> <span th:text="${expenseCount}">0</span> khoản chi
-                    </span>
-                    <span th:if="${overBudget}" class="badge bg-danger ms-2" style="font-size: 13px;">
-                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Vượt ngân sách!
-                    </span>
+                <div class="k-board">
+                    <div class="item"><div class="k-score" th:classappend="${overBudget} ? 'k-warn' : ''" th:text="${spentPercent} + '%'">0%</div><div class="k-caps">Đã chi ngân sách</div></div>
+                    <div class="sep" th:if="${overBudget}"></div>
+                    <div class="item" th:if="${overBudget}"><div class="k-score k-warn"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="k-caps">Vượt ngân sách!</div></div>
                 </div>
             </div>
         </div>
 
-        <!-- ===== TABS ĐIỀU HƯỚNG ===== -->
-        <ul class="nav nav-pills gap-2 mb-3" id="fundTabs" role="tablist">
+        <!-- ===== TABS ĐIỀU HƯỚNG + PANEL ===== -->
+        <div class="widget-card p-0 overflow-hidden">
+        <ul class="nav nav-pills mb-0 px-3 pt-1" id="fundTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold" th:classappend="${selectedMonth == null} ? 'active' : ''"
                         id="tab-budget-btn" data-bs-toggle="pill" data-bs-target="#tab-budget" type="button" role="tab">
@@ -203,30 +249,35 @@
         <div class="tab-content">
         <!-- ===== TAB 1: NGÂN SÁCH HẠNG MỤC ===== -->
         <div class="tab-pane fade" th:classappend="${selectedMonth == null} ? 'show active' : ''" id="tab-budget" role="tabpanel">
-        <div class="widget-card mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="tab-section">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
                 <div>
-                    <h5 class="fw-bold m-0" style="color:#1e3a8a;">
-                        <i class="fa-solid fa-table-cells me-2"></i>Phân Bổ Ngân Sách Hạng Mục & Khấu Trừ
-                    </h5>
-                    <small class="text-muted">Các hạng mục được cấp theo file Excel & tự động khấu trừ khi nộp hóa đơn chi tiêu</small>
+                    <h5 class="ph-title">Phân Bổ Ngân Sách Hạng Mục & Khấu Trừ</h5>
+                    <small class="ph-sub">Các hạng mục được cấp theo file Excel & tự động khấu trừ khi nộp hóa đơn chi tiêu</small>
                 </div>
                 <div class="d-flex gap-2">
-                    <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-primary fw-semibold" title="Tải mẫu Excel">
+                    <button class="btn btn-sm btn-outline-secondary fw-semibold btn-budget-add"
+                            title="Thêm hạng mục ngân sách thủ công">
+                        <i class="fa-solid fa-plus me-1"></i> Thêm Hạng Mục
+                    </button>
+                    <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-secondary fw-semibold" title="Tải mẫu Excel">
                         <i class="fa-solid fa-download me-1"></i> Tải File Mẫu
                     </a>
-                    <button class="btn btn-sm btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#importBudgetModal" title="Import Excel Ngân sách">
+                    <button class="btn btn-sm btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#importBudgetModal" title="Import Excel Ngân sách">
                         <i class="fa-solid fa-file-import me-1"></i> Import Excel Ngân Sách
                     </button>
                 </div>
             </div>
 
             <!-- Trường hợp chưa import file Excel -->
-            <div th:if="${budgetItems.isEmpty()}" class="empty-state py-4 border rounded-3 bg-light text-center">
-                <i class="fa-solid fa-file-excel text-success fs-1 mb-2"></i>
-                <h6 class="fw-bold text-dark mb-1">Chưa có bảng phân bổ hạng mục ngân sách</h6>
-                <p class="small text-muted mb-3">Vui lòng bấm <b>Import Excel Ngân Sách</b> để nạp bảng ngân sách chi tiết (Phần cứng, License, Photocopy...) từ file Excel của team.</p>
-                <button class="btn btn-sm btn-success fw-bold px-3" data-bs-toggle="modal" data-bs-target="#importBudgetModal">
+            <div th:if="${budgetItems.isEmpty()}" class="empty-state py-4 border rounded-3 text-center" style="background:var(--k-concrete-100);">
+                <i class="fa-solid fa-file-excel d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">Chưa có bảng phân bổ hạng mục ngân sách</h6>
+                <p class="small text-muted mb-3">Bấm <b>Thêm Hạng Mục</b> để nhập tay từng mục, hoặc <b>Import Excel Ngân Sách</b> để nạp cả bảng ngân sách chi tiết (Phần cứng, License, Photocopy...) từ file Excel của team.</p>
+                <button class="btn btn-sm btn-primary fw-bold px-3 me-2 btn-budget-add">
+                    <i class="fa-solid fa-plus me-1"></i> Thêm Hạng Mục Thủ Công
+                </button>
+                <button class="btn btn-sm btn-outline-secondary fw-bold px-3" data-bs-toggle="modal" data-bs-target="#importBudgetModal">
                     <i class="fa-solid fa-file-import me-1"></i> Upload File Excel Ngân Sách Ngay
                 </button>
             </div>
@@ -236,28 +287,27 @@
                 <div th:each="entry, gIter : ${budgetGroupMap}"
                      th:with="gSum=${groupSummaryMap.get(entry.key)},
                               gAlloc=${gSum[0]}, gSpent=${gSum[1]}, gPct=${gSum[2]}"
-                     class="mb-3 border rounded-3 overflow-hidden shadow-sm bg-white">
+                     class="mb-3 group-wrap">
                     <div class="p-3 d-flex justify-content-between align-items-center group-toggle"
-                         style="background: linear-gradient(90deg, #1e3a8a, #3b82f6); color:#fff; cursor:pointer;"
+                         style="cursor:pointer;"
                          data-bs-toggle="collapse" th:attr="data-bs-target='#group-' + ${gIter.index}">
                         <div class="d-flex align-items-center gap-2">
                             <i class="fa-solid fa-chevron-right chev"></i>
-                            <i class="fa-solid fa-layer-group text-warning"></i>
-                            <h6 class="fw-bold m-0 text-uppercase" th:text="${entry.key}">OPEX</h6>
-                            <span class="badge bg-white text-dark ms-2 fw-semibold" th:text="${entry.value.size()} + ' mục'">3 mục</span>
+                            <h6 class="fw-bold m-0 text-uppercase gname" th:text="${entry.key}">OPEX</h6>
+                            <span class="tag gray ms-2" th:text="${entry.value.size()} + ' mục'">3 mục</span>
                         </div>
-                        <div class="d-flex align-items-center gap-3 text-nowrap" style="font-size:13px;">
+                        <div class="d-flex align-items-center gap-3 text-nowrap gsum" style="font-size:13px;">
                             <span>Cấp: <b th:text="${#numbers.formatInteger(gAlloc, 0, 'POINT')} + ' đ'">0 đ</b></span>
                             <span>Đã chi: <b th:text="${#numbers.formatInteger(gSpent, 0, 'POINT')} + ' đ'">0 đ</b></span>
-                            <span class="badge fw-bold"
-                                  th:classappend="${gPct >= 100} ? 'bg-danger' : (${gPct >= 90} ? 'bg-warning text-dark' : (${gPct >= 70} ? 'bg-warning text-dark' : 'bg-success'))"
+                            <span class="tag"
+                                  th:classappend="${gPct >= 100} ? 'red' : (${gPct >= 70} ? 'orange' : 'teal')"
                                   th:text="${gPct} + '%'">0%</span>
                         </div>
                     </div>
                     <div class="collapse" th:id="'group-' + ${gIter.index}">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                            <thead class="table-light">
+                        <table class="table table-hover align-middle mb-0 table-custom" style="font-size: 13px;">
+                            <thead>
                                 <tr>
                                     <th>Chi phí nhóm 3</th>
                                     <th>Nội dung / Diễn giải</th>
@@ -269,13 +319,14 @@
                                     <th style="width: 140px;">Tiến trình</th>
                                     <th class="text-center">Trạng thái</th>
                                     <th class="text-center" style="width:60px;">Kế hoạch<br>theo tháng</th>
+                                    <th class="text-center" style="width:90px;">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:each="item : ${entry.value}">
-                                    <td class="fw-bold text-primary" th:text="${item.subCategory}">Phần cứng (Laptop/PC)</td>
+                                    <td class="grp3" th:text="${item.subCategory}" style="display:table-cell; white-space:nowrap;">Phần cứng (Laptop/PC)</td>
                                     <td>
-                                        <div class="fw-semibold text-dark" th:text="${item.itemName}">Giám đốc</div>
+                                        <div class="fw-semibold" th:text="${item.itemName}">Giám đốc</div>
                                         <small class="text-muted d-block" th:if="${item.description != null and !item.description.isBlank()}" th:text="${item.description}"></small>
                                     </td>
                                     <td class="text-center text-nowrap">
@@ -283,37 +334,37 @@
                                         <small class="text-muted" th:text="' / ' + ${item.unit}"> / Cái</small>
                                     </td>
                                     <td class="text-center fw-bold" th:text="${item.quantity}">1</td>
-                                    <td class="text-end fw-bold text-dark text-nowrap" th:text="${#numbers.formatInteger(item.allocatedAmount, 0, 'POINT')} + ' đ'">50.000.000 đ</td>
-                                    <td class="text-end fw-bold text-danger text-nowrap">
-                                        <span th:text="${#numbers.formatInteger(item.spentAmount, 0, 'POINT')} + ' đ'">0 đ</span>
+                                    <td class="text-end text-nowrap money" th:text="${#numbers.formatInteger(item.allocatedAmount, 0, 'POINT')} + ' đ'">50.000.000 đ</td>
+                                    <td class="text-end text-nowrap">
+                                        <span class="money" th:text="${#numbers.formatInteger(item.spentAmount, 0, 'POINT')} + ' đ'">0 đ</span>
                                         <!-- Cho biết bao nhiêu đến từ Sổ Hóa Đơn, để đối chiếu ngay tại chỗ -->
                                         <!-- Bấm để xem đúng các hóa đơn này trong Sổ Hóa Đơn -->
                                         <a th:if="${invoiceCountByItem.get(item.id) != null}"
                                            th:href="@{/expenses/invoices(budgetItemId=${item.id})}"
-                                           class="fw-normal text-decoration-none" style="font-size:11px; color:#1e3a8a;"
+                                           class="inv-link"
                                            title="Xem các hóa đơn của hạng mục này trong Sổ Hóa Đơn">
                                             <i class="fa-solid fa-receipt me-1"></i><span
                                                 th:text="'gồm ' + ${invoiceCountByItem.get(item.id)} + ' hóa đơn'">gồm 2 hóa đơn</span>
                                         </a>
                                     </td>
-                                    <td class="text-end fw-bold text-success text-nowrap" th:classappend="${item.remainingAmount < 0} ? 'text-danger' : ''"
+                                    <td class="text-end text-nowrap money" th:classappend="${item.remainingAmount < 0} ? 'neg' : ''"
                                         th:text="${#numbers.formatInteger(item.remainingAmount, 0, 'POINT')} + ' đ'">50.000.000 đ</td>
                                     <td>
-                                        <div class="progress" style="height: 10px; border-radius: 10px;">
-                                            <div class="progress-bar" role="progressbar"
-                                                 th:style="'width: ' + ${item.spentPercent} + '%;'"
-                                                 th:classappend="${item.spentPercent >= 100} ? 'bg-danger' : (${item.spentPercent >= 80} ? 'bg-warning' : 'bg-success')"></div>
+                                        <div class="prog">
+                                            <i role="progressbar"
+                                               th:style="'width: ' + ${item.spentPercent > 100 ? 100 : item.spentPercent} + '%; --c: ' + (${item.spentPercent >= 100} ? 'var(--k-red)' : (${item.spentPercent >= 80} ? '#F07A12' : '#12A594')) + ';'"></i>
                                         </div>
-                                        <small class="text-muted fw-semibold" style="font-size: 11px;" th:text="${item.spentPercent} + '% đã chi'"></small>
+                                        <small class="text-muted" style="font-size: 11px;" th:text="${item.spentPercent} + '% đã chi'"></small>
                                     </td>
-                                    <td class="text-center text-nowrap">
-                                        <span th:if="${item.spentPercent >= 100}" class="badge bg-danger">Vượt ngân sách</span>
-                                        <span th:if="${item.spentPercent >= 80 and item.spentPercent < 100}" class="badge bg-warning text-dark">Cảnh báo > 80%</span>
-                                        <span th:if="${item.spentPercent < 80}" class="badge bg-success">Trong hạn</span>
+                                    <td class="text-nowrap">
+                                        <span th:if="${item.spentPercent >= 100}" class="tag red">Vượt ngân sách</span>
+                                        <span th:if="${item.spentPercent >= 80 and item.spentPercent < 100}" class="tag orange">Cảnh báo &gt; 80%</span>
+                                        <span th:if="${item.spentPercent < 80}" class="tag teal">Trong hạn</span>
                                     </td>
                                     <!-- Nhập ngân sách theo từng tháng (khoản trả hàng tháng: ChatGPT, cước net...) -->
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-sm btn-outline-primary btn-monthly"
+                                        <span class="acts">
+                                        <button type="button" class="btn btn-sm btn-monthly plan-dot"
                                                 th:attr="data-id=${item.id}, data-name=${item.itemName},
                                                          data-sub=${item.subCategory},
                                                          data-months=${item.monthlyAmounts} ?: '',
@@ -321,9 +372,32 @@
                                                 title="Nhập ngân sách từng tháng">
                                             <i class="fa-solid fa-calendar-days"></i>
                                         </button>
+                                        </span>
                                         <div th:if="${item.monthlyAmounts != null and !item.monthlyAmounts.isBlank()}"
-                                             class="text-success fw-bold" style="font-size:10px;">đã lập</div>
+                                             class="fw-bold" style="font-size:10px; color:#0E7D72;">đã lập</div>
                                     </td>
+                                    <!-- Sửa / xóa hạng mục -->
+                                    <td class="text-center text-nowrap"><span class="acts">
+                                        <button type="button" class="btn btn-sm btn-budget-edit"
+                                                th:attr="data-id=${item.id}, data-group=${item.groupCategory},
+                                                         data-sub=${item.subCategory}, data-name=${item.itemName},
+                                                         data-desc=${item.description} ?: '',
+                                                         data-unit=${item.unit} ?: '',
+                                                         data-costtype=${item.costType} ?: '',
+                                                         data-notes=${item.notes} ?: '',
+                                                         data-price=${item.unitPrice}, data-qty=${item.quantity},
+                                                         data-allocated=${item.allocatedAmount},
+                                                         data-hasplan=${item.monthlyAmounts != null and !item.monthlyAmounts.isBlank()}"
+                                                title="Sửa hạng mục">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                        <form th:action="@{'/expenses/budget-item/' + ${item.id} + '/delete'}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa hạng mục này? Hóa đơn và khoản chi liên quan vẫn được giữ lại, chỉ bị gỡ khỏi hạng mục.');">
+                                            <button type="submit" class="btn btn-sm btn-del" title="Xóa hạng mục">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </span></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -337,13 +411,16 @@
 
         <!-- ===== TAB 2: BÁO CÁO THEO THÁNG ===== -->
         <div class="tab-pane fade" id="tab-monthly" role="tabpanel">
-        <div th:if="${monthlyReport.isEmpty()}" class="widget-card empty-state">
+        <div th:if="${monthlyReport.isEmpty()}" class="tab-section empty-state">
             <i class="fa-solid fa-calendar-days d-block"></i>
             <p class="mb-0 fw-semibold">Chưa có dữ liệu chi tiêu theo tháng</p>
         </div>
-        <div class="widget-card mb-4" th:if="${!monthlyReport.isEmpty()}">
+        <div class="tab-section" th:if="${!monthlyReport.isEmpty()}">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0" style="color:#1e3a8a;"><i class="fa-solid fa-calendar-days me-2"></i>Báo cáo theo tháng</h5>
+                <div>
+                    <h5 class="ph-title">Báo cáo theo tháng</h5>
+                    <small class="ph-sub">Bấm biểu tượng lọc để xem lịch sử chi tiêu theo tháng</small>
+                </div>
                 <a th:if="${selectedMonth != null}" th:href="@{/expenses/fund/${fund.id}}" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-xmark me-1"></i> Bỏ lọc
                 </a>
@@ -361,15 +438,17 @@
                     <tbody>
                         <tr th:each="m : ${monthlyReport}" th:classappend="${m.monthKey == selectedMonth} ? 'table-active' : ''">
                             <td class="fw-semibold" th:text="${m.label}">Tháng 07/2026</td>
-                            <td class="text-center"><span class="badge bg-light text-dark" th:text="${m.count}">3</span></td>
+                            <td class="text-center"><span class="tag gray flat" th:text="${m.count}">3</span></td>
                             <td class="text-end amount-cell" th:text="${#numbers.formatInteger(m.total, 0, 'POINT')} + ' đ'">5.000.000 đ</td>
                             <td class="text-end">
-                                <a th:href="@{/expenses/fund/${fund.id}(month=${m.monthKey})}" class="btn btn-sm btn-outline-primary" title="Xem tháng này">
+                                <span class="acts">
+                                <a th:href="@{/expenses/fund/${fund.id}(month=${m.monthKey})}" class="btn btn-sm" title="Xem tháng này">
                                     <i class="fa-solid fa-filter"></i>
                                 </a>
-                                <a th:href="@{/expenses/export(fundId=${fund.id}, month=${m.monthKey})}" class="btn btn-sm btn-outline-success" title="Xuất Excel tháng này">
+                                <a th:href="@{/expenses/export(fundId=${fund.id}, month=${m.monthKey})}" class="btn btn-sm" title="Xuất Excel tháng này">
                                     <i class="fa-solid fa-file-excel"></i>
                                 </a>
+                                </span>
                             </td>
                         </tr>
                     </tbody>
@@ -381,11 +460,11 @@
 
         <!-- ===== TAB 3: LỊCH SỬ CHI TIÊU ===== -->
         <div class="tab-pane fade" th:classappend="${selectedMonth != null} ? 'show active' : ''" id="tab-expenses" role="tabpanel">
-        <div class="widget-card">
+        <div class="tab-section">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0" style="color:#1e3a8a;">
-                    <i class="fa-solid fa-list-check me-2"></i>Lịch sử chi tiêu
-                    <span th:if="${selectedMonth != null}" class="badge bg-primary ms-2" style="font-size: 12px;" th:text="${selectedMonthLabel}">Tháng 07/2026</span>
+                <h5 class="ph-title">
+                    Lịch sử chi tiêu
+                    <span th:if="${selectedMonth != null}" class="tag blue ms-2" th:text="${selectedMonthLabel}">Tháng 07/2026</span>
                 </h5>
                 <a th:if="${selectedMonth != null}" th:href="@{/expenses/fund/${fund.id}}" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-list me-1"></i> Xem tất cả
@@ -415,26 +494,40 @@
                                 <div class="fw-semibold" th:text="${e.itemName}">Máy khoan</div>
                                 <small class="text-muted" th:if="${e.note}" th:text="${e.note}"></small>
                             </td>
-                            <td><span class="badge bg-light text-dark" th:text="${e.category != null and !e.category.isBlank() ? e.category : 'Khác'}">Khác</span></td>
+                            <td><span class="tag gray flat" th:text="${e.category != null and !e.category.isBlank() ? e.category : 'Khác'}">Khác</span></td>
                             <td class="amount-cell" th:text="${#numbers.formatInteger(e.amount, 0, 'POINT')} + ' đ'">2.000.000 đ</td>
                             <td th:text="${e.invoiceNumber != null and !e.invoiceNumber.isBlank() ? e.invoiceNumber : '—'}">HD-000123</td>
                             <td class="text-muted small" th:text="${e.invoiceDateStr != null and !e.invoiceDateStr.isBlank() ? e.invoiceDateStr : '—'}">01/07/2026</td>
                             <td>
-                                <a th:if="${e.invoicePath}" th:href="${e.invoicePath}" target="_blank" title="Xem hóa đơn">
-                                    <img th:src="${e.invoicePath}" class="invoice-thumb" alt="Hóa đơn">
-                                </a>
-                                <span th:unless="${e.invoicePath}" class="text-muted small"><i class="fa-regular fa-image me-1"></i>Không có</span>
+                                <div th:if="${!e.invoicePaths.isEmpty()}" class="d-flex flex-wrap gap-1">
+                                    <a th:each="p : ${e.invoicePaths}" th:href="${p}" target="_blank" title="Xem hóa đơn">
+                                        <img th:src="${p}" class="invoice-thumb" alt="Hóa đơn">
+                                    </a>
+                                </div>
+                                <span th:if="${e.invoicePaths.isEmpty()}" class="text-muted small"><i class="fa-regular fa-image me-1"></i>Không có</span>
                             </td>
                             <td th:text="${e.createdBy}">user</td>
                             <td class="text-muted small" th:text="${e.createdAtStr}">14/07/2026 10:00</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap"><span class="acts">
+                                <button type="button" class="btn btn-sm btn-expense-edit"
+                                        th:attr="data-id=${e.id}, data-name=${e.itemName},
+                                                 data-amount=${e.amount},
+                                                 data-category=${e.category} ?: '',
+                                                 data-budgetitem=${e.budgetItemId} ?: '',
+                                                 data-invoiceno=${e.invoiceNumber} ?: '',
+                                                 data-invoicedate=${e.invoiceDate} ?: '',
+                                                 data-note=${e.note} ?: '',
+                                                 data-imgcount=${e.invoicePaths.size()}"
+                                        title="Sửa khoản chi">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
                                 <form th:action="@{'/expenses/delete/' + ${e.id}}" method="post" class="d-inline"
                                       onsubmit="return confirm('Xóa khoản chi này? Số tiền sẽ được cộng lại vào quỹ.');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <button type="submit" class="btn btn-sm btn-del" title="Xóa">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </form>
-                            </td>
+                            </span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -444,265 +537,18 @@
                 <i class="fa-solid fa-receipt d-block"></i>
                 <p class="mb-1 fw-semibold">Chưa có khoản chi nào</p>
                 <p class="small mb-3">Bấm "Thêm khoản chi" để ghi nhận công cụ đầu tiên bạn đã mua.</p>
-                <button class="btn btn-primary" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
                     <i class="fa-solid fa-plus me-1"></i> Thêm khoản chi
                 </button>
             </div>
         </div>
         </div><!-- /tab-expenses -->
         </div><!-- /tab-content -->
+        </div><!-- /panel tabs -->
     </div>
 
-    <!-- ===== MODAL: THÊM KHOẢN CHI ===== -->
-    <div class="modal fade" id="addExpenseModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px;">
-                <form th:action="@{/expenses/add}" method="post" enctype="multipart/form-data">
-                    <input type="hidden" name="fundId" th:value="${fund.id}">
-                    <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius: 16px 16px 0 0;">
-                        <h5 class="modal-title"><i class="fa-solid fa-cart-plus me-2"></i>Thêm khoản chi</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="section-divider">Hạng mục khấu trừ ngân sách</div>
-                        <div class="mb-3" th:if="${!budgetItems.isEmpty()}">
-                            <label class="form-label fw-bold"><i class="fa-solid fa-list-check text-primary me-1"></i> Khấu trừ vào Hạng mục Ngân sách</label>
-                            <select name="budgetItemId" id="budgetItemSelect" class="form-select border-primary" style="background-color: #f0f7ff;">
-                                <option value="">-- Không khấu trừ (Chi tự do) --</option>
-                                <option th:each="b : ${budgetItems}"
-                                        th:value="${b.id}"
-                                        th:text="${b.groupCategory} + ' ➔ ' + ${b.subCategory} + ' (' + ${b.itemName} + ') - Còn: ' + ${#numbers.formatInteger(b.remainingAmount, 0, 'POINT')} + 'đ'">
-                                </option>
-                            </select>
-                            <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i> Số tiền chi sẽ tự động trừ vào cục tiền của hạng mục này.</small>
-                        </div>
-                        <div class="section-divider mt-3">Thông tin mua sắm</div>
-                        <div class="mb-3">
-                            <label class="form-label">Tên công cụ / dụng cụ <span class="text-danger">*</span></label>
-                            <input type="text" name="itemName" class="form-control" placeholder="VD: Máy khoan Bosch, Màn hình Dell..." required>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Số tiền (đ) <span class="text-danger">*</span></label>
-                                <input type="text" name="amount" id="amountInput" class="form-control" inputmode="numeric" placeholder="2.000.000" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Loại</label>
-                                <select name="category" class="form-select">
-                                    <option value="Phần cứng">Phần cứng</option>
-                                    <option value="License">License / Bản quyền</option>
-                                    <option value="Photocopy / In ấn">Photocopy / In ấn</option>
-                                    <option value="Công cụ">Công cụ</option>
-                                    <option value="Dụng cụ">Dụng cụ</option>
-                                    <option value="Vật tư">Vật tư</option>
-                                    <option value="Thiết bị">Thiết bị</option>
-                                    <option value="Khác">Khác</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="section-divider mt-3">Thông tin hóa đơn</div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label"><i class="fa-solid fa-hashtag me-1"></i> Số hóa đơn</label>
-                                <input type="text" name="invoiceNumber" class="form-control" placeholder="VD: HD-000123">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label"><i class="fa-solid fa-calendar-day me-1"></i> Ngày hóa đơn</label>
-                                <input type="date" name="invoiceDate" class="form-control">
-                            </div>
-                        </div>
-                        <div class="mb-3 mt-3">
-                            <label class="form-label">Ghi chú</label>
-                            <textarea name="note" class="form-control" rows="2" placeholder="Mua ở đâu, dùng cho việc gì..."></textarea>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label"><i class="fa-solid fa-image me-1"></i> Ảnh hóa đơn</label>
-                            <input type="file" name="invoiceFile" accept="image/*" class="form-control">
-                            <small class="text-muted">Chụp ảnh hóa đơn để đối chiếu sau này.</small>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
-                            <i class="fa-solid fa-check me-1"></i> Ghi nhận
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== MODAL: SỬA / TẠO QUỸ ===== -->
-    <div class="modal fade" id="editFundModal" tabindex="-1" sec:authorize="hasAnyRole('ADMIN','IT')">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px;">
-                <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius: 16px 16px 0 0;">
-                    <h5 class="modal-title"><i class="fa-solid fa-sliders me-2"></i>Ngân sách quỹ</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <!-- Sửa quỹ hiện tại -->
-                    <form th:action="@{/expenses/fund/update}" method="post">
-                        <input type="hidden" name="fundId" th:value="${fund.id}">
-                        <div class="section-divider">Sửa quỹ đang xem</div>
-                        <div class="mb-3">
-                            <label class="form-label">Tên quỹ</label>
-                            <input type="text" name="name" class="form-control" th:value="${fund.name}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Số tiền được cấp (đ)</label>
-                            <input type="text" name="allocatedAmount" class="form-control money-input" th:value="${#numbers.formatInteger(allocated, 0, 'POINT')}" required>
-                        </div>
-                        <!-- Kỳ ngân sách: chỉ hóa đơn trong khoảng này mới trừ vào quỹ -->
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Kỳ ngân sách
-                                <span class="text-muted" style="font-weight:400;">— chỉ tính hóa đơn trong kỳ này</span>
-                            </label>
-                            <div class="row g-2">
-                                <div class="col-4">
-                                    <input type="number" name="budgetYear" class="form-control" placeholder="Năm"
-                                           th:value="${fund.budgetYear}" min="2020" max="2100">
-                                    <small class="text-muted" style="font-size:11px;">Năm (trống = mọi năm)</small>
-                                </div>
-                                <div class="col-4">
-                                    <select name="fromMonth" class="form-select">
-                                        <option value="">Từ tháng 1</option>
-                                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}"
-                                                th:text="'Từ tháng ' + ${m}"
-                                                th:selected="${fund.fromMonth != null and fund.fromMonth == m}"></option>
-                                    </select>
-                                </div>
-                                <div class="col-4">
-                                    <select name="toMonth" class="form-select">
-                                        <option value="">Đến tháng 12</option>
-                                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}"
-                                                th:text="'Đến tháng ' + ${m}"
-                                                th:selected="${fund.toMonth != null and fund.toMonth == m}"></option>
-                                    </select>
-                                </div>
-                            </div>
-                            <small class="text-muted">
-                                VD ngân sách 6 tháng cuối năm 2026: chọn <b>2026 · Từ tháng 6 · Đến tháng 12</b> —
-                                hóa đơn tháng 1–5 sẽ không bị trừ vào quỹ này.
-                            </small>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100" style="background:#1e3a8a; border:none;">
-                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi
-                        </button>
-                    </form>
-
-                    <hr class="my-4">
-
-                    <!-- Xóa quỹ -->
-                    <div class="section-divider text-danger" style="border-color:#fecaca;">Vùng nguy hiểm</div>
-                    <p class="text-muted small mb-2">Xóa quỹ này sẽ xóa vĩnh viễn toàn bộ khoản chi thuộc quỹ.</p>
-                    <form th:action="@{'/expenses/fund/delete/' + ${fund.id}}" method="post"
-                          onsubmit="return confirm('Xóa quỹ này cùng TẤT CẢ khoản chi bên trong? Không thể hoàn tác.');">
-                        <button type="submit" class="btn btn-outline-danger w-100">
-                            <i class="fa-solid fa-trash-can me-1"></i> Xóa quỹ này
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL IMPORT EXCEL NGÂN SÁCH -->
-    <!-- ===== MODAL: NGÂN SÁCH THEO TỪNG THÁNG =====
-         Dành cho khoản trả hàng tháng (ChatGPT, cước Internet, thuê máy photo...):
-         gõ thẳng số tiền của từng tháng, tổng 12 tháng = ngân sách cấp của hạng mục. -->
-    <div class="modal fade" id="monthlyPlanModal" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content" style="border-radius:16px;">
-                <form method="post" id="monthlyPlanForm">
-                    <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius:16px 16px 0 0;">
-                        <h5 class="modal-title"><i class="fa-solid fa-calendar-days me-2"></i>Ngân sách theo tháng</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <div class="fw-bold" style="color:#1e3a8a;" id="mp-name">Gia hạn ChatGPT</div>
-                            <small class="text-muted" id="mp-sub">GIA HẠN</small>
-                        </div>
-
-                        <div class="alert alert-info py-2 small">
-                            <i class="fa-solid fa-circle-info me-1"></i>
-                            Gõ <b>số tiền</b> của tháng nào có trả, tháng không trả để trống.
-                            <b>Ngân sách cấp = tổng các tháng</b> — không cần quy về đơn giá × số lượng.
-                        </div>
-
-                        <div class="row g-2" id="mp-months"><!-- 12 ô tháng dựng bằng JS --></div>
-
-                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3"
-                             style="border-top:1px solid #e5e7eb;">
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-secondary" id="mp-fill-all">
-                                    Điền đều 12 tháng
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" id="mp-clear">
-                                    Xóa hết
-                                </button>
-                            </div>
-                            <div class="text-end">
-                                <div class="fw-bold" style="font-size:16px; color:#1e3a8a;">
-                                    Kế hoạch: <span id="mp-total">0</span> đ
-                                </div>
-                                <div class="fw-bold" style="font-size:13px; color:#b45309;">
-                                    Đã chi: <span id="mp-actual-total">0</span> đ
-                                    <a id="mp-invoice-link" href="#" class="ms-1 text-decoration-none"
-                                       title="Xem các hóa đơn của hạng mục này"><i class="fa-solid fa-receipt"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
-                            <i class="fa-solid fa-floppy-disk me-1"></i>Lưu kế hoạch
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="importBudgetModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px;">
-                <form th:action="@{/expenses/import-budget}" method="post" enctype="multipart/form-data">
-                    <input type="hidden" name="fundId" th:value="${fund.id}">
-                    <div class="modal-header" style="background:#15803d; color:#fff; border-radius: 16px 16px 0 0;">
-                        <h5 class="modal-title"><i class="fa-solid fa-file-excel me-2"></i>Import Ngân sách Hạng mục vào <span th:text="${fund.name}"></span></h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="alert alert-info py-2 small mb-3">
-                            <i class="fa-solid fa-circle-info me-1"></i> Ngân sách sẽ được nạp trực tiếp vào quỹ: <b th:text="${fund.name}"></b>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tệp Excel Ngân Sách (.xlsx) <span class="text-danger">*</span></label>
-                            <input type="file" name="excelFile" class="form-control" accept=".xlsx, .xls" required>
-                            <div class="form-text mt-2">
-                                Hỗ trợ các cột chuẩn: <b>Chi phí nhóm 2, Chi phí nhóm 3, Nội dung, Đơn giá, Thành tiền...</b> (như mẫu của team).
-                            </div>
-                        </div>
-                        <div class="p-3 bg-light rounded-3 border">
-                            <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-primary fw-semibold">
-                                <i class="fa-solid fa-download me-1"></i> Tải File Excel Mẫu Chuẩn (Chi tiết)
-                            </a>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-success fw-bold" style="background:#15803d; border:none;">
-                            <i class="fa-solid fa-upload me-1"></i> Tải Lên & Tự Động Khấu Trừ
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    <div th:replace="~{fragments/expense-modals :: expenseModals}"></div>
+    <div th:replace="~{fragments/budget-item-modals :: budgetItemModals}"></div>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
@@ -739,6 +585,141 @@
                 });
             }
 
+            // Giữ tham chiếu TomSelect của ô "sửa khoản chi": phải dùng setValue() của
+            // thư viện, gán thẳng .value vào thẻ select gốc sẽ không cập nhật ô hiển thị.
+            var editBudgetTom = null;
+            var editBudgetSelect = document.getElementById('ee-budgetItemId');
+            if (editBudgetSelect && window.TomSelect) {
+                editBudgetTom = new TomSelect(editBudgetSelect, {
+                    maxOptions: null,
+                    sortField: false,
+                    placeholder: 'Gõ để tìm hạng mục...',
+                    allowEmptyOption: true
+                });
+            }
+
+            function setVal(id, value) {
+                var el = document.getElementById(id);
+                if (el) el.value = value || '';
+            }
+
+            // Ô tiền đã gắn sự kiện tự chấm phân cách, nên khi đổ dữ liệu sẵn
+            // phải tự định dạng để hiển thị đồng nhất với lúc người dùng gõ.
+            function setMoneyVal(id, raw) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                var d = digitsOf(raw);
+                el.value = d && d !== '0' ? group(d) : '';
+            }
+
+            function attr(btn, name) { return btn.getAttribute(name) || ''; }
+
+            // ===== Sửa khoản chi =====
+            document.querySelectorAll('.btn-expense-edit').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    setVal('ee-id', attr(btn, 'data-id'));
+                    setVal('ee-itemName', attr(btn, 'data-name'));
+                    setMoneyVal('ee-amount', attr(btn, 'data-amount'));
+                    setVal('ee-category', attr(btn, 'data-category'));
+                    setVal('ee-invoiceNumber', attr(btn, 'data-invoiceno'));
+                    setVal('ee-invoiceDate', attr(btn, 'data-invoicedate'));
+                    setVal('ee-note', attr(btn, 'data-note'));
+
+                    if (editBudgetTom) {
+                        editBudgetTom.setValue(attr(btn, 'data-budgetitem'), true);
+                    } else if (editBudgetSelect) {
+                        editBudgetSelect.value = attr(btn, 'data-budgetitem');
+                    }
+
+                    // Chỉ hiện ô "xóa ảnh cũ" khi khoản chi thực sự đang có ảnh
+                    var imgCount = parseInt(attr(btn, 'data-imgcount') || '0', 10);
+                    var wrap = document.getElementById('ee-clear-wrap');
+                    var countEl = document.getElementById('ee-imgCount');
+                    var clearBox = document.getElementById('ee-clearInvoices');
+                    if (countEl) countEl.textContent = imgCount;
+                    if (clearBox) clearBox.checked = false;
+                    if (wrap) wrap.classList.toggle('d-none', imgCount === 0);
+
+                    new bootstrap.Modal(document.getElementById('editExpenseModal')).show();
+                });
+            });
+
+            // ===== Thêm / sửa hạng mục ngân sách =====
+            var budgetForm = document.getElementById('budgetItemForm');
+
+            function openBudgetModal() {
+                new bootstrap.Modal(document.getElementById('budgetItemModal')).show();
+            }
+
+            function togglePlanWarning(hasPlan) {
+                var warn = document.getElementById('bi-planWarning');
+                var alloc = document.getElementById('bi-allocatedAmount');
+                if (warn) warn.classList.toggle('d-none', !hasPlan);
+                // Hạng mục đã lập kế hoạch 12 tháng: ngân sách cấp do kế hoạch quyết định,
+                // khóa ô lại để không ai sửa ở đây rồi tưởng đã đổi được.
+                if (alloc) alloc.readOnly = hasPlan;
+            }
+
+            document.querySelectorAll('.btn-budget-add').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (budgetForm) {
+                        budgetForm.reset();
+                        budgetForm.action = '/expenses/budget-item/add';
+                    }
+                    var title = document.getElementById('bi-title');
+                    if (title) title.textContent = 'Thêm hạng mục ngân sách';
+                    setVal('bi-quantity', '1');
+                    togglePlanWarning(false);
+                    openBudgetModal();
+                });
+            });
+
+            document.querySelectorAll('.btn-budget-edit').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (budgetForm) {
+                        budgetForm.action = '/expenses/budget-item/' + attr(btn, 'data-id') + '/update';
+                    }
+                    var title = document.getElementById('bi-title');
+                    if (title) title.textContent = 'Sửa hạng mục: ' + attr(btn, 'data-name');
+
+                    setVal('bi-groupCategory', attr(btn, 'data-group'));
+                    setVal('bi-subCategory', attr(btn, 'data-sub'));
+                    setVal('bi-itemName', attr(btn, 'data-name'));
+                    setVal('bi-description', attr(btn, 'data-desc'));
+                    setVal('bi-unit', attr(btn, 'data-unit'));
+                    setVal('bi-costType', attr(btn, 'data-costtype'));
+                    setVal('bi-notes', attr(btn, 'data-notes'));
+                    setVal('bi-quantity', attr(btn, 'data-qty') || '1');
+                    setMoneyVal('bi-unitPrice', attr(btn, 'data-price'));
+                    setMoneyVal('bi-allocatedAmount', attr(btn, 'data-allocated'));
+
+                    togglePlanWarning(attr(btn, 'data-hasplan') === 'true');
+                    openBudgetModal();
+                });
+            });
+
+            // Gõ đơn giá / số lượng thì tự gợi ý thành tiền, trừ khi người dùng đã tự nhập.
+            var priceEl = document.getElementById('bi-unitPrice');
+            var qtyEl = document.getElementById('bi-quantity');
+            var allocEl = document.getElementById('bi-allocatedAmount');
+            function autoFillAllocated() {
+                if (!allocEl || allocEl.readOnly || allocEl.dataset.touched === '1') return;
+                var price = parseInt(digitsOf(priceEl ? priceEl.value : '') || '0', 10);
+                var qty = parseInt((qtyEl ? qtyEl.value : '1') || '1', 10);
+                var total = price * (qty > 0 ? qty : 1);
+                allocEl.value = total ? group(total) : '';
+            }
+            if (priceEl) priceEl.addEventListener('input', autoFillAllocated);
+            if (qtyEl) qtyEl.addEventListener('input', autoFillAllocated);
+            if (allocEl) {
+                allocEl.addEventListener('input', function () { allocEl.dataset.touched = '1'; });
+                // Mở modal lần sau lại cho phép tự tính tiếp
+                var biModal = document.getElementById('budgetItemModal');
+                if (biModal) {
+                    biModal.addEventListener('hidden.bs.modal', function () { allocEl.dataset.touched = ''; });
+                }
+            }
+
             // ===== Ngân sách theo từng tháng =====
             var MONTHS = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6',
                           'Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
@@ -768,7 +749,7 @@
                     // Dòng thực chi lấy từ hóa đơn đã gán; đỏ khi vượt kế hoạch của chính tháng đó
                     var actLine = act
                         ? '<div style="font-size:11px; margin-top:2px; font-weight:700; color:'
-                            + (val > 0 && act > val ? '#b91c1c' : '#15803d') + ';">đã chi ' + group(act) + '</div>'
+                            + (val > 0 && act > val ? '#ED1C24' : '#0E7D72') + ';">đã chi ' + group(act) + '</div>'
                         : '<div style="font-size:11px; margin-top:2px; color:#cbd5e1;">chưa chi</div>';
                     var col = document.createElement('div');
                     col.className = 'col-6 col-md-3';

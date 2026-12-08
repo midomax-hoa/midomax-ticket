@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!--
+  Modal của trang Quản Lý Chi Tiêu: thêm/sửa KHOẢN CHI và sửa/xóa QUỸ.
+  Modal của hạng mục ngân sách nằm ở fragments/budget-item-modals.html.
+-->
+<th:block th:fragment="expenseModals">
+
+    <!-- ===== MODAL: THÊM KHOẢN CHI ===== -->
+    <div class="modal fade" id="addExpenseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <form th:action="@{/expenses/add}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="fundId" th:value="${fund.id}">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title"><i class="fa-solid fa-cart-plus me-2"></i>Thêm khoản chi</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="section-divider">Hạng mục khấu trừ ngân sách</div>
+                        <div class="mb-3" th:if="${!budgetItems.isEmpty()}">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-list-check text-primary me-1"></i> Khấu trừ vào Hạng mục Ngân sách</label>
+                            <select name="budgetItemId" id="budgetItemSelect" class="form-select" style="border-color:var(--k-navy-700); background-color: var(--k-blue-50);">
+                                <option value="">-- Không khấu trừ (Chi tự do) --</option>
+                                <option th:each="b : ${budgetItems}"
+                                        th:value="${b.id}"
+                                        th:text="${b.groupCategory} + ' ➔ ' + ${b.subCategory} + ' (' + ${b.itemName} + ') - Còn: ' + ${#numbers.formatInteger(b.remainingAmount, 0, 'POINT')} + 'đ'">
+                                </option>
+                            </select>
+                            <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i> Số tiền chi sẽ tự động trừ vào cục tiền của hạng mục này.</small>
+                        </div>
+                        <div class="section-divider mt-3">Thông tin mua sắm</div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên công cụ / dụng cụ <span class="text-danger">*</span></label>
+                            <input type="text" name="itemName" class="form-control" placeholder="VD: Máy khoan Bosch, Màn hình Dell..." required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Số tiền (đ) <span class="text-danger">*</span></label>
+                                <input type="text" name="amount" id="amountInput" class="form-control" inputmode="numeric" placeholder="2.000.000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Loại</label>
+                                <select name="category" class="form-select">
+                                    <option value="Phần cứng">Phần cứng</option>
+                                    <option value="License">License / Bản quyền</option>
+                                    <option value="Photocopy / In ấn">Photocopy / In ấn</option>
+                                    <option value="Công cụ">Công cụ</option>
+                                    <option value="Dụng cụ">Dụng cụ</option>
+                                    <option value="Vật tư">Vật tư</option>
+                                    <option value="Thiết bị">Thiết bị</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="section-divider mt-3">Thông tin hóa đơn</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa-solid fa-hashtag me-1"></i> Số hóa đơn</label>
+                                <input type="text" name="invoiceNumber" class="form-control" placeholder="VD: HD-000123">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa-solid fa-calendar-day me-1"></i> Ngày hóa đơn</label>
+                                <input type="date" name="invoiceDate" class="form-control">
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea name="note" class="form-control" rows="2" placeholder="Mua ở đâu, dùng cho việc gì..."></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label"><i class="fa-solid fa-image me-1"></i> Ảnh hóa đơn</label>
+                            <input type="file" name="invoiceFile" accept="image/*" class="form-control" multiple>
+                            <small class="text-muted">Chụp ảnh hóa đơn để đối chiếu sau này. Có thể chọn nhiều ảnh cùng lúc (giữ Ctrl khi chọn).</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-check me-1"></i> Ghi nhận
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: SỬA KHOẢN CHI =====
+         Dùng chung cho mọi dòng; JS đổ dữ liệu từ data-* của nút "Sửa". -->
+    <div class="modal fade" id="editExpenseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <form th:action="@{/expenses/update}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="id" id="ee-id">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title"><i class="fa-solid fa-pen-to-square me-2"></i>Sửa khoản chi</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="section-divider">Hạng mục khấu trừ ngân sách</div>
+                        <div class="mb-3" th:if="${!budgetItems.isEmpty()}">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-list-check text-primary me-1"></i> Khấu trừ vào Hạng mục Ngân sách</label>
+                            <select name="budgetItemId" id="ee-budgetItemId" class="form-select" style="border-color:var(--k-navy-700); background-color: var(--k-blue-50);">
+                                <option value="">-- Không khấu trừ (Chi tự do) --</option>
+                                <option th:each="b : ${budgetItems}"
+                                        th:value="${b.id}"
+                                        th:text="${b.groupCategory} + ' ➔ ' + ${b.subCategory} + ' (' + ${b.itemName} + ')'">
+                                </option>
+                            </select>
+                            <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i> Đổi hạng mục sẽ hoàn tiền cho hạng mục cũ và khấu trừ vào hạng mục mới.</small>
+                        </div>
+                        <div class="section-divider mt-3">Thông tin mua sắm</div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên công cụ / dụng cụ <span class="text-danger">*</span></label>
+                            <input type="text" name="itemName" id="ee-itemName" class="form-control" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Số tiền (đ) <span class="text-danger">*</span></label>
+                                <input type="text" name="amount" id="ee-amount" class="form-control money-input" inputmode="numeric" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Loại</label>
+                                <select name="category" id="ee-category" class="form-select">
+                                    <option value="Phần cứng">Phần cứng</option>
+                                    <option value="License">License / Bản quyền</option>
+                                    <option value="Photocopy / In ấn">Photocopy / In ấn</option>
+                                    <option value="Công cụ">Công cụ</option>
+                                    <option value="Dụng cụ">Dụng cụ</option>
+                                    <option value="Vật tư">Vật tư</option>
+                                    <option value="Thiết bị">Thiết bị</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="section-divider mt-3">Thông tin hóa đơn</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa-solid fa-hashtag me-1"></i> Số hóa đơn</label>
+                                <input type="text" name="invoiceNumber" id="ee-invoiceNumber" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa-solid fa-calendar-day me-1"></i> Ngày hóa đơn</label>
+                                <input type="date" name="invoiceDate" id="ee-invoiceDate" class="form-control">
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea name="note" id="ee-note" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label"><i class="fa-solid fa-image me-1"></i> Thêm ảnh hóa đơn</label>
+                            <input type="file" name="invoiceFile" accept="image/*" class="form-control" multiple>
+                            <small class="text-muted d-block mb-2">Ảnh chọn ở đây được <b>thêm vào</b> các ảnh đã có.</small>
+                            <div class="form-check" id="ee-clear-wrap">
+                                <input class="form-check-input" type="checkbox" name="clearInvoices" value="true" id="ee-clearInvoices">
+                                <label class="form-check-label text-danger" for="ee-clearInvoices">
+                                    Xóa <span id="ee-imgCount">0</span> ảnh hóa đơn cũ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: SỬA / XÓA QUỸ ===== -->
+    <div class="modal fade" id="editFundModal" tabindex="-1" sec:authorize="hasAnyRole('ADMIN','IT')">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                    <h5 class="modal-title"><i class="fa-solid fa-sliders me-2"></i>Ngân sách quỹ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Sửa quỹ hiện tại -->
+                    <form th:action="@{/expenses/fund/update}" method="post">
+                        <input type="hidden" name="fundId" th:value="${fund.id}">
+                        <div class="section-divider">Sửa quỹ đang xem</div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên quỹ</label>
+                            <input type="text" name="name" class="form-control" th:value="${fund.name}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Số tiền được cấp (đ)</label>
+                            <input type="text" name="allocatedAmount" class="form-control money-input" th:value="${#numbers.formatInteger(allocated, 0, 'POINT')}" required>
+                            <small class="text-muted" th:if="${!budgetItems.isEmpty()}">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Quỹ này đang có hạng mục ngân sách — khi thêm/sửa/xóa hạng mục, tổng quỹ sẽ tự tính lại theo các hạng mục.
+                            </small>
+                        </div>
+                        <!-- Kỳ ngân sách: chỉ hóa đơn trong khoảng này mới trừ vào quỹ -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Kỳ ngân sách
+                                <span class="text-muted" style="font-weight:400;">— chỉ tính hóa đơn trong kỳ này</span>
+                            </label>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <input type="number" name="budgetYear" class="form-control" placeholder="Năm"
+                                           th:value="${fund.budgetYear}" min="2020" max="2100">
+                                    <small class="text-muted" style="font-size:11px;">Năm (trống = mọi năm)</small>
+                                </div>
+                                <div class="col-4">
+                                    <select name="fromMonth" class="form-select">
+                                        <option value="">Từ tháng 1</option>
+                                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}"
+                                                th:text="'Từ tháng ' + ${m}"
+                                                th:selected="${fund.fromMonth != null and fund.fromMonth == m}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
+                                    <select name="toMonth" class="form-select">
+                                        <option value="">Đến tháng 12</option>
+                                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}"
+                                                th:text="'Đến tháng ' + ${m}"
+                                                th:selected="${fund.toMonth != null and fund.toMonth == m}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                VD ngân sách 6 tháng cuối năm 2026: chọn <b>2026 · Từ tháng 6 · Đến tháng 12</b> —
+                                hóa đơn tháng 1–5 sẽ không bị trừ vào quỹ này.
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu thay đổi
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Xóa quỹ -->
+                    <div class="section-divider text-danger" style="border-color:var(--k-red-50);">Vùng nguy hiểm</div>
+                    <p class="text-muted small mb-2">Xóa quỹ này sẽ xóa vĩnh viễn toàn bộ khoản chi thuộc quỹ.</p>
+                    <form th:action="@{'/expenses/fund/delete/' + ${fund.id}}" method="post"
+                          onsubmit="return confirm('Xóa quỹ này cùng TẤT CẢ khoản chi bên trong? Không thể hoàn tác.');">
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="fa-solid fa-trash-can me-1"></i> Xóa quỹ này
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

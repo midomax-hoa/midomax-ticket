@@ -10,28 +10,60 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F0F0ED); color: var(--k-text-900, #14173F); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #fff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,.02); border: 1px solid #e5e7eb; }
-        .widget-card { background: #fff; border-radius: 12px; padding: 22px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0,0,0,.02); margin-bottom: 22px; }
+        .topbar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        /* Panel trắng 1px, không đổ bóng */
+        .widget-card { background: #fff; border-radius: 14px; padding: 22px 24px; border: 1px solid var(--k-concrete-300); margin-bottom: 22px; }
+        .ph-title { font-family: var(--k-font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; font-size: 16px; color: var(--k-navy-950); margin: 0 0 14px; }
+        .ph-title small { font-family: var(--k-font-body); font-stretch: 100%; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--k-text-500); font-size: 12px; margin-left: 6px; }
 
-        .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
-        .kpi-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; }
-        .kpi-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
-        .kpi-value { font-size: 21px; font-weight: 800; color: #1e293b; margin-top: 4px; }
+        /* Dải KPI: banner bê tông + sọc đỏ/xanh, số Saira lớn */
+        .kpi { position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; border-radius: 16px; padding: 26px 30px; color: #fff;
+            background-color: var(--k-concrete-600);
+            background-image: radial-gradient(70% 110% at 60% -20%, rgba(255,255,255,.12), transparent 60%), linear-gradient(90deg, rgba(0,0,0,.22), transparent 55%), var(--k-grain);
+            background-size: auto, auto, 220px; background-blend-mode: normal, normal, overlay;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+        .k-stripes { position: absolute; right: -40px; top: -40px; bottom: -40px; width: 420px; display: flex; gap: 14px; transform: skewX(-22deg); pointer-events: none; }
+        .k-stripes i { display: block; height: 100%; }
+        .k-stripes i:nth-child(1) { width: 60px; background: var(--k-red); }
+        .k-stripes i:nth-child(2) { width: 16px; background: var(--k-navy-700); }
+        .k-stripes i:nth-child(3) { width: 16px; background: #fff; opacity: .8; }
+        .k-stripes i:nth-child(4) { width: 16px; background: var(--k-red); }
+        .k-stripes i:nth-child(5) { width: 160px; background: rgba(255,255,255,.05); }
+        .kpi-card { position: relative; z-index: 2; border-radius: 10px; padding: 8px 12px; border: 1px solid transparent; }
+        .kpi-label { font-family: var(--k-font-display); font-stretch: 125%; font-size: 11px; font-weight: 600; letter-spacing: .12em; color: #E4E4E0; text-transform: uppercase; }
+        .kpi-value { font-family: var(--k-font-display); font-stretch: 75%; font-size: 36px; font-weight: 700; line-height: 1.1; color: #fff; margin-top: 8px; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        .kpi-value.warn { color: #FFA95C; }
+        .kpi-value.bad { color: #FF8D91; }
+        .kpi-value.good { color: #5EE0CF; }
 
+        /* Bảng: thead caps xám, tiền Saira 75% đậm */
         .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .tbl th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 11.5px; text-transform: uppercase; padding: 10px 8px; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
-        .tbl td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        .tbl tbody tr:hover { background: #f8fafc; }
+        .tbl th { background: transparent; color: var(--k-text-500); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 10px 8px; border-bottom: 1px solid var(--k-concrete-300); white-space: nowrap; }
+        .tbl td { padding: 10px 8px; border-bottom: 1px solid var(--k-concrete-200); vertical-align: middle; }
+        .tbl tbody tr:hover { background: var(--k-concrete-100); }
         .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tbl td.num { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 16px; color: var(--k-navy-950); }
+        .tbl td.num.pos { color: #0E7D72; }
+        .tbl td.num.neg { color: var(--k-red); }
+        .tbl td.num.warn { color: #B35400; }
+        .tbl td.num.plain { font-family: var(--k-font-body); font-stretch: 100%; font-weight: 500; font-size: 13px; }
+        .tbl-month td.num { font-size: 15px; }
+        .tbl-month td.num.over { color: var(--k-red); }
 
-        .badge-soft { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
-        .b-ok { background: #dcfce7; color: #15803d; }
-        .b-warn { background: #fef3c7; color: #b45309; }
-        .b-over { background: #fee2e2; color: #b91c1c; }
-        .b-none { background: #f1f5f9; color: #64748b; }
+        /* Nhãn trạng thái .tag (11px caps, radius 4, chấm tròn) */
+        .badge-soft { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .badge-soft::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .b-ok { background: #E2F5F2; color: #0E7D72; }
+        .b-warn { background: #FEF0E3; color: #B35400; }
+        .b-over { background: var(--k-red-50); color: var(--k-red); }
+        .b-none { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .b-flat::before { display: none; }
+
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); }
+        .form-control:focus, .form-select:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 0.2rem rgba(36,64,230,0.12); }
 
         .scroll-x { overflow-x: auto; }
         @media (max-width: 1199px) { .kpi { grid-template-columns: repeat(2, 1fr); } }
@@ -44,10 +76,14 @@
 
     <div class="main-content" id="main-content">
         <div class="topbar">
-            <div>
-                <h4 class="mb-0 fw-bold" style="color:#1e3a8a;">Đối Chiếu Ngân Sách ↔ Sổ Hóa Đơn</h4>
-                <div class="text-muted" style="font-size:13px;">
-                    Kế hoạch từng tháng so với hóa đơn thực chi — kiểm chứng số liệu trước khi chốt kỳ
+            <div class="d-flex align-items-center">
+                <!-- Thiếu nút này thì trên mobile không mở được sidebar -->
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
+                <div>
+                    <h4 class="mb-0 fw-bold">Đối Chiếu Ngân Sách ↔ Sổ Hóa Đơn</h4>
+                    <div class="text-muted" style="font-size:13px;">
+                        Kế hoạch từng tháng so với hóa đơn thực chi — kiểm chứng số liệu trước khi chốt kỳ
+                    </div>
                 </div>
             </div>
             <div class="d-flex gap-2 align-items-center">
@@ -78,25 +114,26 @@
         <div th:if="${fund != null}">
             <!-- KPI -->
             <div class="kpi">
+                <div class="k-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="kpi-card">
                     <div class="kpi-label">Kế hoạch năm <span th:text="${year}">2026</span></div>
                     <div class="kpi-value" th:text="${#numbers.formatInteger(plannedGrand, 0, 'POINT')} + ' đ'">0 đ</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-label">Thực chi (hóa đơn đã gán)</div>
-                    <div class="kpi-value" style="color:#b45309;" th:text="${#numbers.formatInteger(actualGrand, 0, 'POINT')} + ' đ'">0 đ</div>
+                    <div class="kpi-value warn" th:text="${#numbers.formatInteger(actualGrand, 0, 'POINT')} + ' đ'">0 đ</div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-label">Chênh lệch</div>
                     <div class="kpi-value"
-                         th:style="${plannedGrand - actualGrand < 0} ? 'color:#b91c1c;' : 'color:#15803d;'"
+                         th:classappend="${plannedGrand - actualGrand < 0} ? 'bad' : 'good'"
                          th:text="${#numbers.formatInteger(plannedGrand - actualGrand, 0, 'POINT')} + ' đ'">0 đ</div>
                 </div>
-                <div class="kpi-card" th:style="${unlinkedTotal > 0} ? 'border-color:#fcd34d; background:#fffbeb;' : ''">
+                <div class="kpi-card" th:style="${unlinkedTotal > 0} ? 'border-color:#F07A12; background:rgba(7,11,58,.55);' : ''">
                     <div class="kpi-label">Hóa đơn chưa gán</div>
-                    <div class="kpi-value" style="color:#b45309;">
+                    <div class="kpi-value warn">
                         <span th:text="${#lists.size(unlinked)}">0</span>
-                        <span class="fw-normal" style="font-size:14px;"
+                        <span style="font-size:15px; font-weight:600;"
                               th:text="'(' + ${#numbers.formatInteger(unlinkedTotal, 0, 'POINT')} + ' đ)'">(0 đ)</span>
                     </div>
                 </div>
@@ -104,11 +141,9 @@
 
             <!-- TỔNG THEO THÁNG -->
             <div class="widget-card">
-                <h6 class="fw-bold mb-3" style="color:#1e293b;">
-                    <i class="fa-solid fa-chart-column me-1" style="color:#1e3a8a;"></i>Kế hoạch vs Thực chi theo tháng
-                </h6>
+                <h6 class="ph-title">Kế hoạch vs Thực chi theo tháng</h6>
                 <div class="scroll-x">
-                    <table class="tbl">
+                    <table class="tbl tbl-month">
                         <thead>
                             <tr>
                                 <th style="min-width:120px;">Chỉ tiêu</th>
@@ -126,9 +161,9 @@
                             <tr>
                                 <td class="fw-semibold">Thực chi</td>
                                 <td class="num" th:each="m : ${#numbers.sequence(0,11)}"
-                                    th:style="${actualByMonth[m] > plannedByMonth[m]} ? 'color:#b91c1c; font-weight:700;' : ''"
+                                    th:classappend="${actualByMonth[m] > plannedByMonth[m]} ? 'over' : ''"
                                     th:text="${actualByMonth[m] == 0} ? '—' : ${#numbers.formatInteger(actualByMonth[m]/1000000, 0, 'POINT')} + 'tr'">—</td>
-                                <td class="num fw-bold" style="color:#b45309;" th:text="${#numbers.formatInteger(actualGrand/1000000, 0, 'POINT')} + 'tr'">0tr</td>
+                                <td class="num fw-bold warn" th:text="${#numbers.formatInteger(actualGrand/1000000, 0, 'POINT')} + 'tr'">0tr</td>
                             </tr>
                         </tbody>
                     </table>
@@ -138,9 +173,8 @@
 
             <!-- CHI TIẾT TỪNG HẠNG MỤC -->
             <div class="widget-card">
-                <h6 class="fw-bold mb-3" style="color:#1e293b;">
-                    <i class="fa-solid fa-list-check me-1" style="color:#15803d;"></i>Đối chiếu từng hạng mục
-                    <span class="text-muted fw-normal" style="font-size:13px;" th:text="'(' + ${#lists.size(rows)} + ' hạng mục)'">(0)</span>
+                <h6 class="ph-title">Đối chiếu từng hạng mục
+                    <small th:text="'(' + ${#lists.size(rows)} + ' hạng mục)'">(0)</small>
                 </h6>
                 <div class="scroll-x">
                     <table class="tbl" id="reconcileTbl">
@@ -158,16 +192,16 @@
                         <tbody>
                             <tr th:each="r : ${rows}" th:if="${r.plannedTotal > 0 or r.actualTotal > 0}">
                                 <td>
-                                    <div class="fw-semibold" style="color:#1e3a8a;" th:text="${r.item.itemName}">Gia hạn ChatGPT</div>
+                                    <div class="fw-semibold" style="color:var(--k-navy-950);" th:text="${r.item.itemName}">Gia hạn ChatGPT</div>
                                     <small class="text-muted" th:text="${r.item.groupCategory}">OPEX</small>
                                 </td>
-                                <td><span class="badge-soft b-none" th:text="${r.item.subCategory}">GIA HẠN</span></td>
-                                <td class="num fw-semibold" th:text="${#numbers.formatInteger(r.plannedTotal, 0, 'POINT')}">0</td>
-                                <td class="num fw-semibold" style="color:#b45309;" th:text="${#numbers.formatInteger(r.actualTotal, 0, 'POINT')}">0</td>
-                                <td class="num fw-bold"
-                                    th:style="${r.variance < 0} ? 'color:#b91c1c;' : 'color:#15803d;'"
+                                <td><span class="badge-soft b-none b-flat" th:text="${r.item.subCategory}">GIA HẠN</span></td>
+                                <td class="num" th:text="${#numbers.formatInteger(r.plannedTotal, 0, 'POINT')}">0</td>
+                                <td class="num warn" th:text="${#numbers.formatInteger(r.actualTotal, 0, 'POINT')}">0</td>
+                                <td class="num"
+                                    th:classappend="${r.variance < 0} ? 'neg' : 'pos'"
                                     th:text="${#numbers.formatInteger(r.variance, 0, 'POINT')}">0</td>
-                                <td class="num" th:text="${r.invoiceCount}">0</td>
+                                <td class="num plain" th:text="${r.invoiceCount}">0</td>
                                 <td class="text-center">
                                     <span th:if="${r.actualTotal == 0}" class="badge-soft b-none">Chưa phát sinh</span>
                                     <span th:if="${r.actualTotal > 0 and r.usedPercent < 90}" class="badge-soft b-ok"
@@ -192,16 +226,19 @@
             </div>
 
             <!-- HÓA ĐƠN CHƯA GÁN -->
-            <div class="widget-card" th:if="${!#lists.isEmpty(unlinked)}" style="border-color:#fcd34d;">
-                <h6 class="fw-bold mb-2" style="color:#b45309;">
-                    <i class="fa-solid fa-triangle-exclamation me-1"></i>Hóa đơn chưa gán hạng mục ngân sách
-                    (<span th:text="${#lists.size(unlinked)}">0</span>)
-                </h6>
-                <p class="text-muted mb-3" style="font-size:13px;">
+            <div class="widget-card" th:if="${!#lists.isEmpty(unlinked)}" style="border-color:#F07A12;">
+                <!-- Danh sách này thường rất dài nên để THU GỌN mặc định: mở ra khi cần gán. -->
+                <details>
+                    <summary class="ph-title" style="color:#B35400; cursor:pointer; list-style:revert; margin:0; font-size:15px;">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>Hóa đơn chưa gán hạng mục ngân sách
+                        (<span th:text="${#lists.size(unlinked)}">0</span>
+                        · <span th:text="${#numbers.formatInteger(unlinkedTotal, 0, 'POINT')} + ' đ'">0 đ</span>)
+                    </summary>
+                <p class="text-muted mb-3 mt-2" style="font-size:13px;">
                     Những hóa đơn này <b>chưa được tính vào đối chiếu</b>. Chọn hạng mục cho từng cái để số liệu khớp đúng.
                 </p>
                 <div class="scroll-x">
-                    <table class="tbl">
+                    <table class="tbl" id="unlinkedTbl">
                         <thead>
                             <tr>
                                 <th>Ngày</th><th>NCC / Người nhận</th><th>Diễn giải</th>
@@ -216,7 +253,7 @@
                                     <div th:text="${inv.description}">Mô tả</div>
                                     <small class="text-muted" th:if="${inv.subCategory != null}" th:text="${inv.subCategory}"></small>
                                 </td>
-                                <td class="num fw-bold" th:text="${#numbers.formatInteger(inv.amount, 0, 'POINT')}">0</td>
+                                <td class="num" th:text="${#numbers.formatInteger(inv.amount, 0, 'POINT')}">0</td>
                                 <td>
                                     <form method="post" action="/expenses/reconcile/link" class="d-flex gap-1">
                                         <input type="hidden" name="invoiceId" th:value="${inv.id}">
@@ -227,7 +264,7 @@
                                             <option th:each="r : ${rows}" th:value="${r.item.id}"
                                                     th:text="${r.item.groupCategory} + ' › ' + ${r.item.itemName}">OPEX › ChatGPT</option>
                                         </select>
-                                        <button class="btn btn-sm btn-primary" style="background:#1e3a8a; border:none;">
+                                        <button class="btn btn-sm btn-primary">
                                             <i class="fa-solid fa-link"></i>
                                         </button>
                                     </form>
@@ -236,21 +273,27 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="d-flex align-items-center justify-content-between mt-2" id="unlinkedPager" style="font-size:13px;">
+                    <span class="text-muted" id="unlinkedPageInfo"></span>
+                    <div class="d-flex gap-1" id="unlinkedPageBtns"></div>
+                </div>
+                </details>
             </div>
         </div>
     </div>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script>
-    // Phân trang tại chỗ cho bảng "Đối chiếu từng hạng mục": dữ liệu đã render
-    // sẵn trong trang, chỉ ẩn/hiện từng lát 10 dòng — không cần sửa controller.
-    (function () {
+    // Phân trang tại chỗ: dữ liệu đã render sẵn trong trang, chỉ ẩn/hiện từng lát
+    // 10 dòng — không cần sửa controller. Dùng chung cho bảng đối chiếu và bảng
+    // hóa đơn chưa gán (cả hai đều dài, hiện hết một lượt là rối mắt).
+    function initPager(prefix, tableId, unitLabel) {
         'use strict';
         var PAGE_SIZE = 10;
         var rows = Array.prototype.slice.call(
-                document.querySelectorAll('#reconcileTbl tbody tr'))
+                document.querySelectorAll('#' + tableId + ' tbody tr'))
                 .filter(function (r) { return r.cells.length > 1; }); // bỏ dòng "chưa có hạng mục"
-        var pagerEl = document.getElementById('reconcilePager');
+        var pagerEl = document.getElementById(prefix + 'Pager');
         var totalPages = Math.ceil(rows.length / PAGE_SIZE);
         if (totalPages <= 1) { if (pagerEl) pagerEl.style.display = 'none'; return; }
 
@@ -258,15 +301,14 @@
         function render() {
             var from = (cur - 1) * PAGE_SIZE, to = Math.min(cur * PAGE_SIZE, rows.length);
             rows.forEach(function (r, i) { r.style.display = (i >= from && i < to) ? '' : 'none'; });
-            document.getElementById('reconcilePageInfo').textContent =
-                    'Hiển thị ' + (from + 1) + '–' + to + ' / ' + rows.length + ' hạng mục';
-            var btns = document.getElementById('reconcilePageBtns');
+            document.getElementById(prefix + 'PageInfo').textContent =
+                    'Hiển thị ' + (from + 1) + '–' + to + ' / ' + rows.length + ' ' + unitLabel;
+            var btns = document.getElementById(prefix + 'PageBtns');
             btns.innerHTML = '';
             function addBtn(label, page, disabled, active) {
                 var b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'btn btn-sm ' + (active ? 'btn-primary' : 'btn-light border');
-                if (active) b.style.cssText = 'background:#1e3a8a; border:none;';
                 b.textContent = label;
                 b.disabled = !!disabled;
                 b.onclick = function () { cur = page; render(); };
@@ -280,7 +322,12 @@
             addBtn('›', cur + 1, cur === totalPages, false);
         }
         render();
-    })();
+    }
+
+    initPager('reconcile', 'reconcileTbl', 'hạng mục');
+    if (document.getElementById('unlinkedTbl')) {
+        initPager('unlinked', 'unlinkedTbl', 'hóa đơn');
+    }
     </script>
 </body>
 </html>

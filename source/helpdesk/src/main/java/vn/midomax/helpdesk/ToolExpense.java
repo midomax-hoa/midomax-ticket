@@ -32,7 +32,8 @@ public class ToolExpense {
 
     private LocalDate invoiceDate; // Ngày trên hóa đơn
 
-    private String invoicePath; // Đường dẫn ảnh hóa đơn (/uploads/...)
+    @Column(columnDefinition = "TEXT")
+    private String invoicePath; // Các đường dẫn ảnh hóa đơn (/uploads/...), nhiều ảnh cách nhau dấu phẩy
 
     @Column(columnDefinition = "TEXT")
     private String note;
@@ -79,6 +80,16 @@ public class ToolExpense {
 
     public String getInvoicePath() { return invoicePath; }
     public void setInvoicePath(String invoicePath) { this.invoicePath = invoicePath; }
+
+    /** Tách invoicePath thành danh sách đường dẫn để template lặp qua từng ảnh. */
+    public java.util.List<String> getInvoicePaths() {
+        if (invoicePath == null || invoicePath.isBlank()) return java.util.Collections.emptyList();
+        java.util.List<String> paths = new java.util.ArrayList<>();
+        for (String p : invoicePath.split(",")) {
+            if (!p.isBlank()) paths.add(p.trim());
+        }
+        return paths;
+    }
 
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }

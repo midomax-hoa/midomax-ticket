@@ -48,6 +48,12 @@ public class ExpenseController {
     @Autowired
     private StorageService storageService;
 
+    @Autowired
+    private BudgetItemService budgetItemService;
+
+    @Autowired
+    private BudgetSpentService budgetSpentService;
+
     /** Trang tổng quan: liệt kê tất cả quỹ + tổng ngân sách toàn công ty. */
     @GetMapping
     public String overview(Model model) {
@@ -331,7 +337,7 @@ public class ExpenseController {
                              @RequestParam(value = "invoiceNumber", required = false) String invoiceNumber,
                              @RequestParam(value = "invoiceDate", required = false) String invoiceDateRaw,
                              @RequestParam(value = "note", required = false) String note,
-                             @RequestParam(value = "invoiceFile", required = false) MultipartFile invoiceFile,
+                             @RequestParam(value = "invoiceFile", required = false) List<MultipartFile> invoiceFiles,
                              Authentication authentication,
                              RedirectAttributes redirectAttributes) {
 
@@ -353,29 +359,180 @@ public class ExpenseController {
         expense.setCreatedBy(authentication != null ? authentication.getName() : "unknown");
         expense.setCreatedAt(LocalDateTime.now());
 
-        // Upload ảnh hóa đơn (theo đúng pattern của TicketController)
-        String invoicePath = storageService.store(invoiceFile);
-        if (invoicePath != null) {
-            expense.setInvoicePath(invoicePath);
+        // Upload ảnh hóa đơn: cho phép nhiều tấm, lưu các đường dẫn cách nhau dấu phẩy
+        if (invoiceFiles != null) {
+            List<String> paths = new java.util.ArrayList<>();
+            for (MultipartFile f : invoiceFiles) {
+                String p = storageService.store(f);
+                if (p != null) paths.add(p);
+            }
+            if (!paths.isEmpty()) {
+                expense.setInvoicePath(String.join(",", paths));
+            }
         }
 
         expenseRepository.save(expense);
-
-        // Cập nhật số tiền đã khấu trừ cho BudgetItem
-        if (budgetItemId != null) {
-            budgetItemRepository.findById(budgetItemId).ifPresent(item -> {
-                long totalSpent = expenseRepository.findByFundIdOrderByCreatedAtDesc(fundId).stream()
-                        .filter(e -> item.getId().equals(e.getBudgetItemId()))
-                        .mapToLong(ToolExpense::getAmount)
-                        .sum();
-                item.setSpentAmount(totalSpent);
-                budgetItemRepository.save(item);
-            });
-        }
+        budgetSpentService.refresh(fundId, budgetItemId);
 
         redirectAttributes.addFlashAttribute("successMessage",
                 "Đã ghi nhận khoản chi \"" + expense.getItemName() + "\" & khấu trừ vào ngân sách.");
         return "redirect:/expenses/fund/" + fundId;
+    }
+
+    /**
+     * Sửa một khoản chi đã ghi nhận.
+     *
+     * Ảnh hóa đơn mới được BỔ SUNG vào các ảnh cũ; tick "clearInvoices" để bỏ hết ảnh cũ
+     * trước khi thêm — nhờ vậy sửa nhầm số tiền không làm mất chứng từ đã chụp.
+     */
+    @PostMapping("/update")
+    public String updateExpense(@RequestParam("id") Long id,
+                                @RequestParam("itemName") String itemName,
+                                @RequestParam("amount") String amountRaw,
+                                @RequestParam(value = "budgetItemId", required = false) Long budgetItemId,
+                                @RequestParam(value = "category", required = false) String category,
+                                @RequestParam(value = "invoiceNumber", required = false) String invoiceNumber,
+                                @RequestParam(value = "invoiceDate", required = false) String invoiceDateRaw,
+                                @RequestParam(value = "note", required = false) String note,
+                                @RequestParam(value = "clearInvoices", required = false) Boolean clearInvoices,
+                                @RequestParam(value = "invoiceFile", required = false) List<MultipartFile> invoiceFiles,
+                                RedirectAttributes redirectAttributes) {
+
+        ToolExpense expense = expenseRepository.findById(id).orElse(null);
+        if (expense == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy khoản chi cần sửa.");
+            return "redirect:/expenses";
+        }
+
+        Long fundId = expense.getFundId();
+        long amount = parseMoney(amountRaw);
+        if (itemName == null || itemName.isBlank() || amount <= 0) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng nhập tên công cụ và số tiền hợp lệ.");
+            return "redirect:/expenses/fund/" + fundId;
+        }
+
+        // Hạng mục cũ cũng phải tính lại: chuyển khoản chi sang hạng mục khác thì
+        // hạng mục cũ phải được hoàn lại phần đã khấu trừ.
+        Long oldBudgetItemId = expense.getBudgetItemId();
+
+        expense.setItemName(itemName.trim());
+        expense.setAmount(amount);
+        expense.setBudgetItemId(budgetItemId);
+        expense.setCategory(category);
+        expense.setInvoiceNumber(invoiceNumber);
+        expense.setInvoiceDate(parseDate(invoiceDateRaw));
+        expense.setNote(note);
+
+        List<String> paths = new ArrayList<>();
+        if (!Boolean.TRUE.equals(clearInvoices)) {
+            paths.addAll(expense.getInvoicePaths());
+        }
+        if (invoiceFiles != null) {
+            for (MultipartFile f : invoiceFiles) {
+                String p = storageService.store(f);
+                if (p != null) paths.add(p);
+            }
+        }
+        expense.setInvoicePath(paths.isEmpty() ? null : String.join(",", paths));
+
+        expenseRepository.save(expense);
+        budgetSpentService.refresh(fundId, budgetItemId);
+        if (oldBudgetItemId != null && !oldBudgetItemId.equals(budgetItemId)) {
+            budgetSpentService.refresh(fundId, oldBudgetItemId);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã cập nhật khoản chi \"" + expense.getItemName() + "\".");
+        return "redirect:/expenses/fund/" + fundId;
+    }
+
+    /** Thêm một hạng mục ngân sách thủ công (không cần import Excel). */
+    @PostMapping("/budget-item/add")
+    public String addBudgetItem(@RequestParam("fundId") Long fundId,
+                                @RequestParam("itemName") String itemName,
+                                @RequestParam(value = "groupCategory", required = false) String groupCategory,
+                                @RequestParam(value = "subCategory", required = false) String subCategory,
+                                @RequestParam(value = "description", required = false) String description,
+                                @RequestParam(value = "unit", required = false) String unit,
+                                @RequestParam(value = "costType", required = false) String costType,
+                                @RequestParam(value = "notes", required = false) String notes,
+                                @RequestParam(value = "unitPrice", required = false) String unitPriceRaw,
+                                @RequestParam(value = "quantity", required = false) Integer quantity,
+                                @RequestParam(value = "allocatedAmount", required = false) String allocatedRaw,
+                                RedirectAttributes redirectAttributes) {
+
+        if (itemName == null || itemName.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng nhập tên hạng mục.");
+            return "redirect:/expenses/fund/" + fundId;
+        }
+
+        BudgetItem item = budgetItemService.create(fundId, toForm(groupCategory, subCategory, itemName,
+                description, unit, costType, notes, unitPriceRaw, quantity, allocatedRaw));
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã thêm hạng mục \"" + item.getItemName() + "\" ("
+                        + formatMoney(item.getAllocatedAmount()) + " đ).");
+        return "redirect:/expenses/fund/" + fundId;
+    }
+
+    /** Sửa thông tin một hạng mục ngân sách. */
+    @PostMapping("/budget-item/{id}/update")
+    public String updateBudgetItem(@PathVariable("id") Long id,
+                                   @RequestParam("itemName") String itemName,
+                                   @RequestParam(value = "groupCategory", required = false) String groupCategory,
+                                   @RequestParam(value = "subCategory", required = false) String subCategory,
+                                   @RequestParam(value = "description", required = false) String description,
+                                   @RequestParam(value = "unit", required = false) String unit,
+                                   @RequestParam(value = "costType", required = false) String costType,
+                                   @RequestParam(value = "notes", required = false) String notes,
+                                   @RequestParam(value = "unitPrice", required = false) String unitPriceRaw,
+                                   @RequestParam(value = "quantity", required = false) Integer quantity,
+                                   @RequestParam(value = "allocatedAmount", required = false) String allocatedRaw,
+                                   RedirectAttributes redirectAttributes) {
+
+        if (itemName == null || itemName.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng nhập tên hạng mục.");
+            return "redirect:/expenses";
+        }
+
+        BudgetItem item = budgetItemService.update(id, toForm(groupCategory, subCategory, itemName,
+                description, unit, costType, notes, unitPriceRaw, quantity, allocatedRaw));
+
+        if (item == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy hạng mục ngân sách.");
+            return "redirect:/expenses";
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã cập nhật hạng mục \"" + item.getItemName() + "\".");
+        return "redirect:/expenses/fund/" + item.getFundId();
+    }
+
+    /** Xóa một hạng mục ngân sách (hóa đơn / khoản chi liên quan chỉ bị gỡ liên kết). */
+    @PostMapping("/budget-item/{id}/delete")
+    public String deleteBudgetItem(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        BudgetItem item = budgetItemService.delete(id);
+        if (item == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy hạng mục ngân sách.");
+            return "redirect:/expenses";
+        }
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã xóa hạng mục \"" + item.getItemName() + "\". Hóa đơn liên quan được giữ lại và gỡ khỏi hạng mục.");
+        return "redirect:/expenses/fund/" + item.getFundId();
+    }
+
+    /** Gom tham số form thành BudgetItemService.Form (dùng chung cho thêm & sửa). */
+    private BudgetItemService.Form toForm(String groupCategory, String subCategory, String itemName,
+                                          String description, String unit, String costType, String notes,
+                                          String unitPriceRaw, Integer quantity, String allocatedRaw) {
+        return new BudgetItemService.Form(groupCategory, subCategory, itemName, description, unit,
+                costType, notes, parseMoney(unitPriceRaw), quantity == null ? 1 : quantity,
+                parseMoney(allocatedRaw));
+    }
+
+    /** Định dạng tiền kiểu Việt Nam ("2.000.000") cho thông báo. */
+    private String formatMoney(long amount) {
+        return String.format("%,d", amount).replace(',', '.');
     }
 
     /**
@@ -415,16 +572,11 @@ public class ExpenseController {
 
         // Cập nhật lại tổng ngân sách của quỹ theo các hạng mục
         Long fundId = item.getFundId();
-        long fundTotal = budgetItemRepository.findByFundIdOrderByGroupCategoryAscSubCategoryAscIdAsc(fundId)
-                .stream().mapToLong(BudgetItem::getAllocatedAmount).sum();
-        fundRepository.findById(fundId).ifPresent(f -> {
-            f.setAllocatedAmount(fundTotal);
-            fundRepository.save(f);
-        });
+        budgetItemService.recalcFundTotal(fundId);
 
         redirectAttributes.addFlashAttribute("successMessage",
                 "Đã lưu kế hoạch 12 tháng cho \"" + item.getItemName() + "\". Ngân sách cấp: "
-                        + String.format("%,d", total).replace(',', '.') + " đ.");
+                        + formatMoney(total) + " đ.");
         return "redirect:/expenses/fund/" + fundId;
     }
 
@@ -658,8 +810,12 @@ public class ExpenseController {
     /** Xóa một khoản chi (cộng lại vào quỹ). */
     @PostMapping("/delete/{id}")
     public String deleteExpense(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        Long fundId = expenseRepository.findById(id).map(ToolExpense::getFundId).orElse(null);
+        ToolExpense expense = expenseRepository.findById(id).orElse(null);
+        Long fundId = expense != null ? expense.getFundId() : null;
+        Long budgetItemId = expense != null ? expense.getBudgetItemId() : null;
         expenseRepository.deleteById(id);
+        // Xóa khoản chi mà không tính lại thì hạng mục vẫn giữ số đã khấu trừ cũ.
+        budgetSpentService.refresh(fundId, budgetItemId);
         redirectAttributes.addFlashAttribute("successMessage", "Đã xóa khoản chi.");
         return "redirect:/expenses" + (fundId != null ? "/fund/" + fundId : "");
     }
@@ -729,13 +885,6 @@ public class ExpenseController {
 
     /** Chuyển tiền tệ dạng chuỗi ("2.000.000", "2,000,000", "2000000 đ") sang long. */
     private long parseMoney(String raw) {
-        if (raw == null) return 0L;
-        String digits = raw.replaceAll("[^0-9]", "");
-        if (digits.isEmpty()) return 0L;
-        try {
-            return Long.parseLong(digits);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
+        return MoneyParser.parse(raw);
     }
 }

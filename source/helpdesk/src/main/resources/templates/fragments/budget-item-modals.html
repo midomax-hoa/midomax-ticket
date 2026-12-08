@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Modal của HẠNG MỤC NGÂN SÁCH: thêm/sửa thủ công, kế hoạch 12 tháng, import Excel.
+  Modal khoản chi & quỹ nằm ở fragments/expense-modals.html.
+-->
+<th:block th:fragment="budgetItemModals">
+
+    <!-- ===== MODAL: THÊM / SỬA HẠNG MỤC =====
+         Dùng chung cho cả hai thao tác: JS đổi action + đổ sẵn dữ liệu khi bấm "Sửa". -->
+    <div class="modal fade" id="budgetItemModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <form method="post" id="budgetItemForm">
+                    <input type="hidden" name="fundId" th:value="${fund.id}">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title">
+                            <i class="fa-solid fa-layer-group me-2"></i><span id="bi-title">Thêm hạng mục ngân sách</span>
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="section-divider">Phân loại</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Chi phí nhóm 2 <span class="text-muted">(OPEX / CAPEX...)</span></label>
+                                <input type="text" name="groupCategory" id="bi-groupCategory" class="form-control"
+                                       list="bi-groupList" placeholder="VD: OPEX">
+                                <datalist id="bi-groupList">
+                                    <option th:each="g : ${budgetGroupMap.keySet()}" th:value="${g}"></option>
+                                </datalist>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Chi phí nhóm 3 <span class="text-muted">(nhóm chi tiết)</span></label>
+                                <input type="text" name="subCategory" id="bi-subCategory" class="form-control"
+                                       list="bi-subList" placeholder="VD: Phần cứng Laptop/PC">
+                                <datalist id="bi-subList">
+                                    <option th:each="b : ${budgetItems}" th:value="${b.subCategory}"></option>
+                                </datalist>
+                            </div>
+                        </div>
+
+                        <div class="section-divider mt-3">Nội dung hạng mục</div>
+                        <div class="mb-3">
+                            <label class="form-label">Nội dung / Tên hạng mục <span class="text-danger">*</span></label>
+                            <input type="text" name="itemName" id="bi-itemName" class="form-control"
+                                   placeholder="VD: Màn hình Dell cho Designer" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả chi tiết</label>
+                            <textarea name="description" id="bi-description" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="section-divider mt-3">Ngân sách cấp</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Đơn giá (đ)</label>
+                                <input type="text" name="unitPrice" id="bi-unitPrice" class="form-control money-input"
+                                       inputmode="numeric" placeholder="0">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Số lượng</label>
+                                <input type="number" name="quantity" id="bi-quantity" class="form-control" min="1" value="1">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Đơn vị</label>
+                                <input type="text" name="unit" id="bi-unit" class="form-control" placeholder="Cái / User / Tháng">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Loại chi phí</label>
+                                <input type="text" name="costType" id="bi-costType" class="form-control"
+                                       placeholder="MUA MỚI / GIA HẠN">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label fw-bold">Thành tiền — Ngân sách cấp (đ)</label>
+                            <input type="text" name="allocatedAmount" id="bi-allocatedAmount"
+                                   class="form-control money-input fw-bold" inputmode="numeric" placeholder="0">
+                            <small class="text-muted">
+                                Để trống sẽ tự tính = <b>đơn giá × số lượng</b>.
+                            </small>
+                            <div class="alert alert-warning py-2 small mt-2 mb-0 d-none" id="bi-planWarning">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                Hạng mục này đã lập <b>kế hoạch 12 tháng</b> nên ngân sách cấp luôn lấy theo tổng các tháng.
+                                Muốn đổi số tiền, hãy sửa ở nút <b>lịch tháng</b>.
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea name="notes" id="bi-notes" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu hạng mục
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: NGÂN SÁCH THEO TỪNG THÁNG =====
+         Dành cho khoản trả hàng tháng (ChatGPT, cước Internet, thuê máy photo...):
+         gõ thẳng số tiền của từng tháng, tổng 12 tháng = ngân sách cấp của hạng mục. -->
+    <div class="modal fade" id="monthlyPlanModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <form method="post" id="monthlyPlanForm">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title"><i class="fa-solid fa-calendar-days me-2"></i>Ngân sách theo tháng</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <div class="fw-bold" style="color:var(--k-navy-950);" id="mp-name">Gia hạn ChatGPT</div>
+                            <small class="text-muted" id="mp-sub">GIA HẠN</small>
+                        </div>
+
+                        <div class="alert alert-info py-2 small">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            Gõ <b>số tiền</b> của tháng nào có trả, tháng không trả để trống.
+                            <b>Ngân sách cấp = tổng các tháng</b> — không cần quy về đơn giá × số lượng.
+                        </div>
+
+                        <div class="row g-2" id="mp-months"><!-- 12 ô tháng dựng bằng JS --></div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3"
+                             style="border-top:1px solid var(--k-concrete-300);">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="mp-fill-all">
+                                    Điền đều 12 tháng
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="mp-clear">
+                                    Xóa hết
+                                </button>
+                            </div>
+                            <div class="text-end">
+                                <div style="font-family:var(--k-font-display); font-stretch:75%; font-weight:700; font-size:20px; color:var(--k-navy-950);">
+                                    Kế hoạch: <span id="mp-total">0</span> đ
+                                </div>
+                                <div class="fw-bold" style="font-size:13px; color:#B35400;">
+                                    Đã chi: <span id="mp-actual-total">0</span> đ
+                                    <a id="mp-invoice-link" href="#" class="ms-1 text-decoration-none"
+                                       title="Xem các hóa đơn của hạng mục này"><i class="fa-solid fa-receipt"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>Lưu kế hoạch
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: IMPORT EXCEL NGÂN SÁCH ===== -->
+    <div class="modal fade" id="importBudgetModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <form th:action="@{/expenses/import-budget}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="fundId" th:value="${fund.id}">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title"><i class="fa-solid fa-file-excel me-2"></i>Import Ngân sách Hạng mục vào <span th:text="${fund.name}"></span></h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info py-2 small mb-3">
+                            <i class="fa-solid fa-circle-info me-1"></i> Ngân sách sẽ được nạp trực tiếp vào quỹ: <b th:text="${fund.name}"></b>
+                        </div>
+                        <div class="alert alert-warning py-2 small mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                            Import sẽ <b>thay thế toàn bộ</b> hạng mục hiện có của quỹ, kể cả hạng mục bạn tự thêm tay.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tệp Excel Ngân Sách (.xlsx) <span class="text-danger">*</span></label>
+                            <input type="file" name="excelFile" class="form-control" accept=".xlsx, .xls" required>
+                            <div class="form-text mt-2">
+                                Hỗ trợ các cột chuẩn: <b>Chi phí nhóm 2, Chi phí nhóm 3, Nội dung, Đơn giá, Thành tiền...</b> (như mẫu của team).
+                            </div>
+                        </div>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-primary fw-semibold">
+                                <i class="fa-solid fa-download me-1"></i> Tải File Excel Mẫu Chuẩn (Chi tiết)
+                            </a>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="fa-solid fa-upload me-1"></i> Tải Lên & Tự Động Khấu Trừ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

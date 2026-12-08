@@ -10,52 +10,70 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F0F0ED); color: var(--k-text-900, #14173F); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
+        .topbar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 
-        /* Dải tổng hợp */
-        .summary-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 20px; padding: 26px 30px; color: #fff; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4); position: relative; overflow: hidden; }
-        .summary-hero::after { content: '\f571'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: -10px; bottom: -28px; font-size: 140px; color: rgba(255,255,255,0.07); transform: rotate(-12deg); }
-        .s-stat .s-label { font-size: 13px; opacity: 0.85; font-weight: 500; }
-        .s-stat .s-value { font-size: 26px; font-weight: 800; }
-        .s-stat .s-sub { font-size: 12px; opacity: 0.7; }
+        /* Dải tổng hợp: banner bê tông + sọc đỏ/xanh + số Saira (như mockup tai-chinh) */
+        .summary-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 28px 34px; color: #fff;
+            background-color: var(--k-concrete-600);
+            background-image: radial-gradient(70% 110% at 60% -20%, rgba(255,255,255,.12), transparent 60%), linear-gradient(90deg, rgba(0,0,0,.22), transparent 55%), var(--k-grain);
+            background-size: auto, auto, 220px; background-blend-mode: normal, normal, overlay;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+        .k-stripes { position: absolute; right: -40px; top: -40px; bottom: -40px; width: 420px; display: flex; gap: 14px; transform: skewX(-22deg); pointer-events: none; }
+        .k-stripes i { display: block; height: 100%; }
+        .k-stripes i:nth-child(1) { width: 60px; background: var(--k-red); }
+        .k-stripes i:nth-child(2) { width: 16px; background: var(--k-navy-700); }
+        .k-stripes i:nth-child(3) { width: 16px; background: #fff; opacity: .8; }
+        .k-stripes i:nth-child(4) { width: 16px; background: var(--k-red); }
+        .k-stripes i:nth-child(5) { width: 160px; background: rgba(255,255,255,.05); }
+        .s-stat .s-label { font-family: var(--k-font-display); font-stretch: 125%; font-size: 11px; font-weight: 600; letter-spacing: .14em; color: #E4E4E0; }
+        .s-stat .s-value { font-family: var(--k-font-display); font-stretch: 75%; font-size: 40px; font-weight: 700; line-height: 1.1; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        .s-stat .s-value.good { color: #5EE0CF; }
+        .s-stat .s-value.bad { color: #FF8D91; }
+        .s-stat .s-sub { font-size: 12px; color: #E4E4E0; margin-top: 2px; }
+        /* Ô cuối nằm trên sọc → đặt trong bảng navy mờ (như .board của mockup) cho dễ đọc */
+        .s-stat.s-board { background: rgba(7,11,58,.82); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 14px 18px; }
 
-        .panel { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 20px 22px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        /* Panel trắng 1px concrete-300, radius 14, không đổ bóng */
+        .panel { background: #fff; border-radius: 14px; border: 1px solid var(--k-concrete-300); padding: 20px 24px; }
 
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 9px 12px; font-size: 14px; }
+        .form-label { font-weight: 600; font-size: 13px; color: var(--k-text-500); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 9px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus, .form-select:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30,58,138,0.12); }
+        .form-control:focus, .form-select:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 0.2rem rgba(36,64,230,0.12); }
 
         /* Bảng nhiều cột: cho phép cuộn ngang trong khung, không đẩy cả trang */
         .table-wrap { overflow-x: auto; }
         table.ledger { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1500px; }
-        table.ledger thead th { background: #1e3a8a; color: #fff; font-weight: 600; font-size: 12px; padding: 11px 10px; text-align: left; white-space: nowrap; position: sticky; top: 0; }
-        table.ledger tbody td { padding: 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
-        table.ledger tbody tr:hover { background: #f8fafc; }
-        .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; color: #0f172a; }
+        table.ledger thead th { background: #fff; color: var(--k-text-500); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 11px 10px; text-align: left; white-space: nowrap; position: sticky; top: 0; border-bottom: 1px solid var(--k-concrete-300); }
+        table.ledger tbody td { padding: 10px; border-bottom: 1px solid var(--k-concrete-200); vertical-align: top; }
+        table.ledger tbody tr:hover { background: var(--k-concrete-100); }
+        /* Tiền: Saira 75% đậm */
+        .num { text-align: right; white-space: nowrap; font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 16px; color: var(--k-navy-950); }
         .nowrap { white-space: nowrap; }
         .cell-desc { min-width: 260px; }
         .cell-vendor { min-width: 170px; }
 
-        .badge-soft { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; display: inline-block; white-space: nowrap; }
-        .b-paid { background: #dcfce7; color: #15803d; }
-        .b-unpaid { background: #fee2e2; color: #b91c1c; }
-        .b-pending { background: #fef3c7; color: #b45309; }
-        .b-cancelled { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
-        .b-recurring { background: #e0e7ff; color: #3730a3; }
-        .b-once { background: #f1f5f9; color: #475569; }
-        .cat-chip { font-size: 11.5px; color: #475569; }
-        .sub-chip { font-size: 11px; font-weight: 600; color: #1e3a8a; background: #eff6ff; padding: 2px 8px; border-radius: 6px; display: inline-block; }
+        /* Nhãn trạng thái .tag: 11px caps, radius 4, chấm tròn, màu cố định theo trạng thái */
+        .badge-soft { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .badge-soft::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .b-paid { background: #E2F5F2; color: #0E7D72; }
+        .b-unpaid { background: var(--k-red-50); color: var(--k-red); }
+        .b-pending { background: #FEF0E3; color: #B35400; }
+        .b-cancelled { background: var(--k-concrete-200); color: var(--k-navy-700); text-decoration: line-through; }
+        .b-recurring { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .b-once { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .cat-chip { font-size: 12px; color: var(--k-text-500); }
+        .sub-chip { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k-blue-500); display: inline-block; }
 
-        .btn-icon { border: 1px solid #e5e7eb; background: #fff; border-radius: 7px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: #64748b; }
-        .btn-icon:hover { border-color: #1e3a8a; color: #1e3a8a; }
+        .btn-icon { border: 1px solid var(--k-concrete-300); background: #fff; border-radius: 8px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--k-navy-950); }
+        .btn-icon:hover { border-color: var(--k-navy-300); background: var(--k-concrete-100); }
 
-        .empty { text-align: center; padding: 45px 20px; color: #94a3b8; }
+        .empty { text-align: center; padding: 45px 20px; color: var(--k-text-500); }
 
         @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
     </style>
@@ -69,19 +87,19 @@
 
         <div class="topbar">
                 <!-- Nut mo menu tren dien thoai. .topbar la flex nen dat truc tiep, khong boc them the. -->
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
                 <div>
-                <h4 class="mb-0 fw-bold" style="color:#1e3a8a;">Sổ Hóa Đơn</h4>
+                <h4 class="mb-0 fw-bold">Sổ Hóa Đơn</h4>
                 <div class="text-muted" style="font-size:13px;">Lưu trữ hóa đơn &amp; phiếu chi của công ty</div>
             </div>
             <div class="d-flex gap-2">
                 <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">
                     <i class="fa-solid fa-file-import me-1"></i> Nhập từ Excel
                 </button>
-                <a class="btn btn-outline-success btn-sm" th:href="@{/expenses/invoices/export(period=${fPeriod},category=${fCategory},vendor=${fVendor},expenseType=${fExpenseType},paymentStatus=${fPaymentStatus},search=${fSearch})}">
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/expenses/invoices/export(period=${fPeriod},category=${fCategory},vendor=${fVendor},expenseType=${fExpenseType},paymentStatus=${fPaymentStatus},search=${fSearch})}">
                     <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
                 </a>
-                <button class="btn btn-primary btn-sm" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#addModal">
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
                     <i class="fa-solid fa-plus me-1"></i> Thêm hóa đơn
                 </button>
             </div>
@@ -115,6 +133,7 @@
 
         <!-- TỔNG HỢP -->
         <div class="summary-hero mb-4">
+            <div class="k-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="row g-4 align-items-center position-relative" style="z-index:2;">
                 <div class="col-md-3 s-stat">
                     <div class="s-label">TỔNG SỐ MỤC</div>
@@ -127,11 +146,11 @@
                 </div>
                 <div class="col-md-3 s-stat">
                     <div class="s-label">ĐÃ THANH TOÁN</div>
-                    <div class="s-value" style="color:#86efac;" th:text="${#numbers.formatInteger(paidAmount, 1, 'POINT')}">0</div>
+                    <div class="s-value good" th:text="${#numbers.formatInteger(paidAmount, 1, 'POINT')}">0</div>
                 </div>
-                <div class="col-md-3 s-stat">
+                <div class="col-md-3 s-stat s-board">
                     <div class="s-label">CHƯA THANH TOÁN</div>
-                    <div class="s-value" style="color:#fca5a5;" th:text="${#numbers.formatInteger(unpaidAmount, 1, 'POINT')}">0</div>
+                    <div class="s-value bad" th:text="${#numbers.formatInteger(unpaidAmount, 1, 'POINT')}">0</div>
                     <!-- Khoản đã hủy/hoàn tiền tách riêng, không nằm trong tổng số tiền -->
                     <div class="s-sub" th:if="${cancelledAmount != null and cancelledAmount > 0}"
                          th:text="'Đã hủy / hoàn: ' + ${#numbers.formatInteger(cancelledAmount, 1, 'POINT')} + ' đ (không tính vào tổng)'">Đã hủy</div>
@@ -176,7 +195,7 @@
                     <label class="form-label">Tìm kiếm</label>
                     <div class="input-group">
                         <input type="text" name="search" class="form-control" placeholder="Mô tả, NCC, số PO..." th:value="${fSearch}">
-                        <button class="btn btn-primary" style="background:#1e3a8a; border:none;"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
                 </div>
                 <div class="col-12 d-flex gap-2 mt-2">
@@ -187,7 +206,7 @@
                         <option value="PENDING" th:selected="${fPaymentStatus == 'PENDING'}">Chờ duyệt</option>
                         <option value="CANCELLED" th:selected="${fPaymentStatus == 'CANCELLED'}">Đã hủy / hoàn tiền</option>
                     </select>
-                    <button type="submit" class="btn btn-primary btn-sm px-3" style="background:#1e3a8a; border:none;">Lọc</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-3">Lọc</button>
                     <a th:href="@{/expenses/invoices}" class="btn btn-outline-secondary btn-sm px-3">Xóa lọc</a>
                 </div>
             </form>
@@ -370,10 +389,10 @@
     <!-- MODAL: THÊM -->
     <div class="modal fade" id="addModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content" style="border-radius:16px;">
+            <div class="modal-content" style="border-radius:14px;">
                 <form th:action="@{/expenses/invoices/add}" method="post" enctype="multipart/form-data">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" style="color:#1e3a8a;">Thêm hóa đơn</h5>
+                        <h5 class="modal-title fw-bold">Thêm hóa đơn</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -450,7 +469,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-1"></i> Lưu hóa đơn
                         </button>
                     </div>
@@ -462,11 +481,11 @@
     <!-- MODAL: SỬA -->
     <div class="modal fade" id="editModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content" style="border-radius:16px;">
+            <div class="modal-content" style="border-radius:14px;">
                 <form th:action="@{/expenses/invoices/update}" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="id" id="ed-id">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" style="color:#1e3a8a;">Sửa hóa đơn</h5>
+                        <h5 class="modal-title fw-bold">Sửa hóa đơn</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -542,7 +561,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-1"></i> Cập nhật
                         </button>
                     </div>
@@ -554,10 +573,10 @@
     <!-- MODAL: NHẬP EXCEL -->
     <div class="modal fade" id="importModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius:16px;">
+            <div class="modal-content" style="border-radius:14px;">
                 <form th:action="@{/expenses/invoices/import}" method="post" enctype="multipart/form-data">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" style="color:#1e3a8a;">Nhập từ Excel</h5>
+                        <h5 class="modal-title fw-bold">Nhập từ Excel</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -575,7 +594,7 @@
                         </div>
 
                         <div class="alert alert-light border mt-3 mb-0" style="font-size:13px;">
-                            <div class="fw-bold mb-2" style="color:#1e3a8a;">Cách hoạt động</div>
+                            <div class="fw-bold mb-2" style="color:var(--k-navy-950);">Cách hoạt động</div>
                             <ul class="mb-0 ps-3">
                                 <li>Nhận diện cột <strong>theo tên tiêu đề</strong>, không theo thứ tự — chèn hay đổi chỗ cột vẫn nhập được.</li>
                                 <li>Thêm cột <strong>"Hạng mục ngân sách"</strong> vào file để tự khấu trừ đúng mục. Khớp không cần chính xác hoa/thường hay dấu.</li>
@@ -590,7 +609,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-file-import me-1"></i> Nhập dữ liệu
                         </button>
                     </div>

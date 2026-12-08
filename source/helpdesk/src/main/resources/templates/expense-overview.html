@@ -10,40 +10,71 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        body { background-color: var(--k-concrete-100, #F0F0ED); color: var(--k-text-900, #14173F); font-family: var(--k-font-body, 'Segoe UI', sans-serif); margin: 0; padding: 0; overflow-x: hidden; }
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
+        .topbar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 
-        /* Summary hero */
-        .summary-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 20px; padding: 30px; color: #fff; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4); position: relative; overflow: hidden; }
-        .summary-hero::after { content: '\f53d'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: -15px; bottom: -30px; font-size: 150px; color: rgba(255,255,255,0.07); transform: rotate(-12deg); }
-        .s-stat .s-label { font-size: 13px; opacity: 0.85; font-weight: 500; }
-        .s-stat .s-value { font-size: 26px; font-weight: 800; }
-        .prog-track { height: 22px; background: rgba(255,255,255,0.2); border-radius: 30px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); }
-        .prog-fill { height: 100%; border-radius: 30px; width: 0; transition: width 1.2s cubic-bezier(0.25,1,0.5,1); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: #fff; font-weight: 700; font-size: 12px; }
+        /* Banner tổng quỹ: tường bê tông + sọc đỏ/xanh + bảng số navy (như mockup tai-chinh) */
+        .k-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 30px 34px; color: #fff;
+            background-color: var(--k-concrete-600);
+            background-image: radial-gradient(70% 110% at 60% -20%, rgba(255,255,255,.12), transparent 60%), linear-gradient(90deg, rgba(0,0,0,.22), transparent 55%), var(--k-grain);
+            background-size: auto, auto, 220px; background-blend-mode: normal, normal, overlay;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+        .k-stripes { position: absolute; right: -40px; top: -40px; bottom: -40px; width: 520px; display: flex; gap: 14px; transform: skewX(-22deg); pointer-events: none; }
+        .k-stripes i { display: block; height: 100%; }
+        .k-stripes i:nth-child(1) { width: 60px; background: var(--k-red); }
+        .k-stripes i:nth-child(2) { width: 16px; background: var(--k-navy-700); }
+        .k-stripes i:nth-child(3) { width: 16px; background: #fff; opacity: .8; }
+        .k-stripes i:nth-child(4) { width: 16px; background: var(--k-red); }
+        .k-stripes i:nth-child(5) { width: 160px; background: rgba(255,255,255,.05); }
+        .k-hero-row { position: relative; z-index: 2; display: flex; align-items: stretch; gap: 32px; flex-wrap: wrap; }
+        .k-hero-main { flex: 1; min-width: 280px; }
+        .k-caps { display: block; font-family: var(--k-font-display); font-stretch: 125%; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #E4E4E0; }
+        .k-score { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; line-height: 1; white-space: nowrap; }
+        .k-hero .k-big { font-size: 56px; margin: 12px 0 18px; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+        .k-hbar { position: relative; height: 14px; max-width: 600px; border-radius: 3px; background: rgba(0,0,0,.3); overflow: hidden; }
+        .k-hbar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0,0,0,.28) calc(10% - 2px) 10%); }
+        .prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; font-size: 0; transition: width 1.2s cubic-bezier(0.25,1,0.5,1); }
+        .prog-fill::after { content: ''; position: absolute; right: -5px; top: 0; bottom: 0; width: 10px; background: var(--k-red); transform: skewX(-22deg); }
+        .k-kpis { display: flex; gap: 40px; margin-top: 18px; flex-wrap: wrap; }
+        .k-kpis .k-score { display: block; font-size: 28px; margin-top: 6px; }
+        .k-warn { color: #F07A12; }
+        .k-board { align-self: center; display: flex; align-items: center; gap: 28px; padding: 20px 28px; border-radius: 12px; background: rgba(7,11,58,.78); border: 1px solid rgba(255,255,255,.10); }
+        .k-board .item { text-align: center; }
+        .k-board .k-score { font-size: 64px; }
+        .k-board .k-caps { color: var(--k-on-dark-muted); margin-top: 8px; }
+        .k-board .sep { width: 1px; height: 64px; background: rgba(255,255,255,.18); }
 
-        /* Fund cards */
-        .fund-card { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 22px; height: 100%; text-decoration: none; color: inherit; display: block; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: relative; overflow: hidden; }
-        .fund-card:hover { transform: translateY(-6px); box-shadow: 0 15px 30px -8px rgba(0,0,0,0.15); border-color: #bfdbfe; color: inherit; }
-        .fund-card .accent { position: absolute; top: 0; left: 0; width: 6px; height: 100%; }
-        .fund-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-        .fund-name { font-weight: 800; font-size: 17px; color: #1e293b; margin: 0; }
-        .fund-remaining { font-size: 24px; font-weight: 800; }
-        .card-track { height: 14px; background: #f1f5f9; border-radius: 20px; overflow: hidden; }
-        .card-fill { height: 100%; border-radius: 20px; width: 0; transition: width 1.1s cubic-bezier(0.25,1,0.5,1); }
-        .chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: #f1f5f9; color: #475569; }
+        /* Thẻ quỹ: panel trắng 1px, không đổ bóng */
+        .fund-card { background: #fff; border-radius: 14px; border: 1px solid var(--k-concrete-300); padding: 22px 22px 22px 26px; height: 100%; text-decoration: none; color: inherit; display: block; transition: border-color .2s ease; position: relative; overflow: hidden; }
+        .fund-card:hover { border-color: var(--k-navy-300); color: inherit; }
+        .fund-card .accent { position: absolute; top: 0; left: 0; width: 64px; height: 5px; transform: skewX(-30deg); transform-origin: left; }
+        .fund-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .fund-name { font-family: var(--k-font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; font-size: 16px; color: var(--k-navy-950); margin: 0; }
+        .fund-remaining { font-family: var(--k-font-display); font-stretch: 75%; font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--k-navy-950); }
+        .fund-remaining.over { color: var(--k-red); }
+        .card-track { height: 8px; background: var(--k-concrete-200); border-radius: 4px; overflow: hidden; }
+        .card-fill { height: 100%; border-radius: 4px; width: 0; transition: width 1.1s cubic-bezier(0.25,1,0.5,1); }
+        .fund-meta { font-size: 12px; color: var(--k-text-500); }
+        .fund-meta b { color: var(--k-text-900); }
 
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 9px 12px; font-size: 14px; }
+        /* Nhãn trạng thái .tag như mockup */
+        .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .tag.gray { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .tag.red { background: var(--k-red-50); color: var(--k-red); }
+
+        .form-label { font-weight: 600; font-size: 13px; color: var(--k-text-500); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 9px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30,58,138,0.12); }
-        .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
-        .empty-state i { font-size: 52px; margin-bottom: 14px; }
+        .form-control:focus, .form-select:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 0.2rem rgba(36,64,230,0.12); }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--k-text-500); background: #fff; border: 1px solid var(--k-concrete-300); border-radius: 14px; }
+        .empty-state i { font-size: 52px; margin-bottom: 14px; color: var(--k-navy-300); }
 
-        @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
+        @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } .k-hero { padding: 22px 20px; } .k-hero .k-big { font-size: 40px; } }
     </style>
 </head>
 
@@ -54,22 +85,22 @@
         <!-- TOPBAR -->
         <div class="topbar">
             <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
                 <div>
-                    <h4 class="fw-bold m-0" style="color:#1e3a8a;">Quản Lý Tài Chính</h4>
+                    <h4 class="fw-bold m-0">Quản Lý Tài Chính</h4>
                     <small class="text-muted">Tổng quan các quỹ ngân sách của team</small>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-success fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#importBudgetModal"
+                <button class="btn btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#importBudgetModal"
                         sec:authorize="hasAnyRole('ADMIN','IT','MANAGER')" title="Import Excel Ngân sách">
                     <i class="fa-solid fa-file-import me-1"></i><span> Import Excel Ngân Sách</span>
                 </button>
-                <button class="btn btn-primary fw-semibold shadow-sm" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#createFundModal"
+                <button class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#createFundModal"
                         sec:authorize="hasAnyRole('ADMIN','IT','MANAGER')" title="Tạo quỹ mới">
                     <i class="fa-solid fa-plus"></i><span class="d-none d-md-inline ms-1"> Tạo quỹ mới</span>
                 </button>
-                <span class="position-relative ms-2 d-inline-block"><i class="fa-solid fa-bell fs-5" style="color: #6b7280; cursor: pointer;"></i></span>
+                <span class="position-relative ms-2 d-inline-block"><i class="fa-solid fa-bell fs-5" style="cursor: pointer;"></i></span>
             </div>
         </div>
 
@@ -84,37 +115,37 @@
         </div>
 
         <!-- SUMMARY HERO (tổng toàn bộ quỹ) -->
-        <div class="summary-hero mb-4" th:if="${fundCount > 0}">
-            <div class="row g-3 align-items-center" style="position: relative; z-index: 2;">
-                <div class="col-md-3 col-6">
-                    <div class="s-stat"><span class="s-label"><i class="fa-solid fa-layer-group me-1"></i> Số quỹ</span>
-                        <div class="s-value" th:text="${fundCount}">3</div></div>
+        <div class="k-hero mb-4" th:if="${fundCount > 0}">
+            <div class="k-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="k-hero-row">
+                <div class="k-hero-main">
+                    <span class="k-caps">Tổng được cấp</span>
+                    <div class="k-score k-big" th:text="${#numbers.formatInteger(totalAllocated, 0, 'POINT')} + ' đ'">0 đ</div>
+                    <div class="k-hbar" role="progressbar" aria-label="Tổng đã chi">
+                        <div class="prog-fill" th:attr="data-percent=${totalPercent}"
+                             th:style="${totalOverBudget} ? 'background: var(--k-red);' : ''"
+                             th:text="'Đã chi ' + ${totalPercent} + '%'">Đã chi 0%</div>
+                    </div>
+                    <div class="k-kpis">
+                        <div><span class="k-caps">Tổng đã chi</span>
+                            <b class="k-score" th:text="${#numbers.formatInteger(totalSpent, 0, 'POINT')} + ' đ'">0 đ</b></div>
+                        <div><span class="k-caps">Tổng còn lại</span>
+                            <b class="k-score" th:classappend="${totalOverBudget} ? 'k-warn' : ''" th:text="${#numbers.formatInteger(totalRemaining, 0, 'POINT')} + ' đ'">0 đ</b></div>
+                    </div>
                 </div>
-                <div class="col-md-3 col-6">
-                    <div class="s-stat"><span class="s-label">Tổng được cấp</span>
-                        <div class="s-value" th:text="${#numbers.formatInteger(totalAllocated, 0, 'POINT')} + ' đ'">0 đ</div></div>
+                <div class="k-board">
+                    <div class="item"><div class="k-score" th:text="${fundCount}">3</div><div class="k-caps">Số quỹ</div></div>
+                    <div class="sep"></div>
+                    <div class="item"><div class="k-score" th:classappend="${totalOverBudget} ? 'k-warn' : ''" th:text="${totalPercent} + '%'">0%</div><div class="k-caps">Đã chi ngân sách</div></div>
                 </div>
-                <div class="col-md-3 col-6">
-                    <div class="s-stat"><span class="s-label">Tổng đã chi</span>
-                        <div class="s-value" th:text="${#numbers.formatInteger(totalSpent, 0, 'POINT')} + ' đ'">0 đ</div></div>
-                </div>
-                <div class="col-md-3 col-6">
-                    <div class="s-stat"><span class="s-label">Tổng còn lại</span>
-                        <div class="s-value" th:classappend="${totalOverBudget} ? 'text-warning' : ''" th:text="${#numbers.formatInteger(totalRemaining, 0, 'POINT')} + ' đ'">0 đ</div></div>
-                </div>
-            </div>
-            <div class="prog-track mt-3" style="position: relative; z-index: 2;">
-                <div class="prog-fill" th:attr="data-percent=${totalPercent}"
-                     th:style="${totalOverBudget} ? 'background: linear-gradient(90deg,#f87171,#dc2626);' : 'background: linear-gradient(90deg,#34d399,#059669);'"
-                     th:text="'Đã chi ' + ${totalPercent} + '%'">Đã chi 0%</div>
             </div>
         </div>
 
         <!-- FUND CARDS -->
         <div class="row g-3" th:if="${fundCount > 0}">
             <div class="col-md-6 col-lg-4" th:each="s, iter : ${summaries}"
-                 th:with="palette=${ {'#3b82f6','#8b5cf6','#ec4899','#f59e0b','#10b981','#ef4444','#06b6d4','#6366f1'} },
-                          bg=${ {'#eff6ff','#f5f3ff','#fdf2f8','#fffbeb','#ecfdf5','#fef2f2','#ecfeff','#eef2ff'} },
+                 th:with="palette=${ {'#1B2494','#2440E6','#0E9F8E','#070B3A','#1B2494','#2440E6','#0E9F8E','#070B3A'} },
+                          bg=${ {'#E8EAF8','#E7ECFE','#E2F5F2','#E6E7EF','#E8EAF8','#E7ECFE','#E2F5F2','#E6E7EF'} },
                           color=${palette[iter.index % 8]}, iconBg=${bg[iter.index % 8]}">
                 <a th:href="@{'/expenses/fund/' + ${s.fund.id}}" class="fund-card">
                     <div class="accent" th:style="'background:' + ${color}"></div>
@@ -124,27 +155,26 @@
                         </div>
                         <div class="flex-grow-1 overflow-hidden">
                             <p class="fund-name text-truncate" th:text="${s.fund.name}">Quỹ CCDC</p>
-                            <span class="chip"><i class="fa-solid fa-receipt me-1"></i><span th:text="${s.expenseCount}">0</span> khoản chi</span>
+                            <span class="tag gray"><span th:text="${s.expenseCount}">0</span> khoản chi</span>
                         </div>
                         <i class="fa-solid fa-chevron-right text-muted"></i>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-end mb-1">
-                        <span class="text-muted" style="font-size: 12px;">Còn lại</span>
-                        <span class="fund-remaining" th:classappend="${s.overBudget} ? 'text-danger' : ''"
-                              th:style="${s.overBudget} ? '' : ('color:' + ${color})"
+                    <div class="d-flex justify-content-between align-items-end mb-2">
+                        <span class="k-caps" style="color:var(--k-text-500);">Còn lại</span>
+                        <span class="fund-remaining" th:classappend="${s.overBudget} ? 'over' : ''"
                               th:text="${#numbers.formatInteger(s.remaining, 0, 'POINT')} + ' đ'">8.000.000 đ</span>
                     </div>
                     <div class="card-track mb-2">
                         <div class="card-fill" th:attr="data-percent=${s.spentPercent}"
-                             th:style="${s.overBudget} ? 'background:#dc2626;' : ('background:' + ${color})"></div>
+                             th:style="${s.overBudget} ? 'background: var(--k-red);' : 'background: var(--k-navy-700);'"></div>
                     </div>
-                    <div class="d-flex justify-content-between" style="font-size: 12px; color: #64748b;">
+                    <div class="d-flex justify-content-between fund-meta">
                         <span>Đã chi <b th:text="${s.spentPercent} + '%'">0%</b> · <span th:text="${#numbers.formatInteger(s.spent, 0, 'POINT')} + 'đ'">0đ</span></span>
                         <span>Cấp: <span th:text="${#numbers.formatInteger(s.allocated, 0, 'POINT')} + 'đ'">10.000.000đ</span></span>
                     </div>
                     <div th:if="${s.overBudget}" class="mt-2">
-                        <span class="badge bg-danger" style="font-size: 11px;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Vượt ngân sách</span>
+                        <span class="tag red">Vượt ngân sách</span>
                     </div>
                 </a>
             </div>
@@ -155,7 +185,7 @@
             <i class="fa-solid fa-piggy-bank d-block"></i>
             <p class="mb-1 fw-semibold fs-5">Chưa có quỹ ngân sách nào</p>
             <p class="mb-3">Tạo quỹ đầu tiên để bắt đầu theo dõi chi tiêu (VD: Quỹ CCDC, Quỹ Marketing...).</p>
-            <button class="btn btn-primary btn-lg" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#createFundModal">
+            <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#createFundModal">
                 <i class="fa-solid fa-plus me-1"></i> Tạo quỹ đầu tiên
             </button>
         </div>
@@ -164,9 +194,9 @@
     <!-- MODAL: TẠO QUỸ MỚI -->
     <div class="modal fade" id="createFundModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px;">
+            <div class="modal-content" style="border-radius: 14px;">
                 <form th:action="@{/expenses/fund/create}" method="post">
-                    <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius: 16px 16px 0 0;">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
                         <h5 class="modal-title"><i class="fa-solid fa-sack-dollar me-2"></i>Tạo quỹ ngân sách mới</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
@@ -183,7 +213,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-1"></i> Tạo quỹ
                         </button>
                     </div>
@@ -195,9 +225,9 @@
     <!-- MODAL IMPORT EXCEL NGÂN SÁCH -->
     <div class="modal fade" id="importBudgetModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 16px;">
+            <div class="modal-content" style="border-radius: 14px;">
                 <form th:action="@{/expenses/import-budget}" method="post" enctype="multipart/form-data">
-                    <div class="modal-header" style="background:#15803d; color:#fff; border-radius: 16px 16px 0 0;">
+                    <div class="modal-header" style="border-radius: 14px 14px 0 0;">
                         <h5 class="modal-title"><i class="fa-solid fa-file-excel me-2"></i>Import Ngân sách Hạng mục (Excel)</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
@@ -219,18 +249,18 @@
                             <label class="form-label fw-bold">Tệp Excel Ngân Sách (.xlsx) <span class="text-danger">*</span></label>
                             <input type="file" name="excelFile" class="form-control" accept=".xlsx, .xls" required>
                             <div class="form-text mt-2">
-                                <i class="fa-solid fa-circle-info text-primary me-1"></i> File Excel chứa cột: <b>Chi phí nhóm 2, Chi phí nhóm 3, Nội dung, Đơn giá, Thành tiền...</b> (như hình mẫu).
+                                <i class="fa-solid fa-circle-info me-1" style="color:var(--k-blue-500);"></i> File Excel chứa cột: <b>Chi phí nhóm 2, Chi phí nhóm 3, Nội dung, Đơn giá, Thành tiền...</b> (như hình mẫu).
                             </div>
                         </div>
-                        <div class="p-3 bg-light rounded-3 border">
-                            <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-primary fw-semibold">
+                        <div class="p-3 rounded-3 border" style="background:var(--k-concrete-100);">
+                            <a th:href="@{/expenses/sample-budget-template}" class="btn btn-sm btn-outline-secondary fw-semibold">
                                 <i class="fa-solid fa-download me-1"></i> Tải File Excel Mẫu Chuẩn
                             </a>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-success fw-bold" style="background:#15803d; border:none;">
+                        <button type="submit" class="btn btn-primary fw-bold">
                             <i class="fa-solid fa-upload me-1"></i> Tải Lên & Khấu Trừ
                         </button>
                     </div>
