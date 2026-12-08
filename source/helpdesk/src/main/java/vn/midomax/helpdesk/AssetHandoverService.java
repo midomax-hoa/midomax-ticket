@@ -30,13 +30,17 @@ public class AssetHandoverService {
     public record Accessory(String name, String spec, String serial, String quantity, String condition) {
     }
 
+    /** Một dòng trong bảng tài sản của biên bản — dùng chung cho docx và snapshot ký online. */
+    public record DocRow(String stt, String name, String spec, String serial, String quantity, String condition) {
+    }
+
     private static final String FONT = "Times New Roman";
 
     /** Chỗ trống để điền tay sau khi in. */
     private static final String BLANK = "................................";
 
-    private static final String COMPANY_NAME = "CÔNG TY CỔ PHẦN MIDOMAX VIỆT NAM";
-    private static final String COMPANY_ADDRESS = "Địa chỉ: VP TP.HCM – 188 Trần Quang Khải, Quận 1, TP.HCM";
+    public static final String COMPANY_NAME = "CÔNG TY CỔ PHẦN MIDOMAX VIỆT NAM";
+    public static final String COMPANY_ADDRESS = "Địa chỉ: VP TP.HCM – 188 Trần Quang Khải, Quận 1, TP.HCM";
 
     /**
      * Logo đặt ở đây thì sẽ được nhúng vào đầu trang; thiếu file thì header chỉ có chữ.
@@ -47,7 +51,7 @@ public class AssetHandoverService {
     private static final int LOGO_HEIGHT_PT = 26;
 
     /** Mục II - các cam kết, cố định theo mẫu. */
-    private static final String[] COMMITMENTS = {
+    public static final String[] COMMITMENTS = {
             "1. Sử dụng 100% máy tính cho mục đích công việc của Công ty, không sử dụng cho mục đích "
                     + "cá nhân, không cài đặt hoặc dùng phần mềm trái phép.",
             "2. Dữ liệu trong máy tính thuộc sở hữu của Công ty. Bên nhận có trách nhiệm giữ nguyên dữ liệu "
@@ -59,7 +63,7 @@ public class AssetHandoverService {
     };
 
     /** Mục III - các biện pháp xử lý vi phạm, cố định theo mẫu. */
-    private static final String[] SANCTIONS = {
+    public static final String[] SANCTIONS = {
             "- Thu hồi ngay tài sản được bàn giao;",
             "- Xử lý kỷ luật lao động theo quy định của Công ty và pháp luật hiện hành;",
             "- Yêu cầu bồi thường thiệt hại (nếu có) phát sinh từ hành vi vi phạm;",
@@ -127,34 +131,9 @@ public class AssetHandoverService {
             }
 
             int rowIdx = 1;
-            int stt = 1;
-
-            // Tài sản có mã kiểm kê
-            for (Asset a : assets) {
-                AssetCategory cat = (categoryById == null || a.getCategoryId() == null)
-                        ? null : categoryById.get(a.getCategoryId());
+            for (DocRow r : buildRows(assets, categoryById, accessories)) {
                 writeRow(table.getRow(rowIdx++), new String[]{
-                        String.valueOf(stt++),
-                        assetName(a, cat),
-                        nvl(a.getDetails(), ""),
-                        serialAndCode(a),
-                        a.getQuantity() == null ? "1" : String.valueOf(a.getQuantity()),
-                        nvl(a.getInventoryCondition(), nvl(a.getStatus(), ""))
-                });
-            }
-
-            // Phụ kiện kèm theo: chưa có mã kiểm kê, chỉ in serial nếu người dùng nhập
-            if (accessories != null) {
-                for (Accessory acc : accessories) {
-                    writeRow(table.getRow(rowIdx++), new String[]{
-                            String.valueOf(stt++),
-                            nvl(acc.name(), ""),
-                            nvl(acc.spec(), ""),
-                            nvl(acc.serial(), ""),
-                            nvl(acc.quantity(), "1"),
-                            nvl(acc.condition(), "")
-                    });
-                }
+                        r.stt(), r.name(), r.spec(), r.serial(), r.quantity(), r.condition()});
             }
 
             blank(doc);
@@ -260,6 +239,39 @@ public class AssetHandoverService {
         for (int i = 0; i < values.length; i++) {
             cell(row.getCell(i), values[i], false, ParagraphAlignment.CENTER);
         }
+    }
+
+    /**
+     * Dựng danh sách dòng của bảng tài sản: tài sản có mã kiểm kê trước, phụ kiện
+     * nhập tay sau. Dùng chung cho docx lẫn snapshot ký online để hai bản không lệch.
+     */
+    public List<DocRow> buildRows(List<Asset> assets, Map<Long, AssetCategory> categoryById,
+                                  List<Accessory> accessories) {
+        List<DocRow> rows = new java.util.ArrayList<>();
+        int stt = 1;
+        for (Asset a : assets) {
+            AssetCategory cat = (categoryById == null || a.getCategoryId() == null)
+                    ? null : categoryById.get(a.getCategoryId());
+            rows.add(new DocRow(
+                    String.valueOf(stt++),
+                    assetName(a, cat),
+                    nvl(a.getDetails(), ""),
+                    serialAndCode(a),
+                    a.getQuantity() == null ? "1" : String.valueOf(a.getQuantity()),
+                    nvl(a.getInventoryCondition(), nvl(a.getStatus(), ""))));
+        }
+        if (accessories != null) {
+            for (Accessory acc : accessories) {
+                rows.add(new DocRow(
+                        String.valueOf(stt++),
+                        nvl(acc.name(), ""),
+                        nvl(acc.spec(), ""),
+                        nvl(acc.serial(), ""),
+                        nvl(acc.quantity(), "1"),
+                        nvl(acc.condition(), "")));
+            }
+        }
+        return rows;
     }
 
     /**

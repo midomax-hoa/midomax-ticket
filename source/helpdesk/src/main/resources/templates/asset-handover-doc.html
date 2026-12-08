@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+  Biên bản bàn giao tài sản — template DÙNG CHUNG cho hai chỗ:
+    1. Nhân viên xem trước khi ký trong ticket (render Thymeleaf bình thường)
+    2. Xuất PDF sau khi ký (openhtmltopdf — chỉ hỗ trợ CSS 2.1, layout bằng table,
+       KHÔNG dùng flexbox/grid; ảnh nhúng data URI vì PDF không tải được URL ngoài)
+  Dữ liệu đến từ snapshot payload_json của AssetSignRequest, không đọc lại Asset.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Biên bản bàn giao tài sản</title>
+    <style>
+        @page { size: A4; margin: 1.6cm 1.8cm; }
+        body { font-family: 'Times New Roman', serif; font-size: 12pt; color: #000;
+               margin: 0 auto; max-width: 800px; padding: 12px; line-height: 1.35; }
+        table { border-collapse: collapse; width: 100%; }
+        .header-table td { vertical-align: middle; }
+        .company-name { font-weight: bold; font-size: 12pt; text-align: center; }
+        .company-addr { font-size: 10pt; text-align: center; }
+        h1 { font-size: 14pt; text-align: center; margin: 18px 0 12px 0; }
+        .section { font-weight: bold; margin: 12px 0 4px 0; }
+        .asset-table td, .asset-table th { border: 1px solid #000; padding: 4px 6px; font-size: 11.5pt; }
+        .asset-table th { background: #FCE4D6; text-align: center; }
+        .asset-table td { text-align: center; }
+        .asset-table td.left { text-align: left; }
+        .justify { text-align: justify; margin: 4px 0; }
+        .sign-table { margin-top: 24px; }
+        .sign-table td { width: 33%; text-align: center; vertical-align: top; padding: 4px; }
+        .sign-role { font-weight: bold; }
+        .sign-hint { font-style: italic; font-size: 11pt; }
+        .sign-img { height: 60px; margin: 8px 0 4px 0; }
+        .sign-trace { font-size: 9pt; color: #444; margin-top: 4px; }
+        .sign-name { font-weight: bold; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td style="width:25%;">
+                <img th:if="${logoDataUri}" th:src="${logoDataUri}" alt="logo" style="width:110px;"/>
+            </td>
+            <td style="width:75%;">
+                <div class="company-name" th:text="${companyName}">CÔNG TY</div>
+                <div class="company-addr" th:text="${companyAddress}">Địa chỉ</div>
+            </td>
+        </tr>
+    </table>
+
+    <h1 th:text="${payload.docType == 'RECLAIM'} ? 'BIÊN BẢN THU HỒI TÀI SẢN' : 'BIÊN BẢN BÀN GIAO TÀI SẢN'">BIÊN BẢN BÀN GIAO TÀI SẢN</h1>
+
+    <p th:text="'Hôm nay, ngày ' + ${payload.docDate} + ', chúng tôi gồm:'">Hôm nay...</p>
+
+    <div class="section">BÊN GIAO (Bên A):</div>
+    <div th:text="'Đại diện: ' + (${payload.giverName} ?: '................................')">Đại diện</div>
+    <div th:text="'Chức vụ: ' + (${payload.giverPosition} ?: '................................')">Chức vụ</div>
+    <div th:text="'Phòng ban: ' + (${payload.giverDepartment} ?: '................................')">Phòng ban</div>
+
+    <div class="section">BÊN NHẬN (Bên B):</div>
+    <div th:text="'Đại diện: ' + (${payload.receiverName} ?: '................................')">Đại diện</div>
+    <div th:text="'Chức vụ: ' + (${payload.receiverPosition} ?: '................................')">Chức vụ</div>
+    <div th:text="'Phòng ban: ' + (${payload.receiverDepartment} ?: '................................')">Phòng ban</div>
+
+    <div class="section">I. Thông tin tài sản bàn giao:</div>
+    <table class="asset-table">
+        <tr>
+            <th style="width:6%;">STT</th>
+            <th style="width:28%;">Tên tài sản và phụ kiện kèm theo</th>
+            <th style="width:22%;">Thông số kỹ thuật</th>
+            <th style="width:20%;">Serial/ Mã tài sản</th>
+            <th style="width:9%;">Số lượng</th>
+            <th style="width:15%;">Hiện trạng</th>
+        </tr>
+        <tr th:each="r : ${payload.rows}">
+            <td th:text="${r.stt}">1</td>
+            <td class="left" th:text="${r.name}">Laptop</td>
+            <td class="left" th:text="${r.spec}"></td>
+            <td th:text="${r.serial}"></td>
+            <td th:text="${r.quantity}">1</td>
+            <td th:text="${r.condition}"></td>
+        </tr>
+    </table>
+
+    <div class="section">II. Cam kết sử dụng tài sản</div>
+    <p class="justify" th:each="c : ${commitments}" th:text="${c}">Cam kết</p>
+
+    <div class="section">III. Xử lý vi phạm</div>
+    <p class="justify">Trường hợp bên nhận vi phạm bất kỳ cam kết nào nêu trên, Công ty có quyền áp dụng một hoặc nhiều biện pháp sau:</p>
+    <p class="justify" th:each="s : ${sanctions}" th:text="${s}">Biện pháp</p>
+    <p class="justify">Hai bên thống nhất lập Biên bản bàn giao theo những nội dung như trên và Biên bản được lập thành 02 bản, có giá trị như nhau, mỗi bên giữ 01 bản.</p>
+
+    <table class="sign-table">
+        <tr>
+            <td>
+                <div class="sign-role">BÊN GIAO</div>
+                <div class="sign-hint">(Kí, ghi rõ họ tên)</div>
+            </td>
+            <td>
+                <div class="sign-role">TRƯỞNG BỘ PHẬN</div>
+                <div class="sign-hint">(Kí, ghi rõ họ tên)</div>
+                <div th:if="${managerLine}" class="sign-trace" th:text="${managerLine}">Xác nhận điện tử</div>
+            </td>
+            <td>
+                <div class="sign-role">BÊN NHẬN</div>
+                <div class="sign-hint">(Kí, ghi rõ họ tên)</div>
+                <img th:if="${signatureDataUrl}" th:src="${signatureDataUrl}" alt="chữ ký" class="sign-img"/>
+                <div th:if="${signedLine}" class="sign-trace" th:text="${signedLine}">Ký điện tử bởi</div>
+                <div th:if="${signerName}" class="sign-name" th:text="${signerName}">Tên</div>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

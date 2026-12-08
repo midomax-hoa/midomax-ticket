@@ -54,6 +54,12 @@ public class AssetController {
     private AssetHandoverService handoverService;
 
     @Autowired
+    private AssetSignService signService;
+
+    @Autowired
+    private AssetReclaimDocService reclaimDocService;
+
+    @Autowired
     private ExcelService excelService;
 
     /** Tải file Excel mẫu để nhập công cụ dụng cụ hàng loạt. */
@@ -289,6 +295,7 @@ public class AssetController {
                        @RequestParam(value = "details", required = false) String details,
                        @RequestParam(value = "serialNumber", required = false) String serialNumber,
                        @RequestParam(value = "purchaseDate", required = false) String purchaseDateRaw,
+                       @RequestParam(value = "warrantyExpiry", required = false) String warrantyExpiryRaw,
                        @RequestParam(value = "status", required = false) String status,
                        @RequestParam(value = "note", required = false) String note,
                        @RequestParam(value = "handoverBy", required = false) String handoverBy,
@@ -354,6 +361,7 @@ public class AssetController {
         asset.setDetails(trim(details));
         asset.setSerialNumber(trim(serialNumber));
         asset.setPurchaseDate(parseDate(purchaseDateRaw));
+        asset.setWarrantyExpiry(parseDate(warrantyExpiryRaw));
         asset.setStatus(trim(status));
         asset.setNote(trim(note));
         asset.setHandoverBy(trim(handoverBy));
@@ -647,28 +655,17 @@ public class AssetController {
             @RequestParam(value = "accSerial", required = false) List<String> accSerials,
             @RequestParam(value = "accQuantity", required = false) List<String> accQuantities,
             @RequestParam(value = "accCondition", required = false) List<String> accConditions,
-            @RequestParam(value = "saveAccessories", required = false, defaultValue = "false") boolean saveAccessories)
+            @RequestParam(value = "saveAccessories", required = false, defaultValue = "false") boolean saveAccessories,
+            @RequestParam(value = "saveForSigning", required = false, defaultValue = "false") boolean saveForSigning,
+            @RequestParam(value = "signerIdentity", required = false) String signerIdentity,
+            @RequestParam(value = "signerName", required = false) String signerName,
+            @RequestParam(value = "managerIdentity", required = false) String managerIdentity,
+            org.springframework.security.core.Authentication authentication)
             throws IOException {
 
-        if (ids == null || ids.isEmpty()) {
+        List<Asset> assets = loadAssetsSameReceiver(ids);
+        if (assets == null) {
             return ResponseEntity.badRequest().build();
-        }
-
-        // Giữ đúng thứ tự người dùng chọn thay vì thứ tự findAllById trả về
-        List<Asset> assets = new ArrayList<>();
-        for (Long id : ids) {
-            assetRepository.findById(id).ifPresent(assets::add);
-        }
-        if (assets.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        // Biên bản chỉ có một mục "Bên nhận" nên mọi tài sản phải cùng người nhận
-        String receiver = normalize(assets.get(0).getAssignedToName());
-        for (Asset a : assets) {
-            if (!receiver.equals(normalize(a.getAssignedToName()))) {
-                return ResponseEntity.badRequest().build();
-            }
         }
 
         Map<Long, AssetCategory> categoryById = new LinkedHashMap<>();
@@ -686,6 +683,14 @@ public class AssetController {
         ByteArrayInputStream in = handoverService.buildHandoverDoc(assets, categoryById, accessories);
 
         String filename = "BienBanBanGiao_" + safeFileName(assets.get(0).getInventoryCode()) + ".docx";
+
+        // Lưu chờ ký online: file gốc vào hồ sơ máy + tạo yêu cầu ký PENDING, vẫn trả file cho IT tải
+        if (saveForSigning && signerIdentity != null && !signerIdentity.isBlank()) {
+            byte[] docxBytes = in.readAllBytes();
+            signService.createPendingSign(assets, categoryById, accessories, docxBytes, filename,
+                    signerIdentity, signerName, managerIdentity, ReporterIdentity.of(authentication));
+            in = new ByteArrayInputStream(docxBytes);
+        }
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-Disposition",
                 "attachment; filename=\"" + filename + "\"; filename*=UTF-8''"
@@ -696,6 +701,131 @@ public class AssetController {
                 .contentType(MediaType.parseMediaType(
                         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
                 .body(new InputStreamResource(in));
+    }
+
+    /**
+     * Xuất biên bản thu hồi (.docx) theo mẫu Word mới nhất của công ty cho một hoặc nhiều
+     * tài sản cùng một người đang sử dụng. Bên giao = người đang giữ tài sản; bên nhận,
+     * IT kiểm tra và lý do thu hồi nhập trên form (không lưu DB).
+     */
+    @PostMapping("/reclaim")
+    public ResponseEntity<InputStreamResource> reclaim(
+            @RequestParam("ids") List<Long> ids,
+            @RequestParam(value = "reclaimDate", required = false) String reclaimDate,
+            @RequestParam(value = "receiverName", required = false) String receiverName,
+            @RequestParam(value = "receiverPosition", required = false) String receiverPosition,
+            @RequestParam(value = "receiverDepartment", required = false) String receiverDepartment,
+            @RequestParam(value = "itName", required = false) String itName,
+            @RequestParam(value = "reason", required = false) String reason,
+            @RequestParam(value = "reasonOther", required = false) String reasonOther) throws IOException {
+
+        List<Asset> assets = loadAssetsSameReceiver(ids);
+        if (assets == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        Map<Long, AssetCategory> categoryById = new LinkedHashMap<>();
+        for (AssetCategory c : categoryRepository.findAll()) {
+            categoryById.put(c.getId(), c);
+        }
+
+        LocalDate date = LocalDate.now();
+        try {
+            if (reclaimDate != null && !reclaimDate.isBlank()) date = LocalDate.parse(reclaimDate);
+        } catch (Exception ignored) {
+            // Ngày sai định dạng thì lấy hôm nay, không chặn việc xuất biên bản
+        }
+        // Chỉ nhận mã lý do có trong mẫu, mã lạ coi như không tick ô nào
+        String reasonCode = AssetReclaimDocService.REASONS.containsKey(reason) ? reason : null;
+
+        ByteArrayInputStream in = reclaimDocService.buildReclaimDoc(assets, categoryById,
+                new AssetReclaimDocService.ReclaimInfo(date, receiverName, receiverPosition,
+                        receiverDepartment, itName, reasonCode, reasonOther));
+
+        String filename = "BienBanThuHoi_" + safeFileName(assets.get(0).getInventoryCode()) + ".docx";
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Content-Disposition",
+                "attachment; filename=\"" + filename + "\"; filename*=UTF-8''"
+                        + URLEncoder.encode(filename, StandardCharsets.UTF_8));
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .body(new InputStreamResource(in));
+    }
+
+    /**
+     * Nạp tài sản theo đúng thứ tự người dùng chọn và bắt buộc mọi tài sản
+     * cùng một người nhận (biên bản chỉ có một mục "Bên nhận").
+     * Trả null nếu danh sách rỗng, không tìm thấy, hoặc khác người nhận.
+     */
+    private List<Asset> loadAssetsSameReceiver(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) return null;
+        List<Asset> assets = new ArrayList<>();
+        for (Long id : ids) {
+            assetRepository.findById(id).ifPresent(assets::add);
+        }
+        if (assets.isEmpty()) return null;
+        String receiver = normalize(assets.get(0).getAssignedToName());
+        for (Asset a : assets) {
+            if (!receiver.equals(normalize(a.getAssignedToName()))) return null;
+        }
+        return assets;
+    }
+
+    /**
+     * CHỈ lưu biên bản chờ ký online (kèm docx vào hồ sơ máy), KHÔNG tải file về —
+     * dành cho luồng ký điện tử thuần, không cần in. Muốn vừa lưu vừa tải thì dùng
+     * nút "Tải biên bản" với saveForSigning=true.
+     */
+    @PostMapping("/handover/save-for-signing")
+    public String saveHandoverForSigning(
+            @RequestParam("ids") List<Long> ids,
+            @RequestParam(value = "accName", required = false) List<String> accNames,
+            @RequestParam(value = "accSpec", required = false) List<String> accSpecs,
+            @RequestParam(value = "accSerial", required = false) List<String> accSerials,
+            @RequestParam(value = "accQuantity", required = false) List<String> accQuantities,
+            @RequestParam(value = "accCondition", required = false) List<String> accConditions,
+            @RequestParam(value = "signerIdentity", required = false) String signerIdentity,
+            @RequestParam(value = "signerName", required = false) String signerName,
+            @RequestParam(value = "managerIdentity", required = false) String managerIdentity,
+            org.springframework.security.core.Authentication authentication,
+            RedirectAttributes redirectAttributes) throws IOException {
+
+        List<Asset> assets = loadAssetsSameReceiver(ids);
+        if (assets == null) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không lập được biên bản: chưa chọn tài sản hoặc các tài sản khác người nhận.");
+            return "redirect:/assets";
+        }
+        if (signerIdentity == null || signerIdentity.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Chưa chọn nhân viên ký. Nhập email nhân viên ở mục Ký online trước khi lưu.");
+            return "redirect:/assets";
+        }
+
+        Map<Long, AssetCategory> categoryById = new LinkedHashMap<>();
+        for (AssetCategory c : categoryRepository.findAll()) {
+            categoryById.put(c.getId(), c);
+        }
+        List<AssetHandoverService.Accessory> accessories =
+                buildAccessories(accNames, accSpecs, accSerials, accQuantities, accConditions);
+
+        byte[] docxBytes = handoverService.buildHandoverDoc(assets, categoryById, accessories).readAllBytes();
+        String filename = "BienBanBanGiao_" + safeFileName(assets.get(0).getInventoryCode()) + ".docx";
+
+        AssetSignRequest req = signService.createPendingSign(assets, categoryById, accessories,
+                docxBytes, filename, signerIdentity, signerName, managerIdentity,
+                ReporterIdentity.of(authentication));
+        if (req == null) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Không lưu được biên bản lên kho file. Thử lại hoặc báo IT.");
+        } else {
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã lưu biên bản chờ ký online cho " + (signerName != null && !signerName.isBlank()
+                            ? signerName : signerIdentity)
+                    + ". Tạo ticket và chọn \"Đính kèm biên bản chờ ký\" để gửi cho nhân viên ký.");
+        }
+        return "redirect:/assets";
     }
 
     /** Gộp các mảng song song từ form thành danh sách phụ kiện, bỏ dòng trống. */
@@ -894,6 +1024,7 @@ public class AssetController {
             m.put("details", a.getDetails());
             m.put("serialNumber", a.getSerialNumber());
             m.put("purchaseDate", a.getPurchaseDateInput());
+            m.put("warrantyExpiry", a.getWarrantyExpiryInput());
             m.put("status", a.getStatus());
             m.put("note", a.getNote());
             m.put("handoverBy", a.getHandoverBy());

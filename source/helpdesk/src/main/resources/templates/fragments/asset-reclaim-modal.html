@@ -1,0 +1,168 @@
+<!--
+  Modal "Lập biên bản thu hồi" của trang Công Cụ Dụng Cụ.
+  Dùng các hàm/biến chung của asset-management.html: ALL_ASSETS, assetOf, checkedRows, esc.
+  Xuất file theo mẫu Word mới nhất (POST /assets/reclaim).
+-->
+<th:block th:fragment="modal">
+    <div class="modal fade" id="reclaimModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form th:action="@{/assets/reclaim}" method="post" id="reclaimForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa-solid fa-rotate-left me-2"></i>Lập biên bản thu hồi</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="section-divider">Bên giao (nhân viên trả tài sản)</p>
+                        <div class="row g-2 mb-2" id="rc-giver"></div>
+                        <div class="alert alert-warning py-2 mb-3 d-none" id="rc-warn" style="font-size:13px;">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i><span></span>
+                        </div>
+
+                        <p class="section-divider">Bên nhận (đại diện công ty)</p>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-receiver-name">Họ và tên</label>
+                                <input type="text" name="receiverName" id="rc-receiver-name" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-receiver-position">Chức vụ</label>
+                                <input type="text" name="receiverPosition" id="rc-receiver-position" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-receiver-dept">Phòng/Bộ phận</label>
+                                <input type="text" name="receiverDepartment" id="rc-receiver-dept" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-it-name">IT thực hiện kiểm tra</label>
+                                <input type="text" name="itName" id="rc-it-name" class="form-control"
+                                       placeholder="Bỏ trống = người nhận">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-date">Ngày thu hồi</label>
+                                <input type="date" name="reclaimDate" id="rc-date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="rc-reason">Lý do thu hồi</label>
+                                <select name="reason" id="rc-reason" class="form-select"
+                                        onchange="document.getElementById('rc-reason-other-wrap').classList.toggle('d-none', this.value !== 'KHAC')">
+                                    <option value="">— Để trống, tick tay —</option>
+                                    <option value="NGHI_VIEC">Nghỉ việc</option>
+                                    <option value="CHUYEN_BP">Chuyển bộ phận</option>
+                                    <option value="THAY_THE">Thay thế</option>
+                                    <option value="SUA_CHUA">Sửa chữa/BH</option>
+                                    <option value="DIEU_CHUYEN">Điều chuyển</option>
+                                    <option value="KHAC">Khác</option>
+                                </select>
+                            </div>
+                            <div class="col-12 d-none" id="rc-reason-other-wrap">
+                                <label class="form-label" for="rc-reason-other">Lý do khác</label>
+                                <input type="text" name="reasonOther" id="rc-reason-other" class="form-control">
+                            </div>
+                        </div>
+
+                        <p class="section-divider">Tài sản thu hồi
+                            <span class="text-muted fw-normal text-lowercase">(bỏ tick tài sản không thu hồi)</span></p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-custom mb-0">
+                                <thead>
+                                    <tr><th style="width:40px;"></th><th>Tên tài sản</th><th>Serial / Mã tài sản</th><th>SL</th></tr>
+                                </thead>
+                                <tbody id="rc-assets"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0" style="font-size: 13px;">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            Phần kiểm tra phụ kiện, dữ liệu, kết luận và chữ ký để tick/ký tay sau khi in.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary" id="rc-submit">
+                            <i class="fa-solid fa-download me-1"></i> Tải biên bản thu hồi (.docx)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * tr = null -> dùng các dòng đang tick; bấm từ một dòng -> liệt kê mọi tài sản
+         * người đó đang giữ (kể cả ở trang khác), tick sẵn hết để thu hồi một lượt.
+         */
+        function openReclaimModal(tr) {
+            let assets;
+            if (tr) {
+                const base = assetOf(tr);
+                // So tên giống server (chỉ trim) để server không từ chối bộ đã gom
+                const holder = (base.assignedToName || '').trim();
+                assets = holder
+                    ? ALL_ASSETS.filter(a => (a.assignedToName || '').trim() === holder)
+                    : [base];
+                if (assets.length === 0) assets = [base];
+            } else {
+                assets = checkedRows().map(assetOf);
+            }
+            if (assets.length === 0) return;
+
+            const first = assets[0];
+            document.getElementById('rc-giver').innerHTML = [
+                ['Họ và tên', first.assignedToName],
+                ['Chức vụ', first.assignedToPosition],
+                ['Phòng/Bộ phận', first.assignedToDepartment]
+            ].map(([label, v]) => '<div class="col-md-4"><label class="form-label">' + label + '</label>'
+                + '<div class="form-control bg-light" style="min-height:38px;">'
+                + (v ? esc(v) : '<span class="text-danger">chưa có — để trống</span>') + '</div></div>').join('');
+
+            // Bên nhận mặc định là người đã bàn giao tài sản (thường là IT), sửa được
+            document.getElementById('rc-receiver-name').value = first.handoverBy || '';
+            document.getElementById('rc-receiver-position').value = first.handoverByPosition || '';
+            document.getElementById('rc-receiver-dept').value = first.handoverByDepartment || '';
+            document.getElementById('rc-it-name').value = '';
+            document.getElementById('rc-date').value = new Date().toLocaleDateString('en-CA');
+            document.getElementById('rc-reason').value = '';
+            document.getElementById('rc-reason-other').value = '';
+            document.getElementById('rc-reason-other-wrap').classList.add('d-none');
+
+            document.getElementById('rc-assets').innerHTML = assets.map(a => {
+                const name = [a.assetType, a.manufacturer].filter(Boolean).join(' ');
+                const serial = a.serialNumber ? a.serialNumber + ' / ' + a.inventoryCode : a.inventoryCode;
+                // Giá trị trong thuộc tính HTML phải thoát cả dấu nháy -> escDoc, không dùng esc
+                return '<tr><td><input class="form-check-input" type="checkbox" name="ids" checked value="'
+                    + escDoc(a.id) + '" data-holder="' + escDoc((a.assignedToName || '').trim())
+                    + '" aria-label="Thu hồi ' + escDoc(a.inventoryCode || '') + '"></td>'
+                    + '<td>' + esc(name) + '</td><td>' + esc(serial) + '</td><td>' + (a.quantity || 1) + '</td></tr>';
+            }).join('');
+
+            refreshReclaimCheck();
+            new bootstrap.Modal(document.getElementById('reclaimModal')).show();
+        }
+
+        /**
+         * Tính lại cảnh báo + khoá nút theo các tài sản ĐANG TICK: biên bản chỉ có một
+         * "Bên giao" nên mọi tài sản phải cùng người giữ, và phải chọn ít nhất một tài sản.
+         */
+        function refreshReclaimCheck() {
+            const checked = [...document.querySelectorAll('#rc-assets input[name="ids"]:checked')];
+            const names = [...new Set(checked.map(cb => cb.dataset.holder))];
+            const warn = document.getElementById('rc-warn');
+            let msg = '';
+            if (checked.length === 0) {
+                msg = 'Chọn ít nhất một tài sản để thu hồi.';
+            } else if (names.length > 1) {
+                msg = 'Các tài sản đang chọn thuộc nhiều người (' + names.join(', ')
+                    + '). Một biên bản chỉ dành cho một người — bỏ tick tài sản của người khác.';
+            } else if (!names[0]) {
+                msg = 'Tài sản chưa có người sử dụng — mục Bên giao sẽ để trống để điền tay.';
+            }
+            warn.classList.toggle('d-none', !msg);
+            warn.querySelector('span').textContent = msg;
+            document.getElementById('rc-submit').disabled = checked.length === 0 || names.length > 1;
+        }
+
+        document.getElementById('rc-assets').addEventListener('change', refreshReclaimCheck);
+    </script>
+</th:block>

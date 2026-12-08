@@ -49,6 +49,9 @@ public class Asset {
     private String serialNumber; // Serial Number
     private LocalDate purchaseDate; // Ngày mua
 
+    @Column(name = "warranty_expiry")
+    private LocalDate warrantyExpiry; // Ngày hết bảo hành; null = không theo dõi
+
     /** Trạng thái sử dụng: Đang sử dụng / Trong kho / Đang sửa / Hỏng / Đã thanh lý. */
     private String status;
 
@@ -115,6 +118,14 @@ public class Asset {
     public LocalDate getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }
 
+    public LocalDate getWarrantyExpiry() { return warrantyExpiry; }
+    public void setWarrantyExpiry(LocalDate warrantyExpiry) { this.warrantyExpiry = warrantyExpiry; }
+
+    /** NONE / EXPIRED / EXPIRING / OK — xem {@link AssetWarranty}. */
+    public String getWarrantyStatus() { return AssetWarranty.statusOf(warrantyExpiry, LocalDate.now()); }
+
+    public String getWarrantyText() { return AssetWarranty.textOf(warrantyExpiry, LocalDate.now()); }
+
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
@@ -175,6 +186,8 @@ public class Asset {
 
     public String getPurchaseDateStr() { return fmt(purchaseDate); }
 
+    public String getWarrantyExpiryStr() { return fmt(warrantyExpiry); }
+
     public String getLastInventoryDateStr() { return fmt(lastInventoryDate); }
 
     public String getCreatedAtStr() {
@@ -188,6 +201,8 @@ public class Asset {
 
     /** Giá trị cho input type=date ("yyyy-MM-dd"). */
     public String getPurchaseDateInput() { return purchaseDate == null ? "" : purchaseDate.toString(); }
+
+    public String getWarrantyExpiryInput() { return warrantyExpiry == null ? "" : warrantyExpiry.toString(); }
 
     public String getLastInventoryDateInput() { return lastInventoryDate == null ? "" : lastInventoryDate.toString(); }
 

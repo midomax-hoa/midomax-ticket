@@ -12,48 +12,57 @@
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
 
-        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
+        /* dvh thay 100vh: thanh địa chỉ trình duyệt mobile co/giãn không làm trang nhảy */
+        .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100dvh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 
-        /* ===== STAT CARDS ===== */
-        .stat-card { background: #fff; border-radius: 14px; border: 1px solid #e5e7eb; padding: 18px 20px; display: flex; align-items: center; gap: 14px; height: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-        .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-        .stat-label { font-size: 12px; color: #64748b; font-weight: 500; }
-        .stat-value { font-size: 22px; font-weight: 800; color: #1e293b; line-height: 1.1; }
+        /* ===== STAT CARDS: layout do kamito-theme.css xu ly (.stat-info) ===== */
 
-        /* ===== CATEGORY CHIPS ===== */
-        .cat-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 30px; border: 1px solid #e5e7eb; background: #fff; color: #475569; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.2s; white-space: nowrap; }
-        .cat-chip:hover { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
-        .cat-chip.active { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
-        .cat-chip .count { background: rgba(0,0,0,0.06); border-radius: 20px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-        .cat-chip.active .count { background: rgba(255,255,255,0.25); }
+        /* ===== CATEGORY CHIPS (Kamito) ===== */
+        .cat-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--k-concrete-300); background: #fff; color: var(--k-text-900); font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.2s; white-space: nowrap; }
+        .cat-chip i { color: var(--k-text-500); }
+        .cat-chip:hover { border-color: var(--k-navy-300); background: var(--k-concrete-100); color: var(--k-text-900); }
+        .cat-chip.active { background: var(--k-navy-950); border-color: var(--k-navy-950); color: #fff; box-shadow: inset 3px 0 0 var(--k-red); }
+        .cat-chip.active i { color: #fff; }
+        .cat-chip .count { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700; font-size: 13px; opacity: .85; }
+        .cat-chip.active .count { opacity: 1; }
 
-        /* ===== WIDGET / TABLE ===== */
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); }
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 15px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
-        .code-cell { font-family: 'Consolas', monospace; font-weight: 700; color: #1e3a8a; }
+        /* ===== PANEL / TABLE (Kamito) ===== */
+        .widget-card { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid var(--k-concrete-300); box-shadow: none; }
+        .panel-title { margin: 0; font-family: var(--k-font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; font-size: 16px; color: var(--k-navy-950); }
+        .panel-sub { display: block; color: var(--k-text-500); margin-top: 4px; font-size: 12px; font-family: var(--k-font-body); font-stretch: 100%; text-transform: none; letter-spacing: 0; font-weight: 400; }
+        .table-custom td { padding: 12px 12px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200); color: var(--k-text-900); font-size: 14px; }
+        .code-cell { font-family: ui-monospace, 'Consolas', monospace; font-weight: 700; font-size: 12px; color: var(--k-navy-950); }
+
+        /* ===== FILTER BAR (mockup .filters/.fld) ===== */
+        .filter-bar .form-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-500); margin-bottom: 4px; }
+        .filter-bar .form-control, .filter-bar .form-select, .filter-bar .input-group-text { height: 38px; font-size: 13px; }
 
         /* ===== FORM ===== */
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .form-label { font-weight: 500; font-size: 13px; color: var(--k-text-500); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 8px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus, .form-select:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.12); }
-        .section-divider { font-weight: 700; font-size: 13px; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 12px; margin-top: 4px; }
+        .section-divider { font-family: var(--k-font-display); font-stretch: 112%; font-weight: 700; font-size: 13px; color: var(--k-navy-950); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--k-concrete-300); padding-bottom: 8px; margin-bottom: 12px; margin-top: 4px; }
 
-        /* ===== BADGE ===== */
-        .badge-st { font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
-        .st-inuse { background: #dcfce7; color: #15803d; }
-        .st-stock { background: #dbeafe; color: #1d4ed8; }
-        .st-repair { background: #fef9c3; color: #a16207; }
-        .st-broken { background: #fee2e2; color: #b91c1c; }
-        .st-liquidated { background: #f1f5f9; color: #475569; }
-        .badge-it { background: #eef2ff; color: #4338ca; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+        /* ===== STATUS TAG (mockup .tag) ===== */
+        .badge-st { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+        .badge-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .st-inuse { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .st-stock { background: #E2F5F2; color: #0E7D72; }
+        .st-repair { background: #FDF0E3; color: #B35400; }
+        .st-broken { background: var(--k-red-50); color: var(--k-red); }
+        .st-liquidated { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .badge-it { background: var(--k-navy-950); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; letter-spacing: .04em; }
 
-        .empty-state { text-align: center; padding: 60px 20px; color: #94a3b8; }
+        /* nut thao tac dong: o vuong nho vien mong */
+        .cell-actions .btn-group { gap: 4px; }
+        .cell-actions .btn-group > .btn { border-radius: 8px !important; border: 1px solid var(--k-concrete-300); color: var(--k-navy-800); background: #fff; width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; margin: 0 !important; }
+        .cell-actions .btn-group > .btn:hover { background: var(--k-concrete-100); border-color: var(--k-navy-300); color: var(--k-navy-950); }
+        .cell-actions .btn-group > .btn.btn-outline-danger:hover { color: var(--k-red); border-color: var(--k-red); background: var(--k-red-50); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--k-text-500); }
         .empty-state i { font-size: 52px; margin-bottom: 14px; }
 
         /* ===== MODAL SCROLL & STICKY FOOTER =====
@@ -70,7 +79,96 @@
         #assetModal .modal-footer { background: #ffffff; border-top: 1px solid #e5e7eb; }
         #assetHistoryModal { z-index: 1065; }
 
-        @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
+        /* ============================================================
+           MOBILE (tối đa 991px)
+           Bảng 11 cột không thể đọc trên điện thoại nếu để cuộn ngang.
+           Đổi mỗi hàng tr thành một thẻ card xếp dọc bằng CSS thuần —
+           giữ NGUYÊN một bộ markup (không nhân đôi HTML cho mobile),
+           nhãn cột lấy từ thuộc tính data-label của từng ô td.
+           ============================================================ */
+        @media (max-width: 991.98px) {
+            .main-content { margin-left: 0; width: 100%; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+            .topbar { padding: 14px 0; flex-wrap: wrap; gap: 12px; }
+            .topbar > div { min-width: 0; }
+            .widget-card { padding: 16px; }
+
+            /* Nút trên topbar: lưới 2 cột, hiện đủ chữ để biết nút làm gì, cao >= 44px */
+            .topbar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+            .topbar-actions > .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+            .topbar-actions > .btn span { display: inline !important; }
+
+            /* Chips danh mục: cuộn ngang 1 hàng thay vì xuống 4-5 dòng chiếm hết màn hình */
+            .cat-strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+            .cat-strip::-webkit-scrollbar { display: none; }
+            .cat-chip { min-height: 40px; }
+
+            /* --- Bảng -> Card (chỉ bảng danh sách chính, KHÔNG áp cho bảng trong modal) --- */
+            #assetTable-wrap { overflow: visible; }
+            #assetTable, #assetTable tbody, #assetTable tr, #assetTable td { display: block; width: 100%; }
+            #assetTable thead { display: none; }
+            #assetTable tbody tr {
+                background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+                padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            }
+            #assetTable tbody tr:hover { background: #fff; }
+            #assetTable td {
+                border: 0; border-bottom: 1px dashed #f1f5f9; padding: 8px 0;
+                font-size: 15px; display: flex; align-items: flex-start; gap: 12px; justify-content: space-between;
+            }
+            #assetTable td::before {
+                content: attr(data-label); flex: 0 0 38%;
+                font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+                color: #94a3b8; padding-top: 3px;
+            }
+            #assetTable td > * { text-align: right; min-width: 0; }
+            #assetTable td small { font-size: 13px; }
+
+            /* STT thừa trên mobile (đã có mã kiểm kê làm tiêu đề thẻ) */
+            .cell-stt { display: none !important; }
+
+            /* Mã kiểm kê = tiêu đề thẻ */
+            .cell-code { font-size: 17px; padding-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+            .cell-code::before { content: none; }
+            .cell-code > * { text-align: left; }
+
+            /* Ô tick chọn: phóng to cho đủ vùng chạm */
+            .cell-check { border-bottom: 0; padding-bottom: 2px; }
+            .cell-check::before { flex: 1 1 auto; }
+            .cell-check input[type="checkbox"] { width: 22px; height: 22px; margin: 0; }
+
+            /* Hàng nút thao tác: giữ nhãn "Thao tác", mỗi nút >= 44px, cách nhau >= 8px */
+            .cell-actions { flex-direction: column; align-items: stretch; gap: 8px; border-bottom: 0; padding-bottom: 0; padding-top: 12px; }
+            .cell-actions::before { flex: 0 0 auto; padding-top: 0; }
+            .cell-actions > .btn-group {
+                display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;
+            }
+            .cell-actions .btn-group > .btn {
+                width: auto; height: auto; min-height: 44px; border-radius: 10px !important; font-size: 15px;
+            }
+
+            /* Phân trang: chỉ giữ Trước / trang hiện tại / Sau, vùng chạm 44px */
+            .pagination .page-item:not(.active):not(:first-child):not(:last-child) { display: none; }
+            .pagination .page-link { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+
+            /* Thanh "đã chọn N tài sản" không bị bóp méo ở 375px */
+            #selection-bar { flex-wrap: wrap; gap: 10px; }
+            #selection-bar .btn { min-height: 40px; }
+
+            /* Form trong modal: 16px để iOS không tự phóng to khi focus ô nhập */
+            .modal-body { padding: 16px !important; }
+            .modal-dialog-scrollable form > .modal-body { padding: 16px; }
+            .form-control, .form-select { font-size: 16px; min-height: 44px; }
+            textarea.form-control { min-height: 0; }
+            /* Nút trong modal xếp dọc, hành động chính ở trên, "Hủy" xuống dưới cùng */
+            .modal-footer { flex-direction: column-reverse; gap: 8px; }
+            .modal-footer > .btn { width: 100%; margin: 0; min-height: 46px; }
+
+            .empty-state { padding: 40px 16px; }
+            .empty-state i { font-size: 42px; }
+        }
+
+        /* Bỏ độ trễ 300ms khi chạm trên mobile */
+        a, button, .btn, input[type="checkbox"], label { touch-action: manipulation; }
     </style>
 </head>
 
@@ -81,26 +179,28 @@
         <!-- TOPBAR -->
         <div class="topbar">
             <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
                 <div>
-                    <h4 class="fw-bold m-0" style="color:#1e3a8a;">Công Cụ Dụng Cụ</h4>
+                    <h4 class="fw-bold m-0">Công Cụ Dụng Cụ</h4>
                     <small class="text-muted">Quản lý tài sản, thiết bị và kiểm kê theo danh mục</small>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#categoryModal" title="Quản lý danh mục">
+            <div class="d-flex align-items-center gap-2 topbar-actions">
+                <button class="btn btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#categoryModal"
+                        title="Quản lý danh mục" aria-label="Quản lý danh mục">
                     <i class="fa-solid fa-tags"></i><span class="d-none d-md-inline ms-1"> Danh mục</span>
                 </button>
                 <button class="btn btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#importAssetModal"
-                        title="Nhập nhiều tài sản từ Excel">
+                        title="Nhập nhiều tài sản từ Excel" aria-label="Nhập nhiều tài sản từ Excel">
                     <i class="fa-solid fa-file-import"></i><span class="d-none d-md-inline ms-1"> Nhập Excel</span>
                 </button>
                 <a th:href="@{/assets/export(categoryId=${selectedCategoryId}, status=${selectedStatus}, keyword=${keyword})}"
-                   class="btn btn-outline-success fw-semibold" title="Xuất danh sách tài sản ra file Excel">
+                   class="btn btn-outline-secondary fw-semibold" title="Xuất danh sách tài sản ra file Excel"
+                   aria-label="Xuất danh sách tài sản ra file Excel">
                     <i class="fa-solid fa-file-excel"></i><span class="d-none d-md-inline ms-1"> Xuất Excel</span>
                 </a>
-                <button class="btn btn-primary fw-semibold shadow-sm" style="background:#1e3a8a; border:none;"
-                        onclick="openAssetModal(null)" title="Thêm tài sản">
+                <button class="btn btn-primary fw-semibold"
+                        onclick="openAssetModal(null)" title="Thêm tài sản" aria-label="Thêm tài sản">
                     <i class="fa-solid fa-plus"></i><span class="d-none d-md-inline ms-1"> Thêm tài sản</span>
                 </button>
             </div>
@@ -119,39 +219,39 @@
         <!-- STATS (5 ô chia đều nhờ col-md tự giãn) -->
         <div class="row g-3 mb-4">
             <div class="col-md col-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#eef2ff; color:#4338ca;"><i class="fa-solid fa-boxes-stacked"></i></div>
-                    <div><div class="stat-label">Tổng tài sản</div><div class="stat-value" th:text="${totalCount}">0</div></div>
+                <div class="stat-card h-100">
+                    <div class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div class="stat-info"><p>Tổng tài sản</p><h3 th:text="${totalCount}">0</h3></div>
                 </div>
             </div>
             <div class="col-md col-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-circle-check"></i></div>
-                    <div><div class="stat-label">Đang sử dụng</div><div class="stat-value" th:text="${inUseCount}">0</div></div>
+                <div class="stat-card h-100">
+                    <div class="stat-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info"><p>Đang sử dụng</p><h3 th:text="${inUseCount}">0</h3></div>
                 </div>
             </div>
             <div class="col-md col-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fef9c3; color:#a16207;"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-                    <div><div class="stat-label">Đang sửa</div><div class="stat-value" th:text="${repairCount}">0</div></div>
+                <div class="stat-card h-100">
+                    <div class="stat-icon yellow"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    <div class="stat-info"><p>Đang sửa</p><h3 th:text="${repairCount}">0</h3></div>
                 </div>
             </div>
             <div class="col-md col-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fef2f2; color:#dc2626;"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                    <div><div class="stat-label">Hỏng</div><div class="stat-value" th:text="${brokenCount}">0</div></div>
+                <div class="stat-card h-100">
+                    <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-info"><p>Hỏng</p><h3 th:text="${brokenCount}">0</h3></div>
                 </div>
             </div>
             <div class="col-md col-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fffbeb; color:#d97706;"><i class="fa-solid fa-tags"></i></div>
-                    <div><div class="stat-label">Danh mục</div><div class="stat-value" th:text="${#lists.size(categories)}">0</div></div>
+                <div class="stat-card h-100">
+                    <div class="stat-icon green"><i class="fa-solid fa-tags"></i></div>
+                    <div class="stat-info"><p>Danh mục</p><h3 th:text="${#lists.size(categories)}">0</h3></div>
                 </div>
             </div>
         </div>
 
         <!-- CATEGORY FILTER CHIPS -->
-        <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2 mb-3 cat-strip">
             <a th:href="@{/assets(status=${selectedStatus}, keyword=${keyword})}" class="cat-chip"
                th:classappend="${selectedCategoryId == null} ? 'active' : ''">
                 <i class="fa-solid fa-border-all"></i> Tất cả
@@ -167,13 +267,13 @@
         </div>
 
         <!-- FILTER BAR -->
-        <div class="widget-card mb-3" style="padding: 18px 20px;">
+        <div class="widget-card filter-bar mb-3" style="padding: 16px 20px;">
             <form th:action="@{/assets}" method="get" class="row g-2 align-items-end">
                 <input type="hidden" name="categoryId" th:value="${selectedCategoryId}">
                 <div class="col-md-5">
                     <label class="form-label">Tìm kiếm</label>
                     <div class="input-group">
-                        <span class="input-group-text" style="background:#f8fafc; border-right:none;"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <span class="input-group-text" style="background:#fff; border-right:none;"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
                         <input type="text" name="keyword" class="form-control" style="border-left:none;"
                                th:value="${keyword}" placeholder="Mã kiểm kê, người dùng, model, serial, hãng...">
                     </div>
@@ -187,7 +287,7 @@
                     </select>
                 </div>
                 <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1" style="background:#1e3a8a; border:none;">
+                    <button type="submit" class="btn btn-dark flex-grow-1">
                         <i class="fa-solid fa-filter me-1"></i> Lọc
                     </button>
                     <a th:href="@{/assets}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
@@ -197,38 +297,50 @@
 
         <!-- TABLE -->
         <div class="widget-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold m-0" style="color:#1e293b;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h6 class="panel-title">
                     Danh sách tài sản
-                    <span class="text-muted fw-normal">(<span th:text="${assetCount}">0</span> mục)</span>
+                    <span class="panel-sub">(<span th:text="${assetCount}">0</span> mục)</span>
                 </h6>
-                <a th:href="@{/assets/export(categoryId=${selectedCategoryId}, status=${selectedStatus}, keyword=${keyword})}"
-                   class="btn btn-sm btn-outline-success fw-semibold">
-                    <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel kết quả
-                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Ô "chọn tất cả" nằm trong <thead>, mà thead bị ẩn khi bảng đổi sang dạng thẻ
+                         trên mobile -> cần nút thay thế để vẫn chọn hàng loạt được bằng điện thoại. -->
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold d-lg-none"
+                            th:if="${assetCount > 0}" onclick="toggleSelectAll()">
+                        <i class="fa-solid fa-list-check me-1"></i> Chọn tất cả
+                    </button>
+                    <a th:href="@{/assets/export(categoryId=${selectedCategoryId}, status=${selectedStatus}, keyword=${keyword})}"
+                       class="btn btn-sm btn-outline-secondary fw-semibold">
+                        <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel kết quả
+                    </a>
+                </div>
             </div>
 
             <!-- Thanh hành động khi có tài sản được tick chọn -->
             <div id="selection-bar" class="d-none align-items-center justify-content-between mb-3"
-                 style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 16px;">
-                <span style="font-size:14px; color:#1e3a8a;">
+                 style="background:var(--k-navy-950); border-radius:10px; padding:10px 16px; box-shadow: inset 3px 0 0 var(--k-red);">
+                <span style="font-size:14px; color:#fff;">
                     Đã chọn <b id="selection-count">0</b> tài sản
-                    <span class="text-muted" id="selection-receiver"></span>
+                    <span id="selection-receiver" style="color:var(--k-on-dark-muted); font-size:12px;"></span>
                 </span>
                 <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearSelection()">Bỏ chọn</button>
-                    <button type="button" class="btn btn-sm btn-success" onclick="openHandoverModal(null)">
+                    <button type="button" class="btn btn-sm btn-light" onclick="clearSelection()">Bỏ chọn</button>
+                    <button type="button" class="btn btn-sm btn-light" onclick="openHandoverModal(null)">
                         <i class="fa-solid fa-file-word me-1"></i> Lập biên bản bàn giao
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" style="background:var(--k-red); border-color:var(--k-red);" onclick="openReclaimModal(null)">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Lập biên bản thu hồi
                     </button>
                 </div>
             </div>
 
-            <div class="table-responsive" th:if="${assetCount > 0}">
-                <table class="table table-custom align-middle mb-0">
+            <div class="table-responsive" id="assetTable-wrap" th:if="${assetCount > 0}">
+                <table class="table table-custom align-middle mb-0" id="assetTable">
                     <thead>
                         <tr>
                             <th style="width:34px;">
-                                <input type="checkbox" id="checkAll" title="Chọn tất cả tài sản CNTT">
+                                <input type="checkbox" id="checkAll" title="Chọn tất cả tài sản CNTT"
+                                       aria-label="Chọn tất cả tài sản">
                             </th>
                             <th>STT</th>
                             <th>Mã kiểm kê</th>
@@ -238,6 +350,7 @@
                             <th>Serial</th>
                             <th>Địa điểm</th>
                             <th>Trạng thái</th>
+                            <th>Bảo hành</th>
                             <th>Kiểm kê gần nhất</th>
                             <th class="text-end">Thao tác</th>
                         </tr>
@@ -246,17 +359,17 @@
                         <!-- Tra danh mục phải né key null: tài sản chưa gán danh mục sẽ làm map[null] nổ và cắt ngang trang -->
                         <tr th:each="a, iter : ${assets}" th:with="cat=${a.categoryId != null ? categoryById[a.categoryId] : null}"
                             th:attr="data-json=${assetJson[a.id]}">
-                            <td>
+                            <td class="cell-check" data-label="Chọn để bàn giao">
                                 <!-- Chỉ tài sản CNTT mới lập được biên bản bàn giao -->
-                                <input type="checkbox" class="row-check"
+                                <input type="checkbox" class="row-check" aria-label="Chọn tài sản này"
                                        th:value="${a.id}" onchange="refreshSelection()">
                             </td>
-                            <td th:text="${pageFrom + iter.index}">1</td>
-                            <td class="code-cell">
+                            <td class="cell-stt" data-label="STT" th:text="${pageFrom + iter.index}">1</td>
+                            <td class="code-cell cell-code" data-label="Mã kiểm kê">
                                 <span th:if="${a.inventoryCode != null}" th:text="${a.inventoryCode}">MDM-0001</span>
                                 <span th:if="${a.inventoryCode == null}" class="text-muted fw-normal">Chưa có mã</span>
                             </td>
-                            <td>
+                            <td data-label="Danh mục">
                                 <span th:if="${cat != null}">
                                     <i class="me-1 text-muted" th:classappend="${cat.icon} ?: 'fa-solid fa-box'"></i>
                                     <span th:text="${cat.name}">Thiết bị CNTT</span>
@@ -264,23 +377,23 @@
                                 </span>
                                 <span th:if="${cat == null}" class="text-muted">—</span>
                             </td>
-                            <td>
+                            <td data-label="Giao cho">
                                 <div th:if="${a.assignedToName}">
                                     <div class="fw-semibold" th:text="${a.assignedToName}">Nguyễn Văn A</div>
                                     <small class="text-muted" th:text="${a.assignedToDepartment}">Phòng IT</small>
                                 </div>
                                 <span th:if="${a.assignedToName == null or a.assignedToName == ''}" class="text-muted">Chưa giao</span>
                             </td>
-                            <td>
+                            <td data-label="Loại / Model">
                                 <div th:text="${a.assetType}">Laptop</div>
                                 <small class="text-muted">
                                     <span th:text="${a.manufacturer}">Dell</span>
                                     <span th:if="${a.model}" th:text="' · ' + ${a.model}"> · Latitude</span>
                                 </small>
                             </td>
-                            <td><small th:text="${a.serialNumber} ?: '—'">SN123</small></td>
-                            <td><small th:text="${a.officeLocation} ?: '—'">VP Hà Nội</small></td>
-                            <td>
+                            <td data-label="Serial"><small th:text="${a.serialNumber} ?: '—'">SN123</small></td>
+                            <td data-label="Địa điểm"><small th:text="${a.officeLocation} ?: '—'">VP Hà Nội</small></td>
+                            <td data-label="Trạng thái">
                                 <span th:if="${a.status}" class="badge-st"
                                       th:classappend="${a.status == 'Đang sử dụng'} ? 'st-inuse' :
                                                       (${a.status == 'Trong kho'} ? 'st-stock' :
@@ -289,28 +402,41 @@
                                       th:text="${a.status}">Đang sử dụng</span>
                                 <span th:if="${a.status == null or a.status == ''}" class="text-muted">—</span>
                             </td>
-                            <td>
+                            <td data-label="Bảo hành">
+                                <!-- Đỏ = đã hết bảo hành, vàng = còn dưới 30 ngày. Xem AssetWarranty. -->
+                                <div th:if="${a.warrantyExpiry != null}">
+                                    <div th:text="${a.warrantyExpiryStr}"
+                                         th:style="${a.warrantyStatus == 'EXPIRED'} ? 'color:#ED1C24;font-weight:600;' :
+                                                   (${a.warrantyStatus == 'EXPIRING'} ? 'color:#E87511;font-weight:600;' : '')">31/12/2026</div>
+                                    <small th:text="${a.warrantyText}"
+                                           th:style="${a.warrantyStatus == 'EXPIRED'} ? 'color:#ED1C24;' :
+                                                     (${a.warrantyStatus == 'EXPIRING'} ? 'color:#E87511;' : 'color:#6B6F8F;')">Còn 30 ngày</small>
+                                </div>
+                                <span th:if="${a.warrantyExpiry == null}" class="text-muted">—</span>
+                            </td>
+                            <td data-label="Kiểm kê gần nhất">
                                 <div th:if="${a.lastInventoryDate != null}">
                                     <div th:text="${a.lastInventoryDateStr}">01/07/2026</div>
                                     <small class="text-muted" th:text="${a.inventoryCondition}">Tốt</small>
                                 </div>
                                 <span th:if="${a.lastInventoryDate == null}" class="text-muted">Chưa kiểm kê</span>
                             </td>
-                            <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                    <button class="btn btn-outline-secondary" title="Sửa"
+                            <td class="text-end cell-actions" data-label="Thao tác">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Thao tác với tài sản">
+                                    <button class="btn btn-outline-secondary" title="Sửa" aria-label="Sửa tài sản"
                                             onclick="openAssetModal(this.closest('tr'))">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <button class="btn btn-outline-info" title="Lịch sử người sử dụng"
+                                    <button class="btn btn-outline-info" title="Lịch sử người sử dụng" aria-label="Lịch sử người sử dụng"
                                             th:attr="onclick=|showAssetHistory('${a.id}', '${#strings.escapeJavaScript(a.inventoryCode != null ? a.inventoryCode : '')}')|">
                                         <i class="fa-solid fa-clock-rotate-left"></i>
                                     </button>
-                                    <button class="btn btn-outline-primary" title="Ghi nhận kiểm kê"
+                                    <button class="btn btn-outline-primary" title="Ghi nhận kiểm kê" aria-label="Ghi nhận kiểm kê"
                                             th:attr="onclick=|openInventoryModal('${a.id}', '${#strings.escapeJavaScript(a.inventoryCode != null ? a.inventoryCode : '')}')|">
                                         <i class="fa-solid fa-clipboard-check"></i>
                                     </button>
                                     <button class="btn btn-outline-warning position-relative" title="Ảnh biên bản giao nhận / thu hồi"
+                                            aria-label="Ảnh biên bản giao nhận hoặc thu hồi"
                                             th:attr="onclick=|openAssetDocs('${a.id}', '${#strings.escapeJavaScript(a.inventoryCode != null ? a.inventoryCode : '')}')|">
                                         <i class="fa-solid fa-camera"></i>
                                         <span th:if="${docCounts != null and docCounts.containsKey(a.id)}"
@@ -321,10 +447,17 @@
                                     <!-- Mọi tài sản đều lập được biên bản bàn giao, không chỉ thiết bị CNTT -->
                                     <button type="button"
                                             class="btn btn-outline-success" title="Lập biên bản bàn giao (.docx)"
+                                            aria-label="Lập biên bản bàn giao"
                                             onclick="openHandoverModal(this.closest('tr'))">
                                         <i class="fa-solid fa-file-word"></i>
                                     </button>
-                                    <button class="btn btn-outline-danger" title="Xóa"
+                                    <button type="button"
+                                            class="btn btn-outline-danger" title="Lập biên bản thu hồi (.docx)"
+                                            aria-label="Lập biên bản thu hồi"
+                                            onclick="openReclaimModal(this.closest('tr'))">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" title="Xóa" aria-label="Xóa tài sản"
                                             th:attr="onclick=|confirmDelete('${a.id}', '${#strings.escapeJavaScript(a.inventoryCode != null ? a.inventoryCode : '')}')|">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -371,7 +504,7 @@
                 <p class="mb-1 fw-semibold fs-5">Chưa có tài sản nào</p>
                 <p class="mb-3" th:if="${totalCount > 0}">Không có tài sản khớp bộ lọc hiện tại.</p>
                 <p class="mb-3" th:if="${totalCount == 0}">Thêm tài sản đầu tiên để bắt đầu quản lý công cụ dụng cụ.</p>
-                <button class="btn btn-primary btn-lg" style="background:#1e3a8a; border:none;" onclick="openAssetModal(null)">
+                <button class="btn btn-primary btn-lg" onclick="openAssetModal(null)">
                     <i class="fa-solid fa-plus me-1"></i> Thêm tài sản
                 </button>
             </div>
@@ -428,9 +561,14 @@
                                 <label class="form-label">Serial Number</label>
                                 <input type="text" name="serialNumber" id="f-serialNumber" class="form-control">
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-2">
                                 <label class="form-label">Ngày mua</label>
                                 <input type="date" name="purchaseDate" id="f-purchaseDate" class="form-control">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Hết bảo hành</label>
+                                <input type="date" name="warrantyExpiry" id="f-warrantyExpiry" class="form-control">
+                                <small class="text-muted" style="font-size:11px;">Trống = không theo dõi</small>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label">Số lượng</label>
@@ -532,7 +670,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-1"></i> Lưu
                         </button>
                     </div>
@@ -575,7 +713,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-check me-1"></i> Ghi nhận
                         </button>
                     </div>
@@ -642,6 +780,34 @@
                             <i class="fa-solid fa-circle-info me-1"></i>
                             Mục <b>Bên giao (Bên A)</b> để trống trong file để ký và điền tay sau khi in.
                         </div>
+
+                        <!-- Ký online: lưu biên bản chờ ký để đính vào ticket cho nhân viên ký canvas -->
+                        <p class="section-divider mt-3">Ký online</p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="saveForSigning" value="true"
+                                   id="ho-sign-online" onchange="toggleSignOnline(this.checked)">
+                            <label class="form-check-label" for="ho-sign-online" style="font-size:13px;">
+                                Lưu biên bản để <b>ký online qua ticket</b> (nhân viên vẽ chữ ký, không cần in)
+                            </label>
+                        </div>
+                        <div class="row g-2 d-none" id="ho-sign-fields">
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:12px; color:#6b7280;">Nhân viên ký (email) <span class="text-danger">*</span></label>
+                                <input type="text" name="signerIdentity" id="ho-signer-email" class="form-control form-control-sm"
+                                       list="ho-user-list" placeholder="Gõ tên hoặc email..." autocomplete="off">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:12px; color:#6b7280;">Tên nhân viên ký</label>
+                                <input type="text" name="signerName" id="ho-signer-name" class="form-control form-control-sm"
+                                       placeholder="Tự điền theo email">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" style="font-size:12px; color:#6b7280;">Trưởng phòng xác nhận (email — không bắt buộc)</label>
+                                <input type="text" name="managerIdentity" id="ho-manager-email" class="form-control form-control-sm"
+                                       list="ho-user-list" placeholder="Bỏ trống nếu không cần" autocomplete="off">
+                            </div>
+                            <datalist id="ho-user-list"></datalist>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
@@ -649,8 +815,13 @@
                                 onclick="document.getElementById('handoverForm').action='/assets/handover'">
                             <i class="fa-solid fa-download me-1"></i> Tải biên bản (.docx)
                         </button>
+                        <button type="submit" class="btn btn-warning d-none" id="ho-sign-submit"
+                                style="background:#b45309; border:none; color:#fff;"
+                                title="Lưu biên bản chờ ký online, không tải file về"
+                                onclick="document.getElementById('handoverForm').action='/assets/handover/save-for-signing'">
+                            <i class="fa-solid fa-file-signature me-1"></i> Lưu chờ ký
+                        </button>
                         <button type="submit" class="btn btn-primary" id="ho-save-submit"
-                                style="background:#1e3a8a; border:none;"
                                 title="Chỉ lưu các dòng phụ kiện thành tài sản, không tải file"
                                 onclick="document.getElementById('handoverForm').action='/assets/handover/save-accessories'">
                             <i class="fa-solid fa-floppy-disk me-1"></i> Lưu sản phẩm
@@ -660,6 +831,9 @@
             </div>
         </div>
     </div>
+
+    <!-- ===== MODAL: LẬP BIÊN BẢN THU HỒI (mẫu Word mới nhất) ===== -->
+    <th:block th:replace="~{fragments/asset-reclaim-modal :: modal}"></th:block>
 
     <!-- ===== MODAL: NHẬP CÔNG CỤ DỤNG CỤ TỪ EXCEL ===== -->
     <div class="modal fade" id="importAssetModal" tabindex="-1">
@@ -679,7 +853,7 @@
                         </a>
 
                         <div class="alert alert-light border mt-3 mb-0" style="font-size:13px;">
-                            <div class="fw-bold mb-2" style="color:#1e3a8a;">Cách hoạt động</div>
+                            <div class="fw-bold mb-2" style="color:var(--k-navy-950);">Cách hoạt động</div>
                             <ul class="mb-0 ps-3">
                                 <li>Mỗi dòng là một tài sản, nhập bao nhiêu dòng cũng được.</li>
                                 <li>Bắt buộc cột <strong>Mã kiểm kê</strong>. Mã đã có sẽ được <strong>cập nhật</strong>, chưa có thì tạo mới — nhập lại cùng file không bị nhân đôi.</li>
@@ -690,7 +864,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary" style="background:#1e3a8a; border:none;">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fa-solid fa-file-import me-1"></i> Nhập dữ liệu
                         </button>
                     </div>
@@ -726,7 +900,7 @@
                                 <input class="form-check-input" type="checkbox" name="itEquipment" value="true" id="new-cat-it">
                                 <label class="form-check-label" for="new-cat-it" style="font-size:13px;">Thiết bị CNTT</label>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-sm ms-auto" style="background:#1e3a8a; border:none;">
+                            <button type="submit" class="btn btn-primary btn-sm ms-auto">
                                 <i class="fa-solid fa-plus"></i> Thêm
                             </button>
                         </div>
@@ -821,7 +995,7 @@
                                        hidden onchange="showDocPreview(this)">
                             </label>
                             <button type="submit" class="btn btn-primary btn-sm fw-semibold ms-auto"
-                                    style="background:#1e3a8a; border:none;" id="docUploadBtn" disabled>
+                                    id="docUploadBtn" disabled>
                                 <i class="fa-solid fa-cloud-arrow-up me-1"></i> Tải lên
                             </button>
                         </div>
@@ -920,6 +1094,7 @@
                 setVal('f-details', a.details);
                 setVal('f-serialNumber', a.serialNumber);
                 setVal('f-purchaseDate', a.purchaseDate);
+                setVal('f-warrantyExpiry', a.warrantyExpiry);
                 setVal('f-status', a.status);
                 setVal('f-note', a.note);
                 setVal('f-handoverBy', a.handoverBy);
@@ -1048,6 +1223,16 @@
             refreshSelection();
         }
 
+        /** Nút "Chọn tất cả" dành cho mobile (ô tick trong thead bị ẩn ở dạng thẻ). */
+        function toggleSelectAll() {
+            const boxes = document.querySelectorAll('.row-check');
+            const turnOn = [...boxes].some(cb => !cb.checked);
+            boxes.forEach(cb => cb.checked = turnOn);
+            const all = document.getElementById('checkAll');
+            if (all) all.checked = turnOn;
+            refreshSelection();
+        }
+
         // ===== Biên bản bàn giao =====
 
         /** tr = null -> dùng các dòng đang tick; ngược lại lập biên bản cho riêng dòng đó. */
@@ -1116,6 +1301,15 @@
             });
 
             document.getElementById('ho-accessories').innerHTML = '';
+
+            // Mỗi lần mở modal là một biên bản mới — xóa lựa chọn ký online cũ
+            document.getElementById('ho-sign-online').checked = false;
+            document.getElementById('ho-sign-fields').classList.add('d-none');
+            document.getElementById('ho-sign-submit').classList.add('d-none');
+            document.getElementById('ho-signer-email').value = '';
+            document.getElementById('ho-signer-name').value = '';
+            document.getElementById('ho-manager-email').value = '';
+
             new bootstrap.Modal(document.getElementById('handoverModal')).show();
         }
 
@@ -1125,6 +1319,48 @@
             return '<div class="col-md-4"><label class="form-label">' + label + '</label>'
                 + '<div class="form-control bg-light" style="min-height:38px;">' + shown + '</div></div>';
         }
+
+        // ===== Ký online: nạp danh sách user một lần, tự điền tên theo email =====
+        let signUsers = null;
+        function toggleSignOnline(on) {
+            document.getElementById('ho-sign-fields').classList.toggle('d-none', !on);
+            // Tick ký online thì hiện nút "Lưu chờ ký" — chỉ lưu, không bắt tải file
+            document.getElementById('ho-sign-submit').classList.toggle('d-none', !on);
+            if (on && signUsers === null) {
+                signUsers = []; // đánh dấu đang nạp, tránh gọi lặp
+                fetch('/assets/sign/users')
+                    .then(r => r.ok ? r.json() : [])
+                    .then(list => {
+                        signUsers = list;
+                        document.getElementById('ho-user-list').innerHTML = list.map(u =>
+                            '<option value="' + esc(u.email) + '">' + esc(u.name)
+                            + (u.department ? ' — ' + esc(u.department) : '') + '</option>').join('');
+                        prefillSignerFromReceiver();
+                    })
+                    .catch(() => { signUsers = null; });
+            } else if (on) {
+                prefillSignerFromReceiver();
+            }
+        }
+
+        /** Bên nhận trên biên bản thường chính là người ký — tự gợi ý theo tên. */
+        function prefillSignerFromReceiver() {
+            const emailInput = document.getElementById('ho-signer-email');
+            if (emailInput.value || !Array.isArray(signUsers)) return;
+            const receiver = (document.querySelector('#ho-receiver .form-control')?.textContent || '').trim().toLowerCase();
+            const hit = receiver && signUsers.find(u => (u.name || '').trim().toLowerCase() === receiver);
+            if (hit) {
+                emailInput.value = hit.email;
+                document.getElementById('ho-signer-name').value = hit.name;
+            }
+        }
+
+        document.addEventListener('change', function (e) {
+            if (e.target && e.target.id === 'ho-signer-email' && Array.isArray(signUsers)) {
+                const hit = signUsers.find(u => u.email === e.target.value.trim());
+                if (hit) document.getElementById('ho-signer-name').value = hit.name;
+            }
+        });
 
         function addAccessoryRow() {
             const tr = document.createElement('tr');
@@ -1153,6 +1389,9 @@
             });
         }
 
+        // Giữ danh sách biên bản của tài sản đang mở để lọc theo "Loại biên bản"
+        var assetDocsItems = [];
+
         function openAssetDocs(assetId, code) {
             document.getElementById('docCodeStr').innerText = code || 'Tài sản';
             document.getElementById('docAssetId').value = assetId;
@@ -1167,18 +1406,32 @@
             fetch('/assets/documents/' + assetId)
                 .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
                 .then(function (data) {
-                    var items = data.items || [];
+                    assetDocsItems = data.items || [];
                     // Không có quyền sửa thì giấu luôn khu vực tải lên cho gọn
                     document.getElementById('docUploadForm').style.display = data.canEdit ? '' : 'none';
+                    window.assetDocsCanEdit = !!data.canEdit;
+                    renderAssetDocs();
+                })
+                .catch(function () {
+                    list.innerHTML = '<div class="text-danger text-center py-4">Không tải được danh sách biên bản.</div>';
+                });
+        }
 
-                    if (!items.length) {
-                        list.innerHTML = '<div class="text-center py-4 text-muted">'
-                            + '<i class="fa-solid fa-file-circle-question fs-2 mb-2 d-block"></i>'
-                            + 'Chưa có ảnh biên bản nào cho tài sản này.</div>';
-                        return;
-                    }
-                    list.innerHTML = '<h6 class="fw-bold mb-3">Đã có ' + items.length + ' biên bản</h6>'
-                        + '<div class="row g-3">' + items.map(function (d) {
+        // Vẽ danh sách biên bản, chỉ hiện đúng loại đang chọn ở ô "Loại biên bản"
+        function renderAssetDocs() {
+            var list = document.getElementById('assetDocsList');
+            var type = (document.getElementById('docTypeSelect') || {}).value || 'HANDOVER';
+            var items = assetDocsItems.filter(function (d) { return d.docType === type; });
+            var typeLabels = { HANDOVER: 'giao nhận', RECLAIM: 'thu hồi', REPAIR: 'sửa chữa', BROKEN: 'báo hỏng' };
+
+            if (!items.length) {
+                list.innerHTML = '<div class="text-center py-4 text-muted">'
+                    + '<i class="fa-solid fa-file-circle-question fs-2 mb-2 d-block"></i>'
+                    + 'Chưa có ảnh biên bản ' + (typeLabels[type] || '') + ' nào cho tài sản này.</div>';
+                return;
+            }
+            list.innerHTML = '<h6 class="fw-bold mb-3">Đã có ' + items.length + ' biên bản ' + (typeLabels[type] || '') + '</h6>'
+                + '<div class="row g-3">' + items.map(function (d) {
                         var thumb = d.image
                             ? '<img src="' + escDoc(d.filePath) + '" alt="" style="width:100%; height:130px; object-fit:cover; cursor:zoom-in;"'
                               + ' onclick="openDocViewer(\'' + escDoc(d.filePath) + '\', \'' + escDoc(d.typeLabel + ' ' + (d.docDate || '')) + '\')">'
@@ -1194,7 +1447,7 @@
                             ? '<span class="badge bg-dark">Báo hỏng</span>'
                             : '<span class="badge bg-success">Giao nhận</span>';
 
-                        var del = data.canEdit
+                        var del = window.assetDocsCanEdit
                             ? '<form action="/assets/documents/delete/' + d.id + '" method="post" class="d-inline"'
                               + ' onsubmit="return confirm(\'Xoá ảnh biên bản này?\');">'
                               + '<button class="btn btn-sm btn-outline-danger py-0 px-1" title="Xoá">'
@@ -1212,11 +1465,10 @@
                             + escDoc(d.uploadedAt) + (d.size ? ' · ' + escDoc(d.size) : '') + '</div>'
                             + '</div></div></div>';
                     }).join('') + '</div>';
-                })
-                .catch(function () {
-                    list.innerHTML = '<div class="text-danger text-center py-4">Không tải được danh sách biên bản.</div>';
-                });
         }
+
+        // Đổi "Loại biên bản" thì lọc lại danh sách bên dưới theo đúng loại đó
+        document.getElementById('docTypeSelect').addEventListener('change', renderAssetDocs);
 
         // Xem trước ảnh vừa chọn, để biết chụp có bị mờ/thiếu tờ nào không rồi mới tải lên
         function showDocPreview(input) {
