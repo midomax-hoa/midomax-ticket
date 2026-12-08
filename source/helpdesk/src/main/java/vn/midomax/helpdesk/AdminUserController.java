@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -315,7 +314,7 @@ public class AdminUserController {
     @DeleteMapping("/api/admin/users/{id}")
     @ResponseBody
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        if (appUserRepository.existsById(id)) {
+        if (id != null && appUserRepository.existsById(id)) {
             appUserRepository.deleteById(id);
             ticketService.invalidateItStaffCache();
             return ResponseEntity.ok("Đã xóa user thành công");

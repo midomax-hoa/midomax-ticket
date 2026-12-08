@@ -10,13 +10,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; }
-        html { overflow-x: hidden; }
+        /* Nền gắn vào html + cố định theo khung nhìn → luôn phủ kín màn hình dù zoom / đổi cỡ cửa sổ
+           (trước đây gắn vào body nên bị cắt thành khối rồi lặp, lộ khoảng trắng/vệt khi màn hình to hoặc nhỏ hơn). */
+        html {
+            overflow-x: hidden;
+            min-height: 100%;
+            background: #0f172a linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #0f172a 100%) no-repeat fixed;
+            background-size: cover;
+        }
         body {
             margin: 0;
             padding: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #0f172a 100%);
+            min-height: 100dvh;
+            background: transparent;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -131,7 +139,7 @@
             justify-items: center;
             position: relative;
             width: 100%;
-            height: 52px;
+            height: 62px;              /* vua logo Kamito moi (chim + chu) de khong de len dong "IT Portal" */
             margin-bottom: 0;
         }
 
@@ -189,7 +197,7 @@
             width: auto;
             max-width: 100%;
             object-fit: contain;
-            aspect-ratio: 299 / 280;   /* ti le sau khi cat sat vien */
+            aspect-ratio: 900 / 513;   /* ti le file kamito-logo-moi-do.png (chim + chu KAMITO) */
             display: block;
             margin: 0 auto;
             filter: none;
@@ -296,10 +304,11 @@
         /* brand.kamito/red */
         .brand-kamito,
         .brand-kamito-img {
-            height: 70px;
-            max-height: 75px;
+            height: 62px;              /* = chieu cao khung .brand-morph-container */
+            max-height: 62px;
             width: auto;
             max-width: 100%;
+            aspect-ratio: 900 / 513;   /* logo moi: rong hon logo cu, giu dung ti le de khong bi thu nho */
             object-fit: contain;
             display: block;
             margin: 0 auto;
@@ -540,7 +549,7 @@
                             <h1 class="brand-logo-title" style="display: none;">MIDOMAX</h1>
                         </div>
                         <div class="brand-face brand-face-kamito">
-                            <img th:src="@{/images/kamito-logo-red.png(v=3)}" alt="KAMITO" class="brand-kamito" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                            <img th:src="@{/images/kamito-logo-moi-do.png(v=1)}" alt="KAMITO" class="brand-kamito" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
                             <h1 class="brand-logo-title brand-title-kamito" style="display: none;">KAMITO</h1>
                         </div>
                     </div>

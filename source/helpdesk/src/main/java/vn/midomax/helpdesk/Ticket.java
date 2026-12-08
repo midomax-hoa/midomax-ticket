@@ -20,8 +20,16 @@ public class Ticket {
     @Column(nullable = false)
     private String category; // network, hardware, software, server
 
+    /**
+     * Danh tính người gửi, luôn lưu EMAIL đăng nhập vì mọi bộ lọc "ticket của tôi"
+     * đều so khớp theo giá trị này. Không đổi sang tên hiển thị, sẽ vỡ phân quyền.
+     */
     @Column(nullable = false)
     private String reporterName;
+
+    /** Tên hiển thị tra từ AppUser lúc render, không lưu DB. Xem TicketReporterDisplayService. */
+    @Transient
+    private String reporterDisplayName;
 
     private String reporterDepartment;
 
@@ -124,6 +132,12 @@ public class Ticket {
     
     public String getReporterName() { return reporterName; }
     public void setReporterName(String reporterName) { this.reporterName = reporterName; }
+
+    /** Rơi về reporterName khi chưa tra được tên, để ô "Người gửi" không bao giờ trống. */
+    public String getReporterDisplayName() {
+        return reporterDisplayName != null && !reporterDisplayName.isBlank() ? reporterDisplayName : reporterName;
+    }
+    public void setReporterDisplayName(String reporterDisplayName) { this.reporterDisplayName = reporterDisplayName; }
     
     public String getReporterDepartment() { return reporterDepartment; }
     public void setReporterDepartment(String reporterDepartment) { this.reporterDepartment = reporterDepartment; }
@@ -158,12 +172,13 @@ public class Ticket {
     }
 
     public LocalDateTime getEffectiveSlaDeadline() {
-        // Hạn cam kết (lịch hẹn) luôn được ưu tiên hơn ước lượng của IT.
-        if (slaDeadline != null) {
-            return slaDeadline;
-        }
+        // Thời gian dự kiến hoàn thành (IT đặt lịch) là mốc quyết định hạn xử lý;
+        // lịch hẹn SLA chỉ dùng khi ticket chưa đặt lịch.
         if (estimatedCompletionTime != null) {
             return estimatedCompletionTime;
+        }
+        if (slaDeadline != null) {
+            return slaDeadline;
         }
         if (createdAt != null) {
             if ("HIGH".equalsIgnoreCase(priority)) {

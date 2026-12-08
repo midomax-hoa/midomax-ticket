@@ -21,33 +21,62 @@
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
         .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
         
-        .btn-sync { background: linear-gradient(135deg, #00a4ef, #0078d4); color: white; border: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 120, 212, 0.2); transition: all 0.3s ease; }
-        .btn-sync:hover { transform: translateY(-2px); box-shadow: 0 6px 12px -2px rgba(0, 120, 212, 0.3); color: white; }
-        
-        /* ===== WIDGET / TABLE ===== */
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); }
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 15px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
+        /* Nut dong bo M365: navy dam nhu mockup .btn.dark */
+        .btn-sync { background: var(--k-navy-950); color: #fff; border: 1px solid var(--k-navy-950); font-weight: 600; padding: 9px 16px; border-radius: 8px; transition: background .15s; }
+        .btn-sync:hover { background: var(--k-navy-800); border-color: var(--k-navy-800); color: #fff; }
+        /* Nut phu: trang vien be tong (mockup .btn.line) */
+        .btn-line-k { background: #fff; color: var(--k-text-900); border: 1px solid var(--k-concrete-300); font-weight: 600; padding: 9px 16px; border-radius: 8px; transition: border-color .15s; }
+        .btn-line-k:hover { border-color: var(--k-navy-700); color: var(--k-text-900); background: #fff; }
+        .btn-add-local { background: #fff; color: var(--k-text-900); border: 1px solid var(--k-concrete-300); font-weight: 600; padding: 9px 16px; border-radius: 8px; transition: border-color .15s; }
+        .btn-add-local:hover { border-color: var(--k-navy-700); background: #fff; color: var(--k-text-900); }
 
-        /* ===== BADGE ===== */
-        .role-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; text-align: center; min-width: 90px; }
-        .role-admin { background-color: #fef2f2; color: #ef4444; border: 1px solid #fca5a5; }
-        .role-it { background-color: #eff6ff; color: #3b82f6; border: 1px solid #93c5fd; }
-        .role-user { background-color: #f0fdf4; color: #22c55e; border: 1px solid #86efac; }
+        /* ===== WIDGET / TABLE (mockup .panel) ===== */
+        .widget-card { background: #fff; border-radius: 14px; padding: 0; border: 1px solid var(--k-concrete-300); box-shadow: none; overflow: hidden; }
+        .widget-card .ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 20px 24px 0; margin-bottom: 14px; }
+        .widget-card .ph h2 { margin: 0; font-family: var(--k-font-display); font-stretch: 112%; font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: .06em; color: var(--k-text-900); }
+        .widget-card .ph small { display: block; color: var(--k-text-500); margin-top: 4px; font-size: 12px; }
+        .user-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 24px 16px; }
+        .user-filters .form-control, .user-filters .form-select { height: 38px; border-radius: 8px; border: 1px solid var(--k-concrete-300); background-color: #fff; color: var(--k-text-900); font-size: 13px; padding: 0 12px; }
+        .user-filters .form-select { padding-right: 34px; }
+        .user-filters label { margin: 0; color: var(--k-text-500); font-size: 13px; font-weight: 600; }
+        .table-custom { margin-bottom: 0; }
+        .table-custom th { padding: 12px 16px; }
+        .table-custom td { padding: 12px 16px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200); color: var(--k-text-900); font-size: 14px; }
+        .table-custom tbody tr:last-child td { border-bottom: 0; }
+        .user-id { font-size: 13px; color: var(--k-text-500); }
 
-        /* ===== NHÓM CHUYÊN MÔN IT + NGUỒN TÀI KHOẢN ===== */
-        .group-badge { padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; display: inline-block; margin: 1px 2px 1px 0; background: #f8fafc; border: 1px solid #e2e8f0; }
-        .source-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; display: inline-block; white-space: nowrap; }
-        .source-local { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-        .source-m365 { background: #eff6ff; color: #0078d4; border: 1px solid #93c5fd; }
-        .btn-add-local { background: #1e3a8a; color: #fff; border: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease; }
-        .btn-add-local:hover { transform: translateY(-2px); background: #1e40af; color: #fff; }
-        .it-groups-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #f8fafc; }
+        /* Nguoi dung: avatar + ten + email (mockup .who / .av) */
+        .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .who b { font-weight: 600; white-space: nowrap; display: block; }
+        .who small { display: block; color: var(--k-text-500); font-size: 12px; }
+        .av { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--k-red); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+        .av.dark { background: var(--k-navy-700); }
+
+        /* ===== NHAN (mockup .tag): vai tro + nguon + nhom chuyen mon ===== */
+        .tag, .role-badge, .source-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .role-badge { min-width: 0; }
+        .role-badge i { display: none; }
+        .role-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .role-admin { background: var(--k-red-50); color: var(--k-red); border: 0; }
+        .role-it { background: var(--k-blue-50); color: var(--k-blue-500); border: 0; }
+        .role-user { background: #E2F5F2; color: #0E7D72; border: 0; }
+        /* Nhom chuyen mon IT / phong ban / ma cham cong: chip vuong nho (mau rieng tu th:style van giu) */
+        .group-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; margin: 1px 3px 1px 0; background: var(--k-concrete-100); border: 1px solid var(--k-concrete-300); color: var(--k-navy-700); white-space: nowrap; }
+        .source-local { background: var(--k-concrete-200); color: var(--k-navy-700); border: 0; }
+        .source-m365 { background: var(--k-blue-50); color: var(--k-blue-500); border: 0; }
+        .it-groups-box { border: 1px solid var(--k-concrete-300); border-radius: 8px; padding: 12px; background: var(--k-concrete-100); }
+
+        /* ===== NUT HANH DONG: o vuong vien mong ===== */
+        .abtn { width: 30px; height: 30px; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid var(--k-concrete-300); background: #fff; color: var(--k-navy-800); font-size: 13px; transition: border-color .15s, background .15s; }
+        .abtn:hover { border-color: var(--k-navy-700); background: var(--k-concrete-100); color: var(--k-navy-800); }
+        .abtn.del { color: var(--k-red); }
+        .abtn.del:hover { border-color: var(--k-red); background: var(--k-red-50); color: var(--k-red); }
+
+        /* Chan trang phan trang */
+        .user-pager-foot { padding: 14px 24px; border-top: 1px solid var(--k-concrete-200); color: var(--k-text-500); font-size: 13px; }
 
         /* Modal tweaks */
-        .modal-header-ms { background: linear-gradient(135deg, #00a4ef, #0078d4); color: white; }
-        .spinner-container { display: flex; justify-content: center; align-items: center; padding: 40px; flex-direction: column; gap: 15px; color: #64748b; }
+        .spinner-container { display: flex; justify-content: center; align-items: center; padding: 40px; flex-direction: column; gap: 15px; color: var(--k-text-500); }
         
         @media (max-width: 991px) {
             #mobile-toggle-btn { display: block !important; }
@@ -55,6 +84,14 @@
             .sidebar.active { left: 0 !important; box-shadow: 0 0 0 10000px rgba(0,0,0,0.5) !important; }
             .main-content { margin-left: 0 !important; width: 100% !important; padding: 15px !important; }
             .topbar { padding: 12px 15px !important; margin-bottom: 20px !important; border-radius: 0 0 12px 12px; }
+
+            /* 3 nút nhãn dài (192/141/197px) mỗi nút một hàng làm topbar cao 212px.
+               Thu nhỏ để xếp được 2 nút/hàng. */
+            /* Specificity cao hơn rule .topbar .btn dùng chung trong fragment sidebar */
+            .main-content .topbar .btn {
+                font-size: 11.5px !important;
+                padding: 7px 10px !important;
+            }
         }
     </style>
 </head>
@@ -68,14 +105,14 @@
         <!-- TOPBAR -->
         <div class="topbar">
             <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-800); margin-right:15px;"></i>
                 <div>
-                    <h4 class="fw-bold m-0" style="color:#1e3a8a;">Quản lý Phân Quyền User</h4>
+                    <h4 class="fw-bold m-0">Quản lý Phân Quyền User</h4>
                     <small class="text-muted">Danh sách người dùng và cấp quyền hệ thống</small>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-outline-primary fw-semibold" id="btnDeptAccess" style="border-radius:8px;">
+                <button class="btn btn-line-k fw-semibold" id="btnDeptAccess">
                     <i class="fa-solid fa-table-cells me-2"></i>Phân hệ theo phòng ban
                 </button>
                 <button class="btn btn-add-local" id="btnAddLocalUser">
@@ -90,11 +127,17 @@
 
         <!-- TABLE CARD -->
         <div class="widget-card">
+            <div class="ph">
+                <div>
+                    <h2>Danh sách người dùng</h2>
+                    <small>Lọc AND giữa phòng ban, vai trò và nguồn tài khoản</small>
+                </div>
+            </div>
             <!-- Tìm kiếm + lọc phòng ban / vai trò / nguồn — các bộ lọc AND với nhau, làm tại chỗ bằng JS -->
-            <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+            <div class="user-filters">
                 <input type="text" class="form-control form-control-sm" id="userSearch" style="max-width:260px;"
                        placeholder="🔍 Tìm tên / email / mã chấm công / ID...">
-                <label class="fw-semibold text-muted" style="font-size:13px;">
+                <label>
                     <i class="fa-solid fa-building me-1"></i>Phòng ban:
                 </label>
                 <select class="form-select form-select-sm" id="deptFilter" style="max-width:320px;">
@@ -132,17 +175,22 @@
                     <tbody>
                         <!-- data-dept luôn có giá trị (NONE khi chưa phân) — attr rỗng có thể bị bỏ qua khiến bộ lọc không bắt được dòng.
                              data-role / data-source / data-search phục vụ lọc vai trò, lọc nguồn và ô tìm kiếm (role null coi như ROLE_USER) -->
-                        <tr th:each="user : ${users}" class="user-row"
+                        <tr th:each="user, userStat : ${users}" class="user-row"
                             th:attr="data-dept=${user.department != null and !user.department.isEmpty() ? user.department : 'NONE'}, data-role=${user.role != null and !user.role.isEmpty() ? user.role : 'ROLE_USER'}, data-source=${user.local ? 'LOCAL' : 'M365'}, data-search=${(user.fullName != null ? user.fullName : '') + ' ' + (user.email != null ? user.email : '') + ' ' + (user.employeeCode != null ? user.employeeCode : '') + ' ' + user.id}">
-                            <td class="fw-medium text-muted" th:text="${user.id}">1</td>
-                            <td class="fw-bold" style="color:#1e3a8a;" th:text="${user.fullName}">Nguyễn Văn A</td>
-                            <td th:text="${user.email}">user@midomax.vn</td>
+                            <td class="user-id" th:text="${user.id}">1</td>
                             <td>
-                                <span th:if="${user.departmentEnum != null}" class="group-badge" style="color:#1e3a8a; background:#eff6ff; border-color:#bfdbfe;"
+                                <div class="who">
+                                    <span class="av" th:classappend="${userStat.odd} ? 'dark'" th:text="${user.fullName != null and !user.fullName.isEmpty()} ? ${#strings.substring(user.fullName, 0, 1).toUpperCase()} : '?'">N</span>
+                                    <b th:text="${user.fullName}">Nguyễn Văn A</b>
+                                </div>
+                            </td>
+                            <td class="text-muted" style="font-size:13px;" th:text="${user.email}">user@midomax.vn</td>
+                            <td>
+                                <span th:if="${user.departmentEnum != null}" class="group-badge" style="color:#fff; background:var(--k-navy-950); border-color:var(--k-navy-950);"
                                       th:title="${user.departmentEnum.label}" th:text="${user.departmentEnum.name()}">ITD</span>
-                                <span th:if="${user.deptHead}" class="group-badge" style="color:#b45309; background:#fef3c7; border-color:#fcd34d;"
+                                <span th:if="${user.deptHead}" class="group-badge" style="color:#B35400; background:#fff; border-color:#E87511;"
                                       title="Trưởng phòng — thấy ticket của cả phòng"><i class="fa-solid fa-user-tie me-1"></i>TP</span>
-                                <span th:if="${user.employeeCode != null and !user.employeeCode.isEmpty()}" class="group-badge" style="color:#0d9488; background:#f0fdfa; border-color:#99f6e4;"
+                                <span th:if="${user.employeeCode != null and !user.employeeCode.isEmpty()}" class="group-badge" style="color:var(--k-text-500); background:#fff; border-color:var(--k-concrete-300);"
                                       th:title="'Mã chấm công: ' + ${user.employeeCode}"><i class="fa-solid fa-fingerprint me-1"></i><span th:text="${user.employeeCode}">101</span></span>
                                 <span th:if="${user.departmentEnum == null}" class="text-muted small">—</span>
                             </td>
@@ -163,15 +211,15 @@
                                 <span th:unless="${user.local}" class="source-badge source-m365"><i class="fa-brands fa-microsoft me-1"></i>365</span>
                             </td>
                             <td class="text-center" style="white-space:nowrap;">
-                                <button class="btn btn-sm btn-outline-primary btn-edit-role" title="Phân quyền"
+                                <button class="abtn btn-edit-role" title="Phân quyền"
                                         th:attr="data-id=${user.id}, data-fullname=${user.fullName}, data-role=${user.role != null ? user.role : 'ROLE_USER'}, data-groups=${#strings.listJoin(user.itGroups, ',')}, data-dept=${user.department != null ? user.department : ''}, data-modules=${#strings.listJoin(user.personalModules, ',')}, data-depthead=${user.deptHead}">
                                     <i class="fa-solid fa-user-pen"></i>
                                 </button>
-                                <button th:if="${user.local}" class="btn btn-sm btn-outline-secondary btn-reset-password" title="Đặt lại mật khẩu"
+                                <button th:if="${user.local}" class="abtn btn-reset-password" title="Đặt lại mật khẩu"
                                         th:attr="data-id=${user.id}, data-fullname=${user.fullName}">
                                     <i class="fa-solid fa-key"></i>
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger btn-delete-user" title="Xóa"
+                                <button class="abtn del btn-delete-user" title="Xóa"
                                         th:attr="data-id=${user.id}, data-name=${user.fullName}">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
@@ -191,14 +239,13 @@
             </div>
 
             <!-- PHÂN TRANG: 10 user mỗi trang, nhớ trang đang xem sau khi sửa/xóa -->
-            <div id="user-pager" class="d-none justify-content-between align-items-center mt-3 pt-3"
-                 style="border-top: 1px solid #f1f5f9;">
-                <span class="text-muted" style="font-size:13px;" id="user-pager-info"></span>
+            <div id="user-pager" class="user-pager-foot d-none justify-content-between align-items-center">
+                <span style="font-size:13px;" id="user-pager-info"></span>
                 <div class="btn-group btn-group-sm">
-                    <button type="button" class="btn btn-outline-secondary" id="user-prev">
+                    <button type="button" class="btn btn-line-k btn-sm" id="user-prev">
                         <i class="fa-solid fa-chevron-left me-1"></i> Trước
                     </button>
-                    <button type="button" class="btn btn-outline-secondary" id="user-next">
+                    <button type="button" class="btn btn-line-k btn-sm" id="user-next">
                         Sau <i class="fa-solid fa-chevron-right ms-1"></i>
                     </button>
                 </div>
@@ -267,7 +314,7 @@
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                    <button type="button" class="btn btn-primary" id="btnSyncSelected" style="background:#0078d4; border:none;" disabled>
+                    <button type="button" class="btn btn-primary" id="btnSyncSelected" disabled>
                         <i class="fa-solid fa-cloud-arrow-down me-2"></i>Đồng bộ (<span id="selectedCount">0</span>) User
                     </button>
                 </div>
@@ -344,7 +391,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary" id="btnSaveRole" style="background:#1e3a8a; border:none;">
+                    <button type="button" class="btn btn-primary" id="btnSaveRole">
                         <i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi
                     </button>
                 </div>
@@ -408,7 +455,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary" id="btnSaveLocalUser" style="background:#1e3a8a; border:none;">
+                    <button type="button" class="btn btn-primary" id="btnSaveLocalUser">
                         <i class="fa-solid fa-floppy-disk me-2"></i>Tạo tài khoản
                     </button>
                 </div>
@@ -444,7 +491,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary" id="btnSaveDeptAccess" style="background:#1e3a8a; border:none;">
+                    <button type="button" class="btn btn-primary" id="btnSaveDeptAccess">
                         <i class="fa-solid fa-floppy-disk me-2"></i>Lưu phân hệ
                     </button>
                 </div>
@@ -473,7 +520,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-primary" id="btnSaveResetPassword" style="background:#1e3a8a; border:none;">
+                    <button type="button" class="btn btn-primary" id="btnSaveResetPassword">
                         <i class="fa-solid fa-floppy-disk me-2"></i>Đặt lại
                     </button>
                 </div>

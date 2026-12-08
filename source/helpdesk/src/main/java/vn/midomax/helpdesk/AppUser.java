@@ -70,6 +70,16 @@ public class AppUser {
     @Column(name = "gps_free_location")
     private Boolean gpsFreeLocation = false;
 
+    /**
+     * Chữ ký điện tử gần nhất của người này (data URL PNG base64), lưu lại để
+     * lần ký sau tự đổ sẵn vào ô ký, không phải vẽ lại.
+     */
+    @Column(name = "signature_png", columnDefinition = "MEDIUMTEXT")
+    private String signaturePng;
+
+    public String getSignaturePng() { return signaturePng; }
+    public void setSignaturePng(String signaturePng) { this.signaturePng = signaturePng; }
+
     public boolean isGpsCheckinAllowed() { return Boolean.TRUE.equals(gpsCheckinAllowed); }
     public void setGpsCheckinAllowed(Boolean v) { this.gpsCheckinAllowed = v; }
 

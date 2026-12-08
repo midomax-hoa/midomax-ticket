@@ -1,0 +1,218 @@
+/* ==========================================================================
+   GIAO DIỆN KAMITO — lớp áo chung cho toàn hệ thống (trừ trang đăng nhập).
+   Nạp ở CUỐI fragments/sidebar.html nên đè được CSS của từng trang mà KHÔNG đổi cấu trúc HTML.
+   Màu: xanh Midomax (navy, sidebar/tiêu đề) · đỏ Kamito #ED1C24 (nút chính, nhấn) · xám bê tông (nền).
+   Chữ: Be Vietnam Pro (nội dung) · Saira giãn rộng kiểu biển hiệu showroom (tiêu đề trang, số liệu).
+   Muốn bỏ giao diện mới: xoá dòng <link kamito-theme.css> trong fragments/sidebar.html.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Saira:wdth,wght@75..125,500..800&display=swap');
+
+:root {
+  --k-red: #ED1C24; --k-red-700: #C8141B; --k-red-50: #FDE8E9;
+  --k-navy-950: #070B3A; --k-navy-900: #0C1252; --k-navy-800: #141C6E; --k-navy-700: #1B2590; --k-navy-300: #B5B9DA;
+  --k-blue-500: #2440E6; --k-blue-50: #E8ECFD;
+  --k-concrete-100: #F0F0ED; --k-concrete-200: #E4E4E0; --k-concrete-300: #D3D3CE; --k-concrete-600: #6B6C68;
+  --k-text-900: #0E1233; --k-text-500: #5B6080; --k-on-dark-muted: #A9AED6;
+  --k-font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --k-font-display: 'Saira', 'Be Vietnam Pro', sans-serif;
+  --k-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Bootstrap 5.3 dùng biến — đổi một chỗ là link, focus, tiêu đề đổi theo */
+  --bs-primary: #141C6E; --bs-primary-rgb: 20, 28, 110;
+  --bs-link-color: #2440E6; --bs-link-color-rgb: 36, 64, 230; --bs-link-hover-color: #ED1C24;
+  --bs-body-font-family: var(--k-font-body);
+  --bs-border-radius: .5rem;
+}
+
+/* ---------- Nền trang & chữ ---------- */
+body:has(> #sidebar), body:has(.sidebar-menu) {
+  font-family: var(--k-font-body) !important;
+  color: var(--k-text-900);
+  background-color: var(--k-concrete-100) !important;
+  background-image: linear-gradient(rgba(240,240,237,.8), rgba(240,240,237,.8)), var(--k-grain) !important;
+  background-size: auto, 220px !important;
+}
+.main-content { font-family: var(--k-font-body); }
+/* Một số trang tô trắng cả vùng nội dung → để trong suốt cho thấy nền bê tông, thẻ bên trong vẫn trắng */
+body:has(> #sidebar) > .main-content, body:has(> #sidebar) .main-content#main-content { background-color: transparent; }
+.main-content input, .main-content select, .main-content textarea, .main-content button, .modal { font-family: var(--k-font-body); }
+
+/* ---------- Sidebar navy + logo trắng/đỏ ----------
+   Dùng #sidebar để thắng cả time-theme.css (trang chủ nền thời tiết) → sidebar giống nhau trên mọi trang. */
+#sidebar.sidebar { background: var(--k-navy-950) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  font-family: var(--k-font-body) !important; box-shadow: none !important; border-right: 0 !important; }
+#sidebar .quantum-toggle { --uib-color: #fff !important; }
+#sidebar .brand-face-midomax img, #sidebar .brand-midomax-sidebar { filter: brightness(0) invert(1); }
+#sidebar .brand-text { color: #fff !important; text-shadow: none; }
+#sidebar .brand-kamito-sidebar { filter: drop-shadow(0 2px 8px rgba(0,0,0,.35)); }
+#sidebar .sidebar-menu a { color: var(--k-on-dark-muted) !important; font-weight: 500 !important; font-size: 14px; border-radius: 8px !important; backdrop-filter: none !important; }
+#sidebar .sidebar-menu a:hover { color: #fff !important; background: var(--k-navy-900) !important; }
+#sidebar .sidebar-menu a .icon-wrapper { background: transparent !important; color: inherit; font-size: 16px; }
+#sidebar .sidebar-menu a.active { color: #fff !important; background: var(--k-navy-800) !important; box-shadow: none !important; border-radius: 8px !important; font-weight: 600 !important; }
+#sidebar .sidebar-menu a.active:hover { background: var(--k-navy-800) !important; }
+#sidebar .sidebar-menu a.active .icon-wrapper { background: transparent !important; color: #fff !important; box-shadow: none !important; }
+/* Vạch đỏ nghiêng của mục đang chọn — dấu hiệu Kamito */
+#sidebar .sidebar-menu a.active::before { display: block !important; content: '' !important; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 4px;
+  background: var(--k-red); transform: skewX(-14deg); border-radius: 1px; }
+#sidebar .sidebar-menu .submenu-link { color: var(--k-on-dark-muted) !important; font-size: 13px !important; }
+/* Menu con như mockup: thụt vào, có đường kẻ dọc navy bên trái, không icon (chỉ khi sidebar mở rộng) */
+#sidebar:not(.collapsed) .sidebar-menu > .collapse,
+#sidebar:not(.collapsed) .sidebar-menu > .collapsing { margin: 2px 0 6px 34px; padding-left: 10px; border-left: 1px solid var(--k-navy-800); }
+#sidebar:not(.collapsed) .sidebar-menu .submenu-link { padding-left: 12px !important; height: 34px !important; margin: 2px 8px 2px 0 !important; width: auto !important; }
+#sidebar:not(.collapsed) .sidebar-menu .submenu-link .icon-wrapper { display: none !important; }
+#sidebar:not(.collapsed) .sidebar-menu .submenu-link.active::before { left: -12px; top: 7px; bottom: 7px; }
+/* Tên mục dài không tràn ra ngoài sidebar — cắt "…", rê chuột xem đủ qua title */
+#sidebar .sidebar-menu a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sidebar .sidebar-menu .submenu-link.active { color: #fff !important; background: rgba(237,28,36,.14) !important; }
+#sidebar .sidebar-menu .submenu-caret { color: var(--k-on-dark-muted); }
+#sidebar .sidebar-menu > div[style*="border-top"] { border-top-color: rgba(255,255,255,.12) !important; }
+/* Khối tài khoản: giữ margin-top:auto để luôn nằm đáy sidebar */
+#sidebar .sidebar-bottom { background: var(--k-navy-900) !important; border: 0 !important; border-radius: 10px; margin: auto 12px 12px; color: #fff !important; }
+#sidebar .sidebar-bottom:hover { background: var(--k-navy-800) !important; }
+#sidebar.collapsed .sidebar-bottom { margin: auto 8px 12px; }
+#sidebar .sidebar-avatar { background: var(--k-red) !important; color: #fff !important; box-shadow: none !important; }
+#sidebar .sidebar-user-name { color: #fff !important; text-shadow: none; }
+#sidebar .sidebar-user-role, #sidebar .sidebar-logout { color: var(--k-on-dark-muted) !important; }
+#sidebar .sidebar-bottom .fa-right-from-bracket { color: #FF8A8F !important; }
+
+/* ---------- Đầu trang (.topbar) — như mockup: không khung, tiêu đề biển hiệu lớn, cụm nút bên phải ---------- */
+.main-content .topbar { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; padding: 4px 0 8px !important; margin-bottom: 20px !important; align-items: flex-end !important; }
+.main-content .topbar h4.fw-bold, .main-content .topbar h5.fw-bold, .main-content > h4.fw-bold {
+  font-family: var(--k-font-display); font-stretch: 125%; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--k-text-900) !important; font-size: 26px !important; line-height: 1.15; margin: 0 0 4px !important;
+}
+.main-content .topbar small.text-muted { color: var(--k-text-500) !important; font-size: 14px; }
+/* Chuông: ô vuông trắng viền mảnh như mockup */
+.main-content .topbar .fa-bell { color: var(--k-text-900) !important; width: 40px; height: 40px; line-height: 38px; text-align: center; font-size: 16px !important;
+  background: #fff; border: 1px solid var(--k-concrete-300); border-radius: 10px; }
+.main-content .topbar .btn { border-radius: 8px; padding: 9px 16px; font-size: 14px; box-shadow: none !important; }
+.main-content .topbar .btn-outline-secondary, .main-content .topbar .btn-light, .main-content .topbar .btn-outline-dark {
+  background: #fff !important; border-color: var(--k-concrete-300) !important; color: var(--k-text-900) !important; }
+/* Trang chủ nền thời tiết (time-theme): topbar giữ kính trong, chữ trắng cho đọc rõ trên nền trời */
+body:is(.time-morning, .time-noon, .time-evening, .time-night) .main-content .topbar { border-color: rgba(255,255,255,.3) !important; }
+body:is(.time-morning, .time-noon, .time-evening, .time-night) .main-content .topbar h4.fw-bold,
+body:is(.time-morning, .time-noon, .time-evening, .time-night) .main-content .topbar .fa-bell { color: #fff !important; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+body:is(.time-morning, .time-noon, .time-evening, .time-night) .main-content .topbar small.text-muted { color: rgba(255,255,255,.85) !important; }
+
+/* ---------- Ô số liệu — bố cục mockup: nhãn chữ hoa + icon góc phải, số lớn bên dưới, sọc màu chéo phía trên ---------- */
+.main-content .stat-card { --c: var(--k-navy-700); --cb: var(--k-concrete-200);
+  background: #fff !important; border: 1px solid var(--k-concrete-300) !important; border-radius: 12px !important; box-shadow: none !important;
+  position: relative; overflow: hidden; }
+.main-content .stat-card:has(.stat-icon.red)    { --c: var(--k-red);  --cb: var(--k-red-50); }
+.main-content .stat-card:has(.stat-icon.orange),
+.main-content .stat-card:has(.stat-icon.yellow) { --c: #E87511; --cb: #FDF0E3; }
+.main-content .stat-card:has(.stat-icon.blue)   { --c: var(--k-blue-500); --cb: var(--k-blue-50); }
+.main-content .stat-card:has(.stat-icon.green)  { --c: #0E9F8E; --cb: #E2F5F2; }
+.main-content .stat-card::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; height: 5px; background: var(--c); transform: skewX(-30deg); transform-origin: left; }
+.main-content .stat-card:hover { border-color: var(--k-navy-300) !important; transform: none !important; }
+.main-content .stat-card:has(> .stat-info) { display: grid !important; grid-template-columns: 1fr auto; grid-template-areas: "lbl ico" "num num" "sub sub";
+  align-items: center; gap: 0 !important; padding: 18px 20px !important; }
+.main-content .stat-card > .stat-info { display: contents; }
+.main-content .stat-card > .stat-info p { grid-area: lbl; margin: 0 !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-500) !important; }
+.main-content .stat-card > .stat-icon { grid-area: ico; width: 32px !important; height: 32px !important; min-width: 0 !important; border-radius: 8px !important; font-size: 14px !important;
+  margin: 0 !important; background: var(--cb) !important; color: var(--c) !important; box-shadow: none !important;
+  display: inline-flex !important; align-items: center; justify-content: center; justify-self: end; } /* trang không tự khai báo flex (vd Tài sản) → icon lệch góc */
+.main-content .stat-card > .stat-info h3 { grid-area: num; margin: 12px 0 0 !important; font-size: 44px !important; line-height: 1; }
+.main-content .stat-card > .stat-info small { grid-area: sub; margin-top: 8px; font-size: 12px; color: var(--k-text-500); }
+.main-content .stat-card:has(.stat-icon.red) > .stat-info h3 { color: var(--k-red) !important; }
+.main-content .stat-card h3, .main-content .stat-info h3 { font-family: var(--k-font-display); font-stretch: 75%; font-weight: 700 !important; color: var(--k-text-900); }
+.main-content .stat-card p, .main-content .stat-info p { color: var(--k-text-500); }
+
+/* ---------- Thẻ / khung ---------- */
+.main-content .card { border: 1px solid var(--k-concrete-300); border-radius: 14px; box-shadow: none; }
+.main-content .card-header { background: #fff; border-bottom-color: var(--k-concrete-200); }
+
+/* ---------- Nút ---------- */
+.btn-primary { --bs-btn-bg: var(--k-red); --bs-btn-border-color: var(--k-red); --bs-btn-hover-bg: var(--k-red-700); --bs-btn-hover-border-color: var(--k-red-700);
+  --bs-btn-active-bg: var(--k-red-700); --bs-btn-active-border-color: var(--k-red-700); --bs-btn-disabled-bg: var(--k-red); --bs-btn-disabled-border-color: var(--k-red);
+  background-color: var(--k-red) !important; background-image: none !important; border-color: var(--k-red) !important; color: #fff !important;
+  box-shadow: none; }
+.btn-primary:hover, .btn-primary:focus-visible { background-color: var(--k-red-700) !important; border-color: var(--k-red-700) !important; }
+.btn-outline-primary { --bs-btn-color: var(--k-navy-800); --bs-btn-border-color: var(--k-navy-800); --bs-btn-hover-bg: var(--k-navy-800); --bs-btn-hover-border-color: var(--k-navy-800);
+  --bs-btn-active-bg: var(--k-navy-900); --bs-btn-active-border-color: var(--k-navy-900); }
+.btn-dark { --bs-btn-bg: var(--k-navy-950); --bs-btn-border-color: var(--k-navy-950); --bs-btn-hover-bg: var(--k-navy-800); --bs-btn-hover-border-color: var(--k-navy-800); }
+.btn { font-weight: 600; }
+.btn:focus-visible, .form-control:focus, .form-select:focus { box-shadow: 0 0 0 .2rem rgba(36,64,230,.18) !important; border-color: var(--k-blue-500) !important; }
+
+/* ---------- Bảng ---------- */
+.main-content .table > thead th, .main-content .table > thead td {
+  font-family: var(--k-font-body); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--k-text-500); background: var(--k-concrete-100); border-bottom: 1px solid var(--k-concrete-300); white-space: nowrap;
+}
+.main-content .table > tbody > tr { transition: background .15s; }
+.main-content .table-hover > tbody > tr:hover > *, .main-content .table > tbody > tr:hover > * { --bs-table-bg-state: #FAFAF8; }
+.main-content .table > tbody > tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--k-red); }
+
+/* Khung cuộn giữ chiều dài trang cố định (kamito-fit-scroll-frames.js gắn class này) */
+.kfit-frame { max-height: 600px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--k-concrete-300) transparent; }
+.kfit-frame > .table > thead th, .kfit-frame > table > thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 var(--k-concrete-300); }
+
+/* ---------- Tab ---------- */
+.main-content .nav-tabs { border-bottom-color: var(--k-concrete-300); }
+.main-content .nav-tabs .nav-link { color: var(--k-text-500); font-weight: 600; border: 0; border-bottom: 2px solid transparent; }
+.main-content .nav-tabs .nav-link:hover { color: var(--k-text-900); }
+.main-content .nav-tabs .nav-link.active { color: var(--k-text-900); background: transparent; border-bottom-color: var(--k-red); }
+.main-content .nav-pills .nav-link.active { background: var(--k-navy-950); }
+
+/* ---------- Phân trang ---------- */
+.pagination { --bs-pagination-color: var(--k-text-900); --bs-pagination-hover-color: var(--k-red); --bs-pagination-active-bg: var(--k-navy-950); --bs-pagination-active-border-color: var(--k-navy-950);
+  --bs-pagination-border-color: var(--k-concrete-300); --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(36,64,230,.18); }
+
+/* ---------- Popup (modal): đầu navy, chữ biển hiệu ---------- */
+.modal-content { border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(7,11,58,.35); }
+.modal-header { background: var(--k-navy-950) !important; color: #fff !important; border-bottom: 3px solid var(--k-red) !important; }
+.modal-header .modal-title, .modal-header h5, .modal-header h4 { font-family: var(--k-font-display); font-stretch: 112%; font-weight: 600; letter-spacing: .04em; color: #fff !important; }
+.modal-header .modal-title *, .modal-header .text-muted, .modal-header small { color: inherit !important; }
+.modal-header .btn-close { filter: invert(1) grayscale(1) brightness(2); opacity: .8; }
+.modal-footer { border-top-color: var(--k-concrete-200); }
+
+/* ---------- Banner chào (trang Lịch trình…) — navy kiểu tường sân; trang chủ nền thời tiết giữ trong suốt ---------- */
+body:not([class*="time-"]) .main-content .welcome-banner {
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 100% 40px,
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 40px 100%,
+    linear-gradient(120deg, var(--k-navy-950) 0%, var(--k-navy-800) 100%);
+  border-bottom: 3px solid var(--k-red); box-shadow: none;
+}
+body:not([class*="time-"]) .main-content .welcome-banner h1 { font-family: var(--k-font-display); font-stretch: 112%; letter-spacing: .02em; }
+body:not([class*="time-"]) .main-content .welcome-banner p { color: var(--k-on-dark-muted); }
+
+/* Bảng công việc (Board): giao diện riêng ở /css/work-report-kamito-board-and-list.css */
+
+/* ---------- Chấm công GPS: khối giữa kiểu "tường sân" navy, nút chấm đỏ Kamito ---------- */
+.main-content .hero-card {
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 48px 100%,
+    linear-gradient(150deg, var(--k-navy-800) 0%, var(--k-navy-950) 100%);
+  box-shadow: 0 18px 40px -14px rgba(7,11,58,.55);
+}
+.main-content .hero-card .clock-big { font-family: var(--k-font-display); font-stretch: 75%; letter-spacing: .04em; }
+.main-content .hero-card .clock-date, .main-content .hero-card .hero-hint { color: var(--k-on-dark-muted); }
+.main-content .punch-btn { background: radial-gradient(circle at 30% 25%, #FF5A60, var(--k-red) 55%, var(--k-red-700)); }
+.main-content .punch-ring { border-color: rgba(237,28,36,.6); }
+
+/* ---------- Nhãn & badge ---------- */
+.main-content .badge { font-weight: 600; letter-spacing: .02em; }
+/* Nhãn trạng thái trong bảng: chữ hoa nhỏ, góc vuông nhẹ như .tag của mockup */
+.main-content .table .badge, .main-content .status-pill { font-size: 11px !important; letter-spacing: .06em; text-transform: uppercase; border-radius: 4px !important; }
+
+/* ---------- Co giãn theo màn hình ----------
+   Màn rất rộng: giới hạn bề ngang nội dung ~1640px và căn giữa (như mockup) thay vì kéo giãn hết màn.
+   Màn hẹp: đầu trang cho nút xuống hàng, nút không bẻ chữ, ô số liệu thu cỡ số, nhãn không vỡ dòng. */
+@media (min-width: 1960px) {
+  body:has(> #sidebar) .main-content { padding-left: max(30px, calc((100vw - 260px - 1640px) / 2)) !important;
+    padding-right: max(30px, calc((100vw - 260px - 1640px) / 2)) !important; }
+}
+.main-content .topbar { flex-wrap: wrap; gap: 12px 16px; }
+.main-content .topbar .btn, .main-content .topbar a.btn { white-space: nowrap; }
+.main-content .stat-card > .stat-info p { min-width: 0; line-height: 1.35; padding-right: 6px; } /* ô hẹp: nhãn xuống dòng, không cắt chữ */
+.main-content .stat-card > .stat-info h3 { font-size: clamp(30px, 2.4vw, 44px) !important; }
+.main-content .stat-card > .stat-info small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) {
+  .main-content .topbar h4.fw-bold, .main-content .topbar h5.fw-bold { font-size: 22px !important; }
+}
+
+/* ---------- Thanh cuộn mảnh ---------- */
+.main-content ::-webkit-scrollbar { width: 8px; height: 8px; }
+.main-content ::-webkit-scrollbar-thumb { background: var(--k-concrete-300); border-radius: 8px; }

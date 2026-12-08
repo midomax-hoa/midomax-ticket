@@ -395,11 +395,13 @@ public class TicketServiceImpl implements TicketService {
                     }
 
                     if (isAssigneeMatch(email, t.getAssignee())) {
-                        // Rule 3: Ticket chiếm lịch trong CẢ khoảng từ ngày bắt đầu đến ngày
-                        // dự kiến hoàn thành, không chỉ đúng 2 ngày đầu/cuối. Trước đây chỉ so
-                        // bằng từng mốc nên việc kéo dài 26 -> 28 bị trống lịch ngày 27.
-                        java.time.LocalDate rangeStart = earliestDate(t.getCreatedAt(), t.getSlaDeadline());
-                        java.time.LocalDate rangeEnd = latestDate(t.getCreatedAt(), t.getSlaDeadline(), t.getEstimatedCompletionTime());
+                        // Rule 3: Ticket chiếm lịch trong CẢ khoảng từ ngày tạo đến ngày dự kiến
+                        // hoàn thành (thời gian đặt lịch). "Dự kiến hoàn thành" mới là mốc quyết
+                        // định timeline; SLA deadline chỉ dùng fallback khi ticket CHƯA đặt lịch.
+                        java.time.LocalDate rangeStart = earliestDate(t.getCreatedAt());
+                        java.time.LocalDate rangeEnd = t.getEstimatedCompletionTime() != null
+                                ? latestDate(t.getCreatedAt(), t.getEstimatedCompletionTime())
+                                : latestDate(t.getCreatedAt(), t.getSlaDeadline());
                         boolean matchDate = rangeStart != null && rangeEnd != null
                                 && !targetDate.isBefore(rangeStart) && !targetDate.isAfter(rangeEnd);
 
@@ -418,6 +420,8 @@ public class TicketServiceImpl implements TicketService {
                             ticketSummary.put("status", t.getStatus());
                             ticketSummary.put("priority", t.getPriority());
                             ticketSummary.put("category", t.getCategory());
+                            ticketSummary.put("slaDeadline", t.getSlaDeadline() != null ? t.getSlaDeadline().toString() : null);
+                            ticketSummary.put("estimatedCompletionTime", t.getEstimatedCompletionTime() != null ? t.getEstimatedCompletionTime().toString() : null);
                             dailyTickets.add(ticketSummary);
                         }
                     }
@@ -489,6 +493,44 @@ public class TicketServiceImpl implements TicketService {
             }
         }
         return busyDates;
+    }
+
+    /**
+     * Tóm lược theo từng ngày trong tháng (chỉ chứa ngày có việc) để hiện ngay trên ô lịch:
+     * mỗi ngày gồm tổng số ticket và tối đa 3 tiêu đề đầu tiên.
+     */
+    @Override
+    public Map<String, Map<String, Object>> getBusyDateSummaries(int year, int month, String emailFilter) {
+        Map<String, Map<String, Object>> summaries = new java.util.LinkedHashMap<>();
+        int daysInMonth = java.time.YearMonth.of(year, month).lengthOfMonth();
+
+        for (int day = 1; day <= daysInMonth; day++) {
+            String dateStr = String.format("%04d-%02d-%02d", year, month, day);
+            int total = 0;
+            List<String> titles = new java.util.ArrayList<>();
+            for (Map<String, Object> it : getItScheduleForDate(dateStr)) {
+                if (emailFilter != null && !emailFilter.isBlank()
+                        && !isAssigneeMatch(emailFilter, (String) it.get("email"))) {
+                    continue;
+                }
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> tickets = (List<Map<String, Object>>) it.get("tickets");
+                if (tickets == null) continue;
+                total += tickets.size();
+                for (Map<String, Object> t : tickets) {
+                    if (titles.size() >= 3) break;
+                    Object title = t.get("title");
+                    if (title != null) titles.add(title.toString());
+                }
+            }
+            if (total > 0) {
+                Map<String, Object> entry = new HashMap<>();
+                entry.put("count", total);
+                entry.put("titles", titles);
+                summaries.put(dateStr, entry);
+            }
+        }
+        return summaries;
     }
 
     @Override
@@ -720,6 +762,10 @@ public class TicketServiceImpl implements TicketService {
                 .filter(t -> identity != null && identity.equals(t.getAssignee())).count();
         long inProgress = scope.stream()
                 .filter(t -> "PROGRESS".equalsIgnoreCase(t.getStatus())).count();
+        // Cùng cách tính với getStatistics: CLOSED cũng coi là đã hoàn thành
+        long resolved = scope.stream()
+                .filter(t -> "RESOLVED".equalsIgnoreCase(t.getStatus()) || "CLOSED".equalsIgnoreCase(t.getStatus()))
+                .count();
         long overdue = scope.stream()
                 .filter(t -> !"RESOLVED".equalsIgnoreCase(t.getStatus()) && !"CLOSED".equalsIgnoreCase(t.getStatus()))
                 .filter(t -> t.getEffectiveSlaDeadline() != null && LocalDateTime.now().isAfter(t.getEffectiveSlaDeadline()))
@@ -730,6 +776,7 @@ public class TicketServiceImpl implements TicketService {
         stats.put("unassigned", unassigned);
         stats.put("mine", mine);
         stats.put("inProgress", inProgress);
+        stats.put("resolved", resolved);
         stats.put("overdue", overdue);
         return stats;
     }
@@ -771,7 +818,8 @@ public class TicketServiceImpl implements TicketService {
         }
 
         String cleanPriority = (priority != null && !priority.isBlank()) ? priority.trim().toUpperCase() : null;
-        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toLowerCase() : null;
+        // Category lưu tên enum ItGroup dạng CHỮ HOA — phải upper, lower là lọc rỗng kết quả
+        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toUpperCase() : null;
         String cleanAssignee = (assignee != null && !assignee.isBlank()) ? assignee.trim() : null;
         String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
         String searchId = resolveSearchId(cleanSearch);
@@ -787,7 +835,7 @@ public class TicketServiceImpl implements TicketService {
                                               java.time.LocalDateTime dateTo, String search) {
         String cleanStatus = (status != null && !status.isBlank()) ? status.trim().toUpperCase() : null;
         String cleanPriority = (priority != null && !priority.isBlank()) ? priority.trim().toUpperCase() : null;
-        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toLowerCase() : null;
+        String cleanCategory = (category != null && !category.isBlank()) ? category.trim().toUpperCase() : null;
         String cleanAssignee = (assignee != null && !assignee.isBlank()) ? assignee.trim() : null;
         String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
         String searchId = resolveSearchId(cleanSearch);

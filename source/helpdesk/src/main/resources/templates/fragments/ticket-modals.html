@@ -768,6 +768,36 @@
             color: #94a3b8;
             line-height: 1.4;
         }
+
+        /* ===== KAMITO: phối lại màu popup theo mockup (đầu navy, điểm nhấn đỏ) — chỉ giao diện ===== */
+        /* Popup trạng thái: đầu navy + vạch đỏ, thay nền trắng/gradient xanh cũ */
+        .status-only-active .modal-header { background: var(--k-navy-950) !important; border-bottom: 3px solid var(--k-red) !important; border-radius: 14px 14px 0 0; }
+        .status-only-active .modal-header .modal-title { color: #fff !important; font-family: var(--k-font-display); font-stretch: 112%; font-weight: 600; letter-spacing: .04em; }
+        .status-only-active .modal-header .btn-close { filter: invert(1) grayscale(1) brightness(2) !important; opacity: .8; }
+        .status-only-active .modal-content { border: 0 !important; border-radius: 14px; box-shadow: 0 24px 60px rgba(7,11,58,.35) !important; }
+        .status-only-active .vt-step-item.completed .vt-title { color: var(--k-navy-700) !important; }
+        .status-only-active .vt-step-item.completed .vt-card { background: var(--k-blue-50) !important; border-color: var(--k-navy-300) !important; }
+        .status-only-active .vt-step-item.completed .vt-icon-box { background: var(--k-navy-700) !important; box-shadow: none !important; }
+        .status-only-active .vt-step-item.active .vt-card { background: #fff !important; border-color: var(--k-red) !important; box-shadow: none !important; }
+        .status-only-active .vt-step-item.active .vt-title { color: var(--k-red) !important; }
+        .status-only-active .vt-step-item.active .vt-icon-box { background: var(--k-red) !important; box-shadow: none !important; }
+        .status-only-active .vt-liquid-fill { background: linear-gradient(180deg, var(--k-blue-500), var(--k-navy-300), var(--k-blue-500)) !important; box-shadow: none !important; }
+        /* Các bước Wavy: bỏ pastel hồng/tím, dùng navy -> xanh -> ngọc -> cam */
+        .wavy-step.completed .dot-step-1, .wavy-step.active .dot-step-1 { background: var(--k-navy-700) !important; border-color: var(--k-navy-700) !important; box-shadow: none !important; }
+        .wavy-step.completed .dot-step-2, .wavy-step.active .dot-step-2 { background: var(--k-blue-500) !important; border-color: var(--k-blue-500) !important; box-shadow: none !important; }
+        .wavy-step.completed .dot-step-3, .wavy-step.active .dot-step-3 { background: #0E9F8E !important; border-color: #0E9F8E !important; box-shadow: none !important; }
+        .wavy-step.completed .dot-step-4, .wavy-step.active .dot-step-4 { background: #E87511 !important; border-color: #E87511 !important; box-shadow: none !important; }
+        .badge-step-1 { background: var(--k-navy-700) !important; box-shadow: none; }
+        .badge-step-2 { background: var(--k-blue-500) !important; box-shadow: none; }
+        .badge-step-3 { background: #0E9F8E !important; box-shadow: none; }
+        .badge-step-4 { background: #E87511 !important; box-shadow: none; }
+        /* Màn hình chờ khi tạo ticket */
+        .tech-core-box { background: var(--k-navy-700); box-shadow: 0 0 18px rgba(36,64,230,.5); }
+        .tech-progress-bar { background: linear-gradient(90deg, var(--k-red), var(--k-blue-500), var(--k-red)); background-size: 200% 100%; }
+        .tech-loading-badge { color: var(--k-navy-300); border-color: rgba(181,185,218,.35); }
+        /* Thân popup: nhãn trường chữ hoa nhỏ như .fld của mockup */
+        .modal-body .form-label { font-size: 12px; font-weight: 600; color: var(--k-text-500); }
+        .modal-footer .btn-secondary, .modal-footer .btn-light { background: #fff; border: 1px solid var(--k-concrete-300); color: var(--k-text-900); border-radius: 8px; }
     </style>
 
     <!-- MODAL CHI TIẾT TICKET -->
@@ -882,6 +912,55 @@
                                              lần lưu sau không xoá mất ghi chú lịch sử. -->
                                         <input type="hidden" name="notes" id="detail-notes">
                                     </div>
+
+                                    <!-- Biên bản tài sản chờ ký online: chỉ hiện khi ticket có sign request.
+                                         Nội dung (nút ký / xác nhận / xem PDF) do JS đổ theo vai người xem. -->
+                                    <div class="col-md-12 mt-3" id="asset-sign-container" style="display:none;">
+                                        <div class="p-3 rounded-3 shadow-sm" style="border: 1.5px solid #1e3a8a; background: #eff6ff;">
+                                            <label class="form-label fw-bold d-flex align-items-center mb-2" style="font-size: 13.5px; color: #1e3a8a !important;">
+                                                <i class="fa-solid fa-file-signature me-2 fs-5" style="color:#1e3a8a;"></i>
+                                                <span id="asset-sign-title">Biên bản chờ ký</span>
+                                                <span class="badge ms-2" id="asset-sign-status" style="background:#1e3a8a;"></span>
+                                            </label>
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                <a class="btn btn-sm btn-outline-primary" id="asset-sign-preview" target="_blank" href="#">
+                                                    <i class="fa-solid fa-eye me-1"></i> Xem biên bản
+                                                </a>
+                                                <a class="btn btn-sm btn-outline-success d-none" id="asset-sign-pdf" target="_blank" href="#">
+                                                    <i class="fa-solid fa-file-pdf me-1"></i> Xem biên bản đã ký (PDF)
+                                                </a>
+                                                <a class="btn btn-sm btn-outline-secondary d-none" id="asset-sign-pdf-download" href="#">
+                                                    <i class="fa-solid fa-download me-1"></i> Tải về
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-primary d-none" id="asset-sign-open"
+                                                        style="background:#1e3a8a; border:none;" onclick="openSignPad()">
+                                                    <i class="fa-solid fa-pen-nib me-1"></i> Ký biên bản
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-success d-none" id="asset-sign-confirm"
+                                                        onclick="managerConfirmSign()">
+                                                    <i class="fa-solid fa-check me-1"></i> Xác nhận (trưởng phòng)
+                                                </button>
+                                            </div>
+                                            <!-- Ô vẽ chữ ký, mở khi bấm "Ký biên bản" -->
+                                            <div class="d-none" id="asset-sign-pad-wrap">
+                                                <canvas id="asset-sign-canvas"
+                                                        style="width:100%; height:130px; border:1.5px dashed #94a3b8; border-radius:10px; background:#fff; touch-action:none; cursor:crosshair;"></canvas>
+                                                <div class="d-flex gap-2 mt-2">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="assetSignPad && assetSignPad.clear()">
+                                                        <i class="fa-solid fa-eraser me-1"></i> Vẽ lại
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-primary" id="asset-sign-submit"
+                                                            style="background:#1e3a8a; border:none;" onclick="submitAssetSign()">
+                                                        <i class="fa-solid fa-check me-1"></i> Ký &amp; xác nhận
+                                                    </button>
+                                                </div>
+                                                <div class="text-muted mt-1" style="font-size:11.5px;">
+                                                    Chữ ký điện tử nội bộ — hệ thống lưu kèm tài khoản, thời điểm và IP của bạn.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="col-md-12 mt-3" id="detail-fixNote-container" style="display: none; transition: all 0.3s ease;">
                                         <div class="p-3 rounded-3 shadow-sm" style="border: 1.5px solid #22c55e; background: linear-gradient(135deg, rgba(240, 253, 244, 0.95) 0%, rgba(220, 252, 231, 0.7) 100%);">
                                             <label class="form-label fw-bold d-flex align-items-center mb-2" style="font-size: 13.5px; color: #15803d !important;">
@@ -1153,7 +1232,10 @@
                                     <option value="self" selected>Bản thân báo cáo</option>
                                     <option value="other">-- Nhập tên khác --</option>
                                 </select>
-                                <input type="text" id="customRequesterInput" name="customRequester" class="form-control shadow-sm mt-2" placeholder="Nhập tên người yêu cầu..." style="display: none; border-radius: 8px;">
+                                <input type="text" id="customRequesterInput" name="customRequester" list="requesterOptionsList" class="form-control shadow-sm mt-2" placeholder="Nhập tên hoặc email nhân viên..." style="display: none; border-radius: 8px;">
+                                <datalist id="requesterOptionsList">
+                                    <option th:each="opt : ${requesterOptions}" th:value="${opt.email}" th:text="${opt.name}"></option>
+                                </datalist>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">Phòng ban <span class="text-danger">*</span></label>
@@ -1233,6 +1315,21 @@
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small text-dark"><i class="fa-solid fa-paperclip me-1 text-primary"></i>Ảnh đính kèm (nếu có)</label>
                                 <input class="form-control shadow-sm" type="file" name="imageFile" accept="image/*" style="border-radius: 8px;">
+                            </div>
+                            <!-- Đính kèm biên bản chờ ký online (xuất từ Công Cụ Dụng Cụ).
+                                 Chọn biên bản thì reporter tự đổi thành nhân viên phải ký. -->
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small text-dark">
+                                    <i class="fa-solid fa-file-signature me-1 text-primary"></i>Đính kèm biên bản chờ ký
+                                </label>
+                                <!-- value="0" chứ không rỗng: TomSelect coi option rỗng là placeholder và ẩn đi -->
+                                <select name="signRequestId" class="form-select shadow-sm sign-request-select"
+                                        style="border-radius: 8px;" onfocus="loadPendingSignRequests()">
+                                    <option value="0" selected>-- Không đính kèm --</option>
+                                </select>
+                                <div class="form-text" style="font-size:12px;">
+                                    Chọn biên bản thì người gửi ticket tự đổi thành nhân viên phải ký.
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1341,6 +1438,20 @@
                                 <label class="form-label fw-bold small text-dark"><i class="fa-solid fa-image me-1 text-primary"></i>Hình ảnh đính kèm (Chỉ cho phép file ảnh)</label>
                                 <input class="form-control shadow-sm" type="file" name="imageFile" accept="image/*" style="border-radius: 8px;">
                             </div>
+                            <!-- IT (không phải admin) cũng gắn được biên bản chờ ký -->
+                            <div class="col-md-12" sec:authorize="hasRole('IT')">
+                                <label class="form-label fw-bold small text-dark">
+                                    <i class="fa-solid fa-file-signature me-1 text-primary"></i>Đính kèm biên bản chờ ký
+                                </label>
+                                <!-- value="0" chứ không rỗng: TomSelect coi option rỗng là placeholder và ẩn đi -->
+                                <select name="signRequestId" class="form-select shadow-sm sign-request-select"
+                                        style="border-radius: 8px;" onfocus="loadPendingSignRequests()">
+                                    <option value="0" selected>-- Không đính kèm --</option>
+                                </select>
+                                <div class="form-text" style="font-size:12px;">
+                                    Chọn biên bản thì người gửi ticket tự đổi thành nhân viên phải ký.
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer border-top-0 pt-0 px-4 pb-4">
@@ -1385,6 +1496,7 @@
 
     <!-- JS Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+    <script src="/js/signature-pad.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
     <script th:inline="javascript">
@@ -1392,6 +1504,86 @@
         const isAdmin = /*[[${isAdmin != null ? isAdmin : false}]]*/;
         let fpExpectedDetail = null;
         let fpCompletedDetail = null;
+
+        // ===== Biên bản tài sản chờ ký: nạp NGAY khi mở modal tạo ticket =====
+        // (không chờ focus vào ô — select đã bung ra thì option nạp về sau không hiện)
+        document.addEventListener('DOMContentLoaded', function () {
+            const createModal = document.getElementById('createTicketModal');
+            if (createModal) {
+                createModal.addEventListener('shown.bs.modal', function () {
+                    pendingSignLoaded = false; // mở lại modal thì nạp mới (biên bản có thể vừa thêm)
+                    document.querySelectorAll('select.sign-request-select').forEach(sel => {
+                        while (sel.options.length > 1) sel.remove(1);
+                        const ts = sel.tomselect;
+                        if (ts) {
+                            // Xóa các option cũ trong TomSelect (giữ dòng mặc định "0")
+                            Object.keys(ts.options).forEach(v => { if (v !== '0') ts.removeOption(v); });
+                            ts.setValue('0', true);
+                        }
+                    });
+                    loadPendingSignRequests();
+                });
+            }
+        });
+
+        let pendingSignLoaded = false;
+
+        function signSelects() {
+            return document.querySelectorAll('select.sign-request-select');
+        }
+
+        /**
+         * Các ô này bị TomSelect quản lý (xem đoạn khởi tạo TomSelect cuối file) —
+         * thêm option vào thẻ select gốc sẽ KHÔNG hiển thị, phải đi qua API TomSelect.
+         */
+        function setSignSelectPlaceholder(text) {
+            signSelects().forEach(sel => {
+                if (sel.options.length) sel.options[0].textContent = text;
+                const ts = sel.tomselect;
+                if (ts) {
+                    if (ts.options['0']) ts.updateOption('0', { value: '0', text: text });
+                    else ts.addOption({ value: '0', text: text });
+                    if (!ts.getValue()) ts.setValue('0', true);
+                }
+            });
+        }
+
+        function loadPendingSignRequests() {
+            if (pendingSignLoaded) return;
+            pendingSignLoaded = true;
+            setSignSelectPlaceholder('Đang tải danh sách biên bản...');
+            fetch('/assets/sign/pending', { headers: { 'Accept': 'application/json' } })
+                .then(r => {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(list => {
+                    if (!Array.isArray(list)) throw new Error('không có quyền xem (bị chuyển hướng)');
+                    signSelects().forEach(sel => {
+                        const ts = sel.tomselect;
+                        list.forEach(it => {
+                            const text = it.typeLabel + ' — ' + (it.signerName || it.signerIdentity || '?')
+                                + ' (' + it.createdAt + ')';
+                            if (ts) {
+                                ts.addOption({ value: String(it.id), text: text });
+                            } else {
+                                const opt = document.createElement('option');
+                                opt.value = it.id;
+                                opt.textContent = text;
+                                sel.appendChild(opt);
+                            }
+                        });
+                        if (ts) ts.refreshOptions(false);
+                    });
+                    setSignSelectPlaceholder(list.length
+                        ? '-- Không đính kèm --'
+                        : '-- Chưa có biên bản chờ ký (lưu từ Công Cụ Dụng Cụ trước) --');
+                })
+                .catch(err => {
+                    pendingSignLoaded = false;
+                    setSignSelectPlaceholder('-- Lỗi tải danh sách: ' + err.message + ' --');
+                });
+        }
 
         function getVnNow() {
             const now = new Date();
@@ -1762,7 +1954,94 @@
             setupAssigneeListener('assigneeSelectUser', 'busySlotsContainerUser', 'busySlotsListUser', 'busyItNameUser', 'busyItBadgeUser', 'busySlotsNoteUser', initFlatpickrUser);
         });
 
+        // ===== Ký biên bản tài sản trong ticket =====
+        let assetSignPad = null;
+        let assetSignId = null;
+
+        function loadAssetSignBlock(ticketId) {
+            const wrap = document.getElementById('asset-sign-container');
+            if (!wrap) return;
+            wrap.style.display = 'none';
+            document.getElementById('asset-sign-pad-wrap').classList.add('d-none');
+            fetch('/asset-sign/of-ticket/' + ticketId)
+                .then(r => r.ok ? r.json() : { exists: false })
+                .then(info => {
+                    if (!info.exists) return;
+                    assetSignId = info.id;
+                    wrap.style.display = 'block';
+                    document.getElementById('asset-sign-title').textContent =
+                        info.typeLabel + (info.signerName ? ' — ' + info.signerName : '');
+                    document.getElementById('asset-sign-status').textContent = info.statusLabel;
+                    document.getElementById('asset-sign-preview').href = '/asset-sign/' + info.id + '/preview';
+                    const pdfBtn = document.getElementById('asset-sign-pdf');
+                    const dlBtn = document.getElementById('asset-sign-pdf-download');
+                    pdfBtn.classList.toggle('d-none', !info.done);
+                    dlBtn.classList.toggle('d-none', !info.done);
+                    pdfBtn.href = '/asset-sign/' + info.id + '/pdf';
+                    dlBtn.href = '/asset-sign/' + info.id + '/pdf?download=true';
+                    document.getElementById('asset-sign-open').classList.toggle('d-none', !info.canSign);
+                    document.getElementById('asset-sign-confirm').classList.toggle('d-none', !info.canConfirm);
+                })
+                .catch(() => {});
+        }
+
+        function openSignPad() {
+            const padWrap = document.getElementById('asset-sign-pad-wrap');
+            padWrap.classList.remove('d-none');
+            const canvas = document.getElementById('asset-sign-canvas');
+            if (!assetSignPad) assetSignPad = initSignaturePad(canvas);
+            setTimeout(() => {
+                assetSignPad.fitSize();
+                // Luôn để trắng: máy dùng chung, người ký sau không được dính chữ ký người trước
+                assetSignPad.clear();
+            }, 150);
+        }
+
+        function submitAssetSign() {
+            if (!assetSignPad || assetSignPad.isEmpty()) {
+                alert('Bạn chưa vẽ chữ ký. Vui lòng ký vào ô trước khi xác nhận.');
+                return;
+            }
+            const btn = document.getElementById('asset-sign-submit');
+            btn.disabled = true;
+            const body = new URLSearchParams();
+            body.set('signature', assetSignPad.toDataURL());
+            fetch('/asset-sign/' + assetSignId + '/sign', { method: 'POST', body: body })
+                .then(r => r.json().then(d => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => {
+                    if (!ok || !d.ok) {
+                        alert(d.message || 'Không ký được, vui lòng thử lại.');
+                        return;
+                    }
+                    if (d.done) {
+                        alert('Đã ký xong! Biên bản PDF có chữ ký đã lưu vào hồ sơ, ticket được đóng.');
+                        window.open('/asset-sign/' + assetSignId + '/pdf', '_blank');
+                    } else {
+                        alert('Đã ký! Biên bản đang chờ trưởng phòng xác nhận.');
+                    }
+                    location.reload();
+                })
+                .catch(() => alert('Lỗi mạng, vui lòng thử lại.'))
+                .finally(() => { btn.disabled = false; });
+        }
+
+        function managerConfirmSign() {
+            if (!confirm('Xác nhận biên bản này đã được nhân viên ký đúng?')) return;
+            fetch('/asset-sign/' + assetSignId + '/manager-confirm', { method: 'POST' })
+                .then(r => r.json().then(d => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => {
+                    if (!ok || !d.ok) {
+                        alert(d.message || 'Không xác nhận được.');
+                        return;
+                    }
+                    alert('Đã xác nhận. Biên bản PDF có chữ ký đã lưu vào hồ sơ, ticket được đóng.');
+                    location.reload();
+                })
+                .catch(() => alert('Lỗi mạng, vui lòng thử lại.'));
+        }
+
         function openDetailModal(ticketId, statusOnly = false) {
+            loadAssetSignBlock(ticketId);
             fetch('/ticket/detail/' + ticketId)
                 .then(res => res.json())
                 .then(ticket => {

@@ -48,6 +48,10 @@ public class ModuleAccessInterceptor implements HandlerInterceptor {
         // Trang chấm công cá nhân (kiểu MISA): mọi nhân viên vào được, quyền bấm chấm
         // do cờ cấp từng người quyết định bên trong
         if (uri.startsWith("/attendance/checkin")) return null;
+        // Gia hạn & Hợp đồng: trang trộn nội dung của hai phân hệ (gói cước mạng thuộc
+        // Mạng, license thuộc Công cụ dụng cụ) mà hàm này chỉ trả về được một phân hệ.
+        // RenewalAccessGuard kiểm "có Mạng HOẶC Công cụ dụng cụ" ngay trong controller.
+        if (uri.startsWith("/renewals")) return null;
         if (uri.startsWith("/network")) return AppModule.NETWORK;
         if (uri.startsWith("/assets")) return AppModule.ASSETS;
         if (uri.startsWith("/expenses")) return AppModule.FINANCE;

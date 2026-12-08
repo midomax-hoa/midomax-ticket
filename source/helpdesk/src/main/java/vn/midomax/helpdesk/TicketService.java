@@ -33,6 +33,7 @@ public interface TicketService {
     Map<String, Long> getCategoryStatsForIt(String identity, List<String> groups);
     List<Map<String, Object>> getItScheduleForDate(String dateStr);
     List<String> getBusyDates(int year, int month, String emailFilter);
+    Map<String, Map<String, Object>> getBusyDateSummaries(int year, int month, String emailFilter);
     
     // Get top 5 recent tickets for the dashboard
     List<Ticket> getRecentTickets();

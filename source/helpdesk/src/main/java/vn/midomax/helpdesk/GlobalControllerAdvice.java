@@ -16,6 +16,9 @@ public class GlobalControllerAdvice {
     @Autowired
     private TicketService ticketService;
 
+    @Autowired
+    private AppUserRepository appUserRepository;
+
     /**
      * Dữ liệu cho ô "Danh mục" và "Người xử lý" của ticket.
      *
@@ -64,5 +67,17 @@ public class GlobalControllerAdvice {
             itEmailsByCategory.put(group.name(), emails);
         }
         model.addAttribute("itEmailsByCategory", itEmailsByCategory);
+
+        // Gợi ý cho ô "tạo giùm" ticket: admin chọn đúng nhân viên trong hệ thống
+        // (khớp email khi lưu reporterName) thay vì gõ tên tự do không khớp danh tính.
+        List<Map<String, String>> requesterOptions = new ArrayList<>();
+        for (AppUser u : appUserRepository.findAll()) {
+            if (u.getEmail() == null || u.getEmail().isBlank()) continue;
+            Map<String, String> opt = new LinkedHashMap<>();
+            opt.put("email", u.getEmail().trim());
+            opt.put("name", u.getFullName() != null ? u.getFullName().trim() : u.getEmail().trim());
+            requesterOptions.add(opt);
+        }
+        model.addAttribute("requesterOptions", requesterOptions);
     }
 }

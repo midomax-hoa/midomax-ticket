@@ -30,6 +30,9 @@ public class EmailService {
     @Autowired
     private NotificationRepository notificationRepository;
 
+    @Autowired
+    private TicketReporterDisplayService reporterDisplayService;
+
     public String resolveEmail(String nameOrUsername) {
         if (nameOrUsername == null || nameOrUsername.trim().isEmpty()) {
             return null;
@@ -99,9 +102,12 @@ public class EmailService {
     public void sendTicketNotification(Ticket ticket, String eventType) {
         if (ticket == null) return;
 
+        // reporterName giữ nguyên danh tính (email) vì resolveEmail dựa vào nó để định tuyến
+        // người nhận. Tên hiển thị trong nội dung mail lấy riêng qua reporterDisplayService.
         String reporterName = ticket.getReporterName() != null ? ticket.getReporterName() : "Nhân viên";
         String assigneeName = ticket.getAssignee();
-        
+        reporterDisplayService.fillDisplayName(ticket);
+
         String reporterEmail = resolveEmail(reporterName);
         String assigneeEmail = resolveEmail(assigneeName);
 
@@ -253,7 +259,7 @@ public class EmailService {
                 + "      <table style='width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;'>"
                 + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; width: 35%; font-weight: 600;'>Mã yêu cầu:</td><td style='padding: 12px 20px; color: #0f172a; font-weight: 700;'>#" + ticket.getId() + "</td></tr>"
                 + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Tiêu đề:</td><td style='padding: 12px 20px; color: #1e3a8a; font-weight: 700;'>" + (ticket.getTitle() != null ? ticket.getTitle() : "") + "</td></tr>"
-                + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Người yêu cầu:</td><td style='padding: 12px 20px; color: #0f172a; font-weight: 600;'>" + (ticket.getReporterName() != null ? ticket.getReporterName() : "") + " <span style='color:#64748b; font-weight:normal;'>(" + (ticket.getReporterDepartment() != null ? ticket.getReporterDepartment() : "Nhân viên") + ")</span></td></tr>"
+                + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Người yêu cầu:</td><td style='padding: 12px 20px; color: #0f172a; font-weight: 600;'>" + (ticket.getReporterDisplayName() != null ? ticket.getReporterDisplayName() : "") + " <span style='color:#64748b; font-weight:normal;'>(" + (ticket.getReporterDepartment() != null ? ticket.getReporterDepartment() : "Nhân viên") + ")</span></td></tr>"
                 + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Người phụ trách:</td><td style='padding: 12px 20px; color: #0f172a; font-weight: 700;'>" + (ticket.getAssignee() != null && !ticket.getAssignee().isEmpty() ? ticket.getAssignee() : "<span style='color:#94a3b8; font-style:italic;'>Chưa phân công</span>") + "</td></tr>"
                 + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Danh mục:</td><td style='padding: 12px 20px; color: #334155; text-transform: capitalize;'>" + (ticket.getCategory() != null ? ticket.getCategory() : "Chung") + "</td></tr>"
                 + "        <tr style='border-bottom: 1px solid #f1f5f9;'><td style='padding: 12px 20px; color: #64748b; font-weight: 600;'>Mức độ ưu tiên:</td><td style='padding: 12px 20px;'><span style='background: " + priorityColor + "; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block;'>" + priorityLabel + "</span></td></tr>"

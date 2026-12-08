@@ -11,9 +11,9 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            background-color: #f1f5f9;
-            color: #334155;
-            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--k-concrete-100, #F2F2EE);
+            color: var(--k-text-900, #0B0F2E);
+            font-family: var(--k-font-body, 'Inter', 'Segoe UI', sans-serif);
             margin: 0;
             padding: 0;
             overflow-x: hidden;
@@ -67,12 +67,50 @@
 
         .widget-card {
             background: #ffffff;
-            border-radius: 20px;
-            padding: 35px 40px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border-radius: 14px;
+            padding: 20px 24px 24px;
+            border: 1px solid var(--k-concrete-300, #D9D9D2);
+            box-shadow: none;
             margin-bottom: 24px;
             width: 100%;
+        }
+        /* Thanh lọc kiểu mockup (.filters/.fld) */
+        .widget-card .mb-4 > label.form-label {
+            font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+            color: var(--k-text-500, #5B5F7A); margin-bottom: 8px !important;
+        }
+        .widget-card .mb-4 > label.form-label i { color: var(--k-navy-700, #1B2170) !important; }
+        #itStaffDropdown {
+            border: 1px solid var(--k-concrete-300, #D9D9D2) !important;
+            background-color: #fff !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            font-size: 13px; font-weight: 600;
+            padding: 8px 12px !important;
+            max-width: 420px;
+        }
+        #selectedItInfoBox {
+            background: var(--k-blue-50, #E8ECFD) !important;
+            border: 1px solid var(--k-concrete-300, #D9D9D2) !important;
+            border-radius: 10px !important;
+        }
+        #selectedItInfoBox #selectedItName { color: var(--k-navy-900, #0B1150) !important; font-size: 14px !important; }
+        #selectedItInfoBox .badge {
+            font-size: 11px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+            border-radius: 4px; padding: 4px 8px;
+        }
+        #selectedItInfoBox .badge.bg-success { background: #E3F6F3 !important; color: #0E7D72; }
+        #selectedItInfoBox .badge.bg-warning { background: #FFF1E0 !important; color: #B35400 !important; }
+        #prevMonthBtn, #nextMonthBtn {
+            width: 34px !important; height: 34px !important; border-radius: 8px !important;
+            border: 1px solid var(--k-concrete-300, #D9D9D2) !important; background: #fff !important;
+            box-shadow: none !important; color: var(--k-navy-900, #0B1150);
+        }
+        #calendarMonthYear {
+            font-family: var(--k-font-display, 'Saira', sans-serif);
+            font-stretch: 125%; text-transform: uppercase; letter-spacing: .04em;
+            font-size: 16px !important; font-weight: 700;
+            color: var(--k-navy-950, #070B3A) !important;
         }
 
         .widget-card-title {
@@ -89,71 +127,101 @@
         }
 
         /* Calendar Styling - Full 100% Width */
-        .calendar-wrapper { padding-top: 15px; width: 100%; }
-        .calendar-days { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
+        .calendar-wrapper { margin-top: 8px; width: 100%; border: 1px solid var(--k-concrete-300, #D9D9D2); border-radius: 14px; overflow: hidden; background: #fff; }
+        .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--k-concrete-600, #8C8C84); }
         .calendar-days span {
-            width: 14.28%;
-            text-align: center;
-            font-size: 16px;
-            font-weight: 800;
-            color: #475569;
-            letter-spacing: 0.5px;
+            text-align: left;
+            padding: 9px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: .08em;
+            text-transform: uppercase;
         }
         /* Grid 7 cột cứng: hàng cuối thiếu ô vẫn thẳng cột với header
            (flex-wrap cũ làm 5 ô cuối giãn full ngang nên bị lệch) */
-        .calendar-dates { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px 2px; width: 100%; }
+        .calendar-dates { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; width: 100%; }
         .calendar-dates span {
-            text-align: center;
-            font-size: 18px;
-            font-weight: 600;
-            color: #334155;
-            padding: 22px 0;
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            display: inline-flex;
+            text-align: left;
+            font-family: var(--k-font-display, 'Saira', sans-serif);
+            font-stretch: 75%;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--k-navy-950, #070B3A);
+            /* Ô cố định kích thước: nội dung dài bị cắt, không làm ô phình/tràn */
+            height: 96px;
+            padding: 8px 8px 6px;
+            display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 3px;
+            overflow: hidden;
+            min-width: 0;
+            border-radius: 0;
+            border-right: 1px solid var(--k-concrete-200, #E8E8E2);
+            border-bottom: 1px solid var(--k-concrete-200, #E8E8E2);
+            background: #fff;
+            cursor: pointer;
+            transition: background .15s ease;
+            position: relative;
         }
-        .calendar-dates span:hover:not(.text-muted) { background: #e2e8f0; transform: translateY(-2px); }
-        .calendar-dates span.active-date { background: #2563eb; color: white; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
-        /* Ngày có công việc: tô đậm hẳn lên cho dễ nhìn, không chỉ dựa vào chấm đỏ */
-        .calendar-dates span.has-event {
-            font-weight: 800;
-            color: #b91c1c;
-            background: #fee2e2;
-            border: 1px solid #fca5a5;
+        .calendar-dates span:nth-child(7n) { border-right: 0; }
+        .calendar-dates span.text-muted { background: var(--k-concrete-100, #F2F2EE); color: var(--k-concrete-600, #8C8C84) !important; }
+        .calendar-dates span:hover:not(.text-muted) { background: #FAFAF8; }
+        /* Hôm nay: viền đỏ + nhãn HÔM NAY như mockup */
+        .calendar-dates span.active-date { box-shadow: inset 0 0 0 2px var(--k-red, #ED1C24); background: #fff; color: var(--k-red, #ED1C24); }
+        .calendar-dates span.active-date::after {
+            content: 'HÔM NAY';
+            position: absolute; top: 8px; right: 8px;
+            font-family: var(--k-font-body, 'Inter', sans-serif); font-stretch: 100%;
+            font-size: 9px; font-weight: 700; letter-spacing: .06em;
+            padding: 2px 6px; border-radius: 4px;
+            background: var(--k-red-50, #FDE8E9); color: var(--k-red-700, #C4141B);
         }
-        .calendar-dates span.has-event:hover:not(.text-muted) { background: #fecaca; }
-        .calendar-dates span.active-date.has-event {
-            color: #ffffff;
-            background: #2563eb;
-            border-color: #2563eb;
+        /* Ngày có công việc: chip có thanh màu bên trái, không tô cả ô */
+        .calendar-dates span.has-event { background: #fff; }
+        /* Tóm lược trong ô ngày: tên ticket rút gọn (IT/Admin) hoặc số việc (user thường).
+           Mọi dòng đều 1 dòng + ellipsis để ô không bao giờ đổi kích thước hay tràn. */
+        .calendar-dates span .day-num { font-weight: inherit; line-height: 1.2; flex-shrink: 0; }
+        .calendar-dates span .day-task,
+        .calendar-dates span .day-more,
+        .calendar-dates span .day-summary {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            font-family: var(--k-font-body, 'Inter', sans-serif);
+            font-stretch: 100%;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
         }
-        .calendar-dates span.has-event::after {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background-color: #ef4444;
-            border-radius: 50%;
-            position: absolute;
-            bottom: 6px;
-            left: 50%;
-            transform: translateX(-50%);
-            box-shadow: 0 0 6px rgba(239, 68, 68, 0.9);
-            z-index: 10;
+        .calendar-dates span .day-task {
+            background: #FFF1E0;
+            border-left: 3px solid #F5821F;
+            border-radius: 3px;
+            padding: 2px 6px;
+            color: #B35400;
         }
-        .calendar-dates span.active-date.has-event::after {
-            background-color: #fef08a;
-            box-shadow: 0 0 6px rgba(254, 240, 138, 1);
+        .calendar-dates span .day-more { color: var(--k-navy-700, #1B2170); font-weight: 700; font-size: 10px; }
+        .calendar-dates span .day-summary {
+            background: var(--k-blue-50, #E8ECFD);
+            border-left: 3px solid var(--k-blue-500, #2440E6);
+            border-radius: 3px; padding: 2px 6px;
+            color: var(--k-blue-500, #2440E6); font-weight: 700;
         }
 
         @media (max-width: 991px) {
             .main-content { margin-left: 0 !important; width: 100% !important; padding: 15px !important; }
-            .widget-card { padding: 20px 15px; }
-            .calendar-dates span { padding: 14px 0; font-size: 15px; }
+            .widget-card { padding: 16px 12px; }
+            .calendar-days span { padding: 8px 4px; font-size: 9px; letter-spacing: .02em; }
+            .calendar-dates span { height: 76px; padding: 6px 3px 4px; font-size: 14px; gap: 2px; }
+            .calendar-dates span.active-date::after { display: none; }
+            .calendar-dates span .day-task, .calendar-dates span .day-more, .calendar-dates span .day-summary { font-size: 9px; }
         }
     </style>
 </head>
@@ -261,6 +329,14 @@
     <!-- Chụp ảnh màn hình ngay trong form tạo ticket -->
     <script src="/js/ticket-snip.js"></script>
     <script th:inline="javascript">
+        // Cờ cá nhân hóa: IT vào trang tự chọn sẵn chính mình, modal hiện chi tiết hơn
+        const IS_IT_VIEWER = /*[[${isIt != null && isIt}]]*/ false;
+        const IS_ADMIN_VIEWER = /*[[${isAdmin != null && isAdmin}]]*/ false;
+        const CURRENT_IT_EMAIL = /*[[${currentItEmail}]]*/ '';
+
+        // Escape HTML trước khi chèn dữ liệu động vào innerHTML (chống XSS)
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
         document.addEventListener("DOMContentLoaded", () => {
             const timeSpan = document.getElementById('current-time');
             if (timeSpan) {
@@ -288,15 +364,15 @@
                 const dropdown = document.getElementById('itStaffDropdown');
                 const selectedEmail = dropdown ? dropdown.value : '';
 
-                let busyApiUrl = `/api/dashboard/busy-dates?year=${year}&month=${month + 1}`;
+                let busyApiUrl = `/api/dashboard/busy-summary?year=${year}&month=${month + 1}`;
                 if (selectedEmail) {
                     busyApiUrl += `&email=${encodeURIComponent(selectedEmail)}`;
                 }
 
                 fetch(busyApiUrl)
                     .then(res => res.json())
-                    .then(busyDatesList => {
-                        const busySet = new Set(busyDatesList || []);
+                    .then(busySummaries => {
+                        busySummaries = busySummaries || {};
                         let gridHtml = '';
 
                         // Previous month trailing days
@@ -309,13 +385,31 @@
                         for (let day = 1; day <= daysInMonth; day++) {
                             const isToday = (year === today.getFullYear() && month === today.getMonth() && day === today.getDate());
                             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                            const isBusy = busySet.has(dateStr);
+                            const summary = busySummaries[dateStr];
+                            const ticketCount = summary ? (summary.count || 0) : 0;
                             let classes = [];
                             if (isToday) classes.push('active-date');
-                            if (isBusy) classes.push('has-event');
+                            if (ticketCount > 0) classes.push('has-event');
                             const classAttr = classes.length > 0 ? `class="${classes.join(' ')}"` : '';
 
-                            gridHtml += `<span ${classAttr} onclick="openItScheduleModal('${dateStr}', ${day}, ${month + 1}, ${year})">${day}</span>`;
+                            // Tóm lược ngay trong ô (kiểu Notion): IT/Admin thấy tên ticket rút
+                            // gọn (tối đa 2 dòng + "+N khác"), user thường thấy tổng số việc.
+                            // Ô luôn cố định kích thước — chữ dài bị cắt "…" chứ không tràn.
+                            let summaryHtml = '';
+                            if (ticketCount > 0) {
+                                if ((IS_IT_VIEWER || IS_ADMIN_VIEWER) && summary.titles && summary.titles.length > 0) {
+                                    summary.titles.slice(0, 2).forEach(title => {
+                                        summaryHtml += `<small class="day-task" title="${esc(title)}">${esc(title)}</small>`;
+                                    });
+                                    if (ticketCount > 2) {
+                                        summaryHtml += `<small class="day-more">+${ticketCount - 2} khác</small>`;
+                                    }
+                                } else {
+                                    summaryHtml = `<small class="day-summary">${ticketCount} việc</small>`;
+                                }
+                            }
+
+                            gridHtml += `<span ${classAttr} onclick="openItScheduleModal('${dateStr}', ${day}, ${month + 1}, ${year})"><b class="day-num">${day}</b>${summaryHtml}</span>`;
                         }
 
                         // Next month leading days to complete row
@@ -353,7 +447,25 @@
                 window.renderCalendar(window.currentCalDate);
             });
 
-            window.renderCalendar(window.currentCalDate);
+            // IT đăng nhập: tự chọn sẵn chính mình trong dropdown (onItDropdownChange đã
+            // gọi renderCalendar nên chỉ render thủ công khi không auto-select được)
+            let autoSelected = false;
+            if (IS_IT_VIEWER && CURRENT_IT_EMAIL) {
+                const dropdown = document.getElementById('itStaffDropdown');
+                if (dropdown) {
+                    for (const opt of dropdown.options) {
+                        if (opt.value && opt.value.trim().toLowerCase() === CURRENT_IT_EMAIL) {
+                            dropdown.value = opt.value;
+                            onItDropdownChange();
+                            autoSelected = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!autoSelected) {
+                window.renderCalendar(window.currentCalDate);
+            }
         });
 
         function onItDropdownChange() {
@@ -413,6 +525,16 @@
                 bsModal.show();
             }
 
+            window.currentModalDateStr = dateStr;
+            loadItScheduleModalBody(dateStr);
+        }
+
+        // Tải nội dung modal cho 1 ngày; tách riêng để gọi lại sau khi đổi trạng thái ticket
+        function loadItScheduleModalBody(dateStr) {
+            const modalBody = document.getElementById('itScheduleModalBody');
+            const dropdown = document.getElementById('itStaffDropdown');
+            const selectedEmail = dropdown ? dropdown.value : '';
+
             let apiUrl = `/api/dashboard/it-schedule?date=${dateStr}`;
             if (selectedEmail) {
                 apiUrl += `&email=${encodeURIComponent(selectedEmail)}`;
@@ -438,8 +560,33 @@
                             ticketsHtml = `<div class="mt-2"><strong class="small text-muted d-block mb-1">Danh mục ticket cần xử lý / lịch làm việc:</strong><ul class="list-group list-group-flush small">`;
                             it.tickets.forEach(t => {
                                 const statusColor = t.status === 'RESOLVED' ? 'text-success' : (t.status === 'PROGRESS' ? 'text-primary' : 'text-warning');
-                                const catLabel = t.category || 'helpdesk';
-                                ticketsHtml += `<li class="list-group-item px-0 py-1 bg-transparent border-0"><i class="fa-solid fa-ticket me-1 ${statusColor}"></i> <strong>#${t.id}</strong> [${catLabel}] ${t.title} <span class="badge bg-secondary ms-1">${t.status}</span></li>`;
+                                const catLabel = esc(t.category || 'helpdesk');
+
+                                // Viewer IT/Admin: thêm badge ưu tiên + SLA/ETA + link mở ticket
+                                let priorityBadge = '';
+                                let detailHtml = '';
+                                if (IS_IT_VIEWER || IS_ADMIN_VIEWER) {
+                                    // Whitelist priority: chặn giá trị lạ chèn vào innerHTML
+                                    const pr = ['HIGH', 'MED', 'LOW'].includes(t.priority) ? t.priority : null;
+                                    if (pr) {
+                                        const prClass = pr === 'HIGH' ? 'bg-danger' : (pr === 'MED' ? 'bg-warning text-dark' : 'bg-secondary');
+                                        priorityBadge = `<span class="badge ${prClass} ms-1">${pr}</span>`;
+                                    }
+                                    const fmt = (s) => s ? new Date(s).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+                                    const st = String(t.status || 'OPEN').toUpperCase();
+                                    detailHtml = `<div class="small text-muted ms-4 mt-1 d-flex flex-wrap align-items-center gap-2">
+                                        <span><i class="fa-regular fa-clock me-1"></i>SLA: ${fmt(t.slaDeadline)}</span>
+                                        <span><i class="fa-solid fa-flag-checkered me-1"></i>Dự kiến xong: ${fmt(t.estimatedCompletionTime)}</span>
+                                        <select class="form-select form-select-sm w-auto py-0" style="font-size:12px;" onchange="changeTicketStatusFromCalendar(${Number(t.id)}, this)">
+                                            <option value="OPEN" ${st === 'OPEN' ? 'selected' : ''}>Open</option>
+                                            <option value="PROGRESS" ${st === 'PROGRESS' ? 'selected' : ''}>In Progress</option>
+                                            <option value="RESOLVED" ${st === 'RESOLVED' ? 'selected' : ''}>Resolved</option>
+                                        </select>
+                                        <a href="/ticket-management" class="text-decoration-none"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Mở ticket</a>
+                                    </div>`;
+                                }
+
+                                ticketsHtml += `<li class="list-group-item px-0 py-1 bg-transparent border-0"><i class="fa-solid fa-ticket me-1 ${statusColor}"></i> <strong>#${t.id}</strong> [${catLabel}] ${esc(t.title)} <span class="badge bg-secondary ms-1">${esc(t.status)}</span>${priorityBadge}${detailHtml}</li>`;
                             });
                             ticketsHtml += `</ul></div>`;
                         } else {
@@ -469,6 +616,42 @@
                     if (modalBody) {
                         modalBody.innerHTML = `<div class="alert alert-danger mb-0"><i class="fa-solid fa-triangle-exclamation me-2"></i> Lỗi khi tải danh sách lịch làm việc IT!</div>`;
                     }
+                });
+        }
+
+        // Đổi trạng thái ticket ngay trên lịch (IT/Admin) — dùng chung endpoint với trang
+        // Quản lý Ticket. Xong thì reload modal + lịch vì ticket RESOLVED sẽ rời khỏi lịch.
+        function changeTicketStatusFromCalendar(ticketId, selectEl) {
+            const newStatus = selectEl.value;
+            selectEl.disabled = true;
+
+            const formData = new FormData();
+            formData.append('id', ticketId);
+            formData.append('status', newStatus);
+            if (newStatus === 'RESOLVED') {
+                const fixNote = prompt(`🎉 Xác nhận hoàn thành Ticket #${ticketId}\n\nGhi chú những gì đã fix / khắc phục:`, 'Đã kiểm tra và khắc phục hoàn tất sự cố.');
+                if (fixNote === null) {
+                    selectEl.disabled = false;
+                    loadItScheduleModalBody(window.currentModalDateStr);
+                    return;
+                }
+                formData.append('fixNote', fixNote);
+            }
+
+            fetch('/ticket/update-inline', { method: 'POST', body: formData })
+                .then(res => res.text())
+                .then(data => {
+                    if (data === 'success') {
+                        if (window.currentModalDateStr) loadItScheduleModalBody(window.currentModalDateStr);
+                        if (window.renderCalendar && window.currentCalDate) window.renderCalendar(window.currentCalDate);
+                    } else {
+                        alert('Lỗi cập nhật trạng thái!');
+                        selectEl.disabled = false;
+                    }
+                })
+                .catch(() => {
+                    alert('Lỗi kết nối máy chủ!');
+                    selectEl.disabled = false;
                 });
         }
     </script>

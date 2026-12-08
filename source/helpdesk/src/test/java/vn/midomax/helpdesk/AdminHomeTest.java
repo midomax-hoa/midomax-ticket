@@ -20,12 +20,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Bảo vệ trang chủ Admin sau khi thay lưới lối tắt bằng khối máy tính ticket.
+ * Bảo vệ trang chủ kiểu showroom KAMITO (fragments/home-showroom.html) của Admin và User.
  *
- * Điểm mong manh nhất là THỜI TIẾT: /js/time-theme.js ghi thẳng lời chào theo giờ
- * vào ".welcome-banner h1" và ".welcome-banner p". Đổi tên class hay bỏ hai thẻ này
- * thì lời chào đứng im mãi ở "Chào buổi sáng" mà KHÔNG có lỗi nào báo ra — nên phải
- * có test khoá lại.
+ * Lời chào theo giờ do greetScript ghi vào #ksGreet / #ksToday — đổi id là lời chào
+ * đứng im ở "Xin chào" mà không có lỗi nào báo ra, nên phải có test khoá lại.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,36 +39,20 @@ class AdminHomeTest {
         return new DefaultOidcUser(List.of(new SimpleGrantedAuthority(role)), idToken, "name");
     }
 
-    private String loadHome() throws Exception {
-        return mockMvc.perform(get("/admin-home").with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
+    private String load(String path, String role) throws Exception {
+        return mockMvc.perform(get(path).with(oidcLogin().oidcUser(principal(role))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
     }
 
-    /**
-     * time-theme.js tìm đúng hai selector này để ghi lời chào. Mất chúng là mất thời tiết.
-     */
+    /** Chỗ neo của lời chào theo giờ + script ghi vào đó. */
     @Test
-    void giuNguyenChoNeoCuaThoiTietVaLoiChao() throws Exception {
-        String html = loadHome();
+    void giuChoNeoLoiChaoTheoGio() throws Exception {
+        String html = load("/admin-home", "ROLE_ADMIN");
 
-        assertThat(html)
-                .as("phải còn khối .welcome-banner cho time-theme.js ghi lời chào vào")
-                .contains("class=\"welcome-banner\"");
-
-        int banner = html.indexOf("class=\"welcome-banner\"");
-        String afterBanner = html.substring(banner, Math.min(banner + 900, html.length()));
-
-        assertThat(afterBanner)
-                .as("time-theme.js ghi vào '.welcome-banner h1' — thiếu thẻ h1 là lời chào đứng im")
-                .contains("<h1");
-        assertThat(afterBanner)
-                .as("time-theme.js ghi vào '.welcome-banner p' — thiếu thẻ p là mất câu mô tả theo giờ")
-                .contains("<p");
-
-        assertThat(html)
-                .as("script thời tiết phải còn được nạp")
-                .contains("time-theme.js");
+        assertThat(html).as("banner showroom").contains("class=\"ks-hero\"");
+        assertThat(html).as("script ghi lời chào vào #ksGreet").contains("id=\"ksGreet\"").contains("getElementById('ksGreet')");
+        assertThat(html).as("ngày hôm nay").contains("id=\"ksToday\"");
     }
 
     /**
@@ -78,62 +60,48 @@ class AdminHomeTest {
      * nằm CUỐI trang chứ không chỉ nhìn status code.
      */
     @Test
-    void trangChuRenderTronVenKemMayTinhVaLoiTat() throws Exception {
-        String html = loadHome();
+    void trangChuAdminRenderTronVen() throws Exception {
+        String html = load("/admin-home", "ROLE_ADMIN");
 
-        assertThat(html).as("khối máy tính").contains("id=\"rig-scene\"");
-        assertThat(html).as("khủng long trên màn hình").contains("dino-jump");
-        assertThat(html).as("mặt bàn chứa cả máy tính lẫn lối tắt").contains("class=\"rig-deck\"");
-        assertThat(html).as("lối tắt vẫn còn theo yêu cầu").contains("Lối tắt truy cập nhanh");
-        assertThat(html).as("lối tắt Quản lý Ticket vẫn dẫn đúng trang").contains("/ticket-management");
+        assertThat(html).as("CSS trang chủ showroom").contains("kamito-home-showroom.css");
+        assertThat(html).as("hàng ô số liệu").contains("class=\"ks-stats\"");
+        assertThat(html).as("truy cập nhanh").contains("Truy cập nhanh");
+        assertThat(html).as("lối tắt Quản lý Ticket dẫn đúng trang").contains("href=\"/ticket-management\"");
+        assertThat(html).as("khung ticket gần đây").contains("Ticket gần đây");
 
-        // Lối tắt phải nằm BÊN TRONG mặt bàn, không rớt xuống dưới thành khối riêng
-        int deck = html.indexOf("class=\"rig-deck\"");
-        int shortcuts = html.indexOf("Lối tắt truy cập nhanh");
-        int deckEnd = html.indexOf("id=\"createTicketModal\"");
-        assertThat(shortcuts).as("lối tắt phải nằm sau khi mở mặt bàn").isGreaterThan(deck);
-        assertThat(shortcuts).as("lối tắt phải nằm trước phần cuối trang").isLessThan(deckEnd);
-
-        // Nằm ở cuối file: mất là template đã vỡ giữa chừng
-        assertThat(html)
+        int quick = html.indexOf("Truy cập nhanh");
+        int end = html.indexOf("id=\"createTicketModal\"");
+        assertThat(end)
                 .as("modal tạo ticket nằm cuối trang — mất nghĩa là template vỡ giữa chừng")
+                .isGreaterThan(quick);
+    }
+
+    /** Trang User dùng CHUNG fragment showroom nhưng bộ số của riêng người đó. */
+    @Test
+    void trangUserCungDungShowroom() throws Exception {
+        String html = load("/user-home", "ROLE_USER");
+
+        assertThat(html).contains("class=\"ks-hero\"").contains("id=\"ksGreet\"");
+        assertThat(html).as("CSS dùng chung, thiếu là mất sạch tạo hình").contains("kamito-home-showroom.css");
+        assertThat(html).as("khung ticket của tôi").contains("Ticket của tôi");
+        assertThat(html).as("user thường có nút tạo ticket mở modal")
+                .contains("data-bs-target=\"#createTicketModal\"")
                 .contains("id=\"createTicketModal\"");
     }
 
-    /**
-     * Trang User dùng CHUNG fragment máy tính với trang Admin nhưng bộ số khác.
-     * Phải render trọn vẹn và giữ được chỗ neo của thời tiết y như trang Admin.
-     */
-    @Test
-    void trangUserCungCoMayTinhVaGiuDuocThoiTiet() throws Exception {
-        String html = mockMvc.perform(get("/user-home")
-                        .with(oidcLogin().oidcUser(principal("ROLE_USER"))))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        assertThat(html).as("khối máy tính dùng chung fragment").contains("id=\"rig-scene\"");
-        assertThat(html).as("khủng long chạy trên màn hình").contains("dino-jump");
-        assertThat(html).as("mặt giấy chứa lối tắt").contains("class=\"rig-deck\"");
-        assertThat(html).as("lối tắt của user").contains("Lối tắt truy cập nhanh");
-        assertThat(html).as("phải link CSS dùng chung, thiếu là mất sạch tạo hình")
-                .contains("ticket-rig.css");
-
-        // Chỗ neo của time-theme.js — mất là lời chào theo giờ đứng im
-        assertThat(html).contains("class=\"welcome-banner\"");
-        assertThat(html).contains("time-theme.js");
-    }
-
-    /** Bốn con số trên thẻ dán phải là dữ liệu thật lấy từ ticketService. */
+    /** Con số trên ô số liệu phải là dữ liệu thật lấy từ ticketService. */
     @Test
     void truyenDuBoSoLieuTicketRaTrangChu() throws Exception {
         var result = mockMvc.perform(get("/admin-home").with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
                 .andExpect(status().isOk())
                 .andReturn();
 
+        Map<String, Object> model = result.getModelAndView().getModel();
         @SuppressWarnings("unchecked")
-        Map<String, Long> stats = (Map<String, Long>) result.getModelAndView().getModel().get("stats");
+        Map<String, Long> stats = (Map<String, Long>) model.get("stats");
 
-        assertThat(stats).as("thiếu 'stats' là các thẻ dán ném lỗi lúc render").isNotNull();
+        assertThat(stats).as("thiếu 'stats' là các ô số liệu ném lỗi lúc render").isNotNull();
         assertThat(stats).containsKeys("total", "unassigned", "mine", "inProgress", "overdue");
+        assertThat(model).as("khung ticket gần đây cần danh sách + mốc giờ").containsKeys("homeTickets", "homeNow");
     }
 }

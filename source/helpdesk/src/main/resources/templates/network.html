@@ -14,27 +14,34 @@
 
         .main-content { margin-left: 260px; width: calc(100% - 260px); padding: 30px; min-height: 100vh; transition: all 0.3s ease; }
         .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
-        .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); }
+        .widget-card { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid var(--k-concrete-300); box-shadow: none; }
 
         /* Trang khung: khu chờ nội dung */
         .coming-box {
             text-align: center;
             padding: 70px 20px;
-            color: #64748b;
+            color: var(--k-text-500);
         }
         .coming-box .big-icon {
-            width: 90px; height: 90px; border-radius: 24px;
-            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            width: 90px; height: 90px; border-radius: 14px;
+            background: var(--k-navy-950);
             display: inline-flex; align-items: center; justify-content: center;
-            font-size: 38px; color: #1e3a8a; margin-bottom: 18px;
+            font-size: 38px; color: #fff; margin-bottom: 18px;
+            box-shadow: inset 4px 0 0 var(--k-red);
         }
+        .coming-box h5 { font-family: var(--k-font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: .06em; font-size: 16px; color: var(--k-navy-950); }
         .placeholder-card {
-            border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px;
-            background: #f8fafc; height: 100%;
+            border: 1px solid var(--k-concrete-300); border-radius: 14px; padding: 18px;
+            background: #fff; height: 100%; transition: border-color .2s;
         }
-        .placeholder-card i { color: #1e3a8a; }
+        .placeholder-card:hover { border-color: var(--k-navy-300); }
+        .placeholder-card i { color: var(--k-navy-800); }
+        .placeholder-card.is-live { border-color: #0E9F8E; background: #E2F5F2; }
+        .placeholder-card.is-live i, .placeholder-card.is-live b { color: #0E7D72; }
+        .tag-live { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: #E2F5F2; color: #0E7D72; }
+        .tag-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
         @media (max-width: 991px) { .main-content { margin-left: 0; width: 100%; padding: 15px; } }
     </style>
@@ -48,9 +55,9 @@
 
         <div class="topbar">
                 <!-- Nut mo menu tren dien thoai. .topbar la flex nen dat truc tiep, khong boc them the. -->
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-950); margin-right:15px;"></i>
                 <div>
-                <h4 class="mb-0 fw-bold" style="color:#1e3a8a;">Quản Lý Mạng</h4>
+                <h4 class="mb-0 fw-bold">Quản Lý Mạng</h4>
                 <div class="text-muted" style="font-size:13px;">Hạ tầng mạng, thiết bị và đường truyền các chi nhánh</div>
             </div>
         </div>
@@ -58,7 +65,7 @@
         <div class="widget-card">
             <div class="coming-box">
                 <div class="big-icon"><i class="fa-solid fa-network-wired"></i></div>
-                <h5 class="fw-bold mb-2" style="color:#1e3a8a;">Phân hệ Mạng đang được xây dựng</h5>
+                <h5 class="fw-bold mb-2">Phân hệ Mạng đang được xây dựng</h5>
                 <p class="mb-4">Bạn đã được cấp quyền vào phân hệ này. Nội dung chi tiết sẽ bổ sung dần — dự kiến gồm các mục bên dưới.</p>
 
                 <div class="row g-3 text-start" style="max-width: 860px; margin: 0 auto;">
@@ -69,10 +76,14 @@
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="placeholder-card">
-                            <i class="fa-solid fa-tower-broadcast me-2"></i><b>Đường truyền Internet</b>
-                            <div class="text-muted mt-1" style="font-size:13px;">Nhà cung cấp, gói cước, ngày gia hạn, đầu mối hỗ trợ của từng văn phòng.</div>
-                        </div>
+                        <!-- Mục này đã làm xong, nằm ở trang Gia hạn & Hợp đồng -->
+                        <a href="/renewals?type=MANG" class="text-decoration-none">
+                            <div class="placeholder-card is-live">
+                                <i class="fa-solid fa-tower-broadcast me-2"></i><b>Đường truyền Internet</b>
+                                <span class="tag-live ms-1">ĐÃ CÓ</span>
+                                <div class="text-muted mt-1" style="font-size:13px;">Nhà cung cấp, gói cước, ngày gia hạn, chi phí. Bấm để mở trang Gia hạn &amp; Hợp đồng.</div>
+                            </div>
+                        </a>
                     </div>
                     <div class="col-md-4">
                         <div class="placeholder-card">

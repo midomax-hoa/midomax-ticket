@@ -18,32 +18,64 @@
         .topbar { background: #ffffff; padding: 15px 30px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); border: 1px solid #e5e7eb; }
 
         /* ===== WIDGET / TABLE ===== */
-        .widget-card { background: #fff; border-radius: 12px; padding: 25px; border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); }
-        .table-custom th { color: #6b7280; font-weight: 600; font-size: 13px; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding: 15px 12px; white-space: nowrap; }
-        .table-custom td { padding: 12px 12px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: 14px; }
-        .table-custom tbody tr:hover { background-color: #f8fafc; }
+        .widget-card { background: #fff; border-radius: 14px; padding: 0; border: 1px solid var(--k-concrete-300); box-shadow: none; overflow: hidden; }
+        .table-custom { margin-bottom: 0; }
+        .table-custom th { padding: 12px 16px; }
+        .table-custom td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid var(--k-concrete-200); color: var(--k-text-900); font-size: 14px; }
+        .table-custom tbody tr:last-child td { border-bottom: 0; }
+        .emp-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 600; color: var(--k-navy-800); white-space: nowrap; }
+
+        /* ===== THANH LOC (mockup .filters / .fld) ===== */
+        .emp-filters { padding: 16px 24px; border-bottom: 1px solid var(--k-concrete-200); }
+        .emp-filters .form-control, .emp-filters .form-select { height: 38px; border-radius: 8px; border: 1px solid var(--k-concrete-300); background-color: #fff; color: var(--k-text-900); font-size: 13px; padding: 0 12px; }
+        .emp-filters .form-select { padding-right: 34px; }
+        .emp-filters .btn { height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border-radius: 8px; }
+        .btn-dark-k { background: var(--k-navy-950); color: #fff; border: 1px solid var(--k-navy-950); }
+        .btn-dark-k:hover { background: var(--k-navy-800); border-color: var(--k-navy-800); color: #fff; }
+        .btn-line-k { background: #fff; color: var(--k-text-900); border: 1px solid var(--k-concrete-300); }
+        .btn-line-k:hover { border-color: var(--k-navy-700); color: var(--k-text-900); background: #fff; }
+
+        /* ===== NGUOI + AVATAR (mockup .who / .av) ===== */
+        .who { display: flex; align-items: center; gap: 10px; }
+        .who b { font-weight: 600; white-space: nowrap; }
+        .av { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--k-red); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 11px; }
+        .av.dark { background: var(--k-navy-700); }
+
+        /* ===== NUT HANH DONG: o vuong vien mong ===== */
+        .abtn { width: 30px; height: 30px; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid var(--k-concrete-300); background: #fff; color: var(--k-navy-800); font-size: 13px; transition: border-color .15s, background .15s; }
+        .abtn:hover { border-color: var(--k-navy-700); background: var(--k-concrete-100); color: var(--k-navy-800); }
+        .abtn.del { color: var(--k-red); }
+        .abtn.del:hover { border-color: var(--k-red); background: var(--k-red-50); color: var(--k-red); }
 
         /* ===== FORM / TABS ===== */
-        .nav-tabs .nav-link { color: #64748b; font-weight: 500; border: none; border-bottom: 2px solid transparent; padding: 10px 15px; font-size: 14px; }
-        .nav-tabs .nav-link.active { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; background: transparent; font-weight: 600; }
-        .nav-tabs .nav-link:hover:not(.active) { color: #1e3a8a; border-bottom: 2px solid #cbd5e1; }
-        .form-label { font-weight: 500; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
-        .form-control, .form-select { border-radius: 8px; border: 1px solid #d1d5db; padding: 8px 12px; font-size: 14px; }
+        .nav-tabs .nav-link { padding: 10px 15px; font-size: 14px; }
+        .form-label { font-weight: 500; font-size: 13px; color: var(--k-text-500); margin-bottom: 4px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid var(--k-concrete-300); padding: 8px 12px; font-size: 14px; }
         /* select can chua ~34px ben phai cho mui ten - padding tren de mat khoang Bootstrap danh san, chu chui xuong duoi mui ten */
         .form-select { padding-right: 34px; }
-        .form-control:focus, .form-select:focus { border-color: #1e3a8a; box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.12); }
-        .section-divider { font-weight: 700; font-size: 13px; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 12px; margin-top: 4px; }
-        .doc-check-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; transition: 0.2s; }
-        .doc-check-item:hover { border-color: #bfdbfe; background: #eff6ff; }
-        .doc-check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1e3a8a; cursor: pointer; }
-        .doc-check-item label { font-size: 13px; color: #374151; cursor: pointer; margin: 0; }
-        .family-row { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; }
+        .section-divider { font-family: var(--k-font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; color: var(--k-text-900); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--k-concrete-200); padding-bottom: 8px; margin-bottom: 12px; margin-top: 4px; }
+        .doc-check-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--k-concrete-300); border-radius: 8px; background: #fff; transition: 0.2s; }
+        .doc-check-item:hover { border-color: var(--k-navy-300); background: var(--k-concrete-100); }
+        .doc-check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--k-navy-800); cursor: pointer; }
+        .doc-check-item label { font-size: 13px; color: var(--k-text-900); cursor: pointer; margin: 0; }
+        .family-row { background: var(--k-concrete-100); border: 1px solid var(--k-concrete-300); border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; }
 
-        /* ===== BADGE ===== */
-        .badge-status-active { background: #dcfce7; color: #15803d; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
-        .badge-status-maternity { background: #fef9c3; color: #a16207; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
-        .badge-status-resigned { background: #f1f5f9; color: #475569; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+        /* ===== NHAN TRANG THAI (mockup .tag) ===== */
+        .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .badge-status-active { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .badge-status-maternity { background: var(--k-red-50); color: var(--k-red); }
+        .badge-status-resigned { background: var(--k-concrete-200); color: var(--k-navy-700); }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 991.98px) {
+            .main-content { padding: 12px !important; }
+            .topbar { padding: 12px 14px !important; margin-bottom: 14px !important; border-radius: 12px !important; }
+            .topbar h4 { font-size: 16px !important; }
             .topbar small { font-size: 10px !important; }
+            .widget-card { padding: 14px !important; }
+            .table-custom th { font-size: 11px !important; padding: 10px 8px !important; }
+            .table-custom td { font-size: 12px !important; padding: 10px 8px !important; }
         }
     </style>
 </head>
@@ -57,20 +89,20 @@
         <!-- TOPBAR -->
         <div class="topbar">
             <div class="d-flex align-items-center">
-                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:#1e3a8a; margin-right:15px;"></i>
+                <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display:none; cursor:pointer; font-size:22px; color:var(--k-navy-800); margin-right:15px;"></i>
                 <div>
-                    <h4 class="fw-bold m-0" style="color:#1e3a8a;">Quản lý Nhân Sự</h4>
+                    <h4 class="fw-bold m-0">Quản lý Nhân Sự</h4>
                     <small class="text-muted">Danh sách hồ sơ nhân viên</small>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <a th:href="@{/employees/export}" class="btn btn-success fw-semibold shadow-sm" title="Xuất Excel">
+                <a th:href="@{/employees/export}" class="btn btn-line-k fw-semibold" title="Xuất Excel">
                     <i class="fa-solid fa-file-export"></i><span class="d-none d-md-inline ms-1"> Xuất Excel</span>
                 </a>
-                <button class="btn btn-outline-success fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#importModal" title="Nhập Excel">
+                <button class="btn btn-line-k fw-semibold" data-bs-toggle="modal" data-bs-target="#importModal" title="Nhập Excel">
                     <i class="fa-solid fa-file-import"></i><span class="d-none d-md-inline ms-1"> Nhập Excel</span>
                 </button>
-                <button id="btnOpenAdd" class="btn btn-primary fw-semibold shadow-sm" style="background:#1e3a8a; border:none;" data-bs-toggle="modal" data-bs-target="#employeeModal" title="Thêm Nhân Viên">
+                <button id="btnOpenAdd" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#employeeModal" title="Thêm Nhân Viên">
                     <i class="fa-solid fa-plus"></i><span class="d-none d-md-inline ms-1"> Thêm Nhân Viên</span>
                 </button>
                 <i class="fa-solid fa-bell fs-5 ms-2 d-inline-block" style="color: #6b7280; cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='#1e3a8a'" onmouseout="this.style.color='#6b7280'"></i>
@@ -90,7 +122,7 @@
         <!-- TABLE CARD -->
         <div class="widget-card">
             <!-- TÌM KIẾM & LỌC -->
-            <form action="/employees" method="get" class="mb-4">
+            <form action="/employees" method="get" class="emp-filters">
                 <div class="row g-2">
                     <div class="col-md-4">
                         <input type="text" name="search" th:value="${searchQuery}" class="form-control" placeholder="🔍 Tìm theo Mã NV hoặc Tên...">
@@ -108,8 +140,8 @@
                         </select>
                     </div>
                     <div class="col-md-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100" style="background:#1e3a8a;"><i class="fa-solid fa-search"></i> Lọc</button>
-                        <a href="/employees" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-right"></i></a>
+                        <button type="submit" class="btn btn-dark-k w-100"><i class="fa-solid fa-search"></i> Lọc</button>
+                        <a href="/employees" class="btn btn-line-k" title="Đặt lại"><i class="fa-solid fa-rotate-right"></i></a>
                     </div>
                 </div>
             </form>
@@ -129,22 +161,27 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="emp : ${employees}">
-                            <td class="fw-bold" style="color:#1e3a8a;" th:text="${emp.employeeCode}">NV001</td>
-                            <td class="fw-medium" th:text="${emp.fullName}">Nguyễn Văn A</td>
+                        <tr th:each="emp, empStat : ${employees}">
+                            <td class="emp-code" th:text="${emp.employeeCode}">NV001</td>
+                            <td>
+                                <div class="who">
+                                    <span class="av" th:classappend="${empStat.odd} ? 'dark'" th:text="${emp.fullName != null and !emp.fullName.isEmpty()} ? ${#strings.substring(emp.fullName, 0, 1).toUpperCase()} : '?'">N</span>
+                                    <b th:text="${emp.fullName}">Nguyễn Văn A</b>
+                                </div>
+                            </td>
                             <td th:text="${emp.department}">IT</td>
                             <td th:text="${emp.division}">-</td>
                             <td th:text="${emp.position}">Nhân viên</td>
                             <td th:text="${emp.personalPhoneNumber}">0123456789</td>
                             <td>
-                                <span class="badge-status-active" th:if="${emp.workStatus == 'Đang làm việc'}" th:text="${emp.workStatus}"></span>
-                                <span class="badge-status-maternity" th:if="${emp.workStatus == 'Nghỉ thai sản'}" th:text="${emp.workStatus}"></span>
-                                <span class="badge-status-resigned" th:unless="${emp.workStatus == 'Đang làm việc' or emp.workStatus == 'Nghỉ thai sản'}" th:text="${emp.workStatus != null ? emp.workStatus : 'Chưa xác định'}"></span>
+                                <span class="tag badge-status-active" th:if="${emp.workStatus == 'Đang làm việc'}" th:text="${emp.workStatus}"></span>
+                                <span class="tag badge-status-maternity" th:if="${emp.workStatus == 'Nghỉ thai sản'}" th:text="${emp.workStatus}"></span>
+                                <span class="tag badge-status-resigned" th:unless="${emp.workStatus == 'Đang làm việc' or emp.workStatus == 'Nghỉ thai sản'}" th:text="${emp.workStatus != null ? emp.workStatus : 'Chưa xác định'}"></span>
                             </td>
                             <td class="text-center" style="white-space:nowrap;">
-                                <a th:href="@{/employees(id=${emp.id}, action='view')}" class="btn btn-sm btn-outline-info" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a>
-                                <a th:href="@{/employees(id=${emp.id}, action='edit')}" class="btn btn-sm btn-outline-primary" title="Sửa"><i class="fa-solid fa-pen"></i></a>
-                                <a th:href="@{/employees/delete/{id}(id=${emp.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa nhân viên này?');" title="Xóa"><i class="fa-solid fa-trash"></i></a>
+                                <a th:href="@{/employees(id=${emp.id}, action='view')}" class="abtn" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a>
+                                <a th:href="@{/employees(id=${emp.id}, action='edit')}" class="abtn" title="Sửa"><i class="fa-solid fa-pen"></i></a>
+                                <a th:href="@{/employees/delete/{id}(id=${emp.id})}" class="abtn del" onclick="return confirm('Bạn có chắc chắn muốn xóa nhân viên này?');" title="Xóa"><i class="fa-solid fa-trash"></i></a>
                             </td>
                         </tr>
                         <tr th:if="${employees.empty}">
@@ -164,7 +201,7 @@
     <div class="modal fade" id="employeeModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; border-radius: 0;">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-tie me-2"></i>Thông tin nhân viên</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -610,7 +647,7 @@
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="fa-solid fa-xmark me-1"></i>Đóng
                         </button>
-                        <button type="submit" id="btnSave" class="btn btn-primary px-4" style="background:#1e3a8a; border:none;">
+                        <button type="submit" id="btnSave" class="btn btn-primary px-4">
                             <i class="fa-solid fa-floppy-disk me-1"></i>Lưu thông tin
                         </button>
                     </div>
@@ -623,7 +660,7 @@
     <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(135deg, #15803d, #22c55e); color:white;">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-import me-2"></i>Nhập dữ liệu từ Excel</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -639,7 +676,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-upload me-1"></i>Tải lên</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload me-1"></i>Tải lên</button>
                     </div>
                 </form>
             </div>

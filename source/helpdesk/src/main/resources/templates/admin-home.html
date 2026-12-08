@@ -9,8 +9,7 @@
         rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" th:href="@{/css/time-theme.css}">
-    <link rel="stylesheet" th:href="@{/css/ticket-rig.css}">
+        <link rel="stylesheet" th:href="@{/css/kamito-home-showroom.css(v=2)}">
     <style>
         * {
             box-sizing: border-box;
@@ -292,89 +291,40 @@
             </div>
         </div>
 
-        <!-- WELCOME BANNER -->
-        <div class="welcome-banner">
-            <h1>Chào buổi sáng, <span th:text="${adminName}">Admin</span>! 👋</h1>
-            <p>Hôm nay là một ngày tuyệt vời để tối ưu hóa hệ thống. Hiện tại không có sự cố mạng nào nghiêm trọng. Hãy
-                bắt đầu công việc của bạn bằng cách chọn các phân hệ bên dưới.</p>
+        <!-- TRANG CHỦ SHOWROOM KAMITO (thiết kế trang-chu-v2). Banner + khung ticket dùng chung: fragments/home-showroom.html -->
+        <section th:replace="~{fragments/home-showroom :: hero(${adminName},
+                ${'Hiện có ' + stats.overdue + ' ticket quá hạn và ' + stats.unassigned + ' ticket chưa phân công. Ưu tiên xử lý việc quá hạn trước.'},
+                ${stats.inProgress}, 'Ticket đang xử lý', ${stats.overdue}, 'Quá hạn SLA')}"></section>
+
+        <div class="ks-stats">
+            <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-ticket"></i></div>
+                <div class="stat-info"><h3 th:text="${stats.total}">0</h3><p>Tổng ticket</p><small>Toàn hệ thống</small></div></div>
+            <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-inbox"></i></div>
+                <div class="stat-info"><h3 th:text="${stats.unassigned}">0</h3><p>Chưa phân công</p><small>Cần giao trong ngày</small></div></div>
+            <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-wave-square"></i></div>
+                <div class="stat-info"><h3 th:text="${stats.inProgress}">0</h3><p>Đang xử lý</p><small>IT đang thực hiện</small></div></div>
+            <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info"><h3 th:text="${stats.overdue}">0</h3><p>Quá hạn</p><small>Vượt SLA, xử lý ngay</small></div></div>
+            <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div>
+                <div class="stat-info"><h3 th:text="${stats.mine}">0</h3><p>Việc của tôi</p><small>Đang giao cho bạn</small></div></div>
         </div>
 
-        <!-- MÁY TÍNH TICKET + LỐI TẮT trên tấm giấy kẻ ô.
-             Máy và phụ kiện dùng CHUNG fragment với trang User (fragments/ticket-rig.html),
-             chỉ khác bộ số truyền vào: trang này xem toàn hệ thống. -->
-        <div class="rig-panel">
-
-            <div th:replace="~{fragments/ticket-rig :: rigMachine(
-                    ${stats.total},
-                    ${stats.total}, 'Tổng ticket',
-                    ${stats.unassigned}, 'Chưa phân công',
-                    ${stats.inProgress}, 'Đang xử lý',
-                    ${stats.overdue}, 'quá hạn',
-                    ${stats.mine}, 'việc của tôi')}"></div>
-
-            <!-- Con mèo ngủ cạnh máy -->
-            <svg class="rig-cat" viewBox="0 0 180 100" aria-hidden="true">
-                <path class="cat-tail" d="M50 58 q-42 12 -50 -8 q28 -10 48 -4 z" fill="#8A93A0" />
-                <ellipse cx="106" cy="66" rx="56" ry="27" fill="#9AA3B0" />
-                <ellipse cx="106" cy="60" rx="44" ry="17" fill="#AEB6C2" opacity=".55" />
-                <circle cx="150" cy="46" r="25" fill="#9AA3B0" />
-                <path d="M134 30 l2 -16 l13 11 z" fill="#7E8794" />
-                <path d="M158 26 l12 -12 l3 16 z" fill="#7E8794" />
-                <path d="M140 48 q6 5 12 0" fill="none" stroke="#59616D" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M160 48 q6 5 12 0" fill="none" stroke="#59616D" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M44 72 q22 -6 44 -2" fill="none" stroke="#828B98" stroke-width="3" opacity=".8" />
-            </svg>
-
-            <!-- Sticky notes bên dưới máy, stagger bằng JS -->
-            <div class="sc-grid" id="sc-grid-admin">
-
-                <a href="/dashboard" class="sc">
-                    <div class="sc-ic"><i class="fa-solid fa-chart-pie"></i></div>
-                    <div class="sc-label">Dashboard</div>
-                </a>
-
-                <a href="/ticket-management" class="sc">
-                    <div class="sc-ic"><i class="fa-solid fa-ticket"></i></div>
-                    <div class="sc-label">Quản lý Ticket</div>
-                </a>
-
-                <a href="#" class="sc" sec:authorize="hasRole('ADMIN')">
-                    <div class="sc-ic"><i class="fa-solid fa-network-wired"></i></div>
-                    <div class="sc-label">Quản trị Mạng</div>
-                </a>
-
-                <a href="/assets" class="sc" sec:authorize="hasRole('ADMIN')">
-                    <div class="sc-ic"><i class="fa-solid fa-boxes-stacked"></i></div>
-                    <div class="sc-label">Tài sản &amp; Công cụ</div>
-                </a>
-
-                <a href="/expenses" class="sc" sec:authorize="hasAnyRole('ADMIN','MANAGER')">
-                    <div class="sc-ic"><i class="fa-solid fa-wallet"></i></div>
-                    <div class="sc-label">Quản Lý Tài Chính</div>
-                </a>
-
-                <a href="/schedule" class="sc">
-                    <div class="sc-ic"><i class="fa-solid fa-calendar-check"></i></div>
-                    <div class="sc-label">Lịch Trình</div>
-                </a>
-
-                <a href="/work-reports" class="sc" sec:authorize="hasAnyRole('ADMIN','IT','MANAGER')">
-                    <div class="sc-ic"><i class="fa-solid fa-layer-group"></i></div>
-                    <div class="sc-label">Báo Cáo Công Việc</div>
-                </a>
-
-                <a href="/employees" class="sc">
-                    <div class="sc-ic"><i class="fa-solid fa-user-tie"></i></div>
-                    <div class="sc-label">Quản lý nhân sự</div>
-                </a>
-
-                <a href="/admin/users" class="sc" sec:authorize="hasRole('ADMIN')">
-                    <div class="sc-ic"><i class="fa-solid fa-users-gear"></i></div>
-                    <div class="sc-label">Quản lý User</div>
-                </a>
-
+        <div class="ks-cols">
+            <div class="card ks-panel">
+                <div class="ks-ph"><div><h2>Truy cập nhanh</h2><small>Các phân hệ bạn được cấp quyền</small></div></div>
+                <div class="ks-grid">
+                    <a class="ks-tile" href="/ticket-management"><span class="ks-ib"><i class="fa-solid fa-ticket"></i></span><div class="ks-tx"><b>Quản lý Ticket</b><small>Tiếp nhận, phân công, theo dõi SLA</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/network" sec:authorize="hasRole('ADMIN')"><span class="ks-ib"><i class="fa-solid fa-network-wired"></i></span><div class="ks-tx"><b>Quản trị Mạng</b><small>Thiết bị mạng, IP, gia hạn hợp đồng</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/assets" sec:authorize="hasRole('ADMIN')"><span class="ks-ib"><i class="fa-solid fa-boxes-stacked"></i></span><div class="ks-tx"><b>Tài sản &amp; Công cụ</b><small>Cấp phát, bàn giao, thu hồi CCDC</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/expenses" sec:authorize="hasAnyRole('ADMIN','MANAGER')"><span class="ks-ib"><i class="fa-solid fa-wallet"></i></span><div class="ks-tx"><b>Quản lý Tài chính</b><small>Quỹ chi tiêu, hoá đơn, đối chiếu</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/schedule"><span class="ks-ib"><i class="fa-solid fa-calendar-check"></i></span><div class="ks-tx"><b>Lịch trình</b><small>Lịch làm việc và lịch trực IT</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/work-reports" sec:authorize="hasAnyRole('ADMIN','IT','MANAGER')"><span class="ks-ib"><i class="fa-solid fa-layer-group"></i></span><div class="ks-tx"><b>Báo cáo công việc</b><small>Bảng việc, tiến độ dự án</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/employees"><span class="ks-ib"><i class="fa-solid fa-user-tie"></i></span><div class="ks-tx"><b>Quản lý nhân sự</b><small>Hồ sơ, chấm công, bảng công</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/admin/users" sec:authorize="hasRole('ADMIN')"><span class="ks-ib"><i class="fa-solid fa-users-gear"></i></span><div class="ks-tx"><b>Quản lý User</b><small>Tài khoản, phân quyền truy cập</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                    <a class="ks-tile" href="/dashboard"><span class="ks-ib"><i class="fa-solid fa-chart-pie"></i></span><div class="ks-tx"><b>Dashboard</b><small>Tổng quan ticket &amp; đội IT</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
+                </div>
             </div>
-
+            <div th:replace="~{fragments/home-showroom :: tasks(${homeTickets}, ${homeNow}, 'Ticket gần đây', '5 ticket mới nhất của hệ thống')}"></div>
         </div>
 
     </div> <!-- End main-content -->
@@ -382,9 +332,8 @@
     <script src="/js/bootstrap.bundle.min.js"></script>
     <!-- Chụp ảnh màn hình ngay trong form tạo ticket -->
     <script src="/js/ticket-snip.js"></script>
-    <script th:src="@{/js/time-theme.js}"></script>
 
-    <script th:replace="~{fragments/ticket-rig :: rigScript}"></script>
+    <script th:replace="~{fragments/home-showroom :: greetScript}"></script>
 
     <!-- Trang đích sau đăng nhập của Admin/IT, và sidebar ở đây cũng có nút "Tạo Ticket"
          nên phải có modal tạo ticket + vé thông tin ticket vừa tạo. Thiếu thì nút bấm

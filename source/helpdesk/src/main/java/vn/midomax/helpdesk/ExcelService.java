@@ -31,7 +31,7 @@ public class ExcelService {
             headerStyle.setFont(bold);
 
             String[] headers = {"Mã NV", "Họ tên", "Phòng ban", "Văn phòng", "Ca làm việc",
-                    "Công chuẩn", "Tổng công", "Ngày đi làm", "Nghỉ phép", "Vắng KP",
+                    "Công chuẩn", "Tổng công", "Ngày đi làm", "Nghỉ phép", "Nghỉ lễ", "Vắng KP",
                     "Thiếu chấm", "Số lần trễ", "Phút trễ", "Giờ OT"};
             Row headerRow = sheet.createRow(0);
             for (int col = 0; col < headers.length; col++) {
@@ -53,6 +53,7 @@ public class ExcelService {
                 row.createCell(c++).setCellValue(r.getTotalWorkDays());
                 row.createCell(c++).setCellValue(r.getPresentDays());
                 row.createCell(c++).setCellValue(r.getLeaveDays());
+                row.createCell(c++).setCellValue(r.getHolidayDays());
                 row.createCell(c++).setCellValue(r.getAbsentDays());
                 row.createCell(c++).setCellValue(r.getMissingDays());
                 row.createCell(c++).setCellValue(r.getLateCount());
@@ -759,7 +760,7 @@ public class ExcelService {
                 createCell(row, 0, t.getTicketCode(), rowStyle);
                 createCell(row, 1, t.getTitle(), rowStyle);
                 createCell(row, 2, mapCategory(t.getCategory()), rowStyle);
-                createCell(row, 3, t.getReporterName(), rowStyle);
+                createCell(row, 3, t.getReporterDisplayName(), rowStyle);
                 createCell(row, 4, t.getReporterDepartment(), rowStyle);
                 createCell(row, 5, t.getPriority(), rowStyle);
                 createCell(row, 6, mapStatus(t.getStatus()), rowStyle);

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<!-- Trang chủ kiểu showroom KAMITO (bản thiết kế trang-chu-v2) — dùng chung cho admin-home & user-home.
+     Mỗi trang tự truyền số liệu của mình; CSS ở /css/kamito-home-showroom.css. -->
+<body>
+
+<!-- Banner tường bê tông + sọc đỏ/xanh + bảng 2 con số lớn -->
+<section th:fragment="hero(name, message, n1, l1, n2, l2)" class="ks-hero">
+    <!-- Lâu lâu đổi sang ảnh showroom thật (greetScript nạp ảnh khi tới lượt) -->
+    <div class="ks-photos" aria-hidden="true">
+        <i th:attr="data-src=@{/images/showroom/showroom-1.jpg}"></i>
+        <i th:attr="data-src=@{/images/showroom/showroom-3.jpg}"></i>
+        <i th:attr="data-src=@{/images/showroom/showroom-2.jpg}"></i>
+    </div>
+    <div class="ks-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ks-greet">
+        <div class="ks-caps ks-kicker" id="ksToday">&nbsp;</div>
+        <h1><span id="ksGreet">Xin chào</span>, <span th:text="${name}">Admin</span></h1>
+        <p th:text="${message}">Thông điệp</p>
+        <div class="ks-btns">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTicketModal">
+                <i class="fa-solid fa-plus me-1"></i>Tạo ticket
+            </button>
+            <a class="btn ks-ghost" href="/dashboard">Xem dashboard</a>
+        </div>
+    </div>
+    <div class="ks-board">
+        <div class="ks-item"><div class="ks-score" th:text="${n1}">0</div><div class="ks-caps" th:text="${l1}">Nhãn</div></div>
+        <div class="ks-sep"></div>
+        <div class="ks-item"><div class="ks-score" th:text="${n2}">0</div><div class="ks-caps" th:text="${l2}">Nhãn</div></div>
+    </div>
+</section>
+
+<!-- Khung "Ticket gần đây": nhãn trạng thái màu cố định, quá hạn SLA tô đỏ -->
+<div th:fragment="tasks(tickets, now, title, note)" class="card ks-panel">
+    <div class="ks-ph">
+        <div><h2 th:text="${title}">Ticket gần đây</h2><small th:text="${note}">Ghi chú</small></div>
+        <a href="/ticket-management">Xem tất cả</a>
+    </div>
+    <div class="ks-task" th:each="t : ${tickets}"
+         th:with="done=${t.status == 'RESOLVED' or t.status == 'CLOSED'},
+                  late=${!done and t.slaDeadline != null and t.slaDeadline.isBefore(now)}">
+        <div class="ks-l1">
+            <span th:if="${late}" class="ks-tag red">Quá hạn</span>
+            <span th:if="${!late and done}" class="ks-tag teal">Hoàn thành</span>
+            <span th:if="${!late and !done and t.status == 'PROGRESS'}" class="ks-tag blue">Đang xử lý</span>
+            <span th:if="${!late and !done and t.status != 'PROGRESS' and #strings.isEmpty(t.assignee)}" class="ks-tag orange">Chưa giao</span>
+            <span th:if="${!late and !done and t.status != 'PROGRESS' and !#strings.isEmpty(t.assignee)}" class="ks-tag orange">Đang mở</span>
+            <small th:text="${t.createdAt != null ? #temporals.format(t.createdAt, 'HH:mm dd/MM') : ''}">--</small>
+        </div>
+        <b th:text="${t.title}">Tiêu đề</b>
+        <small th:text="${'#' + t.ticketCode + (t.reporterDepartment != null and !#strings.isEmpty(t.reporterDepartment) ? ' · ' + t.reporterDepartment : '')}">#T001</small>
+    </div>
+    <div class="ks-empty" th:if="${#lists.isEmpty(tickets)}">Chưa có ticket nào.</div>
+</div>
+
+<!-- Ngày + lời chào theo giờ (sáng / trưa / chiều / tối) -->
+<script th:fragment="greetScript">
+    (function () {
+        var d = new Date(), h = d.getHours();
+        var buoi = h < 11 ? 'sáng' : h < 13 ? 'trưa' : h < 18 ? 'chiều' : 'tối';
+        var thu = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][d.getDay()];
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        var g = document.getElementById('ksGreet'), t = document.getElementById('ksToday');
+        if (g) g.textContent = 'Chào buổi ' + buoi;
+        if (t) t.textContent = thu + ' · ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+
+        // Banner: tường bê tông 12s -> một ảnh showroom 8s -> quay lại tường, lần sau sang ảnh kế tiếp
+        var hero = document.querySelector('.ks-hero'), photos = hero ? hero.querySelectorAll('.ks-photos i') : [];
+        if (!photos.length) return;
+        var WALL_MS = 12000, PHOTO_MS = 8000, next = 0;
+        function showPhoto() {
+            var el = photos[next], src = el.getAttribute('data-src');
+            next = (next + 1) % photos.length;
+            var img = new Image();
+            img.onload = function () {
+                el.style.backgroundImage = 'url("' + src + '")';
+                el.classList.add('on'); hero.classList.add('has-photo');
+                setTimeout(function () { el.classList.remove('on'); hero.classList.remove('has-photo'); setTimeout(showPhoto, WALL_MS); }, PHOTO_MS);
+            };
+            img.onerror = function () { setTimeout(showPhoto, WALL_MS); };
+            img.src = src;
+        }
+        setTimeout(showPhoto, WALL_MS);
+    })();
+</script>
+
+</body>
+</html>

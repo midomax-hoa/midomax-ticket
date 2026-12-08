@@ -457,10 +457,43 @@
                 margin-bottom: 15px;
             }
 
+            /* .flex-wrap của Bootstrap làm các tab xuống 4 dòng (~184px) trên mobile.
+               Tab cuộn ngang trong 1 hàng, ô tìm kiếm chiếm trọn hàng dưới. */
             .custom-tabs {
-                overflow-x: auto;
+                gap: 10px !important;
+            }
+
+            .tab-scroller {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
                 white-space: nowrap;
-                padding-bottom: 5px;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+            }
+
+            .tab-scroller::-webkit-scrollbar {
+                display: none;
+            }
+
+            .tab-scroller > .tab-item {
+                flex: 0 0 auto !important;
+            }
+
+            .custom-tabs > div:last-child {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                margin-left: 0 !important;
+            }
+
+            .custom-tabs .input-group {
+                width: auto !important;
+                flex: 1 1 auto !important;
+            }
+
+            .custom-tabs #searchForm {
+                width: 100% !important;
             }
         }
 
@@ -609,6 +642,82 @@
             margin-right: 5px;
             margin-bottom: 4px;
         }
+
+        /* ===== KAMITO: ghi đè palette cũ theo mockup quan-ly-ticket.html (chỉ giao diện) ===== */
+        body { color: var(--k-text-900); }
+        /* Thẻ số liệu: bố cục do kamito-theme.css lo; ở đây chỉ bỏ chiều cao cố định cũ */
+        .stat-card { height: auto; margin-bottom: 0; padding: 18px 20px; }
+        .stat-icon { margin-right: 0; }
+        .stat-info small { color: var(--k-text-500); font-size: 12px; }
+        .stat-info h3, .stat-info p { color: inherit; }
+
+        /* Khung bảng = .panel.flush của mockup */
+        .widget-card { background: #fff; border: 1px solid var(--k-concrete-300); border-radius: 14px; padding: 0; box-shadow: none; margin-bottom: 25px; overflow: hidden; }
+        .widget-card > .pagination-container { margin: 0; padding: 14px 24px; border-top: 1px solid var(--k-concrete-200) !important; color: var(--k-text-500); }
+        .widget-card > .table-responsive { padding-bottom: 0; }
+
+        /* Tab: gạch chân đỏ vát chéo như mockup */
+        .custom-tabs { gap: 4px; border-bottom: 1px solid var(--k-concrete-300); padding: 0 24px; margin-bottom: 0 !important; }
+        .tab-scroller { gap: 4px !important; }
+        .tab-item { position: relative; padding: 14px 14px 12px; font-weight: 600; color: var(--k-text-500); border-bottom: 0; margin-bottom: 0; }
+        .tab-item:hover, .tab-item.active { color: var(--k-text-900); border-bottom: 0; }
+        .tab-item.active::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; background: var(--k-red); transform: skewX(-30deg); }
+        .custom-tabs .input-group-text, .custom-tabs .form-control { height: 38px; border-color: var(--k-concrete-300); font-size: 13px; background: #fff; }
+        .custom-tabs .input-group { border-radius: 8px; }
+        .custom-tabs .btn-outline-secondary, .custom-tabs .btn-outline-success { height: 38px; border-color: var(--k-concrete-300); color: var(--k-text-900); background: #fff; border-radius: 8px; }
+        .custom-tabs .btn-outline-secondary:hover, .custom-tabs .btn-outline-success:hover { background: #fff; border-color: var(--k-navy-700); color: var(--k-navy-700); }
+        .custom-tabs .btn-outline-success { color: #0E7D72; }
+
+        /* Bộ lọc nâng cao = .filters / .fld của mockup */
+        .filter-drawer { background: var(--k-concrete-100); border: 0; border-bottom: 1px solid var(--k-concrete-300); border-radius: 0; margin: 0; padding: 16px 24px 14px; }
+        .filter-drawer label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k-text-500); margin-bottom: 4px; }
+        .filter-drawer select, .filter-drawer input[type="date"] { height: 38px; border: 1px solid var(--k-concrete-300); border-radius: 8px; color: var(--k-text-900); font-size: 13px; }
+        .filter-drawer select:focus, .filter-drawer input[type="date"]:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 3px rgba(36,64,230,.15); }
+        .filter-badge { background: var(--k-red); }
+        .btn-filter-active { background: var(--k-red) !important; border-color: var(--k-red) !important; color: #fff !important; }
+        .active-filter-chip { background: #fff; border: 1px solid var(--k-concrete-300); color: var(--k-text-900); border-radius: 4px; padding: 2px 8px; font-weight: 600; }
+        .widget-card > .filter-chips { padding: 10px 24px; margin-bottom: 0 !important; background: var(--k-concrete-100); border-bottom: 1px solid var(--k-concrete-300); }
+
+        /* Bảng */
+        .table-custom thead th { background: var(--k-concrete-100); color: var(--k-text-500); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 12px 16px; border-bottom: 1px solid var(--k-concrete-300); }
+        .table-custom thead th:first-child, .table-custom thead th:last-child { border-radius: 0; }
+        .table-custom td { padding: 12px 16px; border-bottom: 1px solid var(--k-concrete-200); color: var(--k-text-900); font-size: 13px; }
+        .table-custom tbody tr:last-child td { border-bottom: 0; }
+        .table-custom tbody tr:hover { background-color: #FAFAF8; }
+        .table-custom tbody tr:hover > td:first-child { box-shadow: inset 3px 0 0 var(--k-red); }
+        .table-custom tbody td.ticket-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 700; color: var(--k-text-500) !important; }
+        .time-text { color: var(--k-text-500); }
+        .custom-checkbox { accent-color: var(--k-navy-700); }
+        .avatar { background: var(--k-navy-700); width: 28px; height: 28px; font-size: 11px; font-weight: 600; }
+        #ticketTable .text-danger { color: var(--k-red) !important; }
+        #ticketTable .text-success { color: #0E7D72 !important; }
+        #ticketTable .text-primary { color: var(--k-blue-500) !important; }
+
+        /* Nhãn mức độ / trạng thái = .tag của mockup (chấm tròn + chữ hoa 11px, bo 4px) */
+        .badge-custom { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 0 !important; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+        .badge-custom::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .badge-priority-high { background: var(--k-red-50); color: var(--k-red); }
+        .badge-priority-med { background: #FDF0E3; color: #B35400; }
+        .badge-priority-low { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .badge-status-open { background: #FDF0E3; color: #B35400; }
+        .badge-status-progress { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .badge-status-resolved, .badge-status-closed { background: #E2F5F2; color: #0E7D72; }
+
+        /* Select phân công (chế độ xem) và hành động */
+        .assign-select { border-color: var(--k-concrete-300); border-radius: 8px; }
+        .assign-select:focus { border-color: var(--k-blue-500); box-shadow: 0 0 0 3px rgba(36,64,230,.15); }
+        .assign-select:disabled { background-color: transparent !important; color: var(--k-text-900); }
+        .action-btn:hover { background: var(--k-concrete-200); color: var(--k-navy-700); }
+        .inline-edit-mode { background-color: var(--k-red-50) !important; }
+
+        /* Phân trang: ô vuông bo 8, trang hiện tại navy */
+        .page-info { color: var(--k-text-500); font-size: 13px; }
+        .pagination { gap: 6px; }
+        .pagination .page-link { color: var(--k-text-900); border: 1px solid var(--k-concrete-300); border-radius: 8px !important; min-width: 32px; height: 32px; padding: 0 10px; display: grid; place-items: center; font-size: 13px; background: #fff; }
+        .pagination .page-link:hover { border-color: var(--k-navy-700); color: var(--k-navy-700); }
+        .pagination .page-item.active .page-link { background: var(--k-navy-950); border-color: var(--k-navy-950); color: #fff; }
+        .pagination .page-item.disabled .page-link { color: var(--k-text-500); background: #fff; opacity: .6; }
+        .choices[data-type*="select-one"] .choices__inner { border-color: var(--k-concrete-300); box-shadow: none; }
     </style>
 </head>
 
@@ -622,66 +731,79 @@
         <div class="topbar">
             <div class="d-flex align-items-center">
                 <i class="fa-solid fa-bars" id="mobile-toggle-btn"
-                    style="display: none; cursor: pointer; font-size: 22px; color: #1e3a8a; margin-right: 15px;"></i>
+                    style="display: none; cursor: pointer; font-size: 22px; color: var(--k-navy-950); margin-right: 15px;"></i>
                 <div>
-                    <h4 class="fw-bold m-0" style="color: #1e3a8a;">Quản lý Ticket</h4>
+                    <h4 class="fw-bold m-0">Quản lý Ticket</h4>
                     <small class="text-muted">Theo dõi và phân bổ yêu cầu hỗ trợ</small>
                 </div>
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-primary fw-semibold shadow-sm" style="background: #1e3a8a; border: none;"
+                <button class="btn btn-primary fw-semibold"
                     data-bs-toggle="modal" data-bs-target="#createTicketModal" title="Tạo Ticket Mới">
                     <i class="fa-solid fa-plus"></i><span class="d-none d-md-inline ms-1"> Tạo Ticket Mới</span>
                 </button>
                 <i class="fa-solid fa-bell fs-5 ms-2 d-inline-block"
-                    style="color: #6b7280; cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='#1e3a8a'"
-                    onmouseout="this.style.color='#6b7280'"></i>
+                    style="cursor: pointer;"></i>
             </div>
         </div>
 
         <!-- SUMMARY CARDS -->
-        <div class="row">
+        <div class="row g-3 mb-4">
             <!-- Admin stat cards -->
-            <div class="col-md-3 col-sm-6" th:if="${isAdmin}">
+            <div class="col-6 col-md" th:if="${isAdmin}">
                 <div class="stat-card">
-                    <div class="stat-icon blue"><i class="fa-solid fa-ticket"></i></div>
+                    <div class="stat-icon"><i class="fa-solid fa-ticket"></i></div>
                     <div class="stat-info">
                         <h3 th:text="${stats.total}">142</h3>
                         <p>Tổng số Ticket</p>
+                        <small>Toàn hệ thống</small>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:if="${isAdmin}">
+            <div class="col-6 col-md" th:if="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon yellow"><i class="fa-solid fa-user-clock"></i></div>
                     <div class="stat-info">
                         <h3 th:text="${stats.unassigned}">15</h3>
                         <p>Chưa phân công</p>
+                        <small>Chờ giao kỹ thuật viên</small>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:if="${isAdmin}">
+            <div class="col-6 col-md" th:if="${isAdmin}">
                 <div class="stat-card">
-                    <div class="stat-icon orange"><i class="fa-solid fa-bars-progress"></i></div>
+                    <div class="stat-icon blue"><i class="fa-solid fa-bars-progress"></i></div>
                     <div class="stat-info">
                         <h3 th:text="${stats.inProgress}">48</h3>
                         <p>Đang xử lý</p>
+                        <small>IT đang thực hiện</small>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:if="${isAdmin}">
+            <div class="col-6 col-md" th:if="${isAdmin}">
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${stats.resolved}">89</h3>
+                        <p>Đã hoàn thành</p>
+                        <small>Resolved &amp; Closed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md" th:if="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
                     <div class="stat-info">
                         <h3 th:text="${stats.overdue}">5</h3>
                         <p>Quá hạn (SLA)</p>
+                        <small>Cần xử lý ngay</small>
                     </div>
                 </div>
             </div>
 
             <!-- User stat cards -->
-            <div class="col-md-3 col-sm-6" th:unless="${isAdmin}">
+            <div class="col-6 col-md-3" th:unless="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon blue"><i class="fa-solid fa-paper-plane"></i></div>
                     <div class="stat-info">
@@ -690,7 +812,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:unless="${isAdmin}">
+            <div class="col-6 col-md-3" th:unless="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon yellow"><i class="fa-solid fa-envelope-open"></i></div>
                     <div class="stat-info">
@@ -699,7 +821,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:unless="${isAdmin}">
+            <div class="col-6 col-md-3" th:unless="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon orange"><i class="fa-solid fa-bars-progress"></i></div>
                     <div class="stat-info">
@@ -708,7 +830,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6" th:unless="${isAdmin}">
+            <div class="col-6 col-md-3" th:unless="${isAdmin}">
                 <div class="stat-card">
                     <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
                     <div class="stat-info">
@@ -724,6 +846,9 @@
 
             <!-- TABS & FILTER -->
             <div class="custom-tabs d-flex flex-wrap align-items-center gap-3 mb-3">
+                <!-- Bọc các tab để trên mobile chúng cuộn ngang trong 1 hàng,
+                     còn ô tìm kiếm xuống hàng riêng thay vì bị đẩy ra ngoài màn hình. -->
+                <div class="tab-scroller d-flex align-items-center gap-3">
                 <a href="/ticket-management?tab=all" class="tab-item"
                     th:classappend="${currentTab == 'all'} ? 'active' : ''" style="text-decoration: none;">Tất cả</a>
                 <!-- Admin-only tabs -->
@@ -736,6 +861,7 @@
                 <!-- Both roles -->
                 <a href="/ticket-management?tab=closed" class="tab-item"
                     th:classappend="${currentTab == 'closed'} ? 'active' : ''" style="text-decoration: none;">Đã đóng</a>
+                </div>
 
                 <div class="d-flex gap-2 align-items-center ms-auto pb-1 pb-md-0">
                     <form id="searchForm" action="/ticket-management" method="get" class="d-flex gap-2">
@@ -832,7 +958,7 @@
                         </div>
                     </div>
                     <div class="d-flex gap-2 mt-3">
-                        <button type="submit" class="btn btn-primary btn-sm px-4" style="background: #1e3a8a; border-color: #1e3a8a;">
+                        <button type="submit" class="btn btn-dark btn-sm px-4">
                             <i class="fa-solid fa-magnifying-glass me-1"></i>Áp dụng lọc
                         </button>
                         <a href="/ticket-management" class="btn btn-outline-secondary btn-sm px-4">
@@ -843,7 +969,7 @@
             </form>
 
             <!-- Active filter chips (shown when filter is active) -->
-            <div th:if="${hasAdvancedFilter}" class="mb-3 d-flex flex-wrap gap-1 align-items-center">
+            <div th:if="${hasAdvancedFilter}" class="filter-chips mb-3 d-flex flex-wrap gap-1 align-items-center">
                 <small class="text-muted me-1"><i class="fa-solid fa-filter me-1"></i>Đang lọc:</small>
                 <span th:if="${filterStatus != null && !filterStatus.isEmpty()}" class="active-filter-chip">
                     <i class="fa-solid fa-circle-dot" style="font-size:10px;"></i>
@@ -881,15 +1007,15 @@
                             <th>Trạng thái</th>
                             <th>Phân công</th>
                             <th>Dự kiến hoàn thành</th>
-                            <th>SLA / Tạo lúc</th>
+                            <th>SLA</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="ticket : ${tickets}" th:id="'row-' + ${ticket.id}">
                             <td><input type="checkbox" class="custom-checkbox"></td>
-                            <td class="fw-bold" style="color: #1e3a8a;" th:text="${ticket.getTicketCode()}">#T047</td>
+                            <td class="ticket-code" th:text="${ticket.getTicketCode()}">#T047</td>
                             <td>
-                                <a href="javascript:void(0)" class="text-truncate-custom fw-bold text-decoration-none" style="color: #1e3a8a;"
+                                <a href="javascript:void(0)" class="text-truncate-custom fw-bold text-decoration-none" style="color: var(--k-navy-700);"
                                     th:title="${ticket.title}" th:text="${ticket.title}"
                                     th:onclick="'openDetailModal(' + ${ticket.id} + ')'">Mất mạng toàn bộ tầng 2, nghi lỗi
                                     switch</a>
@@ -903,10 +1029,9 @@
                             <td>
                                 <div class="user-cell">
                                     <div class="avatar"
-                                        th:style="'background: ' + (${ticket.reporterName.startsWith('N')} ? '#3b82f6' : (${ticket.reporterName.startsWith('V')} ? '#10b981' : '#f59e0b'))"
-                                        th:text="${#strings.substring(ticket.reporterName, 0, 1).toUpperCase()}">A</div>
+                                        th:text="${#strings.substring(ticket.reporterDisplayName, 0, 1).toUpperCase()}">A</div>
                                     <div>
-                                        <div class="fw-medium" th:text="${ticket.reporterName}">Nguyễn Văn A</div>
+                                        <div class="fw-medium" th:text="${ticket.reporterDisplayName}">Nguyễn Văn A</div>
                                         <div class="time-text" th:text="${ticket.reporterDepartment}">Kế toán</div>
                                     </div>
                                 </div>
@@ -943,7 +1068,7 @@
                                 </select>
                             </td>
                             <td>
-                                <div th:if="${ticket.estimatedCompletionTime != null}" class="text-primary fw-medium" style="font-size: 11.5px; background: #eff6ff; padding: 2px 6px; border-radius: 4px; display: inline-block; border: 1px solid #bfdbfe;" th:title="'Dự kiến hoàn thành: ' + ${#temporals.format(ticket.estimatedCompletionTime, 'HH:mm dd/MM/yyyy')}">
+                                <div th:if="${ticket.estimatedCompletionTime != null}" class="fw-medium" style="font-size: 11.5px; background: var(--k-blue-50); color: var(--k-blue-500); padding: 2px 6px; border-radius: 4px; display: inline-block; font-family: ui-monospace, Consolas, monospace;" th:title="'Dự kiến hoàn thành: ' + ${#temporals.format(ticket.estimatedCompletionTime, 'HH:mm dd/MM/yyyy')}">
                                     <i class="fa-solid fa-calendar-check me-1"></i><span th:text="${#temporals.format(ticket.estimatedCompletionTime, 'HH:mm dd/MM')}">15:30 01/07</span>
                                 </div>
                                 <div th:if="${ticket.estimatedCompletionTime == null}" class="text-muted" style="font-size: 12px;">
@@ -951,22 +1076,26 @@
                                 </div>
                             </td>
                             <td>
+                                <!-- Dòng "Hạn:" là mốc đang dùng để tính Còn hạn/Quá hạn. -->
                                 <div th:if="${ticket.status != 'RESOLVED' && ticket.status != 'CLOSED'}">
                                     <div th:if="${#temporals.createNow().isAfter(ticket.getEffectiveSlaDeadline())}"
-                                        class="text-danger fw-bold" style="font-size: 13px;" title="Quá hạn so với thời gian dự kiến hoàn thành">
+                                        class="text-danger fw-bold" style="font-size: 13px;"
+                                        th:title="'Quá hạn xử lý — hạn: ' + ${#temporals.format(ticket.getEffectiveSlaDeadline(), 'dd/MM HH:mm')}">
                                         <i class="fa-regular fa-clock me-1"></i>Quá hạn
                                     </div>
                                     <div th:if="${#temporals.createNow().isBefore(ticket.getEffectiveSlaDeadline())}"
-                                        class="text-success fw-bold" style="font-size: 13px;" title="Còn hạn theo thời gian dự kiến hoàn thành">
+                                        class="text-success fw-bold" style="font-size: 13px;"
+                                        th:title="'Còn hạn xử lý — hạn: ' + ${#temporals.format(ticket.getEffectiveSlaDeadline(), 'dd/MM HH:mm')}">
                                         <i class="fa-regular fa-clock me-1"></i>Còn hạn
                                     </div>
+                                    <div class="time-text" style="font-size: 12px;"
+                                        th:text="'Hạn: ' + ${#temporals.format(ticket.getEffectiveSlaDeadline(), 'dd/MM HH:mm')}">
+                                        Hạn: 17/09 10:02</div>
                                 </div>
                                 <div th:if="${ticket.status == 'RESOLVED' || ticket.status == 'CLOSED'}" class="text-muted fw-bold"
                                     style="font-size: 13px;">
                                     <i class="fa-regular fa-circle-check me-1"></i>Hoàn thành
                                 </div>
-                                <div class="time-text" th:text="${#temporals.format(ticket.createdAt, 'dd/MM HH:mm')}">
-                                    Hôm nay, 08:30</div>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(tickets)}">

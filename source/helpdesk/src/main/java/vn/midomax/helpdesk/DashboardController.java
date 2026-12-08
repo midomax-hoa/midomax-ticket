@@ -97,4 +97,19 @@ public class DashboardController {
         List<String> busyDates = ticketService.getBusyDates(year, month, emailFilter);
         return ResponseEntity.ok(busyDates);
     }
+
+    /** Tóm lược lịch tháng: map ngày (yyyy-MM-dd) -> {count, titles[]} để hiện ngay trên ô lịch. */
+    @GetMapping("/api/dashboard/busy-summary")
+    @ResponseBody
+    public ResponseEntity<Map<String, Map<String, Object>>> getBusySummary(
+            @RequestParam(value = "year", required = false) Integer year,
+            @RequestParam(value = "month", required = false) Integer month,
+            @RequestParam(value = "email", required = false) String emailFilter) {
+        if (year == null || month == null) {
+            java.time.LocalDate now = java.time.LocalDate.now();
+            year = now.getYear();
+            month = now.getMonthValue();
+        }
+        return ResponseEntity.ok(ticketService.getBusyDateSummaries(year, month, emailFilter));
+    }
 }

@@ -72,6 +72,9 @@ public class HomeController {
         boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
         model.addAttribute("isAdmin", isAdmin);
+        // Khung "Ticket gần đây" của trang chủ showroom: 5 ticket mới nhất của chính người này
+        model.addAttribute("homeTickets", ticketService.getAllTicketsForUser(identity, null).stream().limit(5).toList());
+        model.addAttribute("homeNow", java.time.LocalDateTime.now());
         return "user-home";
     }
 
@@ -89,6 +92,9 @@ public class HomeController {
         // với trang Quản lý Ticket nên hai nơi luôn khớp số. Khóa: total, unassigned,
         // mine, inProgress, overdue.
         model.addAttribute("stats", ticketService.getStatistics(ReporterIdentity.of(authentication)));
+        // Khung "Ticket gần đây" của trang chủ showroom: 5 ticket mới nhất toàn hệ thống
+        model.addAttribute("homeTickets", ticketService.getRecentTickets());
+        model.addAttribute("homeNow", java.time.LocalDateTime.now());
         return "admin-home";
     }
 
@@ -97,6 +103,12 @@ public class HomeController {
         boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
         model.addAttribute("isAdmin", isAdmin);
+        boolean isIt = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_IT"));
+        model.addAttribute("isIt", isIt);
+        // Email viewer để template auto-select dropdown; tài khoản local không có email thì để rỗng
+        String currentEmail = ReporterIdentity.emailOf(authentication);
+        model.addAttribute("currentItEmail", isIt && currentEmail != null ? currentEmail.trim().toLowerCase() : "");
         List<Map<String, Object>> workload = ticketService.getItWorkloadStatus();
         model.addAttribute("itWorkload", workload);
         model.addAttribute("itStatusList", workload);

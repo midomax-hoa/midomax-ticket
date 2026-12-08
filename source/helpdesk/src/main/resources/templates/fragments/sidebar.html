@@ -330,11 +330,11 @@
         }
 
         .brand-kamito-sidebar {
-            height: 38px;
+            height: 58px;              /* header cao 62px: logo chim + chu KAMITO can du lon de doc ngang MIDOMAX */
             max-width: 190px;
             width: auto;
             object-fit: contain;
-            aspect-ratio: 299 / 280;   /* ti le sau khi cat sat vien */
+            aspect-ratio: 900 / 513;   /* dung ti le file kamito-logo-moi-do.png (ti le cu 299/280 lam logo bi thu nho) */
             margin: 0 auto;
             filter: none;
             transition: opacity 0.3s ease;
@@ -645,16 +645,14 @@
 
 
             /* GLOBAL MOBILE LAYOUT RESPONSIVENESS FIXES */
+            /* Luồng block bình thường: flex column + space-between từng đẩy nội dung
+               chính xuống đáy viewport, để lại khoảng trắng lớn giữa topbar và nội dung. */
             .main-content {
                 margin-left: 0 !important;
                 width: 100% !important;
                 max-width: 100vw !important;
-                min-height: 100vh !important;
-                min-height: 100dvh !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
-                padding: 10px 12px 0 12px !important;
+                display: block !important;
+                padding: 10px 12px 24px 12px !important;
                 box-sizing: border-box !important;
                 overflow-x: hidden !important;
             }
@@ -685,6 +683,221 @@
             .col, [class*="col-"] {
                 padding-left: 6px !important;
                 padding-right: 6px !important;
+            }
+        }
+
+        /* ============================================================
+           MOBILE: THẺ THỐNG KÊ & NÚT HÀNH ĐỘNG GỌN LẠI
+           Trên điện thoại các thẻ số liệu cao 110px xếp dọc chiếm gần hết
+           màn hình đầu tiên, nội dung chính bị đẩy xuống dưới nếp gấp.
+           Thu gọn còn 2 thẻ/hàng, cao ~64px để nội dung lên trên.
+           ============================================================ */
+        @media (max-width: 767.98px) {
+            /* Mỗi hàng 2 thẻ, bất kể trang dùng col-sm-6 hay col-12 */
+            [class*="col-"]:has(> .stat-card),
+            [class*="col-"]:has(> .mini-stat),
+            [class*="col-"]:has(> .stat-box),
+            [class*="col-"]:has(> .stat-card-modern) {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+                width: 50% !important;
+            }
+
+            .stat-card, .mini-stat, .stat-box, .stat-card-modern {
+                height: auto !important;
+                min-height: 0 !important;
+                padding: 11px 12px !important;
+                margin-bottom: 10px !important;
+                gap: 10px !important;
+                border-radius: 12px !important;
+            }
+
+            .stat-icon {
+                width: 34px !important;
+                height: 34px !important;
+                min-width: 34px !important;
+                font-size: 15px !important;
+                margin-right: 10px !important;
+                border-radius: 9px !important;
+            }
+
+            .stat-card h3, .stat-info h3,
+            .mini-stat h3, .stat-box h3, .stat-card-modern h3,
+            .stat-value {
+                font-size: 19px !important;
+                line-height: 1.15 !important;
+                margin: 0 !important;
+            }
+
+            .stat-card p, .stat-info p,
+            .mini-stat p, .stat-box p, .stat-card-modern p,
+            .stat-label {
+                font-size: 10.5px !important;
+                line-height: 1.25 !important;
+                margin: 0 !important;
+            }
+
+            /* Lưới thẻ tự giãn: ép 2 cột thay vì 1 cột trên màn hẹp */
+            .stat-grid {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8px !important;
+            }
+
+            /* Thẻ hero tổng quan: số tiền dài (hàng tỷ) bị tràn và rớt chữ "đ"
+               xuống dòng ở cỡ 26px, thu nhỏ lại cho vừa 1 dòng. */
+            .summary-hero {
+                padding: 18px 16px !important;
+                border-radius: 16px !important;
+            }
+
+            .s-stat .s-value {
+                font-size: 17px !important;
+                white-space: nowrap !important;
+                line-height: 1.25 !important;
+            }
+
+            .s-stat .s-label {
+                font-size: 11px !important;
+            }
+
+            .prog-track {
+                height: 16px !important;
+            }
+
+            /* Hero chi tiết quỹ: cùng vấn đề, số 26-34px làm thẻ cao hơn 400px */
+            .budget-hero {
+                padding: 18px 16px !important;
+                border-radius: 16px !important;
+            }
+
+            .budget-stat .value {
+                font-size: 17px !important;
+                white-space: nowrap !important;
+                line-height: 1.25 !important;
+                letter-spacing: 0 !important;
+            }
+
+            .budget-stat .value.remaining {
+                font-size: 19px !important;
+            }
+
+            .budget-stat .label {
+                font-size: 11px !important;
+                margin-bottom: 2px !important;
+            }
+
+            /* Header của widget-card: tiêu đề và nhóm nút mỗi thứ một hàng.
+               justify-content-between trên màn hẹp bóp nút thành cột dọc cao 114px. */
+            .widget-card > .d-flex.justify-content-between {
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+            }
+
+            .widget-card > .d-flex.justify-content-between > * {
+                min-width: 0 !important;
+            }
+
+            .widget-card > .d-flex.justify-content-between > .d-flex {
+                flex: 0 0 100% !important;
+                flex-wrap: wrap !important;
+            }
+
+            .widget-card .btn {
+                white-space: nowrap !important;
+            }
+
+            .widget-card h5 {
+                font-size: 16px !important;
+                line-height: 1.3 !important;
+            }
+
+            /* Hàng nhóm hạng mục: số "Cấp / Đã chi" bị cắt khỏi màn hình, cho xuống dòng */
+            .group-toggle {
+                flex-wrap: wrap !important;
+                gap: 6px 10px !important;
+                padding: 12px !important;
+            }
+
+            .group-toggle > div {
+                flex-wrap: wrap !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                gap: 4px 8px !important;
+            }
+
+            /* Thu nhỏ để cụm "Cấp / Đã chi / %" nằm gọn 1 dòng thay vì 3 dòng */
+            .group-toggle > div:last-child,
+            .group-toggle > div:last-child * {
+                font-size: 11.5px !important;
+            }
+
+            /* Tab Bootstrap xuống 3 dòng (~143px) trên màn hẹp — đổi thành 1 hàng cuộn ngang */
+            .nav-pills, .nav-tabs {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .nav-pills::-webkit-scrollbar,
+            .nav-tabs::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-pills > .nav-item, .nav-pills > .nav-link,
+            .nav-tabs > .nav-item, .nav-tabs > .nav-link {
+                flex: 0 0 auto !important;
+                white-space: nowrap !important;
+            }
+
+            /* Nút trên topbar: icon gọn trên 1 hàng, không kéo full-width */
+            .topbar .btn {
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-height: 40px !important;
+                padding: 8px 12px !important;
+                font-size: 13px !important;
+                white-space: nowrap !important;
+            }
+
+            /* Nhóm nút (cụm cuối) phải xuống dòng, không tràn ngang làm khuất nút cuối.
+               Cụm tiêu đề giữ nguyên 1 hàng để icon menu không bị đẩy xuống. */
+            .topbar > div {
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            /* :not(:first-child) — topbar chỉ có 1 cụm thì đó là cụm tiêu đề,
+               cho wrap sẽ đẩy nút menu xuống dòng riêng. */
+            .topbar > div:last-child:not(:first-child) {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+
+            /* Cụm tiêu đề: nút menu luôn nằm cùng dòng với tiêu đề */
+            .topbar > div:first-child {
+                flex-wrap: nowrap !important;
+            }
+
+            /* Tiêu đề phụ chỉ 1 dòng, tránh chiếm 2-3 dòng trên máy hẹp */
+            .topbar h4 {
+                font-size: 16px !important;
+                line-height: 1.25 !important;
+            }
+
+            .topbar small {
+                display: block !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                max-width: 100% !important;
+            }
+
+            /* Số tiền dài không bị ngắt dòng giữa chữ số và đơn vị */
+            .stat-card h3, .stat-info h3, .mini-stat h3, .stat-box h3, .stat-value {
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
             }
         }
 
@@ -896,7 +1109,7 @@
                     <span class="brand-text" style="display: none;">MIDOMAX</span>
                 </div>
                 <div class="brand-face brand-face-kamito">
-                    <img th:src="@{/images/kamito-logo-red.png(v=3)}" alt="KAMITO" class="brand-kamito-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+                    <img th:src="@{/images/kamito-logo-moi-do.png(v=1)}" alt="KAMITO" class="brand-kamito-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
                     <span class="brand-text brand-text-kamito" style="display: none;">KAMITO</span>
                 </div>
             </div>
@@ -955,10 +1168,34 @@
                 <div class="icon-wrapper"><i class="fa-solid fa-circle-plus"></i></div>
                 <span>Tạo Ticket</span>
             </a>
-            <a href="/network" th:classappend="${activePage == 'network'} ? 'active' : ''" title="Mạng" th:if="${allowedModules != null and allowedModules.contains('NETWORK')}">
-                <div class="icon-wrapper"><i class="fa-solid fa-network-wired"></i></div>
-                <span>Mạng</span>
+            <!-- Mạng là menu cha; Gia Hạn & Hợp Đồng nằm trong nó, không đặt ngang hàng.
+                 Bấm vào tên -> đi thẳng trang Mạng; bấm mũi tên -> chỉ xổ/thu submenu. -->
+            <a href="/network"
+               title="Mạng" th:if="${allowedModules != null and allowedModules.contains('NETWORK')}"
+               style="justify-content: space-between; padding-right: 20px;">
+                <div style="display: flex; align-items: center;">
+                    <div class="icon-wrapper"><i class="fa-solid fa-network-wired"></i></div>
+                    <span>Mạng</span>
+                </div>
+                <i class="fa-solid fa-chevron-down submenu-caret" data-target="networkSubmenu"
+                   style="font-size: 12px; padding: 6px; margin: -6px;"></i>
             </a>
+            <div class="collapse" id="networkSubmenu"
+                 th:classappend="${activePage == 'network' or activePage == 'renewals'} ? 'show' : ''"
+                 th:if="${allowedModules != null and allowedModules.contains('NETWORK')}">
+                <a href="/network" th:classappend="${activePage == 'network'} ? 'active' : ''" title="Quản Lý Mạng"
+                   style="padding-left: 45px; height: 40px; font-size: 14px; margin-top: 5px;" class="submenu-link">
+                    <div class="icon-wrapper" style="width: 25px; height: 25px; font-size: 14px; background: transparent;"><i class="fa-solid fa-network-wired"></i></div>
+                    <span>Quản Lý Mạng</span>
+                </a>
+                <!-- Gia hạn & Hợp đồng: gom mọi khoản có ngày hết hạn (gói cước mạng, tên miền,
+                     SSL/cloud, license, hợp đồng bảo trì). -->
+                <a href="/renewals" th:classappend="${activePage == 'renewals'} ? 'active' : ''" title="Gia Hạn &amp; Hợp Đồng"
+                   style="padding-left: 45px; height: 40px; font-size: 14px; margin-top: 5px;" class="submenu-link">
+                    <div class="icon-wrapper" style="width: 25px; height: 25px; font-size: 14px; background: transparent;"><i class="fa-solid fa-calendar-check"></i></div>
+                    <span>Gia Hạn &amp; Hợp Đồng</span>
+                </a>
+            </div>
             <!-- Trong IT chỉ nhóm helpdesk thấy Công Cụ Dụng Cụ; luật này khớp với SecurityConfig.
                  License 365 là mục CON của Công Cụ Dụng Cụ, không đặt ngang hàng. -->
             <a href="/assets"
@@ -984,7 +1221,7 @@
                     <div class="icon-wrapper" style="width: 25px; height: 25px; font-size: 14px; background: transparent;"><i class="fa-brands fa-microsoft"></i></div>
                     <span>License 365</span>
                 </a>
-                <a href="/assets/software-licenses" th:classappend="${activePage == 'software-licenses'} ? 'active' : ''" title="License phần mềm khác (Adobe, antivirus...)"
+                <a href="/renewals?type=PHAN_MEM" th:classappend="${activePage == 'software-licenses'} ? 'active' : ''" title="License phần mềm khác (Adobe, antivirus...)"
                    style="padding-left: 45px; height: 40px; font-size: 14px; margin-top: 5px;" class="submenu-link">
                     <div class="icon-wrapper" style="width: 25px; height: 25px; font-size: 14px; background: transparent;"><i class="fa-solid fa-key"></i></div>
                     <span>License Khác</span>
@@ -1353,6 +1590,10 @@ document.addEventListener('DOMContentLoaded', function() {
     background-color: #f1f5f9 !important;
 }
 </style>
+<!-- Giao diện Kamito cho toàn hệ thống: nạp SAU mọi CSS của trang để đè màu/chữ mà không đổi cấu trúc.
+     Bỏ 2 dòng dưới là quay về giao diện cũ. -->
+<link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
+<script th:src="@{/js/kamito-fit-scroll-frames.js(v=1)}" defer></script>
 <!-- GLOBAL NOTIFICATION DROPDOWN MENU -->
 <div id="global-notif-dropdown" class="shadow-lg rounded-4 border-0" style="display: none; position: fixed; top: 70px; right: 25px; width: 380px; max-height: 520px; background: white; z-index: 999999; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important; border: 1px solid #cbd5e1 !important;">
     <div style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; color: white;">

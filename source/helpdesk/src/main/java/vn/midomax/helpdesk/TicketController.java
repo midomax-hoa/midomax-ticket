@@ -41,10 +41,16 @@ public class TicketController {
     private AppUserRepository appUserRepository;
 
     @Autowired
+    private TicketReporterDisplayService reporterDisplayService;
+
+    @Autowired
     private ExcelService excelService;
 
     @Autowired
     private StorageService storageService;
+
+    @Autowired
+    private AssetSignService assetSignService;
 
     @Autowired
     private EmailService emailService;
@@ -108,6 +114,9 @@ public class TicketController {
             }
         }
 
+        // Cột "Người gửi" phải ra tên nhân viên, không phải email đăng nhập đang lưu trong DB
+        reporterDisplayService.fillDisplayNames(ticketPage.getContent());
+
         model.addAttribute("tickets", ticketPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", ticketPage.getTotalPages());
@@ -166,6 +175,9 @@ public class TicketController {
             }
         }
 
+        // Cột "Người gửi" trong file Excel cũng phải ra tên nhân viên, không phải email
+        reporterDisplayService.fillDisplayNames(tickets);
+
         ByteArrayInputStream excelStream = excelService.exportTicketsToExcel(tickets);
         String filename = "tickets_" + LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyyyy")) + ".xlsx";
 
@@ -204,6 +216,7 @@ public class TicketController {
             @RequestParam(value = "location", required = false) String location,
             @RequestParam(value = "department", required = false) String department,
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(value = "signRequestId", required = false) Long signRequestId,
             Authentication authentication,
             RedirectAttributes redirectAttributes,
             jakarta.servlet.http.HttpServletRequest request) {
@@ -230,8 +243,17 @@ public class TicketController {
             // (Đã bỏ 2 lựa chọn demo "Nguyễn Văn A / Trần Thị B" — chúng lưu người gửi
             //  thành "A"/"B" nên tạo dữ liệu rác. Cần gửi hộ ai thì dùng "Nhập tên khác".)
             if ("other".equals(reporterSelect) && customRequester != null && !customRequester.trim().isEmpty()) {
-                reporterName = customRequester.trim();
-                reporterDept = "Yêu cầu bên ngoài";
+                // Tạo giùm: mọi chỗ lọc "ticket của tôi" đều so reporterName với EMAIL
+                // đăng nhập, nên phải tra AppUser theo tên/email nhập vào và lưu EMAIL
+                // làm danh tính. Lưu tên tự do thì nhân viên đăng nhập sẽ không thấy ticket.
+                AppUser matched = findUserByNameOrEmail(customRequester.trim());
+                if (matched != null) {
+                    reporterName = matched.getEmail();
+                    reporterDept = matched.getDepartment() != null ? matched.getDepartment() : "Nhân viên";
+                } else {
+                    reporterName = customRequester.trim();
+                    reporterDept = "Yêu cầu bên ngoài";
+                }
             } else if ("self".equals(reporterSelect)) {
                 reporterName = defaultReporter;
                 reporterDept = "IT Admin";
@@ -275,8 +297,29 @@ public class TicketController {
             ticket.setImagePath(imagePath);
         }
 
+        // Đính kèm biên bản chờ ký: chỉ ADMIN/IT được gắn; reporter đổi thành nhân viên
+        // phải ký để họ thấy ticket của mình và có quyền ký trong chi tiết ticket.
+        boolean isIt = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_IT"));
+        AssetSignRequest signRequest = null;
+        if (signRequestId != null && (isAdmin || isIt)) {
+            signRequest = assetSignService.get(signRequestId);
+            if (signRequest == null || !signRequest.isPending() || signRequest.getTicketId() != null) {
+                signRequest = null; // biên bản không hợp lệ thì bỏ qua, ticket vẫn tạo bình thường
+            } else if (signRequest.getSignerIdentity() != null) {
+                ticket.setReporterName(signRequest.getSignerIdentity());
+                ticket.setReporterDepartment("Ký biên bản tài sản");
+            }
+        }
+
         ticketService.createTicket(ticket);
 
+        if (signRequest != null) {
+            signRequest.setTicketId(ticket.getId());
+            assetSignService.save(signRequest);
+        }
+
+        reporterDisplayService.fillDisplayName(ticket);
         redirectAttributes.addFlashAttribute("successTicket", ticket);
 
         String referer = request.getHeader("Referer");
@@ -766,5 +809,25 @@ public class TicketController {
 
     private String resolveReporterIdentity(Authentication authentication) {
         return ReporterIdentity.of(authentication);
+    }
+
+    /**
+     * Tra AppUser theo chuỗi nhập tự do khi "tạo giùm": khớp email, phần trước dấu @
+     * của email, hoặc họ tên (không phân biệt hoa thường). Không thấy thì trả null.
+     */
+    private AppUser findUserByNameOrEmail(String input) {
+        if (input == null || input.isBlank()) return null;
+        String needle = input.trim().toLowerCase();
+        for (AppUser u : appUserRepository.findAll()) {
+            String email = u.getEmail() != null ? u.getEmail().trim().toLowerCase() : "";
+            String fullName = u.getFullName() != null ? u.getFullName().trim().toLowerCase() : "";
+            if (!email.isEmpty() && (email.equals(needle) || email.split("@")[0].equals(needle))) {
+                return u;
+            }
+            if (!fullName.isEmpty() && fullName.equals(needle)) {
+                return u;
+            }
+        }
+        return null;
     }
 }

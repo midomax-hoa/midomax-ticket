@@ -45,9 +45,9 @@
                                 </div>
 
                                 <div class="d-flex align-items-center p-3 text-start" style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                                    <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #1e3a8a, #3b82f6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; margin-right: 15px; font-size: 14px;" th:text="${#strings.substring(successTicket.reporterName, 0, 1).toUpperCase()}">M</div>
+                                    <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #1e3a8a, #3b82f6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; margin-right: 15px; font-size: 14px;" th:text="${#strings.substring(successTicket.reporterDisplayName, 0, 1).toUpperCase()}">M</div>
                                     <div>
-                                        <h6 class="mb-0 fw-bold text-dark" style="font-size: 14px;" th:text="${successTicket.reporterName}">Midomax User</h6>
+                                        <h6 class="mb-0 fw-bold text-dark" style="font-size: 14px;" th:text="${successTicket.reporterDisplayName}">Midomax User</h6>
                                         <small class="text-muted" style="font-size: 11px;">MIDOMAX IT DESK</small>
                                     </div>
                                 </div>
