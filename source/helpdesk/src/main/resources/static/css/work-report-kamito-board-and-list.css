@@ -51,6 +51,11 @@
 .wr-dd-menu .dropdown-item .wr-av { width: 22px; height: 22px; font-size: 10px; }
 .wr-dd-menu .dropdown-item:hover { background: var(--k-concrete-100, #F1F1EE); }
 .wr-dd-menu .dropdown-item.active { background: var(--k-blue-50, #E8ECFD); color: var(--k-navy-700, #1B2590); }
+/* Ô tìm trong dropdown lọc: dính trên đầu menu khi cuộn danh sách dài */
+.wr-dd-search { position: sticky; top: -6px; z-index: 1; display: flex; align-items: center; gap: 6px; margin: -6px -6px 6px; padding: 8px 10px; background: #fff; border-bottom: 1px solid var(--k-concrete-200, #E4E4E0); }
+.wr-dd-search i { font-size: 12px; color: var(--k-text-500, #5B6080); }
+.wr-dd-search input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 13px; background: transparent; color: var(--k-text-900, #0E1233); }
+.wr-dd-empty { padding: 8px; font-size: 12px; color: var(--k-text-500, #5B6080); text-align: center; }
 .wr-dd-ico { width: 22px; text-align: center; color: var(--k-text-500, #5B6080); }
 .wr-pdot { --c: #1B2590; flex: none; width: 10px; height: 10px; margin: 0 6px; border-radius: 3px; background: var(--c); }
 .wr-av.wr-all { --c: var(--k-concrete-600, #6B6C68); font-size: 9px; }

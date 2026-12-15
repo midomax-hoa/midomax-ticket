@@ -78,7 +78,11 @@
                     <th:block th:unless="${picked}"><i class="fa-solid fa-users"></i><span>Mọi người</span></th:block>
                     <i class="fa-solid fa-chevron-down wr-caret"></i>
                 </button>
-                <div class="dropdown-menu wr-dd-menu">
+                <div class="dropdown-menu wr-dd-menu" data-dd-search>
+                    <div class="wr-dd-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" placeholder="Tìm người…" aria-label="Tìm người trong danh sách lọc" autocomplete="off">
+                    </div>
                     <a class="dropdown-item" th:classappend="${!picked ? 'active' : ''}"
                        th:href="@{/work-reports(view=${v}, assignee='ALL', project=${currentProject}, status=${currentStatus}, dateFilter=${currentDateFilter})}">
                         <span class="wr-av wr-all"><i class="fa-solid fa-users"></i></span>Mọi người
@@ -88,6 +92,7 @@
                         <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
                               th:text="${#strings.toUpperCase(#strings.substring(a, 0, 1))}">A</span><span th:text="${a}">admin</span>
                     </a>
+                    <div class="wr-dd-empty" hidden>Không có người khớp</div>
                 </div>
             </div>
             <!-- Lọc dự án: cùng kiểu dropdown với lọc người -->
@@ -101,7 +106,11 @@
                     <th:block th:unless="${pickedP}"><i class="fa-solid fa-folder-open"></i><span>Mọi dự án</span></th:block>
                     <i class="fa-solid fa-chevron-down wr-caret"></i>
                 </button>
-                <div class="dropdown-menu wr-dd-menu">
+                <div class="dropdown-menu wr-dd-menu" data-dd-search>
+                    <div class="wr-dd-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" placeholder="Tìm dự án…" aria-label="Tìm dự án trong danh sách lọc" autocomplete="off">
+                    </div>
                     <a class="dropdown-item" th:classappend="${!pickedP ? 'active' : ''}"
                        th:href="@{/work-reports(view=${v}, assignee=${currentAssignee}, project='ALL', status=${currentStatus}, dateFilter=${currentDateFilter})}">
                         <i class="fa-solid fa-folder-open wr-dd-ico"></i>Mọi dự án
@@ -110,6 +119,7 @@
                        th:href="@{/work-reports(view=${v}, assignee=${currentAssignee}, project=${p}, status=${currentStatus}, dateFilter=${currentDateFilter})}">
                         <i class="wr-pdot" th:classappend="'wr-c' + ${wrColors.get(p) ?: 1}"></i><span th:text="${p}">Dự án</span>
                     </a>
+                    <div class="wr-dd-empty" hidden>Không có dự án khớp</div>
                 </div>
             </div>
             <label class="wr-fld" th:if="${v != 'calendar' && v != 'dashboard' && v != 'backlog'}">
