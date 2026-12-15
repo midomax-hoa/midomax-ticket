@@ -118,6 +118,9 @@
                 <button class="btn btn-add-local" id="btnAddLocalUser">
                     <i class="fa-solid fa-user-plus me-2"></i>Thêm user local
                 </button>
+                <button class="btn btn-line-k fw-semibold" id="btnSync365Names" title="Đổi họ tên các tài khoản 365 cho khớp Microsoft 365 (không đổi phòng ban, quyền)">
+                    <i class="fa-solid fa-rotate me-2"></i>Cập nhật tên từ 365
+                </button>
                 <button class="btn btn-sync" id="btnSyncMicrosoft">
                     <i class="fa-brands fa-microsoft me-2"></i>Đồng bộ từ Microsoft 365
                 </button>
@@ -925,6 +928,27 @@
                     btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-2"></i>Đặt lại');
                 }
             });
+        });
+
+        // ==========================================
+        // 2b. CẬP NHẬT HỌ TÊN TỪ 365 (chỉ đổi tên, không đụng phòng ban / quyền)
+        // ==========================================
+        $('#btnSync365Names').click(function() {
+            if (!confirm('Cập nhật họ tên mọi tài khoản 365 theo Microsoft 365?\nPhòng ban, vai trò, quyền giữ nguyên.')) return;
+            const $btn = $(this).prop('disabled', true);
+            $.ajax({ url: '/api/admin/users/sync-365-names', type: 'POST' })
+                .done(function(r) {
+                    const changes = r.changes || [], notFound = r.notFound || [];
+                    let msg = `Đã kiểm tra ${r.checked} tài khoản 365 — đổi tên ${changes.length} người.`;
+                    if (changes.length) msg += '\n\n' + changes.join('\n');
+                    if (notFound.length) msg += `\n\nKhông còn trên 365 (${notFound.length}): ` + notFound.join(', ');
+                    alert(msg); // alert hiển thị chữ thuần, không chèn HTML từ dữ liệu
+                    if (changes.length) location.reload();
+                })
+                .fail(function(xhr) {
+                    toastr.error((xhr.responseJSON && xhr.responseJSON.error) || 'Không cập nhật được, vui lòng thử lại.');
+                })
+                .always(function() { $btn.prop('disabled', false); });
         });
 
         // ==========================================
