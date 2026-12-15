@@ -1099,14 +1099,27 @@
             .sidebar-header:focus-within .kami-bird { opacity: 1; }
         }
     </style>
-        <div class="sidebar-header">
+        <!-- xmas: trang trí Giáng sinh chỉ trong tháng 12 (CSS: sidebar-christmas-logo-decor.css) -->
+        <div class="sidebar-header" th:with="xmas=${#dates.month(#dates.createNow()) == 12}">
+            <span class="xmas-snow" aria-hidden="true" th:if="${xmas}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <div class="quantum-toggle" id="toggle-btn">
                 <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
             </div>
             <div class="brand-morph-container">
                 <div class="brand-face brand-face-midomax">
-                    <img th:src="@{/images/logo-midomax-trim.png(v=3)}" alt="MIDOMAX" class="brand-midomax-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
-                    <span class="brand-text" style="display: none;">MIDOMAX</span>
+                    <span class="brand-midomax-wrap">
+                        <img th:src="@{/images/logo-midomax-trim.png(v=3)}" alt="MIDOMAX" class="brand-midomax-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+                        <span class="brand-text" style="display: none;">MIDOMAX</span>
+                        <!-- Mũ Noel đội lên chữ "M" -->
+                        <span class="xmas-hat" aria-hidden="true" th:if="${xmas}">
+                            <svg viewBox="0 0 40 34" focusable="false">
+                                <path d="M5 25 C7 15 13 6 22 4 C29 2.5 35 6 35.5 13 L32.5 14 C31 10 27.5 9.5 25.5 12 C23.5 15.5 25.5 21 27.5 25 Z" fill="#D7141A"/>
+                                <path d="M12 23 C14 16 18 10 23 8" stroke="#A30E13" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".55"/>
+                                <rect x="2" y="23" width="29" height="8" rx="4" fill="#FFFFFF"/>
+                                <circle cx="34.5" cy="15.5" r="4.2" fill="#FFFFFF"/>
+                            </svg>
+                        </span>
+                    </span>
                 </div>
                 <div class="brand-face brand-face-kamito">
                     <img th:src="@{/images/kamito-logo-moi-do.png(v=1)}" alt="KAMITO" class="brand-kamito-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
@@ -1596,6 +1609,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script th:src="@{/js/kamito-fit-scroll-frames.js(v=1)}" defer></script>
 <!-- Gợi ý tìm kiếm từ server (tối đa 10) cho mọi ô <input data-typeahead="..."> -->
 <link rel="stylesheet" th:href="@{/css/server-typeahead-suggestions.css(v=1)}">
+<link rel="stylesheet" th:href="@{/css/sidebar-christmas-logo-decor.css(v=1)}">
 <script th:src="@{/js/server-typeahead-suggestions.js(v=1)}" defer></script>
 <!-- GLOBAL NOTIFICATION DROPDOWN MENU -->
 <div id="global-notif-dropdown" class="shadow-lg rounded-4 border-0" style="display: none; position: fixed; top: 70px; right: 25px; width: 380px; max-height: 520px; background: white; z-index: 999999; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important; border: 1px solid #cbd5e1 !important;">

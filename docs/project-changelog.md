@@ -1,5 +1,16 @@
 # Project Changelog
 
+## [2026-12-15] Quản lý user: cập nhật họ tên từ Microsoft 365
+
+### Changes
+- Logo MIDOMAX ở sidebar có không khí Giáng sinh (`sidebar-christmas-logo-decor.css`):
+  - Mũ Noel đội lên chữ "M", đung đưa nhẹ; tuyết trắng rơi quanh logo.
+  - Chỉ hiện trong tháng 12 (tự tắt khi hết mùa). Logo Kamito giữ nguyên.
+  - Sidebar thu gọn hoặc người dùng tắt chuyển động thì không rơi tuyết.
+- Nút "Cập nhật tên từ 365" ở Quản lý user (chỉ Admin, bấm tay): lấy danh sách user trên Microsoft 365 và đổi họ tên các tài khoản 365 trong app cho khớp (`M365NameSyncService`, `POST /api/admin/users/sync-365-names`).
+- Chỉ đổi họ tên. Phòng ban, vai trò, quyền do Admin tự chỉnh trong app nên giữ nguyên; user local bỏ qua.
+- Báo lại danh sách người đã đổi tên và các email không còn trên 365 (không xoá ai). Không lấy được danh sách từ 365 thì dừng, không đổi gì.
+
 ## [2026-12-09] Báo cáo công việc: chỉ người tạo / được giao / được tag mới thấy
 
 ### Changes
@@ -7,6 +18,9 @@
   - Thấy báo cáo mình tạo, được giao hoặc được tag (watchers), kèm toàn bộ việc con của báo cáo đó.
   - Chỉ được giao / tag một việc con thì thấy thêm việc cha để cây không gãy, không thấy các việc con khác cùng cha.
 - Vào Báo cáo công việc (menu, chuông, sau khi lưu) mở chế độ Bảng trước thay vì Danh sách.
+- Dropdown lọc "Mọi người" / "Mọi dự án" có ô tìm ở đầu menu (`work-report-filter-dropdown-search.js`):
+  - Mở menu là con trỏ vào ô tìm ngay.
+  - Lọc không phân biệt hoa thường và dấu; Enter chọn dòng khớp đầu tiên, ↓ xuống danh sách.
 - Áp đồng bộ cho danh sách, Bảng / Lịch / Timeline / Dashboard, Backlog, gợi ý tìm kiếm, chi tiết, xuất Excel và mọi API nhận ID báo cáo.
 
 ### Fixes
