@@ -16,6 +16,15 @@ public interface WorkReportRepository extends JpaRepository<WorkReport, Long> {
     List<WorkReport> findByAssigneeAndProjectNameOrderByUpdatedAtDesc(String assignee, String projectName);
     List<WorkReport> findByParentIdOrderByCreatedAtAsc(Long parentId);
 
+    /**
+     * User có liên quan tới ít nhất 1 báo cáo (tạo / được giao / được tag)? Dùng để mở phân hệ
+     * Báo cáo công việc cho người được tag dù phòng ban chưa được cấp. Watchers là CSV "a, b":
+     * bỏ khoảng trắng rồi bọc dấu phẩy hai đầu để khớp đúng cả tên ("an" không khớp "anh").
+     */
+    @Query("select count(r) > 0 from WorkReport r where lower(r.assignee) = :h or lower(r.createdBy) = :h"
+            + " or concat(',', replace(lower(coalesce(r.watchers, '')), ' ', ''), ',') like concat('%,', :h, ',%')")
+    boolean isInvolved(@Param("h") String handle);
+
     /** Đặt cột + thứ tự thẻ trên Bảng. Câu UPDATE thẳng để không đụng updatedAt (sắp xếp "mới cập nhật"). */
     @Modifying(clearAutomatically = true)
     @Query("update WorkReport r set r.boardColumnId = :col, r.boardPosition = :pos where r.id = :id")

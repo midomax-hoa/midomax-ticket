@@ -64,7 +64,7 @@ class WorkReportAndTicketSuggestTest {
         WorkReport parent = report("ZqSuggestA cha", "tester1", "tester1", null);
         WorkReport child = report("ZqSuggestA con", "tester1", "tester1", parent.getId());
 
-        JsonNode byTitle = call(as("ROLE_ADMIN", "adminx", get("/work-reports/api/suggest").param("q", "zqsuggesta")));
+        JsonNode byTitle = call(as("ROLE_IT", "tester1", get("/work-reports/api/suggest").param("q", "zqsuggesta")));
         assertThat(byTitle.get("items")).hasSize(2);
         assertThat(byTitle.get("more").asBoolean()).isFalse();
         // Mới nhất trước: việc con (id lớn hơn) đứng trước và có dấu "việc con"
@@ -73,14 +73,14 @@ class WorkReportAndTicketSuggestTest {
         assertThat(byTitle.get("items").get(0).get("badge").asText()).isEqualTo("Lên kế hoạch");
 
         // "#id" khớp đúng mã lên đầu
-        JsonNode byId = call(as("ROLE_ADMIN", "adminx", get("/work-reports/api/suggest").param("q", "#" + parent.getId())));
+        JsonNode byId = call(as("ROLE_IT", "tester1", get("/work-reports/api/suggest").param("q", "#" + parent.getId())));
         assertThat(byId.get("items").get(0).get("id").asLong()).isEqualTo(parent.getId());
     }
 
     @Test
     void workReportSuggestCapsAtTenAndFlagsMore() throws Exception {
         for (int i = 0; i < 12; i++) report("ZqSuggestB việc " + i, "tester1", "tester1", null);
-        JsonNode res = call(as("ROLE_ADMIN", "adminx", get("/work-reports/api/suggest").param("q", "ZqSuggestB")));
+        JsonNode res = call(as("ROLE_IT", "tester1", get("/work-reports/api/suggest").param("q", "ZqSuggestB")));
         assertThat(res.get("items")).hasSize(10);
         assertThat(res.get("more").asBoolean()).isTrue();
     }
@@ -100,11 +100,40 @@ class WorkReportAndTicketSuggestTest {
         watched.setWatchers("usera");
         workReportRepository.save(watched);
 
-        // ROLE_IT không có nhóm chuyên môn: chỉ thấy việc mình làm / tạo / theo dõi
+        // Mọi vai trò chỉ thấy việc mình làm / tạo / được tag
         JsonNode res = call(as("ROLE_IT", "usera", get("/work-reports/api/suggest").param("q", "ZqSuggestC")));
         List<String> titles = new java.util.ArrayList<>();
         res.get("items").forEach(n -> titles.add(n.get("title").asText()));
         assertThat(titles).containsExactlyInAnyOrder("ZqSuggestC của tôi", "ZqSuggestC tôi theo dõi");
+
+        // Kể cả Admin: không liên quan thì không thấy
+        JsonNode admin = call(as("ROLE_ADMIN", "adminx", get("/work-reports/api/suggest").param("q", "ZqSuggestC")));
+        assertThat(admin.get("items")).isEmpty();
+    }
+
+    /** Tìm theo tiêu đề rồi trả về danh sách tiêu đề người đó nhìn thấy. */
+    private List<String> titlesSeenBy(String role, String handle, String q) throws Exception {
+        List<String> titles = new java.util.ArrayList<>();
+        call(as(role, handle, get("/work-reports/api/suggest").param("q", q)))
+                .get("items").forEach(n -> titles.add(n.get("title").asText()));
+        return titles;
+    }
+
+    @Test
+    void newlyCreatedReportIsSeenOnlyByCreatorAndTaggedPeople() throws Exception {
+        // creatora tạo báo cáo, không chọn người làm, tag taggedb
+        mockMvc.perform(as("ROLE_IT", "creatora", org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/work-reports/create")
+                        .param("taskTitle", "ZqVisibleNew báo cáo mới")
+                        .param("watchers", "taggedb")))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(titlesSeenBy("ROLE_IT", "creatora", "ZqVisibleNew")).containsExactly("ZqVisibleNew báo cáo mới");
+        assertThat(titlesSeenBy("ROLE_IT", "taggedb", "ZqVisibleNew")).containsExactly("ZqVisibleNew báo cáo mới");
+        // Người không liên quan — kể cả Admin, kể cả "tin" (mặc định người làm cũ) — không thấy
+        assertThat(titlesSeenBy("ROLE_IT", "otherc", "ZqVisibleNew")).isEmpty();
+        assertThat(titlesSeenBy("ROLE_IT", "tin", "ZqVisibleNew")).isEmpty();
+        assertThat(titlesSeenBy("ROLE_ADMIN", "adminx", "ZqVisibleNew")).isEmpty();
     }
 
     @Test

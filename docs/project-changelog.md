@@ -1,5 +1,19 @@
 # Project Changelog
 
+## [2026-12-09] Báo cáo công việc: chỉ người tạo / được giao / được tag mới thấy
+
+### Changes
+- Quyền xem báo cáo công việc áp chung cho mọi vai trò, kể cả Admin / Manager / IT (bỏ "Admin, Manager thấy tất cả" và "IT thấy việc của người cùng nhóm chuyên môn"). Luật nằm ở `WorkReportVisibility`:
+  - Thấy báo cáo mình tạo, được giao hoặc được tag (watchers), kèm toàn bộ việc con của báo cáo đó.
+  - Chỉ được giao / tag một việc con thì thấy thêm việc cha để cây không gãy, không thấy các việc con khác cùng cha.
+- Vào Báo cáo công việc (menu, chuông, sau khi lưu) mở chế độ Bảng trước thay vì Danh sách.
+- Áp đồng bộ cho danh sách, Bảng / Lịch / Timeline / Dashboard, Backlog, gợi ý tìm kiếm, chi tiết, xuất Excel và mọi API nhận ID báo cáo.
+
+### Fixes
+- Trưởng phòng / người được tag không mở được Báo cáo công việc: phân hệ chỉ cấp theo phòng ban hoặc cấp riêng, nên họ bấm chuông hay link thì bị đưa về trang chủ. Giờ trưởng phòng và người đã được tạo / giao / tag vào ít nhất 1 báo cáo luôn vào được phân hệ. Dữ liệu bên trong vẫn chỉ gồm việc mình liên quan.
+- Tạo báo cáo mà không chọn người làm: nay giao cho chính người tạo. Trước đây hệ thống mặc định giao cho "tin", nên người này thấy cả báo cáo người khác tạo.
+- Tài khoản Microsoft 365 (tên đăng nhập là tên hiển thị) trước đây không khớp được handle trong báo cáo khi lọc quyền xem. Nay lấy handle từ email như các phần khác.
+
 ## [2026-12-08] Tìm kiếm server-side: gợi ý tối đa 10 kết quả
 
 ### Changes

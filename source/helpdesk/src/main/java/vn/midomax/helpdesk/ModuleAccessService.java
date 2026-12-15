@@ -35,6 +35,9 @@ public class ModuleAccessService {
     @Autowired
     private AppUserRepository appUserRepository;
 
+    @Autowired
+    private WorkReportRepository workReportRepository;
+
     /** Tập mã phân hệ user được vào, ví dụ ["ASSETS", "FINANCE"]. */
     public Set<String> modulesOf(Authentication auth) {
         Set<String> allowed = new HashSet<>();
@@ -73,8 +76,25 @@ public class ModuleAccessService {
             for (AppModule m : user.getPersonalModules()) {
                 allowed.add(m.name());
             }
+            // 3. Báo cáo công việc: trưởng phòng, hoặc người đã được tạo / giao / tag vào ít nhất
+            // 1 báo cáo, luôn vào được — dữ liệu bên trong vẫn lọc theo WorkReportVisibility
+            // (chỉ thấy việc mình liên quan), nên mở phân hệ không làm lộ báo cáo của người khác.
+            if (!allowed.contains(AppModule.REPORTS.name()) && reportsAllowed(user)) {
+                allowed.add(AppModule.REPORTS.name());
+            }
         }
         return allowed;
+    }
+
+    private boolean reportsAllowed(AppUser user) {
+        if (user.isDeptHead()) return true;
+        String email = user.getEmail();
+        if (email == null || email.isBlank()) return false;
+        try {
+            return workReportRepository.isInvolved(email.trim().toLowerCase().split("@")[0]);
+        } catch (RuntimeException e) {
+            return false; // lỗi tra cứu không được làm hỏng cả trang (sidebar gọi hàm này mọi request)
+        }
     }
 
     public boolean canAccess(Authentication auth, AppModule module) {

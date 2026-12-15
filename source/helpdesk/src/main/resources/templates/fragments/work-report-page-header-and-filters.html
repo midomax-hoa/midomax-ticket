@@ -7,7 +7,7 @@
   Chip người / dự án và ô ngày lọc ở server (giữ nguyên tham số cũ); ô tìm kiếm và SLA lọc ngay trên trang
   (/js/work-report-search-and-sla-filter.js). Màu avatar/chip lấy từ wrColors (WorkReportTimelineAndDashboardViewBuilder).
 -->
-<th:block th:fragment="head" th:with="v=${currentView != null ? currentView : 'list'}">
+<th:block th:fragment="head" th:with="v=${currentView != null ? currentView : 'board'}">
     <div class="topbar wr-topbar">
         <div class="d-flex align-items-start">
             <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display: none; cursor: pointer; font-size: 22px; color: var(--k-navy-950, #070B3A); margin: 6px 15px 0 0;"></i>

@@ -139,7 +139,8 @@ public class WorkReportController {
             // Mặc định lọc 7 ngày qua để trang mở nhanh; muốn xem hết chọn "Tất cả" (có phân trang).
             @RequestParam(name = "dateFilter", required = false, defaultValue = "WEEK") String dateFilter,
             @RequestParam(name = "page", required = false, defaultValue = "1") String pageParam,
-            @RequestParam(name = "view", required = false, defaultValue = "list") String view,
+            // Vào phân hệ (menu, chuông, sau khi lưu) mở chế độ Bảng trước; tab Danh sách vẫn truyền view=list
+            @RequestParam(name = "view", required = false, defaultValue = "board") String view,
             Model model,
             Authentication authentication) {
 
@@ -147,14 +148,10 @@ public class WorkReportController {
         boolean isManagerOrIT = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
 
-        // Người thường chỉ thấy báo cáo liên quan tới mình (tạo / được giao / theo dõi / có việc con).
-        // Sau đó áp thêm phạm vi nhóm chuyên môn cho cả danh sách hiển thị lẫn số liệu thống kê,
-        // để con số trên đầu trang khớp với những gì user thực sự thấy.
-        // Lấy toàn bộ user 1 lần cho cả trang: lọc phạm vi nhóm, danh sách assignees và allUsers.
+        // Mọi tài khoản (kể cả Admin) chỉ thấy báo cáo mình tạo / được giao / được tag (+ cây cha/con),
+        // áp cho cả danh sách lẫn số liệu thống kê để con số trên đầu trang khớp với những gì thấy.
         List<AppUser> users = appUserRepository.findAll();
-        List<WorkReport> scopedReports = filterByGroupScope(isManagerOrIT
-            ? workReportService.getAllReports()
-            : workReportService.getVisibleReports(username), authentication, users);
+        List<WorkReport> scopedReports = allVisible(authentication);
         // Việc Backlog ("để sau") tách hẳn ra tab riêng: mọi chế độ xem, thống kê, bộ đếm bên dưới không thấy chúng.
         List<WorkReport> allReports = WorkReportBacklogViewBuilder.excludeBacklog(scopedReports);
         List<WorkReport> backlogItems = WorkReportBacklogViewBuilder.build(scopedReports, assignee, project);
@@ -333,12 +330,7 @@ public class WorkReportController {
                                        Authentication authentication) {
         String query = SearchSuggestionResponse.clean(q);
         if (query.isEmpty() || authentication == null) return SearchSuggestionResponse.empty();
-        boolean isManagerOrIT = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
-        List<WorkReport> scoped = filterByGroupScope(isManagerOrIT
-                ? workReportService.getAllReports()
-                : workReportService.getVisibleReports(currentHandle(authentication)),
-                authentication, appUserRepository.findAll());
+        List<WorkReport> scoped = allVisible(authentication);
 
         String idPart = query.startsWith("#") ? query.substring(1).trim() : query;
         Long exactId = null;
@@ -405,7 +397,7 @@ public class WorkReportController {
      * Fragment các hàng việc con của 1 báo cáo — tải lazy khi user mở cây lần đầu
      * (trang danh sách không render sẵn hàng con nữa để giảm DOM).
      * Quyền: assertCanAccessReport chốt quyền xem báo cáo cha; danh sách con
-     * cũng lọc qua filterByGroupScope để không lộ việc ngoài phạm vi nhóm của user.
+     * cũng lọc qua visibleOnly để không lộ việc con không liên quan tới user.
      */
     @GetMapping("/{id}/subtasks-fragment")
     public String subtasksFragment(@PathVariable("id") Long id, Model model, Authentication authentication) {
@@ -413,8 +405,7 @@ public class WorkReportController {
         boolean isManagerOrIT = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
         List<AppUser> users = appUserRepository.findAll();
-        List<WorkReport> childReports = filterByGroupScope(
-                workReportService.getChildReports(id), authentication, users);
+        List<WorkReport> childReports = visibleOnly(workReportService.getChildReports(id), authentication);
 
         // Danh sách tên cho dropdown đổi người phụ trách — cùng nguồn với trang danh sách.
         Set<String> assignees = new TreeSet<>();
@@ -446,10 +437,10 @@ public class WorkReportController {
             @RequestParam(name = "dateFilter", required = false, defaultValue = "ALL") String dateFilter,
             Authentication authentication) throws java.io.IOException {
 
-        // Xuất Excel cũng theo đúng phạm vi nhóm chuyên môn như trang danh sách
+        // Xuất Excel cũng theo đúng quyền xem như trang danh sách
         // Bỏ việc Backlog ("để sau") như trên trang — tránh bị chấm "Quá hạn" trong file xuất
         List<WorkReport> filtered = applyDateFilter(WorkReportBacklogViewBuilder.excludeBacklog(
-                filterByGroupScope(workReportService.getReportsFiltered(assignee, project, status), authentication, appUserRepository.findAll())),
+                visibleOnly(workReportService.getReportsFiltered(assignee, project, status), authentication)),
                 dateFilter);
 
         java.io.ByteArrayInputStream in = excelService.exportWorkReportsToExcel(filtered);
@@ -465,72 +456,35 @@ public class WorkReportController {
     }
 
     /**
-     * Phạm vi nhìn thấy báo cáo theo nhóm chuyên môn IT:
-     * - Admin / Manager: thấy tất cả.
-     * - IT: thấy việc của chính mình + việc của người CÙNG nhóm chuyên môn
-     *   (Helpdesk thấy việc nhau, Phần mềm thấy việc Phần mềm, Báo cáo thấy việc Báo cáo).
-     *   Người thuộc nhiều nhóm thấy việc của mọi nhóm mình tham gia.
-     * - Còn lại (user được cấp phân hệ qua phòng ban): chỉ thấy việc mình làm,
-     *   mình tạo hoặc mình đang theo dõi (watcher).
+     * Báo cáo mình được thấy — luật chung ở WorkReportVisibility (người tạo / được giao / được tag,
+     * áp cho mọi vai trò, kể cả Admin). Luôn tính trên toàn bộ báo cáo để biết cây cha/con,
+     * rồi giữ lại các mục của danh sách đầu vào nằm trong phạm vi đó.
      */
-    private List<WorkReport> filterByGroupScope(List<WorkReport> reports, Authentication auth, List<AppUser> users) {
-        if (auth == null || reports == null || reports.isEmpty()) return reports;
+    private List<WorkReport> visibleOnly(List<WorkReport> reports, Authentication auth) {
+        if (reports == null || reports.isEmpty()) return reports;
+        if (auth == null) return new ArrayList<>();
+        Set<Long> ids = WorkReportVisibility.visibleIds(workReportService.getAllReports(), currentHandle(auth));
+        return reports.stream().filter(r -> ids.contains(r.getId())).collect(Collectors.toList());
+    }
 
-        Set<String> authorities = auth.getAuthorities().stream()
-                .map(a -> a.getAuthority()).collect(Collectors.toSet());
-        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_MANAGER")) {
-            return reports;
-        }
-
-        String me = auth.getName().split("@")[0].trim().toLowerCase();
-        Set<String> myGroups = authorities.stream()
-                .filter(a -> a.startsWith(UserAuthorityMapper.GROUP_PREFIX))
-                .map(a -> a.substring(UserAuthorityMapper.GROUP_PREFIX.length()))
-                .collect(Collectors.toSet());
-
-        // username -> các nhóm chuyên môn của người đó (để biết assignee thuộc nhóm nào)
-        Map<String, Set<String>> groupsOf = new HashMap<>();
-        for (AppUser u : users) {
-            if (u.getEmail() == null) continue;
-            String uname = u.getEmail().split("@")[0].trim().toLowerCase();
-            Set<String> gs = new HashSet<>();
-            for (ItGroup g : u.getItGroups()) gs.add(g.name());
-            groupsOf.put(uname, gs);
-        }
-
-        return reports.stream().filter(r -> {
-            String assignee = r.getAssignee() == null ? "" : r.getAssignee().trim().toLowerCase();
-            String creator = r.getCreatedBy() == null ? "" : r.getCreatedBy().trim().toLowerCase();
-            if (assignee.equals(me) || creator.equals(me)) return true;
-            if (r.getWatchers() != null) {
-                for (String w : r.getWatchers().split(",")) {
-                    if (w.trim().toLowerCase().equals(me)) return true;
-                }
-            }
-            if (!myGroups.isEmpty()) {
-                Set<String> assigneeGroups = groupsOf.get(assignee);
-                if (assigneeGroups != null) {
-                    for (String g : assigneeGroups) {
-                        if (myGroups.contains(g)) return true;
-                    }
-                }
-            }
-            return false;
-        }).collect(Collectors.toList());
+    /** Toàn bộ báo cáo mình được thấy (1 lần nạp DB). */
+    private List<WorkReport> allVisible(Authentication auth) {
+        return auth == null ? new ArrayList<>()
+                : WorkReportVisibility.filter(workReportService.getAllReports(), currentHandle(auth));
     }
 
     /**
      * Chốt quyền cho các endpoint nhận thẳng ID báo cáo. Danh sách và /detail đã lọc
      * đúng phạm vi, nhưng nếu các endpoint còn lại không kiểm tra thì gọi thẳng API
      * là đọc/sửa/xoá được báo cáo của người khác — giao diện lọc đẹp cũng vô nghĩa.
-     * Dùng chung đúng luật với filterByGroupScope để hai bên không lệch nhau.
+     * Dùng chung đúng luật với visibleOnly để hai bên không lệch nhau.
      */
     private WorkReport assertCanAccessReport(Long reportId, Authentication auth) {
         WorkReport r = reportId == null ? null : workReportService.getReportById(reportId);
         if (r == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo công việc.");
         }
-        if (filterByGroupScope(List.of(r), auth, appUserRepository.findAll()).isEmpty()) {
+        if (visibleOnly(List.of(r), auth).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Bạn không có quyền với báo cáo công việc này.");
         }
@@ -570,7 +524,7 @@ public class WorkReportController {
             @RequestParam(value = "parentId", required = false) String parentIdStr,
             @RequestParam(value = "projectName", required = false, defaultValue = "Dự án chung") String projectName,
             @RequestParam(value = "taskTitle", required = false, defaultValue = "Nhiệm vụ mới") String taskTitle,
-            @RequestParam(value = "assignee", required = false, defaultValue = "tin") String assignee,
+            @RequestParam(value = "assignee", required = false) String assignee,
             @RequestParam(value = "watchers", required = false) String watchersStr,
             @RequestParam(value = "status", required = false, defaultValue = "PLANNING") String status,
             @RequestParam(value = "progressPercentage", required = false, defaultValue = "0") String progressPercentageStr,
@@ -581,7 +535,9 @@ public class WorkReportController {
 
         if (projectName == null || projectName.trim().isEmpty()) projectName = "Dự án chung";
         if (taskTitle == null || taskTitle.trim().isEmpty()) taskTitle = "Nhiệm vụ mới";
-        if (assignee == null || assignee.trim().isEmpty()) assignee = "tin";
+        // Không chọn người làm thì giao cho chính người tạo — không gán cho người không liên quan
+        // (trước đây mặc định "tin", làm người đó thấy cả báo cáo người khác tạo).
+        if (assignee == null || assignee.trim().isEmpty()) assignee = currentHandle(authentication);
         if (status == null || status.trim().isEmpty()) status = "PLANNING";
 
         Long parentId = null;
@@ -890,11 +846,11 @@ public class WorkReportController {
         Map<String, Object> res = new HashMap<>();
         WorkReport r = workReportService.getReportById(id);
         // Chặn đọc lén qua API: chỉ trả chi tiết nếu báo cáo nằm trong phạm vi
-        // user được thấy (cùng luật với danh sách — mình làm/tạo/theo dõi/cùng nhóm).
-        if (r != null && !filterByGroupScope(List.of(r), authentication, appUserRepository.findAll()).isEmpty()) {
+        // user được thấy (cùng luật với danh sách — mình tạo / được giao / được tag).
+        if (r != null && !visibleOnly(List.of(r), authentication).isEmpty()) {
             res.put("report", r);
             res.put("subtasks", workReportService.getSubTasks(id));
-            res.put("childReports", workReportService.getChildReports(id));
+            res.put("childReports", visibleOnly(workReportService.getChildReports(id), authentication));
             List<WorkComment> comments = workReportService.getComments(id);
             res.put("comments", comments);
             res.put("reactions", reactionService.summarize(
@@ -946,7 +902,7 @@ public class WorkReportController {
                 .filter(Objects::nonNull)
                 .filter(r -> column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(r)))
                 .collect(Collectors.toList());
-        Set<Long> allowed = filterByGroupScope(candidates, authentication, appUserRepository.findAll()).stream()
+        Set<Long> allowed = visibleOnly(candidates, authentication).stream()
                 .map(WorkReport::getId).collect(Collectors.toSet());
         boardColumnService.placeCards(columnId, ids.stream().distinct().filter(allowed::contains).collect(Collectors.toList()));
         return ResponseEntity.ok(Map.of("status", "success"));

@@ -172,7 +172,8 @@ class WorkReportBoardAndCalendarViewBuilderTest {
 
     @Test
     void calendarEventsUseDueDateAndOnlyOwnDeadlinesAreDraggable() {
-        LocalDateTime due = today.plusDays(3).atTime(17, 0);
+        // Màu SLA tính theo giờ thật nên hạn phải nằm trong tương lai so với hôm nay thật, không dùng ngày cố định
+        LocalDateTime due = LocalDate.now().plusDays(3).atTime(17, 0);
         WorkReport own = report(1, "PROGRESS", "NORMAL", due);
         WorkReport inherits = report(2, "PLANNING", "NORMAL", null);
         inherits.setParentId(1L);
@@ -182,7 +183,7 @@ class WorkReportBoardAndCalendarViewBuilderTest {
         List<Map<String, Object>> events = builder.buildCalendarEvents(List.of(own, inherits, noDate));
 
         assertThat(events).hasSize(2);
-        assertThat(events.get(0)).containsEntry("start", "2026-12-10T17:00:00").containsEntry("editable", true)
+        assertThat(events.get(0)).containsEntry("start", due.toLocalDate() + "T17:00:00").containsEntry("editable", true)
                 .containsEntry("backgroundColor", "#2563eb");
         assertThat(events.get(1)).containsEntry("editable", false);
         assertThat((String) events.get(1).get("title")).startsWith("↳ ");
