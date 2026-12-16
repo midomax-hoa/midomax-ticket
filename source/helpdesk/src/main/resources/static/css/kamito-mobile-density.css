@@ -81,9 +81,13 @@
   .pagination .page-link { min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; }
 
   /* Cột bảng Kanban gần full màn, vuốt dừng đúng cột */
-  .wr-court { padding-left: 10px; padding-right: 10px; }
-  .wr-court .wr-board { margin-right: 0; scroll-snap-type: x mandatory; }
+  .main-content .wr-court { padding-left: 10px; padding-right: 10px; }
+  /* Nút toàn màn hình xuống dải sàn phía dưới → bảng dùng hết bề ngang, không che menu cột */
+  .main-content .wr-court .wr-board { margin-right: 0; scroll-snap-type: x mandatory; scroll-padding-left: 0; }
+  .main-content .wr-court .wr-board-max { top: auto; bottom: 5px; right: 10px; }
   .wr-col { flex-basis: calc(100vw - 72px) !important; max-width: calc(100vw - 72px); scroll-snap-align: start; }
+  .main-content .wr-court.is-max { padding: 10px 10px calc(var(--floor-h) + 10px); }
+  .wr-court.is-max .wr-col { flex-basis: calc(100vw - 56px) !important; max-width: calc(100vw - 56px); max-height: calc(100dvh - 90px); }
   .wr-dd-btn, .wr-fld select { font-size: 15px !important; font-weight: 600; }
   .wr-col-title { font-size: 13px; }
 }
