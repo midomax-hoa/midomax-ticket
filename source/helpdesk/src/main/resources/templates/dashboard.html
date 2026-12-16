@@ -182,9 +182,10 @@
         
         /* Calendar */
         .calendar-wrapper { padding-top: 10px; }
-        .calendar-days { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 12px; font-weight: 600; color: #9ca3af; }
-        .calendar-dates { display: flex; flex-wrap: wrap; gap: 8px 2px; }
-        .calendar-dates span { flex: 1 1 calc(14.28% - 1px); text-align: center; font-size: 13px; font-weight: 600; color: #4b5563; padding: 6px 0; border-radius: 50%; cursor: pointer; transition: 0.2s; position: relative; }
+        /* Lưới 7 cột cố định: mỗi ngày luôn nằm đúng cột thứ, hàng cuối không bị giãn lệch */
+        .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; margin-bottom: 15px; font-size: 12px; font-weight: 600; color: #9ca3af; }
+        .calendar-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 2px; }
+        .calendar-dates span { min-width: 0; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563; padding: 6px 0; border-radius: 50%; cursor: pointer; transition: 0.2s; position: relative; }
         .calendar-dates span:hover:not(.text-muted) { background: #f3f4f6; }
         .calendar-dates span.active-date { background: #3b82f6; color: white; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); }
         /* Ngày có công việc: vẫn tô nền cho dễ nhìn (không chỉ dựa vào chấm), nhưng dùng

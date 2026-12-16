@@ -7,6 +7,8 @@
 - Thu gọn: tiêu đề trang 19px, ẩn dòng mô tả dài dưới tiêu đề, ô số liệu gọn (số 26px), hero trang chủ gọn (điểm 30px), đầu bảng Báo cáo công việc bớt avatar.
 - Phóng to: ô nhập/chọn cao 44px, chữ 16px (iOS không tự zoom); ô tìm kiếm full ngang (báo cáo, ticket, user); bộ lọc báo cáo chia 2 cột; tab cuộn ngang không cắt chữ; bảng chữ 14px; nút phân trang 40px; cột Kanban gần full màn, vuốt dừng đúng cột.
 - Kiểm tra Playwright ở 390px và 375px: không trang nào tràn ngang.
+- Bảng Kanban toàn màn hình trên mobile: bỏ lề phải 40px, nút phóng to xuống dải sàn → cột không bị cắt, không che menu cột.
+- Lịch hẹn ở Dashboard: đổi lưới ngày từ flex-wrap sang CSS grid 7 cột → các ngày cuối tháng không còn lệch cột (cả desktop và mobile).
 
 ## [2026-12-15] Quản lý user: cập nhật họ tên từ Microsoft 365
 
