@@ -13,6 +13,7 @@
 - Bỏ trang riêng `/assets/handover-records` (và nút trên thanh đầu trang). Ô "Giao cho" giữ nguyên như cũ, chỉ thêm link "Xem BBBG / thu hồi" dưới tên người.
 - Bấm link mở popup chỉ xem: các biên bản giao nhận / thu hồi của máy đó, tab lọc Tất cả / Bàn giao / Thu hồi, trạng thái ký (Chờ ký / Đã ký / Hoàn tất / Biên bản tải lên), nút File, Xem, PDF đã ký. Một yêu cầu ký (bản gốc + PDF ký) chỉ hiện một dòng.
 - API JSON `GET /assets/handover-records/asset/{assetId}` (module ASSETS).
+- Bấm vào **mã kiểm kê** hoặc **tên người được giao** mở popup thông tin tài sản kèm đủ nút thao tác (Xem BBBG, Sửa, Lịch sử, Kiểm kê, Ảnh biên bản, Lập BB bàn giao / thu hồi, Xóa), khỏi kéo bảng sang cột cuối. Nút trong popup bấm hộ nút gốc của hàng nên hành vi không đổi (`static/js/asset-row-quick-actions.js`).
 - File: `AssetHandoverRecordController`, `AssetHandoverRecordService`, `static/js/asset-handover-of-asset.js`, `static/css/asset-handover-of-asset.css`, test `AssetHandoverRecordPageTest`.
 
 ## [2026-12-16] Rà soát lỗi & bảo mật toàn hệ thống — đợt sửa 1

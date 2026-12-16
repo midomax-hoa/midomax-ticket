@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=1">
+    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=2">
     <style>
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
@@ -369,8 +369,11 @@
                             </td>
                             <td class="cell-stt" data-label="STT" th:text="${pageFrom + iter.index}">1</td>
                             <td class="code-cell cell-code" data-label="Mã kiểm kê">
-                                <span th:if="${a.inventoryCode != null}" th:text="${a.inventoryCode}">MDM-0001</span>
-                                <span th:if="${a.inventoryCode == null}" class="text-muted fw-normal">Chưa có mã</span>
+                                <!-- Bấm mã / tên người → popup thông tin + thao tác, khỏi kéo sang cột cuối -->
+                                <button type="button" class="asset-quick-open" title="Xem thông tin và thao tác với tài sản này">
+                                    <span th:if="${a.inventoryCode != null}" th:text="${a.inventoryCode}">MDM-0001</span>
+                                    <span th:if="${a.inventoryCode == null}" class="text-muted fw-normal">Chưa có mã</span>
+                                </button>
                             </td>
                             <td data-label="Danh mục">
                                 <span th:if="${cat != null}">
@@ -382,14 +385,15 @@
                             </td>
                             <td data-label="Giao cho">
                                 <div th:if="${a.assignedToName}">
-                                    <div class="fw-semibold" th:text="${a.assignedToName}">Nguyễn Văn A</div>
-                                    <small class="text-muted" th:text="${a.assignedToDepartment}">Phòng IT</small>
+                                    <button type="button" class="asset-quick-open fw-semibold" th:text="${a.assignedToName}"
+                                            title="Xem thông tin và thao tác với tài sản này">Nguyễn Văn A</button>
+                                    <small class="text-muted d-block" th:text="${a.assignedToDepartment}">Phòng IT</small>
                                     <!-- Xem biên bản bàn giao / thu hồi của máy này (chỉ xem) -->
                                     <button type="button" class="ho-view-link"
                                             th:data-asset-id="${a.id}" th:data-code="${a.inventoryCode}" th:data-person="${a.assignedToName}"
                                             onclick="openHandoverOfAsset(this.dataset.assetId, this.dataset.code, this.dataset.person)"
                                             title="Xem biên bản bàn giao / thu hồi của máy này">
-                                        <i class="fa-solid fa-file-signature me-1"></i>Xem BBBG / thu hồi
+                                        <i class="fa-solid fa-file-signature me-1"></i>Xem BBBG
                                     </button>
                                 </div>
                                 <span th:if="${a.assignedToName == null or a.assignedToName == ''}" class="text-muted">Chưa giao</span>
@@ -1096,6 +1100,7 @@
 
     <script src="/js/bootstrap.bundle.min.js"></script>
     <script src="/js/asset-handover-of-asset.js?v=1"></script>
+    <script src="/js/asset-row-quick-actions.js?v=1"></script>
     <script th:inline="javascript">
         const SUGGESTED_CODE = /*[[${suggestedCode}]]*/ 'MDM-00001';
         // Toàn bộ tài sản khớp bộ lọc (không chỉ trang hiện tại) — dùng để gom sản phẩm cùng đợt

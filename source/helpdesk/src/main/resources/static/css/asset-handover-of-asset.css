@@ -6,6 +6,20 @@
 .ho-view-link:hover { text-decoration: underline; }
 .ho-view-link:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; border-radius: 4px; }
 
+/* Mã kiểm kê / tên người bấm được -> popup thông tin + thao tác (asset-row-quick-actions.js) */
+.asset-quick-open {
+    background: none; border: 0; padding: 0; text-align: left; color: inherit;
+    font: inherit; cursor: pointer; text-decoration: underline dotted rgba(220, 38, 38, .5); text-underline-offset: 3px;
+}
+.asset-quick-open:hover { color: #dc2626; text-decoration-style: solid; }
+.asset-quick-open:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; border-radius: 4px; }
+.aq-info { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; margin-bottom: 16px; }
+.aq-info dt { color: #6b7280; font-weight: 500; }
+.aq-info dd { margin: 0; overflow-wrap: anywhere; }
+.aq-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aq-actions .btn { text-align: left; font-size: 13px; min-height: 40px; }
+@media (max-width: 400px) { .aq-actions { grid-template-columns: 1fr; } }
+
 .hoa-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
 .hoa-tabs button {
     border: 1px solid #e5e7eb; background: #fff; border-radius: 999px;
