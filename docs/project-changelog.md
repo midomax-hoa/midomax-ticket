@@ -1,5 +1,13 @@
 # Project Changelog
 
+## [2026-12-16] Giao diện mobile: thu nhỏ phần trang trí, phóng to phần cần bấm
+
+### Changes
+- File mới `kamito-mobile-density.css` (chỉ áp dụng màn ≤ 767px), nạp sau `kamito-theme.css` ở sidebar.
+- Thu gọn: tiêu đề trang 19px, ẩn dòng mô tả dài dưới tiêu đề, ô số liệu gọn (số 26px), hero trang chủ gọn (điểm 30px), đầu bảng Báo cáo công việc bớt avatar.
+- Phóng to: ô nhập/chọn cao 44px, chữ 16px (iOS không tự zoom); ô tìm kiếm full ngang (báo cáo, ticket, user); bộ lọc báo cáo chia 2 cột; tab cuộn ngang không cắt chữ; bảng chữ 14px; nút phân trang 40px; cột Kanban gần full màn, vuốt dừng đúng cột.
+- Kiểm tra Playwright ở 390px và 375px: không trang nào tràn ngang.
+
 ## [2026-12-15] Quản lý user: cập nhật họ tên từ Microsoft 365
 
 ### Changes

@@ -1,0 +1,89 @@
+/* Mật độ giao diện trên điện thoại (≤ 767px):
+   - Thu gọn những khối trang trí / ít quan trọng (tiêu đề lớn, mô tả dài, hero, ô số liệu).
+   - Phóng to những thứ cần bấm / cần đọc (ô tìm kiếm, bộ lọc, tab, nút, bảng, phân trang).
+   Ô nhập dùng font 16px để iOS không tự zoom khi chạm vào. */
+@media (max-width: 767.98px) {
+  /* ---------- Thu gọn: tiêu đề, mô tả, nút trên topbar ---------- */
+  .main-content .topbar h4.fw-bold, .main-content .topbar h5.fw-bold, .main-content > h4.fw-bold,
+  .main-content .topbar.wr-topbar h4.fw-bold { font-size: 19px !important; margin: 2px 0 !important; line-height: 1.25; }
+  .main-content .topbar small.text-muted, .main-content .topbar small.wr-lead, .wr-kicker { display: none !important; }
+  .main-content .topbar { gap: 8px 10px; }
+  .main-content > .topbar.wr-topbar { padding: 12px 12px 8px !important; gap: 8px; }
+  .main-content .topbar .btn { padding: 8px 12px; font-size: 14px; min-height: 40px; }
+  .wr-topbar > .d-flex, .wr-topbar > .d-flex > div { min-width: 0; }
+  .wr-title-btns { width: 100%; }
+  .wr-title-btns .btn { flex: 1; min-height: 42px; }
+
+  /* Ô số liệu: số nhỏ lại, đệm ít lại — 2 cột gọn gàng */
+  .main-content .stat-card, .main-content .stat-card:has(> .stat-info) { padding: 12px 14px !important; min-height: 0 !important; }
+  .main-content .stat-card > .stat-info p { line-height: 1.25 !important; }
+  .main-content .stat-card > .stat-info h3 { font-size: 26px !important; margin-top: 6px !important; }
+  .main-content .stat-card > .stat-info p { font-size: 10.5px !important; }
+  .main-content .stat-card > .stat-icon { width: 26px !important; height: 26px !important; font-size: 12px !important; }
+  .main-content .stat-card > .stat-info small { margin-top: 4px; font-size: 11px; }
+  .ks-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+
+  /* Hero trang chủ */
+  .ks-hero { padding: 16px !important; gap: 14px !important; margin-bottom: 14px; border-radius: 12px; }
+  .ks-hero h1 { font-size: 20px; margin: 4px 0 6px; }
+  .ks-hero p { font-size: 13.5px; line-height: 1.45; }
+  .ks-btns { margin-top: 12px; gap: 8px; }
+  .ks-btns .btn { flex: 1; min-height: 44px; }
+  .ks-board { width: 100%; justify-content: space-around; gap: 12px; padding: 10px 12px; }
+  .ks-score { font-size: 30px !important; }
+  .ks-sep { height: 32px; }
+  .ks-panel { padding: 16px; }
+  .ks-grid { grid-template-columns: 1fr; }
+  .ks-tile { padding: 12px 24px 12px 12px; }
+
+  /* Đầu bảng báo cáo công việc */
+  .wr-panel-head { padding: 10px 12px 4px; gap: 6px 10px; }
+  .wr-panel-head .wr-sep, .wr-panel-head .wr-stack { display: none; }
+  .wr-mine { font-size: 12.5px; }
+
+  /* ---------- Phóng to: thứ cần bấm / cần đọc ---------- */
+  .main-content input.form-control, .main-content select.form-select, .main-content textarea.form-control,
+  .wr-fld input, .wr-fld select { font-size: 16px !important; }
+  .main-content .form-control, .main-content .form-select, .main-content .input-group-text { min-height: 44px; }
+  .main-content .btn:not(.btn-sm):not(.btn-close) { min-height: 42px; }
+
+  /* Tab cuộn ngang 1 hàng, không bị cắt chữ */
+  .wr-tabs { padding: 0 12px; scrollbar-width: none; }
+  .wr-tabs a { padding: 12px 10px; font-size: 14px; white-space: nowrap; flex: none; }
+  .tab-scroller { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none; }
+  .tab-scroller .tab-item { white-space: nowrap; flex: none; padding-top: 10px; padding-bottom: 10px; }
+  .main-content .nav-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .main-content .nav-tabs .nav-link { white-space: nowrap; padding: 10px 12px; }
+
+  /* Bộ lọc báo cáo: ô tìm full ngang, các bộ lọc chia 2 cột */
+  .wr-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; }
+  .wr-filters > * { min-width: 0; }
+  .wr-filters > .wr-q, .wr-filters > form { grid-column: 1 / -1; }
+  .wr-fld { height: 44px; width: 100%; }
+  .wr-q input { width: 100% !important; flex: 1; }
+  .wr-filters .dropdown, .wr-filters .wr-dd-btn { width: 100%; }
+  .wr-dd-btn { min-height: 44px; justify-content: space-between; }
+  .wr-filters form { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wr-filters form > * { flex: 1 1 140px; min-width: 0; }
+
+  /* Ô tìm / bộ lọc trong khung danh sách chiếm hết bề ngang */
+  .main-content input[data-typeahead]:not(#searchInput), .main-content .widget-card .form-select { width: 100% !important; max-width: none !important; }
+  /* Ô tìm ticket chiếm hết bề ngang */
+  .custom-tabs > .ms-auto { width: 100%; margin-left: 0 !important; }
+  .custom-tabs > .ms-auto { flex-wrap: wrap; }
+  #searchForm { flex: 1 1 100%; min-width: 0; }
+  #searchForm .input-group { width: auto !important; flex: 1; min-width: 0; }
+
+  /* Bảng: chữ dễ đọc, ô bấm rộng hơn */
+  .main-content .table { font-size: 14px; }
+  .main-content .table > :not(caption) > * > * { padding: 10px 8px; }
+  .pagination { flex-wrap: wrap; gap: 4px; }
+  .pagination .page-link { min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+
+  /* Cột bảng Kanban gần full màn, vuốt dừng đúng cột */
+  .wr-court { padding-left: 10px; padding-right: 10px; }
+  .wr-court .wr-board { margin-right: 0; scroll-snap-type: x mandatory; }
+  .wr-col { flex-basis: calc(100vw - 72px) !important; max-width: calc(100vw - 72px); scroll-snap-align: start; }
+  .wr-dd-btn, .wr-fld select { font-size: 15px !important; font-weight: 600; }
+  .wr-col-title { font-size: 13px; }
+}
