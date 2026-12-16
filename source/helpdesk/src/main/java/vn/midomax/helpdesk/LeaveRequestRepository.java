@@ -17,6 +17,9 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
 
     List<LeaveRequest> findTop30ByOrderByCreatedAtDesc();
 
+    /** 30 đơn mới nhất của một phòng — trưởng phòng chỉ thấy phòng mình. */
+    List<LeaveRequest> findTop30ByDepartmentOrderByCreatedAtDesc(String department);
+
     /** Đơn có khoảng ngày giao với [from, to] — dùng khi tính công và khi hiện trên lịch. */
     @org.springframework.data.jpa.repository.Query(
             "SELECT r FROM LeaveRequest r WHERE r.requestDate <= :to " +

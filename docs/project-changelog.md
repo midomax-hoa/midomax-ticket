@@ -1,5 +1,13 @@
 # Project Changelog
 
+## [2026-12-16] Phân quyền việc cha & duyệt đơn nghỉ (theo quyết định của chủ dự án)
+
+### Changes
+- Báo cáo công việc: người chỉ làm việc con được XEM + BÌNH LUẬN việc cha, không sửa (trạng thái, tag, checklist, thêm việc con, kéo thẻ). Modal chi tiết hiện thông báo "chỉ xem và bình luận" và khoá các nút sửa; nút Xoá chỉ hiện cho người tạo (khớp quyền server).
+- Duyệt đơn nghỉ: trưởng phòng chỉ xem / tải phiếu / duyệt / từ chối đơn của phòng mình (nhân sự vẫn xem tất cả); danh sách 30 đơn gần nhất và bảng tổng kết tháng của trưởng phòng chỉ còn phòng mình; không ai tự duyệt đơn của chính mình (so cả mã chấm công lẫn máy chấm).
+- Giữ nguyên: ngày lễ trùng ngày nghỉ theo ca vẫn cộng 1 công.
+- Test mới: `LeaveRequestApprovalScopeTest`; thêm ca việc cha chỉ-xem vào `WorkReportParentAccessTest`.
+
 ## [2026-12-16] Công cụ dụng cụ: trang Biên bản bàn giao / thu hồi
 
 - Thêm trang `/assets/handover-records` (module ASSETS) liệt kê mọi biên bản giao nhận / thu hồi, mới nhất trước, 50 dòng/trang.

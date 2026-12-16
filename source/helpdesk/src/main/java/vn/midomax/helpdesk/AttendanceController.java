@@ -671,6 +671,21 @@ public class AttendanceController {
         return u != null && (u.isDeptHead() || isHr(u));
     }
 
+    /** Đơn của chính mình: cùng mã chấm công VÀ cùng máy (các văn phòng dùng trùng dải mã). */
+    private boolean isOwn(AppUser me, LeaveRequest r) {
+        return me != null && r != null && r.getEmployeeCode() != null
+                && r.getEmployeeCode().equals(me.getEmployeeCode())
+                && (r.getDeviceId() == null || me.getAttendanceDeviceId() == null
+                    || r.getDeviceId().equals(me.getAttendanceDeviceId()));
+    }
+
+    /** Được xử lý (xem / duyệt / từ chối) đơn này: nhân sự mọi đơn, trưởng phòng chỉ đơn của phòng mình. */
+    private boolean canActOn(AppUser me, LeaveRequest r) {
+        if (me == null || r == null) return false;
+        if (isHr(me)) return true;
+        return me.isDeptHead() && me.getDepartment() != null && me.getDepartment().equals(r.getDepartment());
+    }
+
     /** Chuẩn hoá loại đơn gửi lên từ form; giá trị lạ coi như Phiếu đăng ký nghỉ. */
     private String resolveRequestType(String type) {
         if (LeaveRequest.TYPE_SUPPLEMENT.equalsIgnoreCase(type)) return LeaveRequest.TYPE_SUPPLEMENT;
@@ -808,11 +823,16 @@ public class AttendanceController {
             }
         }
 
+        // Không ai tự duyệt đơn của chính mình → không đưa đơn của mình vào danh sách chờ duyệt
+        waitingForMe.removeIf(r -> isOwn(me, r));
+
         // Tổng kết tháng theo đơn ĐÃ DUYỆT: mỗi nhân viên bao nhiêu ngày phép, bao nhiêu lần trễ
+        // (trưởng phòng chỉ thấy phòng mình, nhân sự thấy tất cả)
         YearMonth ym = resolveMonth(month, year);
         List<LeaveRequest> monthApproved = leaveRequestRepo
                 .findByRequestDateBetweenOrderByRequestDateAsc(ym.atDay(1), ym.atEndOfMonth()).stream()
                 .filter(r -> LeaveRequest.ST_APPROVED.equals(r.getStatus()))
+                .filter(r -> canActOn(me, r))
                 .collect(java.util.stream.Collectors.toList());
         // tên -> [ngày nghỉ phép, ngày bổ sung công, ngày công online]
         Map<String, double[]> summary = new java.util.TreeMap<>();
@@ -827,7 +847,8 @@ public class AttendanceController {
         }
 
         model.addAttribute("waitingForMe", waitingForMe);
-        model.addAttribute("recentRequests", leaveRequestRepo.findTop30ByOrderByCreatedAtDesc());
+        model.addAttribute("recentRequests", hr ? leaveRequestRepo.findTop30ByOrderByCreatedAtDesc()
+                : leaveRequestRepo.findTop30ByDepartmentOrderByCreatedAtDesc(me.getDepartment()));
         model.addAttribute("summary", summary);
         model.addAttribute("monthApproved", monthApproved);
         model.addAttribute("isHr", hr);
@@ -853,8 +874,7 @@ public class AttendanceController {
         if (req == null || me == null) {
             return ResponseEntity.notFound().build();
         }
-        boolean own = req.getEmployeeCode() != null && req.getEmployeeCode().equals(me.getEmployeeCode());
-        if (!own && !canApproveRequests(me)) {
+        if (!isOwn(me, req) && !canActOn(me, req)) {
             return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).build();
         }
 
@@ -904,8 +924,7 @@ public class AttendanceController {
         if (req == null || me == null) {
             return "redirect:/attendance/my";
         }
-        boolean own = req.getEmployeeCode() != null && req.getEmployeeCode().equals(me.getEmployeeCode());
-        if (!own && !canApproveRequests(me)) {
+        if (!isOwn(me, req) && !canActOn(me, req)) {
             return "redirect:/attendance/my";
         }
         model.addAttribute("r", req);
@@ -923,6 +942,10 @@ public class AttendanceController {
         AppUser me = currentAppUser(authentication);
         LeaveRequest r = leaveRequestRepo.findById(id).orElse(null);
         if (r == null || !canApproveRequests(me)) {
+            return "redirect:/attendance/requests";
+        }
+        if (isOwn(me, r)) {
+            ra.addFlashAttribute("errorMessage", "Bạn không thể tự duyệt đơn của chính mình.");
             return "redirect:/attendance/requests";
         }
         String approver = me.getEmail() != null ? me.getEmail().split("@")[0] : authentication.getName();
@@ -1003,6 +1026,10 @@ public class AttendanceController {
         AppUser me = currentAppUser(authentication);
         LeaveRequest r = leaveRequestRepo.findById(id).orElse(null);
         if (r == null || !canApproveRequests(me)) {
+            return "redirect:/attendance/requests";
+        }
+        if (!canActOn(me, r)) {
+            ra.addFlashAttribute("errorMessage", "Đơn này thuộc phòng khác, bạn không từ chối được.");
             return "redirect:/attendance/requests";
         }
         if (LeaveRequest.ST_APPROVED.equals(r.getStatus()) && !isHr(me)) {

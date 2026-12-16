@@ -34,7 +34,9 @@
         kids.forEach(function (k) { kidsById[k.id] = k; });
         window.currentDetailReportId = r.id;
         var mine = handle(r.createdBy).toLowerCase() === ME;
-        var locked = kids.length > 0 && !mine;
+        // Việc cha chỉ hiện làm ngữ cảnh (mình chỉ làm việc con): xem + bình luận, không sửa
+        var viewOnly = data.canEdit === false;
+        var locked = viewOnly || (kids.length > 0 && !mine);
         $('detailIdLabel').textContent = '#' + r.id;
         $('detailProjectName').textContent = r.projectName || 'Dự án chung';
         $('detailTaskTitle').textContent = r.taskTitle || 'Nhiệm vụ';
@@ -57,7 +59,8 @@
         $('detailStatusSeg').querySelectorAll('button').forEach(function (b) {
             b.classList.toggle('on', b.getAttribute('data-status') === st);
             b.disabled = locked;
-            b.title = locked ? 'Trạng thái tự suy ra từ việc con — chỉ người tạo được chốt' : '';
+            b.title = viewOnly ? 'Bạn chỉ được xem và bình luận việc cha này'
+                : (locked ? 'Trạng thái tự suy ra từ việc con — chỉ người tạo được chốt' : '');
             // Backlog chỉ dành cho việc cha (việc con đi theo việc cha)
             if (b.getAttribute('data-status') === 'BACKLOG') b.hidden = !!(r.parentId && r.parentId > 0);
         });
@@ -76,6 +79,9 @@
         } else if (st === 'COMPLETED') {
             banner.className = 'wr-banner done';
             banner.innerHTML = '<i class="fa-solid fa-check"></i><span class="grow">Đã hoàn thành' + (r.completedAt ? ' lúc ' + esc(fmt(r.completedAt, true)) : '') + '.</span>';
+        } else if (viewOnly) {
+            banner.className = 'wr-banner wait';
+            banner.innerHTML = '<i class="fa-regular fa-eye"></i><span class="grow">Đây là việc cha của việc bạn được giao — bạn chỉ xem và bình luận được.</span>';
         } else {
             banner.className = 'wr-banner d-none';
         }
@@ -102,8 +108,14 @@
                 '<button type="button" class="wr-icon-btn" data-del-check="' + Number(c.id) + '" title="Xoá mục"><i class="fa-regular fa-trash-can"></i></button></div>';
         }).join('');
 
+        if (viewOnly) {
+            $('detailSubtaskList').querySelectorAll('input, button').forEach(function (el) { el.disabled = true; });
+        }
+        $('detailDailyReportTextarea').readOnly = viewOnly;
+
         var del = $('detailDeleteForm');
-        del.classList.toggle('d-none', !(IS_ADMIN || mine));
+        // Server chỉ cho NGƯỜI TẠO xoá (kể cả Admin cũng không) → chỉ hiện nút cho người tạo
+        del.classList.toggle('d-none', !mine || viewOnly);
         del.action = '/work-reports/delete/' + Number(r.id);
         $('detailFactStatus').textContent = STATUS_TEXT[st];
         $('detailFactStart').textContent = fmt(r.startDate);

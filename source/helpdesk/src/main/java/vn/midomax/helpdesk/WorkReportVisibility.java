@@ -39,8 +39,21 @@ final class WorkReportVisibility {
         return false;
     }
 
+    /**
+     * Id các báo cáo mình được SỬA: thấy trực tiếp + việc con của chúng. Việc cha chỉ hiện làm ngữ cảnh
+     * (xem + bình luận) — không sửa được, nếu không người làm việc con tự tag mình vào việc cha rồi
+     * thấy luôn các việc con khác.
+     */
+    static Set<Long> editableIds(List<WorkReport> all, String me) {
+        return ids(all, me, false);
+    }
+
     /** Id các báo cáo mình được thấy, tính trên TOÀN BỘ báo cáo (cần đủ cây cha/con). */
     static Set<Long> visibleIds(List<WorkReport> all, String me) {
+        return ids(all, me, true);
+    }
+
+    private static Set<Long> ids(List<WorkReport> all, String me, boolean withAncestors) {
         if (all == null || all.isEmpty() || me == null || me.isBlank()) return Collections.emptySet();
         Map<Long, WorkReport> byId = new HashMap<>();
         Map<Long, List<WorkReport>> childrenOf = new HashMap<>();
@@ -59,6 +72,7 @@ final class WorkReportVisibility {
                 if (visible.add(child.getId())) queue.add(child.getId());
             }
         }
+        if (!withAncestors) return visible;
         // Đi lên: các việc cha làm ngữ cảnh (không mở rộng xuống các nhánh anh em)
         for (Long id : direct) {
             WorkReport cur = byId.get(id);

@@ -491,13 +491,31 @@ public class WorkReportController {
         return r;
     }
 
-    /** Như trên nhưng vào từ việc con — truy ngược lên báo cáo cha rồi mới xét quyền. */
+    /**
+     * Quyền SỬA: như quyền xem nhưng không tính các việc cha chỉ hiện làm ngữ cảnh.
+     * Người chỉ làm việc con được xem + bình luận việc cha, không đổi trạng thái / tag / thêm việc vào đó.
+     */
+    private WorkReport assertCanEditReport(Long reportId, Authentication auth) {
+        WorkReport r = assertCanAccessReport(reportId, auth);
+        if (!editableIds(auth).contains(r.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Bạn chỉ được xem và bình luận việc cha này, không được sửa.");
+        }
+        return r;
+    }
+
+    private Set<Long> editableIds(Authentication auth) {
+        return auth == null ? Set.of()
+                : WorkReportVisibility.editableIds(workReportService.getAllReports(), currentHandle(auth));
+    }
+
+    /** Sửa checklist của báo cáo — truy ngược lên báo cáo chứa nó rồi xét quyền sửa. */
     private void assertCanAccessSubTask(Long subTaskId, Authentication auth) {
         WorkSubTask st = subTaskId == null ? null : workSubTaskRepository.findById(subTaskId).orElse(null);
         if (st == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy việc con.");
         }
-        assertCanAccessReport(st.getWorkReportId(), auth);
+        assertCanEditReport(st.getWorkReportId(), auth);
     }
 
     /** Lọc danh sách theo khoảng thời gian (ALL / TODAY / YESTERDAY / WEEK). */
@@ -549,7 +567,7 @@ public class WorkReportController {
             }
         }
         // Tạo việc con dưới báo cáo của người khác = tự gắn mình vào cây đó → phải có quyền với báo cáo cha
-        if (parentId != null && parentId > 0) assertCanAccessReport(parentId, authentication);
+        if (parentId != null && parentId > 0) assertCanEditReport(parentId, authentication);
 
         int progressPercentage = 0;
         if (progressPercentageStr != null && !progressPercentageStr.trim().isEmpty()) {
@@ -635,7 +653,7 @@ public class WorkReportController {
             } catch (Exception e) {}
         }
         // Ghi lại trạng thái CŨ trước khi cập nhật để biết cái gì thay đổi mà báo chuông
-        WorkReport before = assertCanAccessReport(id, authentication);
+        WorkReport before = assertCanEditReport(id, authentication);
         String oldAssignee = before != null ? before.getAssignee() : null;
         String oldStatus = before != null ? before.getStatus() : null;
         Set<String> oldWatchers = before != null ? watcherSet(before.getWatchers()) : new HashSet<>();
@@ -704,7 +722,7 @@ public class WorkReportController {
             Authentication authentication) {
         // Chốt quyền đặt NGOÀI try: nếu để trong, exception bị nuốt thành "error"
         // và người gọi không phân biệt được "không có quyền" với "lỗi hệ thống".
-        assertCanAccessReport(id, authentication);
+        assertCanEditReport(id, authentication);
         try {
             if (assignee != null) {
                 WorkReport target = workReportService.getReportById(id);
@@ -777,7 +795,7 @@ public class WorkReportController {
             @RequestParam("title") String title,
             @RequestParam(value = "assignee", required = false, defaultValue = "") String assignee,
             Authentication authentication) {
-        WorkReport parent = assertCanAccessReport(workReportId, authentication);
+        WorkReport parent = assertCanEditReport(workReportId, authentication);
         WorkSubTask subTask = workReportService.addSubTask(workReportId, title, assignee);
         if (assignee != null && !assignee.isBlank()) {
             bell(List.of(assignee), actorOf(authentication),
@@ -851,6 +869,7 @@ public class WorkReportController {
         // user được thấy (cùng luật với danh sách — mình tạo / được giao / được tag).
         if (r != null && !visibleOnly(List.of(r), authentication).isEmpty()) {
             res.put("report", r);
+            res.put("canEdit", editableIds(authentication).contains(id)); // false = việc cha chỉ xem + bình luận
             res.put("subtasks", workReportService.getSubTasks(id));
             res.put("childReports", visibleOnly(workReportService.getChildReports(id), authentication));
             List<WorkComment> comments = workReportService.getComments(id);
@@ -889,7 +908,7 @@ public class WorkReportController {
             @RequestParam("columnId") Long columnId,
             @RequestParam(value = "order", required = false) String order,
             Authentication authentication) {
-        WorkReport card = assertCanAccessReport(id, authentication);
+        WorkReport card = assertCanEditReport(id, authentication);
         WorkBoardColumn column = boardColumnService.find(columnId);
         if (!column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(card))) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", "error",
@@ -904,8 +923,8 @@ public class WorkReportController {
                 .filter(Objects::nonNull)
                 .filter(r -> column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(r)))
                 .collect(Collectors.toList());
-        Set<Long> allowed = visibleOnly(candidates, authentication).stream()
-                .map(WorkReport::getId).collect(Collectors.toSet());
+        Set<Long> editable = editableIds(authentication); // thẻ việc cha chỉ-xem không bị xếp lại
+        Set<Long> allowed = candidates.stream().map(WorkReport::getId).filter(editable::contains).collect(Collectors.toSet());
         boardColumnService.placeCards(columnId, ids.stream().distinct().filter(allowed::contains).collect(Collectors.toList()));
         return ResponseEntity.ok(Map.of("status", "success"));
     }
@@ -931,7 +950,7 @@ public class WorkReportController {
                     parentId = Long.parseLong(parentIdStr.trim());
                 } catch (Exception e) {}
             }
-            if (parentId != null && parentId > 0) assertCanAccessReport(parentId, authentication);
+            if (parentId != null && parentId > 0) assertCanEditReport(parentId, authentication);
             WorkReport report = new WorkReport();
             if (parentId != null && parentId > 0) {
                 report.setParentId(parentId);
@@ -994,7 +1013,7 @@ public class WorkReportController {
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "dueDate", required = false) String dueDateStr,
             Authentication authentication) {
-        assertCanAccessReport(parentId, authentication);
+        assertCanEditReport(parentId, authentication);
         Map<String, Object> res = new HashMap<>();
         try {
             WorkReport child = workReportService.createSubReport(parentId, taskTitle, assignee, watchers, status, dueDateStr);
