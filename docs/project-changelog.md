@@ -1,5 +1,13 @@
 # Project Changelog
 
+## [2026-12-16] Công cụ dụng cụ: trang Biên bản bàn giao / thu hồi
+
+- Thêm trang `/assets/handover-records` (module ASSETS) liệt kê mọi biên bản giao nhận / thu hồi, mới nhất trước, 50 dòng/trang.
+- Mỗi dòng gồm tài sản, người nhận/trả, trạng thái ký (Chờ ký / Đã ký, chờ xác nhận / Hoàn tất / Biên bản tải lên), link file, xem trước và PDF đã ký. Một yêu cầu ký (bản gốc + PDF ký) chỉ hiện một dòng.
+- Lọc theo từ khóa không phân biệt dấu (người, email, tài sản, mã kiểm kê), loại và trạng thái; cột "Theo người" có số biên bản giao / thu hồi, bấm để lọc.
+- Nút "Biên bản bàn giao / thu hồi" trên thanh đầu trang Công Cụ Dụng Cụ.
+- File mới: `AssetHandoverRecordController`, `AssetHandoverRecordService`, `asset-handover-records.html`, test `AssetHandoverRecordPageTest`.
+
 ## [2026-12-16] Rà soát lỗi & bảo mật toàn hệ thống — đợt sửa 1
 
 ### Security (Critical/High)

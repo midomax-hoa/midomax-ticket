@@ -49,6 +49,7 @@ class UiSnapshotRenderTest {
         PAGES.put("renewals", "/renewals");
         PAGES.put("assets", "/assets");
         PAGES.put("licenses", "/assets/licenses");
+        PAGES.put("handover-records", "/assets/handover-records");
         PAGES.put("expenses", "/expenses");
         PAGES.put("invoices", "/expenses/invoices");
         PAGES.put("reconcile", "/expenses/reconcile");
