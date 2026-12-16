@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=1">
     <style>
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
@@ -186,10 +187,6 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2 topbar-actions">
-                <a th:href="@{/assets/handover-records}" class="btn btn-outline-secondary fw-semibold"
-                   title="Xem biên bản bàn giao / thu hồi theo người" aria-label="Biên bản bàn giao / thu hồi">
-                    <i class="fa-solid fa-file-signature"></i><span class="d-none d-md-inline ms-1"> Biên bản bàn giao / thu hồi</span>
-                </a>
                 <button class="btn btn-outline-secondary fw-semibold" data-bs-toggle="modal" data-bs-target="#categoryModal"
                         title="Quản lý danh mục" aria-label="Quản lý danh mục">
                     <i class="fa-solid fa-tags"></i><span class="d-none d-md-inline ms-1"> Danh mục</span>
@@ -387,6 +384,13 @@
                                 <div th:if="${a.assignedToName}">
                                     <div class="fw-semibold" th:text="${a.assignedToName}">Nguyễn Văn A</div>
                                     <small class="text-muted" th:text="${a.assignedToDepartment}">Phòng IT</small>
+                                    <!-- Xem biên bản bàn giao / thu hồi của máy này (chỉ xem) -->
+                                    <button type="button" class="ho-view-link"
+                                            th:data-asset-id="${a.id}" th:data-code="${a.inventoryCode}" th:data-person="${a.assignedToName}"
+                                            onclick="openHandoverOfAsset(this.dataset.assetId, this.dataset.code, this.dataset.person)"
+                                            title="Xem biên bản bàn giao / thu hồi của máy này">
+                                        <i class="fa-solid fa-file-signature me-1"></i>Xem BBBG / thu hồi
+                                    </button>
                                 </div>
                                 <span th:if="${a.assignedToName == null or a.assignedToName == ''}" class="text-muted">Chưa giao</span>
                             </td>
@@ -947,6 +951,29 @@
         </div>
     </div>
 
+    <!-- ===== MODAL: BIÊN BẢN BÀN GIAO / THU HỒI CỦA MÁY (mở khi bấm vào người dùng) ===== -->
+    <div class="modal fade" id="handoverOfAssetModal" tabindex="-1" aria-hidden="true" aria-labelledby="hoaTitle">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="hoaTitle">Biên bản bàn giao / thu hồi</h5>
+                        <small class="text-muted" id="hoaSub"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="hoa-tabs" role="tablist">
+                        <button type="button" class="on" data-hoa-type="ALL">Tất cả <b id="hoaCntAll">0</b></button>
+                        <button type="button" data-hoa-type="HANDOVER">Bàn giao <b id="hoaCntHANDOVER">0</b></button>
+                        <button type="button" data-hoa-type="RECLAIM">Thu hồi <b id="hoaCntRECLAIM">0</b></button>
+                    </div>
+                    <div id="hoaList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ===== MODAL: ẢNH BIÊN BẢN GIAO NHẬN / THU HỒI ===== -->
     <div class="modal fade" id="assetDocsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
@@ -1068,6 +1095,7 @@
     <form method="post" id="deleteForm" style="display:none;"></form>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/asset-handover-of-asset.js?v=1"></script>
     <script th:inline="javascript">
         const SUGGESTED_CODE = /*[[${suggestedCode}]]*/ 'MDM-00001';
         // Toàn bộ tài sản khớp bộ lọc (không chỉ trang hiện tại) — dùng để gom sản phẩm cùng đợt

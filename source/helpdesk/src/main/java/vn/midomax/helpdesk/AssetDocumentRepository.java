@@ -14,7 +14,4 @@ public interface AssetDocumentRepository extends JpaRepository<AssetDocument, Lo
 
     /** Đếm số biên bản của nhiều tài sản một lượt, tránh N+1 khi vẽ danh sách. */
     List<AssetDocument> findByAssetIdIn(List<Long> assetIds);
-
-    /** Mọi biên bản theo loại (trang xem biên bản giao nhận / thu hồi). */
-    List<AssetDocument> findByDocTypeIn(List<String> docTypes);
 }

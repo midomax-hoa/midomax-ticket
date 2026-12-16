@@ -8,13 +8,12 @@
 - Giữ nguyên: ngày lễ trùng ngày nghỉ theo ca vẫn cộng 1 công.
 - Test mới: `LeaveRequestApprovalScopeTest`; thêm ca việc cha chỉ-xem vào `WorkReportParentAccessTest`.
 
-## [2026-12-16] Công cụ dụng cụ: trang Biên bản bàn giao / thu hồi
+## [2026-12-16] Công cụ dụng cụ: xem biên bản bàn giao / thu hồi theo từng máy
 
-- Thêm trang `/assets/handover-records` (module ASSETS) liệt kê mọi biên bản giao nhận / thu hồi, mới nhất trước, 50 dòng/trang.
-- Mỗi dòng gồm tài sản, người nhận/trả, trạng thái ký (Chờ ký / Đã ký, chờ xác nhận / Hoàn tất / Biên bản tải lên), link file, xem trước và PDF đã ký. Một yêu cầu ký (bản gốc + PDF ký) chỉ hiện một dòng.
-- Lọc theo từ khóa không phân biệt dấu (người, email, tài sản, mã kiểm kê), loại và trạng thái; cột "Theo người" có số biên bản giao / thu hồi, bấm để lọc.
-- Nút "Biên bản bàn giao / thu hồi" trên thanh đầu trang Công Cụ Dụng Cụ.
-- File mới: `AssetHandoverRecordController`, `AssetHandoverRecordService`, `asset-handover-records.html`, test `AssetHandoverRecordPageTest`.
+- Bỏ trang riêng `/assets/handover-records` (và nút trên thanh đầu trang). Ô "Giao cho" giữ nguyên như cũ, chỉ thêm link "Xem BBBG / thu hồi" dưới tên người.
+- Bấm link mở popup chỉ xem: các biên bản giao nhận / thu hồi của máy đó, tab lọc Tất cả / Bàn giao / Thu hồi, trạng thái ký (Chờ ký / Đã ký / Hoàn tất / Biên bản tải lên), nút File, Xem, PDF đã ký. Một yêu cầu ký (bản gốc + PDF ký) chỉ hiện một dòng.
+- API JSON `GET /assets/handover-records/asset/{assetId}` (module ASSETS).
+- File: `AssetHandoverRecordController`, `AssetHandoverRecordService`, `static/js/asset-handover-of-asset.js`, `static/css/asset-handover-of-asset.css`, test `AssetHandoverRecordPageTest`.
 
 ## [2026-12-16] Rà soát lỗi & bảo mật toàn hệ thống — đợt sửa 1
 
