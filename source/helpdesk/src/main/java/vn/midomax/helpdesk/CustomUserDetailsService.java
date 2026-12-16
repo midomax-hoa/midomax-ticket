@@ -3,7 +3,6 @@ package vn.midomax.helpdesk;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -49,29 +48,22 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
 
         if (foundUser == null) {
-            // Mặc định cho 2 tài khoản local demo nếu chưa có trong DB
-            if ("admin".equals(cleanInput) || "user".equals(cleanInput)) {
-                String role = "admin".equals(cleanInput) ? "ROLE_ADMIN" : "ROLE_USER";
-                logger.info("[LOGIN SUCCESS] Local account '{}' using default role: '{}'", cleanInput, role);
-                return User.builder()
-                        .username(cleanInput)
-                        .password("{noop}123") // Mật khẩu mặc định là 123 nếu không có trong DB
-                        .authorities(new SimpleGrantedAuthority(role))
-                        .build();
-            } else {
-                logger.warn("[LOGIN REJECTED] '{}' is not a local account.", username);
-                throw new UsernameNotFoundException("Tài khoản không tồn tại. Nếu bạn dùng Microsoft 365, vui lòng nhấn nút đăng nhập bên dưới.");
-            }
+            // KHÔNG có tài khoản mặc định "admin/user" mật khẩu 123 nữa — ai cũng đoán được → chiếm quyền Admin
+            logger.warn("[LOGIN REJECTED] '{}' is not a local account.", username);
+            throw new UsernameNotFoundException("Tài khoản không tồn tại. Nếu bạn dùng Microsoft 365, vui lòng nhấn nút đăng nhập bên dưới.");
+        }
+
+        // Tài khoản chưa có mật khẩu (tài khoản Microsoft 365) chỉ đăng nhập qua nút Microsoft.
+        // Trước đây rơi về mật khẩu "123" → ai biết email là vào được tài khoản 365 của người khác.
+        String password = foundUser.getPassword();
+        if (password == null || password.isBlank()) {
+            logger.warn("[LOGIN REJECTED] '{}' has no local password (Microsoft 365 account).", cleanInput);
+            throw new UsernameNotFoundException("Tài khoản này đăng nhập bằng Microsoft 365, vui lòng nhấn nút đăng nhập Microsoft.");
         }
 
         java.util.List<org.springframework.security.core.GrantedAuthority> authorities =
                 UserAuthorityMapper.authoritiesOf(foundUser);
         logger.info("[LOGIN SUCCESS] Local account '{}' found in MySQL app_users, assigning authorities: '{}'", cleanInput, authorities);
-
-        String password = foundUser.getPassword();
-        if (password == null || password.isEmpty()) {
-            password = "{noop}123";
-        }
 
         return User.builder()
                 .username(foundUser.getEmail() != null ? foundUser.getEmail() : cleanInput)

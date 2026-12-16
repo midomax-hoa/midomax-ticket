@@ -16,13 +16,17 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class ModuleAccessInterceptor implements HandlerInterceptor {
 
+    private static final org.springframework.web.util.UrlPathHelper URL_PATH_HELPER = new org.springframework.web.util.UrlPathHelper();
+
     @Autowired
     private ModuleAccessService moduleAccessService;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
-        AppModule module = moduleOf(request.getRequestURI());
+        // Dùng đường dẫn ĐÃ giải mã (giống cách Spring MVC chọn controller). getRequestURI() là chuỗi thô:
+        // gõ "/%61ssets" thì startsWith("/assets") sai → lọt qua, trong khi controller /assets vẫn chạy.
+        AppModule module = moduleOf(URL_PATH_HELPER.getLookupPathForRequest(request));
         if (module == null) {
             return true; // URL không thuộc phân hệ giới hạn nào
         }

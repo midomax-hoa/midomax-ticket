@@ -1921,7 +1921,11 @@
                                             li.style.marginBottom = '5px';
                                             const timeStr = formatScheduleTime(item.bookedStartTime);
                                             const endStr = formatScheduleTime(item.bookedEndTime);
-                                            li.innerHTML = `<span class="text-danger fw-bold">${timeStr} - ${endStr}</span>: #${item.ticketCode} (${item.title})`;
+                                            // Tiêu đề ticket do người dùng nhập → gắn bằng textContent, không qua innerHTML
+                                            const timeSpan = document.createElement('span');
+                                            timeSpan.className = 'text-danger fw-bold';
+                                            timeSpan.textContent = `${timeStr} - ${endStr}`;
+                                            li.append(timeSpan, `: #${item.ticketCode} (${item.title})`);
                                             if (list) list.appendChild(li);
                                         });
 

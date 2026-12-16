@@ -548,6 +548,8 @@ public class WorkReportController {
                 // ignore
             }
         }
+        // Tạo việc con dưới báo cáo của người khác = tự gắn mình vào cây đó → phải có quyền với báo cáo cha
+        if (parentId != null && parentId > 0) assertCanAccessReport(parentId, authentication);
 
         int progressPercentage = 0;
         if (progressPercentageStr != null && !progressPercentageStr.trim().isEmpty()) {
@@ -929,6 +931,7 @@ public class WorkReportController {
                     parentId = Long.parseLong(parentIdStr.trim());
                 } catch (Exception e) {}
             }
+            if (parentId != null && parentId > 0) assertCanAccessReport(parentId, authentication);
             WorkReport report = new WorkReport();
             if (parentId != null && parentId > 0) {
                 report.setParentId(parentId);
@@ -953,6 +956,8 @@ public class WorkReportController {
             System.out.println(">>> [QUICK CREATE DB SUCCESS] Đã lưu nhanh công việc vào Database: ID=" + saved.getId() + ", ParentId=" + parentId + ", Title=" + saved.getTaskTitle() + ", Status=" + saved.getStatus());
             res.put("status", "success");
             res.put("id", saved.getId());
+        } catch (ResponseStatusException e) {
+            throw e; // 403/404 về đúng mã lỗi, không nuốt thành "error"
         } catch (Exception e) {
             System.err.println(">>> [QUICK CREATE ERROR] Lỗi lưu database: " + e.getMessage());
             e.printStackTrace();

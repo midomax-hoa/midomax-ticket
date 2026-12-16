@@ -46,4 +46,26 @@ class M365NameSyncServiceTest {
         assertThat(r.changes()).hasSize(2).anySatisfy(c -> assertThat(c).contains("Tín cũ → Nguyễn Thành Tín"));
         assertThat(r.notFound()).containsExactly("nghiviec@midomax.vn");
     }
+
+    @Test
+    void doesNotGuessWhenPrefixBelongsToSeveralPeopleOrNameIsBlank() {
+        AppUser oldTin = m365("tin@midomax.vn", "Tín (đã nghỉ)", null);   // không còn trên 365
+        AppUser blank = m365("hoa@midomax.vn", "Hoa", null);              // 365 có email nhưng không có tên
+        AppUser viaUpn = m365("lan@midomax.onmicrosoft.com", "Lan cũ", null); // app lưu UPN, mail là alias
+
+        List<Map<String, String>> graph = List.of(
+                Map.of("email", "tin@kamito.vn", "fullName", "Tín Kamito", "upn", "tin@kamito.vn"),
+                Map.of("email", "tin@midomax.com.vn", "fullName", "Tín khác", "upn", "tin@midomax.com.vn"),
+                Map.of("email", "hoa@midomax.vn", "fullName", "", "upn", "hoa@midomax.vn"),
+                Map.of("email", "hoa@kamito.vn", "fullName", "Hoa Kamito", "upn", "hoa@kamito.vn"),
+                Map.of("email", "lan.nguyen@midomax.vn", "fullName", "Nguyễn Lan", "upn", "lan@midomax.onmicrosoft.com"));
+
+        M365NameSyncService.Result r = M365NameSyncService.applyNames(List.of(oldTin, blank, viaUpn), graph);
+
+        assertThat(oldTin.getFullName()).isEqualTo("Tín (đã nghỉ)"); // 2 người cùng "tin" → không đoán
+        assertThat(blank.getFullName()).isEqualTo("Hoa");            // khớp đúng email, tên trống → giữ nguyên
+        assertThat(viaUpn.getFullName()).isEqualTo("Nguyễn Lan");    // khớp theo UPN
+        assertThat(r.changes()).hasSize(1);
+        assertThat(r.notFound()).isEmpty();
+    }
 }

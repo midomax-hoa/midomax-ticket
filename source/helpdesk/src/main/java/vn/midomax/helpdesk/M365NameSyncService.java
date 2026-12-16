@@ -25,7 +25,7 @@ public class M365NameSyncService {
     @Autowired private AppUserRepository appUserRepository;
     @Autowired private TicketService ticketService;
 
-    @Transactional
+    /** Không @Transactional: gọi Graph (HTTP) không được giữ kết nối DB; saveAll tự chạy trong transaction riêng. */
     public Result syncNames() {
         List<Map<String, String>> m365Users = azureUserSyncService.fetchUsersFromMicrosoft365();
         if (m365Users.isEmpty()) {
@@ -43,18 +43,29 @@ public class M365NameSyncService {
 
     /**
      * Đổi tên trên danh sách user (không lưu DB) — tách riêng để test không cần gọi Graph.
-     * Khớp theo email đầy đủ trước, không có thì theo phần trước @ (cùng luật đăng nhập 365).
+     * Khớp theo email đầy đủ (mail hoặc UPN) trước; không có thì theo phần trước @ — nhưng chỉ khi
+     * phần đó là của DUY NHẤT 1 người trên 365 (nhiều domain trùng prefix thì không đoán, tránh gán tên người khác).
      */
     static Result applyNames(List<AppUser> users, List<Map<String, String>> m365Users) {
-        Map<String, String> nameByEmail = new HashMap<>();
+        Map<String, String> nameByEmail = new HashMap<>(); // "" = có trên 365 nhưng không có tên → giữ nguyên
         Map<String, String> nameByPrefix = new HashMap<>();
+        Map<String, String> ownerOfPrefix = new HashMap<>();
+        java.util.Set<String> ambiguous = new java.util.HashSet<>();
         for (Map<String, String> m : m365Users) {
-            String email = lower(m.get("email"));
             String name = m.get("fullName") == null ? "" : m.get("fullName").trim();
-            if (email.isEmpty() || name.isEmpty()) continue;
-            nameByEmail.put(email, name);
-            nameByPrefix.putIfAbsent(email.split("@")[0], name);
+            String mail = lower(m.get("email"));
+            String upn = lower(m.get("upn"));
+            String id = mail.isEmpty() ? upn : mail; // định danh 1 người trên 365
+            for (String e : new String[]{mail, upn}) {
+                if (e.isEmpty()) continue;
+                nameByEmail.put(e, name);
+                String prefix = e.split("@")[0];
+                String owner = ownerOfPrefix.putIfAbsent(prefix, id);
+                if (owner != null && !owner.equals(id)) ambiguous.add(prefix);
+                nameByPrefix.putIfAbsent(prefix, name);
+            }
         }
+        ambiguous.forEach(nameByPrefix::remove);
 
         int checked = 0;
         List<String> changes = new ArrayList<>();
@@ -63,10 +74,11 @@ public class M365NameSyncService {
             String email = lower(u.getEmail());
             if (u.isLocal() || email.isEmpty()) continue;
             checked++;
-            String name = nameByEmail.getOrDefault(email, nameByPrefix.get(email.split("@")[0]));
+            String name = nameByEmail.containsKey(email) ? nameByEmail.get(email) : nameByPrefix.get(email.split("@")[0]);
             if (name == null) {
-                notFound.add(u.getEmail());
-            } else if (!name.equals(u.getFullName())) {
+                // Trùng prefix ở nhiều người thì không phải "không còn trên 365" — chỉ là không đoán được
+                if (!ambiguous.contains(email.split("@")[0])) notFound.add(u.getEmail());
+            } else if (!name.isEmpty() && !name.equals(u.getFullName())) {
                 changes.add((u.getFullName() == null ? "(trống)" : u.getFullName()) + " → " + name + " (" + u.getEmail() + ")");
                 u.setFullName(name);
             }

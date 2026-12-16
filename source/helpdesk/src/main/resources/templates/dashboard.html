@@ -1120,10 +1120,12 @@
                         const color = backgroundColors[idx];
                         const div = document.createElement('div');
                         div.className = 'mb-2';
+                        // Tên danh mục do người tạo ticket nhập → escape, không thì chèn được script vào Dashboard admin
+                        const safeLabel = String(label).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
                         div.innerHTML = `
                             <div class="legend-item" style="font-weight: 700;">
-                                <span class="legend-dot" style="background-color: ${color}; width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 6px;"></span> 
-                                ${label}
+                                <span class="legend-dot" style="background-color: ${color}; width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 6px;"></span>
+                                ${safeLabel}
                             </div>
                             <div style="font-size:11px; color:var(--k-text-500); margin-left: 16px; font-weight: 500;">${pct}% (${val})</div>
                         `;
@@ -1297,6 +1299,8 @@
                     }
 
                     let html = `<div class="row g-3">`;
+                    // Dữ liệu ticket (tiêu đề, danh mục) do người dùng nhập → escape trước khi đưa vào HTML
+                    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
                     data.forEach(it => {
                         const statusBadge = it.status === 'Available' ? 
                             `<span class="badge bg-success">Sẵn sàng (Available)</span>` : 
@@ -1308,7 +1312,7 @@
                             it.tickets.forEach(t => {
                                 const statusColor = t.status === 'RESOLVED' ? 'text-success' : (t.status === 'PROGRESS' ? 'text-primary' : 'text-warning');
                                 const catLabel = t.category || 'helpdesk';
-                                ticketsHtml += `<li class="list-group-item px-0 py-1 bg-transparent border-0"><i class="fa-solid fa-ticket me-1 ${statusColor}"></i> <strong>#${t.id}</strong> [${catLabel}] ${t.title} <span class="badge bg-secondary ms-1">${t.status}</span></li>`;
+                                ticketsHtml += `<li class="list-group-item px-0 py-1 bg-transparent border-0"><i class="fa-solid fa-ticket me-1 ${statusColor}"></i> <strong>#${esc(t.id)}</strong> [${esc(catLabel)}] ${esc(t.title)} <span class="badge bg-secondary ms-1">${esc(t.status)}</span></li>`;
                             });
                             ticketsHtml += `</ul></div>`;
                         } else {
@@ -1320,9 +1324,9 @@
                                 <div class="card border rounded-3 p-3 shadow-sm h-100 bg-light bg-opacity-50">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-user-gear me-2 text-primary"></i>${it.name}</h6>
-                                            <small class="text-muted d-block">${it.email}</small>
-                                            <small class="text-primary fw-semibold">Danh mục: ${it.groupLabels || 'IT Support'}</small>
+                                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-user-gear me-2 text-primary"></i>${esc(it.name)}</h6>
+                                            <small class="text-muted d-block">${esc(it.email)}</small>
+                                            <small class="text-primary fw-semibold">Danh mục: ${esc(it.groupLabels || 'IT Support')}</small>
                                         </div>
                                         <div>${statusBadge}</div>
                                     </div>

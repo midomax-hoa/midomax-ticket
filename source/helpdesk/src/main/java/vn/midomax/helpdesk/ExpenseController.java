@@ -704,7 +704,10 @@ public class ExpenseController {
                               @RequestParam(required = false) Integer year,
                               RedirectAttributes redirectAttributes) {
         invoiceRepository.findById(invoiceId).ifPresent(inv -> {
-            inv.setBudgetItemId(budgetItemId);
+            // Gắn hạng mục kèm quỹ của hạng mục — không thì tổng quỹ lệch với tổng hạng mục
+            BudgetItem item = budgetItemId == null ? null : budgetItemRepository.findById(budgetItemId).orElse(null);
+            inv.setBudgetItemId(item == null ? null : item.getId());
+            if (item != null) inv.setFundId(item.getFundId());
             invoiceRepository.save(inv);
         });
         redirectAttributes.addFlashAttribute("successMessage",

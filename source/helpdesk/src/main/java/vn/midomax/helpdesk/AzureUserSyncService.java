@@ -30,7 +30,7 @@ public class AzureUserSyncService {
     private String tenantId;
 
     public String getAppAccessToken() {
-        RestTemplate restTemplate = new RestTemplate();
+        RestTemplate restTemplate = graphRestTemplate();
         String url = "https://login.microsoftonline.com/" + tenantId + "/oauth2/v2.0/token";
         
         HttpHeaders headers = new HttpHeaders();
@@ -62,14 +62,17 @@ public class AzureUserSyncService {
             return new ArrayList<>();
         }
 
-        RestTemplate restTemplate = new RestTemplate();
+        RestTemplate restTemplate = graphRestTemplate();
         String url = "https://graph.microsoft.com/v1.0/users?$select=displayName,mail,userPrincipalName,department&$top=999";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(accessToken);
         HttpEntity<String> entity = new HttpEntity<>("parameters", headers);
 
+        List<Map<String, String>> resultList = new ArrayList<>();
         try {
+          // Graph trả tối đa 999 user/trang — đi hết @odata.nextLink, lỗi giữa chừng thì coi như hỏng cả lần lấy
+          for (int page = 0; url != null && page < 50; page++) {
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
@@ -78,9 +81,11 @@ public class AzureUserSyncService {
             );
 
             Map<String, Object> body = response.getBody();
-            if (body != null && body.containsKey("value")) {
+            if (body == null || !body.containsKey("value")) return new ArrayList<>();
+            Object next = body.get("@odata.nextLink");
+            url = next == null ? null : next.toString();
+            {
                 List<Map<String, Object>> users = (List<Map<String, Object>>) body.get("value");
-                List<Map<String, String>> resultList = new ArrayList<>();
 
                 for (Map<String, Object> user : users) {
                     Map<String, String> userMap = new HashMap<>();
@@ -93,20 +98,32 @@ public class AzureUserSyncService {
                         email = user.get("userPrincipalName").toString().trim();
                     }
                     userMap.put("email", email);
-                    
+                    // UPN riêng: đăng nhập 365 lưu email theo UPN, có thể khác "mail" (alias)
+                    userMap.put("upn", user.get("userPrincipalName") != null ? user.get("userPrincipalName").toString().trim() : "");
+
                     userMap.put("department", user.get("department") != null ? user.get("department").toString() : "");
-                    
+
                     if (!userMap.get("email").isEmpty()) {
                         resultList.add(userMap);
                     }
                 }
-                return resultList;
             }
+          }
+          if (url != null) return new ArrayList<>(); // quá 50 trang: bất thường, không dùng danh sách dở dang
+          return resultList;
         } catch (Exception e) {
             e.printStackTrace();
         }
-        
+
         return new ArrayList<>();
+    }
+
+    /** RestTemplate có timeout: Graph treo thì báo lỗi sau ~25s thay vì giữ thread mãi. */
+    private static RestTemplate graphRestTemplate() {
+        org.springframework.http.client.SimpleClientHttpRequestFactory f = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        f.setConnectTimeout(5_000);
+        f.setReadTimeout(20_000);
+        return new RestTemplate(f);
     }
 }
 

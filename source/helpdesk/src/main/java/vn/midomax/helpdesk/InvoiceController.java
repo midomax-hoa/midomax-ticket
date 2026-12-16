@@ -225,7 +225,7 @@ public class InvoiceController {
         e.setPoRef(trim(poRef));
         e.setCategory(trim(category));
         e.setSubCategory(trim(subCategory));
-        e.setBudgetItemId(budgetItemId);
+        linkBudgetItem(e, budgetItemId);
         e.setVendor(trim(vendor));
         e.setDescription(description.trim());
         e.setAmount(amount);
@@ -284,7 +284,7 @@ public class InvoiceController {
         e.setPoRef(trim(poRef));
         e.setCategory(trim(category));
         e.setSubCategory(trim(subCategory));
-        e.setBudgetItemId(budgetItemId);
+        linkBudgetItem(e, budgetItemId);
         e.setVendor(trim(vendor));
         if (description != null && !description.isBlank()) e.setDescription(description.trim());
         e.setExpenseType(InvoiceEntry.normalizeExpenseType(expenseType));
@@ -482,6 +482,17 @@ public class InvoiceController {
 
     private String blankToNull(String s) {
         return (s == null || s.isBlank()) ? null : s.trim();
+    }
+
+    /**
+     * Gắn hạng mục ngân sách KÈM quỹ của hạng mục đó. Tổng "đã chi" của quỹ lọc theo fundId còn của
+     * hạng mục lọc theo budgetItemId — chỉ gắn hạng mục thì quỹ thiếu khoản này (hai con số lệch nhau).
+     */
+    private void linkBudgetItem(InvoiceEntry e, Long budgetItemId) {
+        BudgetItem item = budgetItemId == null ? null : budgetItemRepository.findById(budgetItemId).orElse(null);
+        e.setBudgetItemId(item == null ? null : item.getId());
+        if (item != null) e.setFundId(item.getFundId());
+        else if (budgetItemId != null) e.setFundId(null); // hạng mục không còn tồn tại
     }
 
     private String trim(String s) {

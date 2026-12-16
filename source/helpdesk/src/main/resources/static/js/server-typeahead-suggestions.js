@@ -69,7 +69,8 @@
             box.style.top = (r.bottom + 4) + 'px';
             box.style.width = Math.max(r.width, 300) + 'px';
         }
-        function open() { place(); box.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+        // Kết quả về muộn sau khi đã rời ô tìm thì không bật khung lên nữa (tránh khung lơ lửng)
+        function open() { if (document.activeElement !== input) return; place(); box.hidden = false; input.setAttribute('aria-expanded', 'true'); }
         function close() {
             box.hidden = true; active = -1;
             input.setAttribute('aria-expanded', 'false');
@@ -148,7 +149,7 @@
 
         input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, DELAY); });
         input.addEventListener('focus', function () { if (input.value.trim().length >= min && items.length) open(); });
-        input.addEventListener('blur', function () { setTimeout(close, 120); });
+        input.addEventListener('blur', function () { clearTimeout(timer); setTimeout(close, 120); });
         input.addEventListener('keydown', function (e) {
             if (box.hidden) {
                 if (e.key === 'ArrowDown' && input.value.trim().length >= min) { lastQ = null; search(); e.preventDefault(); }

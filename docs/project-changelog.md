@@ -1,5 +1,21 @@
 # Project Changelog
 
+## [2026-12-16] Rà soát lỗi & bảo mật toàn hệ thống — đợt sửa 1
+
+### Security (Critical/High)
+- Đăng nhập form: bỏ mật khẩu mặc định "123" cho tài khoản chưa có mật khẩu (mọi tài khoản 365) và bỏ tài khoản ngầm admin/user. Tài khoản 365 chỉ đăng nhập bằng nút Microsoft.
+- Chặn chèn script (XSS): escape tên danh mục / tiêu đề ticket ở Dashboard (biểu đồ danh mục, lịch IT), chuông thông báo (tiêu đề, nội dung, link chỉ cho đường dẫn nội bộ), lịch IT trong modal tạo ticket.
+- File upload: chỉ ảnh thường + PDF được mở trực tiếp; HTML/SVG/loại khác buộc tải về, luôn kèm `X-Content-Type-Options: nosniff`.
+- Kiểm tra phân hệ dùng đường dẫn đã giải mã → `/%61ssets` không lách được quyền Công cụ dụng cụ / Chi phí / Nhân sự.
+- Báo cáo công việc: `/create` và `/api/quick-create` kiểm quyền với báo cáo cha — không tạo được việc con dưới báo cáo của người khác để "chui" vào xem/sửa.
+
+### Fixes
+- Cập nhật tên từ 365: khớp cả UPN; phần trước @ trùng nhiều người thì không đoán (trước đây có thể gán tên người khác); email có trên 365 nhưng tên trống thì giữ nguyên; đọc hết các trang Graph (>999 user); gọi Graph có timeout và ngoài transaction.
+- Ticket mở lại (người dùng báo còn lỗi) xoá mốc "đã xong" cũ → không còn bị tự đóng ngay sau khi IT xử lý lại.
+- Hóa đơn: trạng thái "chuyển khoản" không còn bị hiểu nhầm là "đã hủy"; gắn hạng mục ngân sách thì gắn luôn quỹ của hạng mục → tổng quỹ khớp tổng hạng mục.
+- Ô gợi ý tìm kiếm: kết quả về muộn sau khi rời ô không tự bật khung gợi ý lên nữa.
+- Test mới: `SecurityHardeningTest`, `WorkReportParentAccessTest`, thêm ca trùng prefix/UPN cho `M365NameSyncServiceTest`.
+
 ## [2026-12-16] Giao diện mobile: thu nhỏ phần trang trí, phóng to phần cần bấm
 
 ### Changes

@@ -585,6 +585,11 @@ public class TicketController {
         if (ticket != null) {
             String username = resolveReporterIdentity(authentication);
             ticket.setStatus("PROGRESS");
+            // Mở lại → xoá mốc "đã xong" cũ. Nếu giữ, lần IT xử lý xong tiếp theo không ghi mốc mới
+            // (chỉ ghi khi đang trống) và lịch tự đóng 3 ngày tính từ mốc cũ → ticket bị đóng gần như ngay.
+            ticket.setItCompletedAt(null);
+            ticket.setCompletedAt(null);
+            ticket.setClosedAt(null);
             ticket.setUserFeedback(userFeedback.trim());
             String timeStr = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
             String noteLine = "[" + timeStr + "] " + username + " phản hồi còn lỗi: " + userFeedback.trim();

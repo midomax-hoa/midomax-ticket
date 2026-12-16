@@ -106,12 +106,20 @@ public class InvoiceEntry {
         return TYPE_ONE_TIME;
     }
 
+    private static final java.util.regex.Pattern CANCEL_WORD =
+            java.util.regex.Pattern.compile("(?U)(?<!\\w)(hủy|huỷ|huy)(?!\\w)");
+
     /** Nhận cả tiếng Việt lẫn tiếng Anh; không rõ thì coi như chưa thanh toán. */
     public static String normalizePaymentStatus(String raw) {
         if (raw == null) return STATUS_UNPAID;
-        String v = raw.toLowerCase();
-        // Hủy / hoàn tiền phải xét TRƯỚC vì chuỗi có thể kèm chữ "đã thanh toán"
-        if (v.contains("hủy") || v.contains("huy") || v.contains("hoàn tiền") || v.contains("hoan tien")
+        String v = raw.trim().toLowerCase();
+        // Mã chuẩn (giá trị form / đã lưu) khớp thẳng
+        for (String code : new String[]{STATUS_PAID, STATUS_UNPAID, STATUS_PENDING, STATUS_CANCELLED}) {
+            if (v.equalsIgnoreCase(code)) return code;
+        }
+        // Hủy / hoàn tiền phải xét TRƯỚC vì chuỗi có thể kèm chữ "đã thanh toán".
+        // "huy" phải là NGUYÊN TỪ: "chuyển khoản" chứa "huy" → trước đây bị coi là đã hủy.
+        if (CANCEL_WORD.matcher(v).find() || v.contains("hoàn tiền") || v.contains("hoan tien")
                 || v.contains("cancel") || v.contains("refund")) {
             return STATUS_CANCELLED;
         }
