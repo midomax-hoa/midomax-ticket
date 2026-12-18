@@ -6,6 +6,11 @@
 - Quản lý Ticket (`ticket-management.html`) bổ sung trang đầu / trang cuối và "…" (trước chỉ hiện ±2, không nhảy về đầu/cuối được).
 - Các trang phân trang bằng JS (Sổ hóa đơn phía client, Phân quyền GPS) đã gọn sẵn, không đổi.
 
+## [2026-12-18] Bảng Công cụ dụng cụ: cột Loại/Model & độ rộng cột
+
+- Cột Loại / Model: dòng phụ ghép "hãng · model" đúng (không còn dấu "·" trơ trọi khi thiếu hãng/model); không có hãng/model thì hiện Thông tin chi tiết (tên/cấu hình máy), tối đa 2 dòng, rê chuột xem đủ.
+- Desktop: cột Giao cho rộng tối thiểu 200px, Danh mục 150px, Loại/Model 170–260px, mã kiểm kê không xuống dòng → tên người không rớt từng chữ.
+
 ## [2026-12-16] Phân quyền việc cha & duyệt đơn nghỉ (theo quyết định của chủ dự án)
 
 ### Changes

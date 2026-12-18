@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=2">
+    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=3">
     <style>
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
@@ -347,9 +347,9 @@
                             </th>
                             <th>STT</th>
                             <th>Mã kiểm kê</th>
-                            <th>Danh mục</th>
-                            <th>Giao cho</th>
-                            <th>Loại / Model</th>
+                            <th class="col-cat">Danh mục</th>
+                            <th class="col-person">Giao cho</th>
+                            <th class="col-type">Loại / Model</th>
                             <th>Serial</th>
                             <th>Địa điểm</th>
                             <th>Trạng thái</th>
@@ -399,11 +399,12 @@
                                 <span th:if="${a.assignedToName == null or a.assignedToName == ''}" class="text-muted">Chưa giao</span>
                             </td>
                             <td data-label="Loại / Model">
-                                <div th:text="${a.assetType}">Laptop</div>
-                                <small class="text-muted">
-                                    <span th:text="${a.manufacturer}">Dell</span>
-                                    <span th:if="${a.model}" th:text="' · ' + ${a.model}"> · Latitude</span>
-                                </small>
+                                <!-- Dòng 2: hãng · model; không có thì lấy thông tin chi tiết (tên/cấu hình máy khi nhập Excel) -->
+                                <div th:text="${a.assetType} ?: '—'">Laptop</div>
+                                <small class="text-muted asset-subline"
+                                       th:with="mm=${#strings.trim((a.manufacturer ?: '') + ((#strings.isEmpty(a.manufacturer) or #strings.isEmpty(a.model)) ? '' : ' · ') + (a.model ?: ''))}"
+                                       th:text="${!#strings.isEmpty(mm) ? mm : a.details}"
+                                       th:title="${a.details}">Dell · Latitude</small>
                             </td>
                             <td data-label="Serial"><small th:text="${a.serialNumber} ?: '—'">SN123</small></td>
                             <td data-label="Địa điểm"><small th:text="${a.officeLocation} ?: '—'">VP Hà Nội</small></td>
