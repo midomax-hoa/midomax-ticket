@@ -1121,11 +1121,16 @@
                             <a class="page-link" th:href="@{/ticket-management(tab=${currentTab}, search=${searchQuery}, page=${currentPage - 1})}">Trang trước</a>
                         </li>
                         
-                        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
-                            th:classappend="${currentPage == i} ? 'active'"
-                            th:if="${i >= currentPage - 2 and i <= currentPage + 2}">
-                            <a class="page-link" th:text="${i + 1}" th:href="@{/ticket-management(tab=${currentTab}, search=${searchQuery}, page=${i})}">1</a>
-                        </li>
+                        <!-- Trang 0-based: hiện trang đầu, trang cuối và ±2 quanh trang hiện tại; phần bị lược thay bằng "…" -->
+                        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                            <li class="page-item" th:classappend="${currentPage == i} ? 'active'"
+                                th:if="${i == 0 or i == totalPages - 1 or (i >= currentPage - 2 and i <= currentPage + 2)}">
+                                <a class="page-link" th:text="${i + 1}" th:href="@{/ticket-management(tab=${currentTab}, search=${searchQuery}, page=${i})}">1</a>
+                            </li>
+                            <li class="page-item disabled" th:if="${(i == currentPage - 3 and i > 0) or (i == currentPage + 3 and i < totalPages - 1)}">
+                                <span class="page-link">…</span>
+                            </li>
+                        </th:block>
                         
                         <li class="page-item" th:classappend="${currentPage + 1 == totalPages} ? 'disabled'">
                             <a class="page-link" th:href="@{/ticket-management(tab=${currentTab}, search=${searchQuery}, page=${currentPage + 1})}">Tiếp theo</a>

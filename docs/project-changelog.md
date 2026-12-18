@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-18] Phân trang gọn: không in hết toàn bộ số trang
+
+- Trang Công cụ dụng cụ (`asset-management.html`) và Sổ hóa đơn (`invoice-ledger.html`) trước in đủ mọi số trang (vd. 110 trang tràn ngang). Nay chỉ hiện trang đầu, trang cuối, ±2 quanh trang hiện tại; khoảng lược thay bằng "…" (vd. `‹ 1 … 4 5 [6] 7 8 … 110 ›`).
+- Quản lý Ticket (`ticket-management.html`) bổ sung trang đầu / trang cuối và "…" (trước chỉ hiện ±2, không nhảy về đầu/cuối được).
+- Các trang phân trang bằng JS (Sổ hóa đơn phía client, Phân quyền GPS) đã gọn sẵn, không đổi.
+
 ## [2026-12-16] Phân quyền việc cha & duyệt đơn nghỉ (theo quyết định của chủ dự án)
 
 ### Changes

@@ -370,11 +370,17 @@
                                 <i class="fa-solid fa-chevron-left"></i>
                             </a>
                         </li>
-                        <li class="page-item" th:each="p : ${#numbers.sequence(1, totalPages)}"
-                            th:classappend="${p == currentPage} ? 'active'">
-                            <a class="page-link" th:text="${p}"
-                               th:href="@{/expenses/invoices(period=${fPeriod}, category=${fCategory}, vendor=${fVendor}, expenseType=${fExpenseType}, paymentStatus=${fPaymentStatus}, search=${fSearch}, page=${p})}">1</a>
-                        </li>
+                        <!-- Chỉ hiện trang đầu, trang cuối và ±2 quanh trang hiện tại; phần bị lược thay bằng "…" -->
+                        <th:block th:each="p : ${#numbers.sequence(1, totalPages)}">
+                            <li class="page-item" th:if="${p == 1 or p == totalPages or (p >= currentPage - 2 and p <= currentPage + 2)}"
+                                th:classappend="${p == currentPage} ? 'active'">
+                                <a class="page-link" th:text="${p}"
+                                   th:href="@{/expenses/invoices(period=${fPeriod}, category=${fCategory}, vendor=${fVendor}, expenseType=${fExpenseType}, paymentStatus=${fPaymentStatus}, search=${fSearch}, page=${p})}">1</a>
+                            </li>
+                            <li class="page-item disabled" th:if="${(p == currentPage - 3 and p > 1) or (p == currentPage + 3 and p < totalPages)}">
+                                <span class="page-link">…</span>
+                            </li>
+                        </th:block>
                         <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
                             <a class="page-link"
                                th:href="@{/expenses/invoices(period=${fPeriod}, category=${fCategory}, vendor=${fVendor}, expenseType=${fExpenseType}, paymentStatus=${fPaymentStatus}, search=${fSearch}, page=${currentPage + 1})}">
