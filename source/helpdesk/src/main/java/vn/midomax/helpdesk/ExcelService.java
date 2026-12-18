@@ -1265,9 +1265,9 @@ public class ExcelService {
     public static class AssetImportRow {
         public String inventoryCode, categoryName, officeLocation, assignedToName, assignedToPosition,
                 assignedToDepartment, assignedToLocation, assetType, manufacturer, model, details,
-                serialNumber, status, note;
+                serialNumber, status, note, inventoryBy, inventoryCondition;
         public Integer quantity;
-        public LocalDate purchaseDate;
+        public LocalDate purchaseDate, lastInventoryDate;
     }
 
     /**
@@ -1277,43 +1277,61 @@ public class ExcelService {
     public List<AssetImportRow> parseAssetsFromExcel(java.io.InputStream inputStream) throws IOException {
         List<AssetImportRow> rows = new ArrayList<>();
         try (Workbook workbook = new XSSFWorkbook(inputStream)) {
-            Sheet sheet = null;
+            // Sheet đầu tiên có cột mã kiểm kê là sổ chính; các sheet sau (vd. "DS theo dõi máy tính")
+            // chỉ dùng để bổ sung Nhà sản xuất / Model còn trống cho đúng mã.
+            Map<String, AssetImportRow> byCode = null;
             for (int s = 0; s < workbook.getNumberOfSheets(); s++) {
                 String name = workbook.getSheetName(s).toUpperCase();
                 if (name.contains("HƯỚNG DẪN") || name.contains("HUONG DAN")) continue;
-                sheet = workbook.getSheetAt(s);
-                break;
-            }
-            if (sheet == null) return rows;
-
-            int headerRowIdx = -1;
-            java.util.Map<String, Integer> cols = null;
-            int bestScore = 0;
-            int scanTo = Math.min(sheet.getLastRowNum(), 20);
-            for (int r = sheet.getFirstRowNum(); r <= scanTo; r++) {
-                Row row = sheet.getRow(r);
-                if (row == null) continue;
-                java.util.Map<String, Integer> map = new java.util.LinkedHashMap<>();
-                for (Cell cell : row) {
-                    String key = matchAssetColumn(headerText(cell));
-                    if (key != null && !map.containsKey(key)) map.put(key, cell.getColumnIndex());
+                List<AssetImportRow> sheetRows = parseAssetSheet(workbook.getSheetAt(s));
+                if (sheetRows == null) continue;
+                if (byCode == null) {
+                    rows.addAll(sheetRows);
+                    byCode = new java.util.HashMap<>();
+                    for (AssetImportRow r : rows) byCode.putIfAbsent(r.inventoryCode, r);
+                    continue;
                 }
-                if (map.size() > bestScore) {
-                    bestScore = map.size();
-                    headerRowIdx = r;
-                    cols = map;
+                for (AssetImportRow extra : sheetRows) {
+                    AssetImportRow main = byCode.get(extra.inventoryCode);
+                    if (main == null) continue;
+                    if (isBlank(main.manufacturer) && !isBlank(extra.manufacturer)) main.manufacturer = extra.manufacturer;
+                    if (isBlank(main.model) && isBlank(main.details) && !isBlank(extra.model)) main.model = extra.model;
                 }
             }
-            if (cols == null || !cols.containsKey("inventoryCode")) return rows;
+        }
+        return rows;
+    }
 
-            for (int r = headerRowIdx + 1; r <= sheet.getLastRowNum(); r++) {
-                Row row = sheet.getRow(r);
-                if (row == null) continue;
-                String code = cellString(row, cols.get("inventoryCode"));
-                if (isBlank(code)) continue;
+    /** Đọc một sheet; null nếu sheet không có cột mã kiểm kê. */
+    private List<AssetImportRow> parseAssetSheet(Sheet sheet) {
+        int headerRowIdx = -1;
+        java.util.Map<String, Integer> cols = null;
+        int bestScore = 0;
+        int scanTo = Math.min(sheet.getLastRowNum(), 20);
+        for (int r = sheet.getFirstRowNum(); r <= scanTo; r++) {
+            java.util.Map<String, Integer> map = assetHeaderKeys(sheet.getRow(r));
+            if (map.size() > bestScore) {
+                bestScore = map.size();
+                headerRowIdx = r;
+                cols = map;
+            }
+        }
+        if (cols == null || !cols.containsKey("inventoryCode")) return null;
 
-                AssetImportRow item = new AssetImportRow();
-                item.inventoryCode = code.trim();
+        // Tiêu đề 2 tầng ("Giao cho" -> "Họ và tên | Bộ phận | Địa điểm"): lấy thêm cột từ dòng ngay dưới
+        for (java.util.Map.Entry<String, Integer> e : assetHeaderKeys(sheet.getRow(headerRowIdx + 1)).entrySet()) {
+            cols.putIfAbsent(e.getKey(), e.getValue());
+        }
+
+        List<AssetImportRow> rows = new ArrayList<>();
+        for (int r = headerRowIdx + 1; r <= sheet.getLastRowNum(); r++) {
+            Row row = sheet.getRow(r);
+            if (row == null) continue;
+            String code = AssetImportRules.normalizeCode(cellString(row, cols.get("inventoryCode")));
+            if (!AssetImportRules.isAssetCode(code)) continue;
+
+            AssetImportRow item = new AssetImportRow();
+            item.inventoryCode = code;
                 item.categoryName = cellString(row, cols.get("category"));
                 item.officeLocation = cellString(row, cols.get("officeLocation"));
                 item.assignedToName = cellString(row, cols.get("assignedToName"));
@@ -1324,10 +1342,14 @@ public class ExcelService {
                 item.manufacturer = cellString(row, cols.get("manufacturer"));
                 item.model = cellString(row, cols.get("model"));
                 item.details = cellString(row, cols.get("details"));
+                AssetImportRules.applyAssetName(item, cellString(row, cols.get("assetName")));
                 item.serialNumber = cellString(row, cols.get("serialNumber"));
                 item.status = cellString(row, cols.get("status"));
                 item.note = cellString(row, cols.get("note"));
                 item.purchaseDate = cellDate(row, cols.get("purchaseDate"));
+                item.lastInventoryDate = cellDate(row, cols.get("lastInventoryDate"));
+                item.inventoryBy = cellString(row, cols.get("inventoryBy"));
+                item.inventoryCondition = cellString(row, cols.get("inventoryCondition"));
                 String qty = cellString(row, cols.get("quantity"));
                 try {
                     item.quantity = isBlank(qty) ? 1 : Integer.parseInt(qty.replaceAll("[^0-9]", ""));
@@ -1335,9 +1357,18 @@ public class ExcelService {
                     item.quantity = 1;
                 }
                 rows.add(item);
-            }
         }
         return rows;
+    }
+
+    private java.util.Map<String, Integer> assetHeaderKeys(Row row) {
+        java.util.Map<String, Integer> map = new java.util.LinkedHashMap<>();
+        if (row == null) return map;
+        for (Cell cell : row) {
+            String key = AssetImportRules.matchColumn(headerText(cell));
+            if (key != null && !map.containsKey(key)) map.put(key, cell.getColumnIndex());
+        }
+        return map;
     }
 
     /**
@@ -1579,24 +1610,4 @@ public class ExcelService {
         return style;
     }
 
-    private String matchAssetColumn(String h) {
-        if (h == null || h.isEmpty()) return null;
-        if (h.contains("mã kiểm kê") || h.contains("ma kiem ke") || h.contains("inventory code")) return "inventoryCode";
-        if (h.contains("danh mục") || h.contains("category")) return "category";
-        if (h.contains("địa điểm văn phòng") || h.contains("office")) return "officeLocation";
-        if (h.contains("số lượng") || h.contains("quantity")) return "quantity";
-        if (h.contains("người sử dụng") || h.contains("họ và tên") || h.contains("người dùng")) return "assignedToName";
-        if (h.contains("chức vụ") || h.contains("position")) return "assignedToPosition";
-        if (h.contains("bộ phận") || h.contains("department")) return "assignedToDepartment";
-        if (h.contains("địa điểm sử dụng") || h.contains("location")) return "assignedToLocation";
-        if (h.contains("loại tài sản") || h.contains("asset type")) return "assetType";
-        if (h.contains("nhà sản xuất") || h.contains("manufacturer")) return "manufacturer";
-        if (h.contains("model")) return "model";
-        if (h.contains("thông tin chi tiết") || h.contains("cấu hình") || h.contains("details")) return "details";
-        if (h.contains("serial")) return "serialNumber";
-        if (h.contains("ngày mua") || h.contains("purchase")) return "purchaseDate";
-        if (h.contains("tình trạng") || h.contains("trạng thái") || h.contains("status")) return "status";
-        if (h.contains("ghi chú") || h.contains("note")) return "note";
-        return null;
-    }
 }

@@ -78,6 +78,9 @@ public class AssetController {
      * Nhập công cụ dụng cụ hàng loạt từ Excel. Mã kiểm kê đã có thì cập nhật,
      * chưa có thì tạo mới — nhập lại cùng file không sinh bản ghi trùng.
      */
+    @Autowired
+    private AssetExcelImportService assetExcelImportService;
+
     @PostMapping("/import")
     public String importAssets(@RequestParam("file") org.springframework.web.multipart.MultipartFile file,
                                Authentication authentication,
@@ -100,54 +103,15 @@ public class AssetController {
             return "redirect:/assets";
         }
 
-        // Tra danh mục theo tên (không phân biệt hoa thường) để khỏi bắt người dùng nhớ id
-        Map<String, Long> categoryByName = new LinkedHashMap<>();
-        for (AssetCategory c : categoryRepository.findAll()) {
-            if (c.getName() != null) categoryByName.put(c.getName().trim().toLowerCase(), c.getId());
+        AssetExcelImportService.Result res = assetExcelImportService.importRows(rows, ReporterIdentity.of(authentication));
+        StringBuilder msg = new StringBuilder("Đã nhập ").append(res.rows()).append(" dòng: ")
+                .append(res.created()).append(" tài sản mới, ").append(res.updated()).append(" cập nhật.");
+        if (res.noCategory() > 0) {
+            msg.append(" Có ").append(res.noCategory()).append(" dòng ghi danh mục không có trong hệ thống nên bỏ trống danh mục.");
         }
-
-        String actor = ReporterIdentity.of(authentication);
-        int created = 0, updated = 0, noCategory = 0;
-
-        for (ExcelService.AssetImportRow row : rows) {
-            Asset asset = assetRepository.findByInventoryCode(row.inventoryCode).orElse(null);
-            boolean isNew = asset == null;
-            if (isNew) {
-                asset = new Asset();
-                asset.setInventoryCode(row.inventoryCode);
-                asset.setCreatedBy(actor);
-                asset.setCreatedAt(LocalDateTime.now());
-            }
-
-            if (row.categoryName != null && !row.categoryName.isBlank()) {
-                Long categoryId = categoryByName.get(row.categoryName.trim().toLowerCase());
-                if (categoryId != null) asset.setCategoryId(categoryId);
-                else noCategory++;
-            }
-            if (row.officeLocation != null) asset.setOfficeLocation(row.officeLocation);
-            if (row.quantity != null) asset.setQuantity(row.quantity);
-            if (row.assignedToName != null) asset.setAssignedToName(row.assignedToName);
-            if (row.assignedToPosition != null) asset.setAssignedToPosition(row.assignedToPosition);
-            if (row.assignedToDepartment != null) asset.setAssignedToDepartment(row.assignedToDepartment);
-            if (row.assignedToLocation != null) asset.setAssignedToLocation(row.assignedToLocation);
-            if (row.assetType != null) asset.setAssetType(row.assetType);
-            if (row.manufacturer != null) asset.setManufacturer(row.manufacturer);
-            if (row.model != null) asset.setModel(row.model);
-            if (row.details != null) asset.setDetails(row.details);
-            if (row.serialNumber != null) asset.setSerialNumber(row.serialNumber);
-            if (row.purchaseDate != null) asset.setPurchaseDate(row.purchaseDate);
-            asset.setStatus(row.status != null && !row.status.isBlank() ? row.status.trim() : "Đang sử dụng");
-            if (row.note != null) asset.setNote(row.note);
-            asset.setUpdatedAt(LocalDateTime.now());
-
-            assetRepository.save(asset);
-            if (isNew) created++; else updated++;
-        }
-
-        StringBuilder msg = new StringBuilder("Đã nhập ").append(rows.size()).append(" dòng: ")
-                .append(created).append(" tài sản mới, ").append(updated).append(" cập nhật.");
-        if (noCategory > 0) {
-            msg.append(" Có ").append(noCategory).append(" dòng ghi danh mục không có trong hệ thống nên bỏ trống danh mục.");
+        if (!res.duplicateCodes().isEmpty()) {
+            msg.append(" Mã bị trùng trong file (dòng sau ghi đè dòng trước, nên kiểm tra lại): ")
+                    .append(String.join(", ", res.duplicateCodes())).append('.');
         }
         redirectAttributes.addFlashAttribute("successMessage", msg.toString());
         return "redirect:/assets?page=" + lastPage();

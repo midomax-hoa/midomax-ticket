@@ -399,11 +399,12 @@
                                 <span th:if="${a.assignedToName == null or a.assignedToName == ''}" class="text-muted">Chưa giao</span>
                             </td>
                             <td data-label="Loại / Model">
-                                <!-- Dòng 2: hãng · model; không có thì lấy thông tin chi tiết (tên/cấu hình máy khi nhập Excel) -->
+                                <!-- Dòng 2: hãng · model; thiếu model thì lấy Thông tin chi tiết (tên/cấu hình máy trong sổ Excel) -->
                                 <div th:text="${a.assetType} ?: '—'">Laptop</div>
                                 <small class="text-muted asset-subline"
-                                       th:with="mm=${#strings.trim((a.manufacturer ?: '') + ((#strings.isEmpty(a.manufacturer) or #strings.isEmpty(a.model)) ? '' : ' · ') + (a.model ?: ''))}"
-                                       th:text="${!#strings.isEmpty(mm) ? mm : a.details}"
+                                       th:with="nm=${#strings.isEmpty(a.model) ? a.details : a.model},
+                                                manu=${#strings.trim(a.manufacturer ?: '')}"
+                                       th:text="${manu + ((#strings.isEmpty(manu) or #strings.isEmpty(nm)) ? '' : ' · ') + (nm ?: '')}"
                                        th:title="${a.details}">Dell · Latitude</small>
                             </td>
                             <td data-label="Serial"><small th:text="${a.serialNumber} ?: '—'">SN123</small></td>
@@ -618,9 +619,10 @@
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">Thông tin chi tiết</label>
+                                <!-- Như sổ theo dõi Excel: tên thiết bị / cấu hình ghi ở đây, bảng hiện ngay dưới Loại tài sản -->
+                                <label class="form-label">Thông tin chi tiết <small class="text-muted">(tên thiết bị / cấu hình)</small></label>
                                 <textarea name="details" id="f-details" class="form-control" rows="2"
-                                          placeholder="Cấu hình, mô tả, phụ kiện kèm theo..."></textarea>
+                                          placeholder="VD: LÒ VI SÓNG TOSHIBA · CORE I5-1334U / RAM 16GB / SSD 512GB"></textarea>
                             </div>
                         </div>
 

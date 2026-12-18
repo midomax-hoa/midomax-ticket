@@ -1,5 +1,18 @@
 # Project Changelog
 
+## [2026-12-18] Nhập Excel công cụ dụng cụ khớp sổ "QUẢN LÝ TÀI SẢN HCM" (chỉnh hệ thống, chưa nhập dữ liệu)
+
+- **Sửa lỗi nghiêm trọng**: cột "Tình trạng TS khi kiểm kê" trước bị hiểu là Trạng thái, nên nhập sổ sẽ ghi đè trạng thái mọi máy thành "sử dụng bình thường". Nay map đúng vào Tình trạng kiểm kê; thêm "Ngày kiểm kê gần nhất", "Người kiểm kê".
+- Trạng thái chỉ đổi khi file có ghi; ô trống giữ trạng thái hiện tại (máy mới mặc định "Đang sử dụng").
+- Tiêu đề 2 tầng ("Giao cho" → "Họ và tên | Bộ phận/vị trí | Địa điểm") được đọc đủ; trước người được giao / bộ phận ra rỗng.
+- Bỏ dòng tiêu đề nhóm ("VP 188 TRẦN QUANG KHẢI", "KHO HCM", "Column1"...) không còn bị tạo thành tài sản rác.
+- Chuẩn hoá mã lệch (`MDM--00527`, `MDM - 00203` → `MDM-00527`, `MDM-00203`); tài sản lỡ lưu mã lệch được khớp và sửa lại mã, không sinh bản trùng.
+- Sheet phụ (vd. "DS THEO DÕI MÁY TÍNH 2026", cột "MÃ TS", "TÊN NHÂN VIÊN", "NHÀ SẢN XUẤT"...) bổ sung Nhà sản xuất / Model còn trống cho đúng mã.
+- Nhận thêm cột "Tên tài sản" / "Tên thiết bị" nếu file có.
+- Thông báo nhập liệt kê mã bị trùng trong file (sổ hiện có MDM-00236, MDM-00497 mỗi mã 2 dòng).
+- Bảng: dòng phụ Loại/Model = "Hãng · Model", thiếu Model thì "Hãng · Thông tin chi tiết". Form: ô Thông tin chi tiết ghi rõ là tên thiết bị / cấu hình.
+- Code: quy tắc cột tách ra `AssetImportRules`, ghi dữ liệu tách ra `AssetExcelImportService`; test `AssetImportNameColumnTest`, `AssetExcelImportServiceTest`.
+
 ## [2026-12-18] Phân trang gọn: không in hết toàn bộ số trang
 
 - Trang Công cụ dụng cụ (`asset-management.html`) và Sổ hóa đơn (`invoice-ledger.html`) trước in đủ mọi số trang (vd. 110 trang tràn ngang). Nay chỉ hiện trang đầu, trang cuối, ±2 quanh trang hiện tại; khoảng lược thay bằng "…" (vd. `‹ 1 … 4 5 [6] 7 8 … 110 ›`).
