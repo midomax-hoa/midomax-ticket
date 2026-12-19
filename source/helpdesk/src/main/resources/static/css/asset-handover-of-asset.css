@@ -30,6 +30,17 @@
 /* Dòng phụ Loại/Model: tối đa 2 dòng, rê chuột xem đủ thông tin chi tiết */
 .asset-subline { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+/* Form tài sản: hai khối Bên giao / Bên nhận tách màu cho khỏi nhầm */
+.party-box { border: 1px solid #e5e7eb; border-left-width: 4px; border-radius: 12px; padding: 10px 14px 14px; margin: 0; }
+.party-give { border-left-color: #1e3a8a; background: #f8faff; }
+.party-take { border-left-color: #15803d; background: #f6fdf8; }
+/* legend float = nằm TRONG khung thay vì đè lên viền */
+.party-title { float: left; width: 100%; font-size: 14px; font-weight: 700; margin: 2px 0 8px; padding: 0; }
+.party-title + * { clear: both; }
+.party-give .party-title { color: #1e3a8a; }
+.party-take .party-title { color: #15803d; }
+.party-title small { display: block; font-size: 12px; font-weight: 500; color: #6b7280; }
+
 .hoa-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
 .hoa-tabs button {
     border: 1px solid #e5e7eb; background: #fff; border-radius: 999px;

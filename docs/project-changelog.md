@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-19] Form tài sản: tách rõ Bên giao / Bên nhận
+
+- Form Thêm/Sửa tài sản trước có hai khối giống hệt nhau ("Giao cho" và "Người giao (Bên A)") dễ nhầm. Nay là hai khung cạnh nhau, khác màu: **Bên giao (Bên A)** — IT / đại diện công ty (xanh navy, kèm thời gian bàn giao) và **Bên nhận (Bên B)** — người sử dụng tài sản (xanh lá). Nhãn từng ô ghi rõ "người giao" / "người nhận"; cách gọi A giao – B nhận khớp biên bản bàn giao. Mobile xếp dọc.
+- Cột bảng "Giao cho" đổi thành "Bên nhận (người dùng)". Không đổi dữ liệu / tên trường gửi lên server.
+
 ## [2026-12-18] Nhập Excel công cụ dụng cụ khớp sổ "QUẢN LÝ TÀI SẢN HCM" (chỉnh hệ thống, chưa nhập dữ liệu)
 
 - **Sửa lỗi nghiêm trọng**: cột "Tình trạng TS khi kiểm kê" trước bị hiểu là Trạng thái, nên nhập sổ sẽ ghi đè trạng thái mọi máy thành "sử dụng bình thường". Nay map đúng vào Tình trạng kiểm kê; thêm "Ngày kiểm kê gần nhất", "Người kiểm kê".

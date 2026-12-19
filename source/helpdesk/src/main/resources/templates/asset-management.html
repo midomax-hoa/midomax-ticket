@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=3">
+    <link rel="stylesheet" href="/css/asset-handover-of-asset.css?v=4">
     <style>
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
@@ -348,7 +348,7 @@
                             <th>STT</th>
                             <th>Mã kiểm kê</th>
                             <th class="col-cat">Danh mục</th>
-                            <th class="col-person">Giao cho</th>
+                            <th class="col-person">Bên nhận (người dùng)</th>
                             <th class="col-type">Loại / Model</th>
                             <th>Serial</th>
                             <th>Địa điểm</th>
@@ -383,7 +383,7 @@
                                 </span>
                                 <span th:if="${cat == null}" class="text-muted">—</span>
                             </td>
-                            <td data-label="Giao cho">
+                            <td data-label="Bên nhận">
                                 <div th:if="${a.assignedToName}">
                                     <button type="button" class="asset-quick-open fw-semibold" th:text="${a.assignedToName}"
                                             title="Xem thông tin và thao tác với tài sản này">Nguyễn Văn A</button>
@@ -634,53 +634,69 @@
                         </button>
 
                         <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-                            <p class="section-divider mb-0">Giao cho</p>
+                            <p class="section-divider mb-0">Bàn giao</p>
                             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="viewModalAssetHistory()">
                                 <i class="fa-solid fa-clock-rotate-left me-1"></i> Xem lịch sử bàn giao máy
                             </button>
                         </div>
+                        <!-- Hai bên tách hẳn (màu, tiêu đề, nhãn riêng) cho khỏi nhầm; cách gọi khớp biên bản: A giao, B nhận -->
                         <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label">Họ và tên</label>
-                                <input type="text" name="assignedToName" id="f-assignedToName" class="form-control">
+                            <div class="col-lg-6">
+                                <fieldset class="party-box party-give h-100">
+                                    <legend class="party-title"><i class="fa-solid fa-arrow-up-from-bracket me-1"></i>Bên giao (Bên A)
+                                        <small>IT / đại diện công ty</small></legend>
+                                    <div class="row g-2">
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-handoverBy">Họ tên người giao</label>
+                                            <input type="text" name="handoverBy" id="f-handoverBy" class="form-control"
+                                                   placeholder="VD: Nguyễn Thành Tín">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-handoverByPosition">Chức vụ người giao</label>
+                                            <input type="text" name="handoverByPosition" id="f-handoverByPosition" class="form-control"
+                                                   placeholder="VD: Nhân viên IT">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-handoverByDepartment">Phòng ban người giao</label>
+                                            <input type="text" name="handoverByDepartment" id="f-handoverByDepartment" class="form-control"
+                                                   placeholder="VD: Phòng CNTT">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-handoverDate">Thời gian bàn giao</label>
+                                            <input type="datetime-local" name="handoverDate" id="f-handoverDate" class="form-control">
+                                        </div>
+                                    </div>
+                                </fieldset>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Chức vụ</label>
-                                <input type="text" name="assignedToPosition" id="f-assignedToPosition" class="form-control"
-                                       placeholder="VD: Kế toán tổng hợp">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Bộ phận / Phòng ban</label>
-                                <input type="text" name="assignedToDepartment" id="f-assignedToDepartment" class="form-control"
-                                       placeholder="VD: Tài chính - Kế toán">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Địa điểm</label>
-                                <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control"
-                                       placeholder="VD: 188 Trần Quang Khải">
-                            </div>
-                            <div class="col-12 mt-4"><p class="section-divider mb-0">Người giao (Bên A)</p></div>
-                            <div class="col-md-3">
-                                <label class="form-label">Họ và tên người giao</label>
-                                <input type="text" name="handoverBy" id="f-handoverBy" class="form-control"
-                                       placeholder="VD: Nguyễn Thành Tín">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Chức vụ</label>
-                                <input type="text" name="handoverByPosition" id="f-handoverByPosition" class="form-control"
-                                       placeholder="VD: Nhân viên IT">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Phòng ban</label>
-                                <input type="text" name="handoverByDepartment" id="f-handoverByDepartment" class="form-control"
-                                       placeholder="VD: Phòng CNTT">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Thời gian bàn giao</label>
-                                <input type="datetime-local" name="handoverDate" id="f-handoverDate" class="form-control">
+                            <div class="col-lg-6">
+                                <fieldset class="party-box party-take h-100">
+                                    <legend class="party-title"><i class="fa-solid fa-user-check me-1"></i>Bên nhận (Bên B)
+                                        <small>người sử dụng tài sản</small></legend>
+                                    <div class="row g-2">
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-assignedToName">Họ tên người nhận</label>
+                                            <input type="text" name="assignedToName" id="f-assignedToName" class="form-control">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-assignedToPosition">Chức vụ người nhận</label>
+                                            <input type="text" name="assignedToPosition" id="f-assignedToPosition" class="form-control"
+                                                   placeholder="VD: Kế toán tổng hợp">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-assignedToDepartment">Bộ phận người nhận</label>
+                                            <input type="text" name="assignedToDepartment" id="f-assignedToDepartment" class="form-control"
+                                                   placeholder="VD: Tài chính - Kế toán">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="f-assignedToLocation">Địa điểm sử dụng</label>
+                                            <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control"
+                                                   placeholder="VD: 188 Trần Quang Khải">
+                                        </div>
+                                    </div>
+                                </fieldset>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Ghi chú</label>
+                                <label class="form-label" for="f-note">Ghi chú</label>
                                 <textarea name="note" id="f-note" class="form-control" rows="2"></textarea>
                             </div>
                         </div>
@@ -1623,7 +1639,7 @@
                             <div class="text-center py-4 text-muted">
                                 <i class="fa-solid fa-user-clock fs-1 text-secondary mb-2 d-block"></i>
                                 <p class="mb-0 fw-semibold text-dark">Chưa ghi nhận lịch sử thay đổi người sử dụng cho tài sản này.</p>
-                                <small class="text-muted">Hệ thống sẽ tự động cập nhật nhật ký khi có thay đổi thông tin "Giao cho".</small>
+                                <small class="text-muted">Hệ thống sẽ tự động cập nhật nhật ký khi có thay đổi thông tin "Bên nhận".</small>
                             </div>
                         `;
                         return;
