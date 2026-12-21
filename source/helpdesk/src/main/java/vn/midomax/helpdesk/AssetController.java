@@ -266,16 +266,19 @@ public class AssetController {
                        @RequestParam(value = "handoverByPosition", required = false) String handoverByPosition,
                        @RequestParam(value = "handoverByDepartment", required = false) String handoverByDepartment,
                        @RequestParam(value = "handoverDate", required = false) String handoverDateRaw,
-                       @RequestParam(value = "extraId", required = false) List<Long> extraIds,
-                       @RequestParam(value = "extraCode", required = false) List<String> extraCodes,
-                       @RequestParam(value = "extraType", required = false) List<String> extraTypes,
-                       @RequestParam(value = "extraManufacturer", required = false) List<String> extraManufacturers,
-                       @RequestParam(value = "extraModel", required = false) List<String> extraModels,
-                       @RequestParam(value = "extraSerial", required = false) List<String> extraSerials,
-                       @RequestParam(value = "extraQty", required = false) List<Integer> extraQtys,
                        @RequestParam(value = "statusDocFiles", required = false) org.springframework.web.multipart.MultipartFile[] statusDocFiles,
+                       jakarta.servlet.http.HttpServletRequest request,
                        Authentication authentication,
                        RedirectAttributes redirectAttributes) {
+        // Các dòng "Thêm sản phẩm" đọc thẳng từ request: @RequestParam List<String> biến MỘT ô trống
+        // thành danh sách rỗng (dòng chuột/bàn phím không mã bị bỏ qua) và tách ô có dấu phẩy làm hai.
+        List<String> extraCodes = AssetFormRows.values(request, "extraCode");
+        List<String> extraTypes = AssetFormRows.values(request, "extraType");
+        List<String> extraManufacturers = AssetFormRows.values(request, "extraManufacturer");
+        List<String> extraModels = AssetFormRows.values(request, "extraModel");
+        List<String> extraSerials = AssetFormRows.values(request, "extraSerial");
+        List<Long> extraIds = AssetFormRows.longs(request, "extraId");
+        List<Integer> extraQtys = AssetFormRows.ints(request, "extraQty");
 
         // Mã kiểm kê không bắt buộc: phụ kiện lẻ không dán mã thì để trống (lưu NULL).
         // Bỏ trống cũng không "tiêu" mất số gợi ý, lần sau vẫn gợi ý đúng số kế tiếp.
@@ -614,12 +617,7 @@ public class AssetController {
     @PostMapping("/handover")
     public ResponseEntity<InputStreamResource> handover(
             @RequestParam("ids") List<Long> ids,
-            @RequestParam(value = "accName", required = false) List<String> accNames,
-            @RequestParam(value = "accSpec", required = false) List<String> accSpecs,
-            @RequestParam(value = "accSerial", required = false) List<String> accSerials,
-            @RequestParam(value = "accQuantity", required = false) List<String> accQuantities,
-            @RequestParam(value = "accCondition", required = false) List<String> accConditions,
-            @RequestParam(value = "saveAccessories", required = false, defaultValue = "false") boolean saveAccessories,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(value = "saveForSigning", required = false, defaultValue = "false") boolean saveForSigning,
             @RequestParam(value = "signerIdentity", required = false) String signerIdentity,
             @RequestParam(value = "signerName", required = false) String signerName,
@@ -637,12 +635,8 @@ public class AssetController {
             categoryById.put(c.getId(), c);
         }
 
-        List<AssetHandoverService.Accessory> accessories =
-                buildAccessories(accNames, accSpecs, accSerials, accQuantities, accConditions);
-
-        if (saveAccessories) {
-            saveAccessoriesAsAssets(assets.get(0), accessories);
-        }
+        // Phụ kiện chỉ in vào biên bản: không cấp mã, không tạo tài sản mới
+        List<AssetHandoverService.Accessory> accessories = buildAccessories(request);
 
         ByteArrayInputStream in = handoverService.buildHandoverDoc(assets, categoryById, accessories);
 
@@ -744,11 +738,7 @@ public class AssetController {
     @PostMapping("/handover/save-for-signing")
     public String saveHandoverForSigning(
             @RequestParam("ids") List<Long> ids,
-            @RequestParam(value = "accName", required = false) List<String> accNames,
-            @RequestParam(value = "accSpec", required = false) List<String> accSpecs,
-            @RequestParam(value = "accSerial", required = false) List<String> accSerials,
-            @RequestParam(value = "accQuantity", required = false) List<String> accQuantities,
-            @RequestParam(value = "accCondition", required = false) List<String> accConditions,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(value = "signerIdentity", required = false) String signerIdentity,
             @RequestParam(value = "signerName", required = false) String signerName,
             @RequestParam(value = "managerIdentity", required = false) String managerIdentity,
@@ -771,8 +761,7 @@ public class AssetController {
         for (AssetCategory c : categoryRepository.findAll()) {
             categoryById.put(c.getId(), c);
         }
-        List<AssetHandoverService.Accessory> accessories =
-                buildAccessories(accNames, accSpecs, accSerials, accQuantities, accConditions);
+        List<AssetHandoverService.Accessory> accessories = buildAccessories(request);
 
         byte[] docxBytes = handoverService.buildHandoverDoc(assets, categoryById, accessories).readAllBytes();
         String filename = "BienBanBanGiao_" + safeFileName(assets.get(0).getInventoryCode()) + ".docx";
@@ -792,91 +781,13 @@ public class AssetController {
         return "redirect:/assets";
     }
 
-    /** Gộp các mảng song song từ form thành danh sách phụ kiện, bỏ dòng trống. */
-    /**
-     * Chỉ LƯU các dòng phụ kiện thành tài sản, không xuất file — nút "Tải biên bản"
-     * lo phần tải. Phụ kiện kế thừa người nhận / người giao / đợt bàn giao của tài sản gốc.
-     */
-    @PostMapping("/handover/save-accessories")
-    public String saveHandoverAccessories(
-            @RequestParam("ids") List<Long> ids,
-            @RequestParam(value = "accName", required = false) List<String> accNames,
-            @RequestParam(value = "accSpec", required = false) List<String> accSpecs,
-            @RequestParam(value = "accSerial", required = false) List<String> accSerials,
-            @RequestParam(value = "accQuantity", required = false) List<String> accQuantities,
-            @RequestParam(value = "accCondition", required = false) List<String> accConditions,
-            RedirectAttributes redirectAttributes) {
-
-        Asset base = (ids == null || ids.isEmpty()) ? null
-                : assetRepository.findById(ids.get(0)).orElse(null);
-        if (base == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy tài sản gốc của biên bản.");
-            return "redirect:/assets";
-        }
-
-        List<AssetHandoverService.Accessory> accessories =
-                buildAccessories(accNames, accSpecs, accSerials, accQuantities, accConditions);
-        if (accessories.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage",
-                    "Chưa có dòng phụ kiện nào để lưu. Bấm \"Thêm phụ kiện\" và nhập tên trước.");
-            return "redirect:/assets";
-        }
-
-        int saved = saveAccessoriesAsAssets(base, accessories);
-        redirectAttributes.addFlashAttribute("successMessage",
-                "Đã lưu " + saved + " sản phẩm vào danh sách công cụ dụng cụ (cùng đợt bàn giao với "
-                        + base.getInventoryCode() + ").");
-        return "redirect:/assets?page=" + lastPage();
-    }
-
-    /** Tạo tài sản mới từ các dòng phụ kiện, trả về số dòng đã lưu. */
-    private int saveAccessoriesAsAssets(Asset first, List<AssetHandoverService.Accessory> accessories) {
-        int saved = 0;
-        for (AssetHandoverService.Accessory acc : accessories) {
-            Asset extra = new Asset();
-            extra.setInventoryCode(nextInventoryCode());
-            extra.setCategoryId(first.getCategoryId());
-            extra.setOfficeLocation(first.getOfficeLocation());
-            // Map đúng theo form sửa tài sản: Tên -> Loại tài sản, Thông số -> Thông tin
-            // chi tiết, Serial -> Serial Number, để mở lại thấy khớp với biên bản.
-            extra.setAssetType(acc.name());
-            extra.setDetails(acc.spec());
-            extra.setSerialNumber(acc.serial());
-            try {
-                extra.setQuantity(Math.max(1, Integer.parseInt(acc.quantity().replaceAll("[^0-9]", ""))));
-            } catch (Exception e) {
-                extra.setQuantity(1);
-            }
-            extra.setStatus(acc.condition() != null && !acc.condition().isBlank() ? acc.condition() : "Mới");
-            extra.setAssignedToName(first.getAssignedToName());
-            extra.setAssignedToPosition(first.getAssignedToPosition());
-            extra.setAssignedToDepartment(first.getAssignedToDepartment());
-            extra.setAssignedToLocation(first.getAssignedToLocation());
-            extra.setHandoverBy(first.getHandoverBy());
-            extra.setHandoverByPosition(first.getHandoverByPosition());
-            extra.setHandoverByDepartment(first.getHandoverByDepartment());
-            extra.setHandoverDate(first.getHandoverDate());
-            extra.setCreatedBy(first.getHandoverBy() != null ? first.getHandoverBy() : "handover");
-            extra.setCreatedAt(LocalDateTime.now());
-            extra.setUpdatedAt(LocalDateTime.now());
-            assetRepository.save(extra);
-            saved++;
-
-            if (extra.getAssignedToName() != null && !extra.getAssignedToName().isBlank()) {
-                usageHistoryRepository.save(new AssetUsageHistory(
-                        extra.getId(), extra.getInventoryCode(), extra.getAssignedToName(),
-                        extra.getAssignedToPosition(), extra.getAssignedToDepartment(),
-                        extra.getAssignedToLocation(), LocalDateTime.now(),
-                        "Bàn giao / Cấp phát mới tài sản (lưu từ biên bản bàn giao)",
-                        extra.getCreatedBy()));
-            }
-        }
-        return saved;
-    }
-
-    private List<AssetHandoverService.Accessory> buildAccessories(List<String> names, List<String> specs,
-                                                                  List<String> serials,
-                                                                  List<String> quantities, List<String> conditions) {
+    /** Gộp các mảng song song từ form thành danh sách phụ kiện (chỉ để in biên bản), bỏ dòng trống. */
+    private List<AssetHandoverService.Accessory> buildAccessories(jakarta.servlet.http.HttpServletRequest request) {
+        List<String> names = AssetFormRows.values(request, "accName");
+        List<String> specs = AssetFormRows.values(request, "accSpec");
+        List<String> serials = AssetFormRows.values(request, "accSerial");
+        List<String> quantities = AssetFormRows.values(request, "accQuantity");
+        List<String> conditions = AssetFormRows.values(request, "accCondition");
         List<AssetHandoverService.Accessory> result = new ArrayList<>();
         if (names == null) return result;
         for (int i = 0; i < names.size(); i++) {

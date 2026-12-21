@@ -792,10 +792,10 @@
                             </table>
                         </div>
 
-                        <!-- Phụ kiện kèm theo: mặc định chỉ in ra giấy; bấm "Lưu SP & tải biên bản"
-                             thì mỗi dòng được tạo thành một tài sản với mã kiểm kê tự sinh -->
+                        <!-- Phụ kiện kèm theo (chuột, bàn phím, sạc...): CHỈ in vào biên bản, không cấp mã
+                             kiểm kê, không tạo dòng tài sản mới. Thiết bị cần theo dõi thì thêm ở form tài sản. -->
                         <p class="section-divider">Phụ kiện kèm theo
-                            <span class="text-muted fw-normal text-lowercase">(bấm "Lưu SP &amp; tải biên bản" để lưu thành tài sản)</span></p>
+                            <span class="text-muted fw-normal text-lowercase">(chỉ in vào biên bản — không cần mã, không tạo tài sản mới)</span></p>
                         <div class="table-responsive">
                             <table class="table table-sm mb-2">
                                 <thead>
@@ -859,11 +859,6 @@
                                 title="Lưu biên bản chờ ký online, không tải file về"
                                 onclick="document.getElementById('handoverForm').action='/assets/handover/save-for-signing'">
                             <i class="fa-solid fa-file-signature me-1"></i> Lưu chờ ký
-                        </button>
-                        <button type="submit" class="btn btn-primary" id="ho-save-submit"
-                                title="Chỉ lưu các dòng phụ kiện thành tài sản, không tải file"
-                                onclick="document.getElementById('handoverForm').action='/assets/handover/save-accessories'">
-                            <i class="fa-solid fa-floppy-disk me-1"></i> Lưu sản phẩm
                         </button>
                     </div>
                 </form>

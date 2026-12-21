@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-21] Sửa lỗi thêm sản phẩm không lưu & phụ kiện biên bản sinh mã
+
+- **Thêm sản phẩm khi sửa tài sản không lưu**: `@RequestParam List<String>` biến MỘT ô trống (dòng chuột/bàn phím không mã) thành danh sách rỗng nên dòng bị bỏ qua; ô có dấu phẩy ("Chuột, bàn phím") còn bị tách làm hai làm lệch dòng. Nay đọc thẳng `request.getParameterValues` qua `AssetFormRows` (form tài sản + phụ kiện biên bản).
+- **Phụ kiện trong biên bản bàn giao**: trước bấm "Lưu sản phẩm" / cờ `saveAccessories` thì mỗi phụ kiện bị cấp mã kiểm kê mới và tạo thành một dòng tài sản. Nay phụ kiện CHỈ in vào biên bản: không mã, không tạo tài sản. Bỏ nút "Lưu sản phẩm" và endpoint `/assets/handover/save-accessories`. Thiết bị cần theo dõi thì thêm ở form tài sản (mã kiểm kê để trống được).
+- Test: `AssetExtraRowsAndAccessoriesTest`.
+
 ## [2026-12-19] Form tài sản: tách rõ Bên giao / Bên nhận
 
 - Form Thêm/Sửa tài sản trước có hai khối giống hệt nhau ("Giao cho" và "Người giao (Bên A)") dễ nhầm. Nay là hai khung cạnh nhau, khác màu: **Bên giao (Bên A)** — IT / đại diện công ty (xanh navy, kèm thời gian bàn giao) và **Bên nhận (Bên B)** — người sử dụng tài sản (xanh lá). Nhãn từng ô ghi rõ "người giao" / "người nhận"; cách gọi A giao – B nhận khớp biên bản bàn giao. Mobile xếp dọc.
