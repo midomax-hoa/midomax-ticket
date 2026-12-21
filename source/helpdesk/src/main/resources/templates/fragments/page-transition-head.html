@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Chèn vào <head> của mọi trang có sidebar:
+         - @view-transition: bật chuyển cảnh mờ giữa 2 trang (cùng domain) thay vì chớp trắng.
+           Phải nằm trong <head>: trang dài nên trình duyệt vẽ lần đầu trước khi đọc tới sidebar.
+         - rel=expect #sidebar: chờ đọc xong sidebar rồi mới vẽ, để sidebar có mặt ngay khung đầu
+           (không còn cảnh trang hiện ra rồi sidebar mới nhảy vào). Trình duyệt cũ bỏ qua cả hai. -->
+    <th:block th:fragment="tags">
+        <style>@view-transition { navigation: auto; }</style>
+        <link rel="expect" href="#sidebar" blocking="render">
+    </th:block>
+</head>
+</html>

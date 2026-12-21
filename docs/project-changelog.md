@@ -1,5 +1,14 @@
 # Project Changelog
 
+## [2026-12-21] Chuyển phân hệ mượt, hết chớp/nhảy trang
+
+- **Nguyên nhân:** `kamito-theme.css` (kèm `@import` font Google) nạp ở CUỐI sidebar → mỗi lần đổi trang, trình duyệt vẽ sidebar trắng + font cũ trước rồi mới đổi màu/font; menu sidebar bị cuộn về đầu.
+- Nạp sớm theme + font ngay đầu `fragments/sidebar.html` (link cũ ở cuối giữ nguyên để đúng thứ tự đè CSS, trình duyệt chỉ tải 1 lần).
+- Cross-document **View Transitions**: fragment mới `fragments/page-transition-head.html` chèn vào `<head>` 30 trang (`@view-transition` + `rel="expect" #sidebar`), sidebar đứng yên, nội dung mờ chéo ~0,2s. Trình duyệt cũ bỏ qua, mobile không áp cho sidebar ngăn kéo, tôn trọng "giảm chuyển động".
+- `js/sidebar-scroll-keep-on-navigation.js`: giữ vị trí cuộn menu khi đổi trang.
+- Speculation rules: rê chuột vào mục menu ~200ms là tải trước HTML trang đích (chỉ prefetch, không chạy JS; bỏ qua logout và mục mở modal).
+- Không đổi env, không đổi backend.
+
 ## [2026-12-21] Thiết bị kèm theo: có mã = tài sản riêng, trống mã = kèm theo máy chính
 
 - Form tài sản, dòng "Thêm sản phẩm bàn giao cùng đợt": **có mã kiểm kê** → lưu thành tài sản riêng (in kèm mã như cũ); **dòng mới để trống mã** → thiết bị kèm theo của máy chính (chuột, bàn phím, sạc...), KHÔNG tạo dòng trong danh sách.

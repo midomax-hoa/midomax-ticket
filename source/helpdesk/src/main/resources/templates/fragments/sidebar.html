@@ -5,6 +5,33 @@
 </head>
 <body>
 <div th:fragment="sidebar(activePage)" class="sidebar" id="sidebar">
+    <!-- Nạp SỚM giao diện Kamito + font: stylesheet trong body chặn vẽ phần nội dung phía sau nó,
+         nên đặt ở đầu sidebar thì trang không còn chớp sidebar trắng/font cũ rồi mới đổi màu khi chuyển phân hệ.
+         Các link cùng URL ở cuối fragment vẫn giữ để đúng thứ tự đè CSS (trình duyệt chỉ tải 1 lần). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Saira:wdth,wght@75..125,500..800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/kamito-mobile-density.css(v=2)}">
+    <!-- CHUYỂN TRANG MƯỢT (View Transitions giữa 2 trang, không cần framework SPA): trình duyệt giữ ảnh trang cũ
+         rồi mờ sang trang mới thay vì chớp trắng; sidebar đứng yên. Khai báo bật (@view-transition) nằm ở
+         fragments/page-transition-head.html trong <head>; ở đây chỉ là cách chuyển cảnh.
+         Chrome/Edge 126+, Safari 18.2+; trình duyệt cũ bỏ qua, chuyển trang như trước. -->
+    <style>
+        #sidebar.sidebar { view-transition-name: app-sidebar; }
+        ::view-transition-group(app-sidebar) { animation-duration: 0s; }
+        ::view-transition-old(app-sidebar) { display: none; }
+        ::view-transition-new(app-sidebar) { animation: none; }
+        ::view-transition-old(root) { animation: spn-fade-out .16s ease-in both; }
+        ::view-transition-new(root) { animation: spn-fade-in .22s ease-out both; }
+        @keyframes spn-fade-out { to { opacity: 0; } }
+        @keyframes spn-fade-in { from { opacity: 0; transform: translateY(6px); } }
+        /* Mobile: sidebar là ngăn kéo trượt, giữ tên sẽ giữ nguyên ngăn kéo đang mở → bỏ */
+        @media (max-width: 991px) { #sidebar.sidebar { view-transition-name: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+        }
+    </style>
     <style>
         .quantum-toggle {
             --uib-size: 28px;
@@ -1611,6 +1638,13 @@ document.addEventListener('DOMContentLoaded', function() {
      Bỏ 2 dòng dưới là quay về giao diện cũ. -->
 <link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
 <link rel="stylesheet" th:href="@{/css/kamito-mobile-density.css(v=2)}">
+<!-- Giữ vị trí cuộn menu khi đổi trang: nạp đồng bộ (không defer) để khôi phục trước lần vẽ đầu -->
+<script th:src="@{/js/sidebar-scroll-keep-on-navigation.js(v=1)}"></script>
+<!-- Tải trước trang khi rê chuột vào mục menu (~200ms) → bấm là mở gần như tức thì.
+     Chỉ prefetch (tải HTML), không prerender nên không chạy JS/không gọi API của trang đích. -->
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"selector_matches":".sidebar-menu a[href^='/']"},{"not":{"selector_matches":"[data-bs-toggle]"}},{"not":{"href_matches":"/logout*"}}]},"eagerness":"moderate"}]}
+</script>
 <script th:src="@{/js/kamito-fit-scroll-frames.js(v=1)}" defer></script>
 <!-- Gợi ý tìm kiếm từ server (tối đa 10) cho mọi ô <input data-typeahead="..."> -->
 <link rel="stylesheet" th:href="@{/css/server-typeahead-suggestions.css(v=1)}">
