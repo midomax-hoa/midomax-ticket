@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Nhập công việc / dự án cũ bằng Excel (WorkReportImportController):
+  - "result": thông báo sau khi nhập (thành công / lỗi chung / danh sách dòng sai — không dòng nào được lưu).
+  - "modal": tải file mẫu + chọn file .xlsx để nhập.
+-->
+<th:block th:fragment="result">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show wr-import-alert" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show wr-import-alert" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    <div th:if="${importErrors}" class="alert alert-danger alert-dismissible fade show wr-import-alert" role="alert">
+        <div class="fw-bold mb-1"><i class="fa-solid fa-file-circle-xmark me-2"></i>Chưa nhập dòng nào — file có
+            <span th:text="${importErrorCount}">0</span> lỗi, sửa rồi nhập lại:</div>
+        <ul class="mb-0 ps-4 small">
+            <li th:each="e : ${importErrors}" th:text="${e}">Dòng 3: thiếu Dự án</li>
+            <li th:if="${importErrorCount > #lists.size(importErrors)}"
+                th:text="'... và ' + ${importErrorCount - #lists.size(importErrors)} + ' lỗi khác'"></li>
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+</th:block>
+
+<th:block th:fragment="modal">
+    <div class="modal fade" id="wrImportModal" tabindex="-1" aria-labelledby="wrImportTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" th:action="@{/work-reports/import}" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="wrImportTitle"><i class="fa-solid fa-file-import me-2"></i>Nhập công việc từ Excel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <ol class="small ps-3 mb-3">
+                        <li class="mb-1">Tải <b>file mẫu</b> của hệ thống, điền công việc / dự án cũ vào sheet
+                            "Nhap cong viec" (xem hướng dẫn ở sheet "Huong dan").</li>
+                        <li class="mb-1">Giữ nguyên dòng tiêu đề và thứ tự cột. Việc con ghi tên việc cha ở cột "Việc cha".</li>
+                        <li>Chọn file đã điền rồi bấm <b>Nhập</b>. Có dòng sai thì không dòng nào được lưu, hệ thống báo dòng cần sửa.</li>
+                    </ol>
+                    <a th:href="@{/work-reports/import-template}" class="btn btn-outline-success btn-sm fw-bold mb-3 d-inline-block">
+                        <i class="fa-solid fa-download me-2"></i>Tải file mẫu
+                    </a>
+                    <label for="wrImportFile" class="form-label fw-semibold d-block">File đã điền (.xlsx, tối đa 5 MB)</label>
+                    <input type="file" class="form-control" id="wrImportFile" name="file" required
+                           accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary fw-bold"
+                            onclick="if (this.form.checkValidity()) { this.disabled = true; this.innerHTML = 'Đang nhập...'; this.form.submit(); }">
+                        <i class="fa-solid fa-file-import me-2"></i>Nhập
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

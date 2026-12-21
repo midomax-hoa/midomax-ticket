@@ -1,5 +1,14 @@
 # Project Changelog
 
+## [2026-12-21] Theo dõi công việc: nhập công việc / dự án cũ bằng Excel theo mẫu
+
+- Nút **Nhập Excel** ở đầu trang → hộp gồm hướng dẫn, **Tải file mẫu** (`GET /work-reports/import-template`), chọn file `.xlsx` (≤ 5 MB) → `POST /work-reports/import`.
+- File mẫu (`WorkReportImportTemplate`): sheet "Nhap cong viec" 12 cột cố định (Dự án*, Tên công việc*, Việc cha, Người phụ trách, Người theo dõi, Trạng thái, Tiến độ %, Ngày bắt đầu, Hạn, Ngày hoàn thành, Ưu tiên, Ghi chú), có danh sách chọn Trạng thái / Ưu tiên; sheet "Huong dan" ghi luật + ví dụ.
+- Đọc file (`WorkReportImportParser`): sai mẫu (sheet/tiêu đề) thì từ chối; kiểm tra bắt buộc, trạng thái, % 0–100, ngày dd/MM/yyyy hoặc ngày Excel, hạn không trước ngày bắt đầu, ưu tiên. Tối đa 2000 dòng.
+- Lưu (`WorkReportImportService`): **tất cả hoặc không** — tài khoản phụ trách/theo dõi phải có trong hệ thống, việc con phải trỏ đúng việc cha (cùng dự án) trong file, "Để sau" chỉ cho việc cha; lỗi báo theo số dòng Excel, không lưu dòng nào. Người nhập là người tạo; trống phụ trách = chính mình; Hoàn thành = 100% và giữ ngày hoàn thành thật (chấm đúng/trễ hạn); tiến độ việc cha tự tính theo việc con như hiện tại.
+- Trang Theo dõi công việc nay hiện thông báo kết quả (thành công / lỗi) — trước đây thông báo sau khi tạo việc không hiện (`fragments/work-report-import-modal-and-result.html`).
+- Đầu trang: Xuất Excel + Nhập Excel cùng một hàng, nút Thêm công việc ở hàng dưới. Test `WorkReportImportTest` (4).
+
 ## [2026-12-21] Danh mục tài sản gom về một hàng
 
 - Trang tài sản: 15 chip danh mục trước xuống 3 hàng → nay **một hàng cuộn ngang**, chip nhỏ hơn; nút ‹ › chỉ hiện khi còn danh mục bị che, mép bị che mờ dần, lăn chuột dọc = cuộn ngang, chip đang chọn tự cuộn vào giữa. Mobile vẫn vuốt.

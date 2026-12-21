@@ -13,7 +13,9 @@
 .main-content .topbar.wr-topbar h4.fw-bold { margin: 4px 0 6px !important; font-family: var(--k-font-display, inherit); font-stretch: 125%; font-weight: 600 !important;
   font-size: 28px !important; letter-spacing: .05em; text-transform: uppercase; color: var(--k-text-900, #0E1233) !important; }
 .wr-lead { display: block; max-width: 640px; color: var(--k-text-500, #5B6080); font-size: 13px; line-height: 1.5; }
-.wr-title-btns { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+/* Xuất Excel + Nhập Excel cùng một hàng, nút Thêm công việc chiếm cả hàng dưới */
+.wr-title-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wr-title-btns .btn-primary { grid-column: 1 / -1; }
 .wr-title-btns .btn { border-radius: 8px !important; padding: 8px 16px !important; font-size: 13px; }
 .wr-title-btns .btn-outline-secondary { background: #fff; border-color: var(--k-concrete-300, #D3D3CE); color: var(--k-text-900, #0E1233); }
 
@@ -149,7 +151,7 @@
 
 @media (max-width: 768px) {
   .wr-panel, .wr-court { margin-left: 12px; margin-right: 12px; }
-  .wr-title-btns { flex-direction: row; }
+  .wr-title-btns { display: flex; flex-direction: row; flex-wrap: wrap; }
   .main-content .topbar.wr-topbar h4.fw-bold { font-size: 22px !important; }
   .wr-q input { width: 140px; }
   .wr-col { flex-basis: 85vw; }
