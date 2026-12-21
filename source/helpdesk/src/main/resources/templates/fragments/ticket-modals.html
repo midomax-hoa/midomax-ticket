@@ -823,6 +823,19 @@
                                             <div><strong>Ticket đã được khóa:</strong> <span id="detail-lock-reason">Công việc đã hoàn thành (Resolved) nên không cho phép chỉnh sửa nữa.</span></div>
                                         </div>
                                     </div>
+                                    <!-- Người gửi ticket: họ tên, phòng ban, tài khoản, thời điểm gửi (openDetailModal đổ vào) -->
+                                    <div class="col-md-12">
+                                        <label class="form-label fw-bold text-muted small">Người gửi</label>
+                                        <div class="d-flex align-items-center gap-2 p-2 bg-light border" style="border-radius: 8px;">
+                                            <div id="detail-reporter-avatar" class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
+                                                 style="width: 36px; height: 36px; background: #1e3a8a;">?</div>
+                                            <div class="flex-grow-1" style="min-width: 0;">
+                                                <div class="fw-semibold text-dark text-truncate" id="detail-reporter-name">--</div>
+                                                <div class="small text-muted text-truncate" id="detail-reporter-meta"></div>
+                                            </div>
+                                            <div class="small text-muted text-end flex-shrink-0" id="detail-created-at"></div>
+                                        </div>
+                                    </div>
                                     <div class="col-md-12">
                                         <label class="form-label fw-bold text-muted small">Nội dung yêu cầu (chỉ đọc)</label>
                                         <input type="text" id="detail-title" name="title" class="form-control bg-light" value="" readonly style="border-radius: 8px;">
@@ -2051,6 +2064,16 @@
                 .then(ticket => {
                     document.getElementById('detail-id').value = ticket.id;
                     document.getElementById('detail-title').value = ticket.title;
+                    // Người gửi: họ tên (tra từ tài khoản), phòng ban, tài khoản đăng nhập, lúc gửi
+                    const repName = (ticket.reporterDisplayName || ticket.reporterName || '--').trim();
+                    document.getElementById('detail-reporter-name').textContent = repName;
+                    document.getElementById('detail-reporter-avatar').textContent = repName.charAt(0).toUpperCase() || '?';
+                    const repMeta = document.getElementById('detail-reporter-meta');
+                    repMeta.textContent = [ticket.reporterDepartment,
+                        ticket.reporterName && ticket.reporterName !== repName ? ticket.reporterName : '']
+                        .filter(Boolean).join(' · ');
+                    repMeta.title = repMeta.textContent; // dòng dài bị cắt thì rê chuột xem đủ
+                    document.getElementById('detail-created-at').textContent = ticket.createdAtStr ? 'Gửi lúc ' + ticket.createdAtStr : '';
                     document.getElementById('detail-status').value = ticket.status.toLowerCase();
                     document.getElementById('detail-priority').value = ticket.priority.toLowerCase();
                     document.getElementById('detail-assignee').value = ticket.assignee ? ticket.assignee : '';

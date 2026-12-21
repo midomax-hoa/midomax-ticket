@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Chi tiết ticket hiện người gửi
+
+- Hộp "Chi tiết Ticket" trước không có thông tin người gửi. Nay có khối **Người gửi**: avatar, họ tên (tra từ tài khoản), phòng ban · email, "Gửi lúc HH:mm dd/MM/yyyy".
+- `GET /ticket/detail/{id}` điền `reporterDisplayName` (trước chỉ trang danh sách điền); `Ticket.getCreatedAtStr()` mới. Test `TicketDetailReporterInfoTest`.
+
 ## [2026-12-21] Quản lý User: lưu phân quyền không còn bỏ bộ lọc
 
 - Trước: trang chỉ nhớ số trang; lưu phân quyền (AJAX) xong `location.reload()` → bộ lọc phòng ban / vai trò / nguồn / từ khoá trống, danh sách nhảy về đầu.

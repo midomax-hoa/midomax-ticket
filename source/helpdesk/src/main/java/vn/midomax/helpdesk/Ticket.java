@@ -153,6 +153,11 @@ public class Ticket {
     
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    /** Thời điểm gửi ticket dạng "HH:mm dd/MM/yyyy" cho hộp chi tiết (JSON /ticket/detail). */
+    public String getCreatedAtStr() {
+        return createdAt == null ? "" : createdAt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"));
+    }
     
     public LocalDateTime getSlaDeadline() { return slaDeadline; }
     public void setSlaDeadline(LocalDateTime slaDeadline) { this.slaDeadline = slaDeadline; }

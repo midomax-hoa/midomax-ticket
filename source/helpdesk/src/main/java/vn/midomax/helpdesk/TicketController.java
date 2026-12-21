@@ -466,6 +466,7 @@ public class TicketController {
     public Ticket getTicketDetail(@PathVariable("id") Long id, Authentication authentication) {
         Ticket ticket = ticketService.getTicketById(id);
         assertCanAccess(authentication, ticket, false); // chặn xem chéo ticket ngoài phạm vi
+        reporterDisplayService.fillDisplayName(ticket); // hộp chi tiết hiện họ tên người gửi, không chỉ email
         return ticket;
     }
 
