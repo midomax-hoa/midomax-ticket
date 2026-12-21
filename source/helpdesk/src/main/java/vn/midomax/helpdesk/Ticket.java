@@ -154,6 +154,23 @@ public class Ticket {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
+    /** Người đang xem có phải người gửi không — chỉ người gửi được xác nhận hoàn thành. Điền ở /ticket/detail, không lưu DB. */
+    @Transient
+    private boolean viewerIsReporter;
+
+    public boolean isViewerIsReporter() { return viewerIsReporter; }
+    public void setViewerIsReporter(boolean viewerIsReporter) { this.viewerIsReporter = viewerIsReporter; }
+
+    /**
+     * Mốc hệ thống tự đóng ticket RESOLVED nếu người gửi không phản hồi: 3 ngày sau khi IT hoàn thành
+     * (cùng mốc với TicketAutoCloseScheduler, chạy mỗi giờ nên có thể trễ tối đa 1 giờ).
+     */
+    public String getAutoCloseAtStr() {
+        if (!"RESOLVED".equalsIgnoreCase(status)) return "";
+        LocalDateTime ref = itCompletedAt != null ? itCompletedAt : (completedAt != null ? completedAt : createdAt);
+        return ref == null ? "" : ref.plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"));
+    }
+
     /** Thời điểm gửi ticket dạng "HH:mm dd/MM/yyyy" cho hộp chi tiết (JSON /ticket/detail). */
     public String getCreatedAtStr() {
         return createdAt == null ? "" : createdAt.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"));

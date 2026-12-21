@@ -397,6 +397,7 @@ public class TicketController {
         Ticket existing = ticketService.getTicketById(id);
         assertCanAccess(authentication, existing, true); // chỉ người trong phạm vi mới được sửa
         assertEditableStatus(existing, status);          // ticket đã RESOLVED thì khóa nội dung
+        assertNotClosingOnBehalf(existing, status);      // IT/Admin không đóng thay người gửi
 
         if (status != null && !status.isBlank()) {
             existing.setStatus(status.toUpperCase());
@@ -467,6 +468,7 @@ public class TicketController {
         Ticket ticket = ticketService.getTicketById(id);
         assertCanAccess(authentication, ticket, false); // chặn xem chéo ticket ngoài phạm vi
         reporterDisplayService.fillDisplayName(ticket); // hộp chi tiết hiện họ tên người gửi, không chỉ email
+        ticket.setViewerIsReporter(isReporter(authentication, ticket)); // chỉ người gửi thấy nút xác nhận
         return ticket;
     }
 
@@ -497,6 +499,7 @@ public class TicketController {
         Ticket existing = ticketService.getTicketById(id);
         assertCanAccess(authentication, existing, true);
         assertEditableStatus(existing, status);
+        assertNotClosingOnBehalf(existing, status);
 
         if (priority != null && !priority.isBlank()) {
             existing.setPriority(priority.toUpperCase());
@@ -554,10 +557,14 @@ public class TicketController {
             RedirectAttributes redirectAttributes) {
 
         Ticket ticket = ticketService.getTicketById(id);
-        // Chỉ người trong phạm vi ticket (người gửi / IT phụ trách / Admin) mới được
-        // xác nhận. Thiếu chốt này thì ai đăng nhập cũng đóng được ticket của người khác.
-        assertCanAccess(authentication, ticket, false);
-        if (ticket != null) {
+        // CHỈ NGƯỜI GỬI ticket được xác nhận hoàn thành — IT phụ trách / Admin không xác nhận thay.
+        // Người gửi không phản hồi thì TicketAutoCloseScheduler tự đóng sau 3 ngày.
+        assertIsReporter(authentication, ticket);
+        if (!"RESOLVED".equalsIgnoreCase(ticket.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ticket chưa được IT báo hoàn thành nên chưa thể xác nhận.");
+        }
+        {
             String username = resolveReporterIdentity(authentication);
             ticket.setStatus("CLOSED");
             ticket.setClosedAt(LocalDateTime.now());
@@ -581,9 +588,9 @@ public class TicketController {
             RedirectAttributes redirectAttributes) {
 
         Ticket ticket = ticketService.getTicketById(id);
-        // Chỉ người trong phạm vi ticket mới được báo còn lỗi / mở lại
-        assertCanAccess(authentication, ticket, false);
-        if (ticket != null) {
+        // Báo còn lỗi là phản hồi của người gửi — IT muốn làm tiếp thì tự chuyển trạng thái In Progress.
+        assertIsReporter(authentication, ticket);
+        {
             String username = resolveReporterIdentity(authentication);
             ticket.setStatus("PROGRESS");
             // Mở lại → xoá mốc "đã xong" cũ. Nếu giữ, lần IT xử lý xong tiếp theo không ghi mốc mới
@@ -722,6 +729,33 @@ public class TicketController {
         }
         throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Ticket đã hoàn thành, chỉ có thể đóng hoặc mở lại khi người dùng báo còn lỗi.");
+    }
+
+    /** Người đang đăng nhập có phải người gửi ticket không (so theo email đăng nhập, như canAccessTicket). */
+    private boolean isReporter(Authentication authentication, Ticket ticket) {
+        if (authentication == null || ticket == null || ticket.getReporterName() == null) return false;
+        return ticket.getReporterName().equalsIgnoreCase(resolveReporterIdentity(authentication));
+    }
+
+    private void assertIsReporter(Authentication authentication, Ticket ticket) {
+        if (ticket == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy ticket.");
+        if (!isReporter(authentication, ticket)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Chỉ người gửi ticket mới được xác nhận hoặc phản hồi kết quả xử lý.");
+        }
+    }
+
+    /**
+     * Đóng ticket (CLOSED) chỉ có 2 đường: người gửi bấm xác nhận (/ticket/user-confirm-resolve) hoặc
+     * tự đóng sau 3 ngày không phản hồi. IT/Admin chọn "Closed" ở form sửa = xác nhận thay → chặn.
+     * Ticket đã đóng sẵn thì lưu lại (vd bổ sung ghi chú) vẫn được.
+     */
+    private void assertNotClosingOnBehalf(Ticket ticket, String newStatus) {
+        if (ticket == null || newStatus == null || !"CLOSED".equalsIgnoreCase(newStatus.trim())) return;
+        if ("CLOSED".equalsIgnoreCase(ticket.getStatus())) return;
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "IT không đóng ticket thay người gửi. Hãy chuyển sang Resolved để người gửi xác nhận; "
+                        + "quá 3 ngày không phản hồi hệ thống tự đóng.");
     }
 
     /** Ném 403 nếu người dùng thao tác ngoài phạm vi cho phép. */

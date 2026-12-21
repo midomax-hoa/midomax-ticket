@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-21] Ticket: chỉ người gửi xác nhận hoàn thành, IT không xác nhận thay
+
+- Trước: khối "Xác nhận hoàn thành / Phản hồi còn lỗi" hiện cho mọi người mở ticket RESOLVED, API cho cả IT phụ trách / Admin gọi; IT còn chọn được "Closed" ở form sửa → đóng thay người gửi.
+- Nay (`TicketController`): `/ticket/user-confirm-resolve` và `/ticket/user-report-issue` chỉ người gửi (403 với người khác), xác nhận chỉ khi ticket RESOLVED; `/ticket/update` và `/ticket/update-inline` chặn chuyển sang CLOSED (403) — CLOSED chỉ đến từ người gửi xác nhận hoặc tự đóng sau 3 ngày (`TicketAutoCloseScheduler`, giữ nguyên).
+- Hộp chi tiết: khối xác nhận chỉ hiện cho người gửi (`viewerIsReporter` trong JSON); IT/Admin thấy "Đang chờ người gửi xác nhận… tự đóng khoảng HH:mm dd/MM/yyyy" (`Ticket.getAutoCloseAtStr`); lựa chọn Closed bị khoá với ticket chưa đóng. Test `TicketOnlyReporterConfirmsTest` (4).
+
 ## [2026-12-21] Chi tiết ticket hiện người gửi
 
 - Hộp "Chi tiết Ticket" trước không có thông tin người gửi. Nay có khối **Người gửi**: avatar, họ tên (tra từ tài khoản), phòng ban · email, "Gửi lúc HH:mm dd/MM/yyyy".

@@ -865,7 +865,7 @@
                                             <option value="open">Open (Đang Mở)</option>
                                             <option value="progress">In Progress (Đang xử lý)</option>
                                             <option value="resolved">Resolved (Đã xong - Chờ User xác nhận)</option>
-                                            <option value="closed">Closed (Đã đóng công việc)</option>
+                                            <option value="closed">Closed (chỉ người gửi xác nhận / tự đóng sau 3 ngày)</option>
                                         </select>
                                     </div>
                                     <div class="col-md-6">
@@ -1024,6 +1024,18 @@
                                                 <button type="button" class="btn btn-danger fw-bold px-3 shadow-sm d-none" id="user-report-issue-btn" onclick="submitUserReportIssue()">
                                                     <i class="fa-solid fa-paper-plane me-1"></i> Gửi Phản Hồi Lỗi Cho IT
                                                 </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- IT / Admin xem ticket RESOLVED: chỉ người gửi được xác nhận, IT không xác nhận thay -->
+                                    <div class="col-md-12 mt-3 d-none" id="it-waiting-confirm-box">
+                                        <div class="p-3 rounded-3 border border-info d-flex gap-2 align-items-start" style="background-color: #f0f9ff;">
+                                            <i class="fa-solid fa-hourglass-half fs-5 text-info mt-1"></i>
+                                            <div class="small">
+                                                <div class="fw-bold text-dark mb-1">Đang chờ người gửi xác nhận kết quả</div>
+                                                Chỉ người gửi ticket được bấm xác nhận hoàn thành hoặc báo còn lỗi — IT không xác nhận thay.
+                                                Không phản hồi thì hệ thống tự đóng sau 3 ngày<span id="it-waiting-auto-close"></span>.
                                             </div>
                                         </div>
                                     </div>
@@ -2192,13 +2204,18 @@
                     const userConfirmBox = document.getElementById('user-confirm-box');
                     const closeInfoBox = document.getElementById('ticket-close-info-box');
 
-                    if (userConfirmBox) {
-                        if (ticket.status.toUpperCase() === 'RESOLVED') {
-                            userConfirmBox.classList.remove('d-none');
-                        } else {
-                            userConfirmBox.classList.add('d-none');
-                        }
+                    // Chỉ NGƯỜI GỬI được xác nhận / báo còn lỗi; IT/Admin chỉ thấy đang chờ + mốc tự đóng 3 ngày
+                    const awaitingConfirm = ticket.status.toUpperCase() === 'RESOLVED';
+                    if (userConfirmBox) userConfirmBox.classList.toggle('d-none', !(awaitingConfirm && ticket.viewerIsReporter));
+                    const itWaitingBox = document.getElementById('it-waiting-confirm-box');
+                    if (itWaitingBox) {
+                        itWaitingBox.classList.toggle('d-none', !(awaitingConfirm && !ticket.viewerIsReporter));
+                        document.getElementById('it-waiting-auto-close').textContent =
+                            ticket.autoCloseAtStr ? ' (khoảng ' + ticket.autoCloseAtStr + ')' : '';
                     }
+                    // "Closed" chỉ dành cho ticket đã đóng sẵn — IT không tự đóng thay người gửi
+                    const closedOpt = document.querySelector('#detail-status option[value="closed"]');
+                    if (closedOpt) closedOpt.disabled = ticket.status.toUpperCase() !== 'CLOSED';
 
                     if (closeInfoBox) {
                         const isClosed = ticket.status.toUpperCase() === 'CLOSED';
