@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Hết chớp nội dung khi chuyển trang / chuyển tab
+
+- Trước: trang cũ mờ đi và trang mới hiện lên cùng lúc → giữa chừng cả hai nửa trong suốt, thẻ trắng tối xuống màu nền rồi sáng lại = chớp (cả khi đổi phân hệ lẫn đổi tab trong cùng mục).
+- Nay (`fragments/sidebar.html`): trang cũ đứng yên, trang mới hiện dần đè lên 0,18s → màu chỉ đổi một chiều, không tối xuống.
+
 ## [2026-12-21] Đổi tên phân hệ "Báo cáo công việc" → "Theo dõi công việc"
 
 - Chỉ đổi chữ hiển thị: sidebar, tiêu đề trang, đầu trang/khung bảng, ô trên trang chủ admin, tên phân hệ trong phân quyền (`AppModule.REPORTS`), sheet + tiêu đề file Excel xuất, nút ghim, modal tạo nhiệm vụ, thông báo lỗi.

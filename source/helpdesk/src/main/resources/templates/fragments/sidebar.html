@@ -27,10 +27,11 @@
         ::view-transition-new(app-sidebar) { animation: spn-late-in .32s linear both; }
         @keyframes spn-hold { from, to { opacity: 1; } }
         @keyframes spn-late-in { 0%, 80% { opacity: 0; } 100% { opacity: 1; } }
-        ::view-transition-old(root) { animation: spn-fade-out .16s ease-in both; }
-        ::view-transition-new(root) { animation: spn-fade-in .22s ease-out both; }
-        @keyframes spn-fade-out { to { opacity: 0; } }
-        @keyframes spn-fade-in { from { opacity: 0; transform: translateY(6px); } }
+        /* Trang cũ ĐỨNG YÊN (không mờ đi), trang mới hiện dần đè lên. Nếu cả hai cùng mờ thì giữa chừng
+           cả hai nửa trong suốt → thẻ trắng tối xuống màu nền xám rồi sáng lại = chớp. */
+        ::view-transition-old(root) { animation: none; }
+        ::view-transition-new(root) { animation: spn-fade-in .18s ease-out both; }
+        @keyframes spn-fade-in { from { opacity: 0; } }
         /* Mobile: sidebar là ngăn kéo trượt, giữ tên sẽ giữ nguyên ngăn kéo đang mở → bỏ */
         @media (max-width: 991px) { #sidebar.sidebar { view-transition-name: none; } }
         @media (prefers-reduced-motion: reduce) {
