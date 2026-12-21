@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <th:block th:replace="~{fragments/page-transition-head :: tags}"></th:block>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Báo Cáo Công Việc & Quản Lý Dự Án - Midomax IT Portal</title>
+    <title>Theo Dõi Công Việc & Quản Lý Dự Án - Midomax IT Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -760,7 +760,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-layer-group me-2"></i>Thêm Nhiệm Vụ & Báo Cáo Công Việc Mới</h5>
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-layer-group me-2"></i>Thêm Nhiệm Vụ Mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <form th:action="@{/work-reports/create}" method="post">
@@ -1195,7 +1195,7 @@
             }
             const modalTitleEl = modalEl.querySelector('.modal-title');
             if (modalTitleEl) {
-                modalTitleEl.innerHTML = '<i class="fa-solid fa-layer-group me-2"></i>Thêm Nhiệm Vụ Cha / Báo Cáo Công Việc Mới';
+                modalTitleEl.innerHTML = '<i class="fa-solid fa-layer-group me-2"></i>Thêm Nhiệm Vụ Cha Mới';
             }
             if (window.bootstrap) {
                 const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -2351,7 +2351,7 @@
     <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=2"></script>
     <script src="/js/work-report-search-and-sla-filter.js?v=2"></script>
     <script src="/js/work-report-filter-dropdown-search.js?v=1"></script>
-    <script src="/js/work-report-pin-default-view.js?v=1"></script>
+    <script src="/js/work-report-pin-default-view.js?v=2"></script>
 
 </body>
 </html>

@@ -15,7 +15,7 @@ public enum AppModule {
     NETWORK("Mạng", "fa-solid fa-network-wired"),
     ASSETS("Công Cụ Dụng Cụ", "fa-solid fa-boxes-stacked"),
     FINANCE("Quản Lý Tài Chính", "fa-solid fa-wallet"),
-    REPORTS("Báo Cáo Công Việc", "fa-solid fa-layer-group"),
+    REPORTS("Theo Dõi Công Việc", "fa-solid fa-layer-group"),
     HR("Quản Lý Nhân Sự", "fa-solid fa-users-gear");
 
     private final String label;

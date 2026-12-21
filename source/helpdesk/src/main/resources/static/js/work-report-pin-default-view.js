@@ -19,7 +19,7 @@
         btn.classList.toggle('on', on);
         btn.querySelector('span').textContent = on ? 'Đã ghim' : 'Ghim chế độ này';
         btn.title = on ? 'Đang là chế độ mặc định — bấm để bỏ ghim'
-                       : 'Ghim chế độ này làm mặc định khi mở Báo cáo công việc';
+                       : 'Ghim chế độ này làm mặc định khi mở Theo dõi công việc';
         tabs.forEach(function (a) { a.classList.toggle('wr-pinned', !!pinned && viewOf(a) === pinned); });
     }
 

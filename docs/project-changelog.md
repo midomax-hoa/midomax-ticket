@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Đổi tên phân hệ "Báo cáo công việc" → "Theo dõi công việc"
+
+- Chỉ đổi chữ hiển thị: sidebar, tiêu đề trang, đầu trang/khung bảng, ô trên trang chủ admin, tên phân hệ trong phân quyền (`AppModule.REPORTS`), sheet + tiêu đề file Excel xuất, nút ghim, modal tạo nhiệm vụ, thông báo lỗi.
+- URL `/work-reports`, mã phân hệ `REPORTS`, bảng DB, quyền truy cập giữ nguyên.
+
 ## [2026-12-21] Sidebar hết chớp khi chuyển phân hệ
 
 - Nguyên nhân: lúc trang mới hiện (pagereveal), font Be Vietnam Pro và Font Awesome chưa nạp xong → sidebar mới vẽ chữ font dự phòng, icon trống rồi mới đổi → chớp.

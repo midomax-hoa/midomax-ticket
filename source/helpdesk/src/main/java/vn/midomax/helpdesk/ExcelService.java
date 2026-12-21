@@ -242,7 +242,7 @@ public class ExcelService {
      */
     public ByteArrayInputStream exportWorkReportsToExcel(List<WorkReport> reports) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet("Báo cáo công việc");
+            Sheet sheet = workbook.createSheet("Theo dõi công việc");
 
             CellStyle titleStyle = workbook.createCellStyle();
             Font titleFont = workbook.createFont();
@@ -264,7 +264,7 @@ public class ExcelService {
             int r = 0;
             Row title = sheet.createRow(r++);
             Cell tc = title.createCell(0);
-            tc.setCellValue("BÁO CÁO CÔNG VIỆC - IT PORTAL");
+            tc.setCellValue("THEO DÕI CÔNG VIỆC - IT PORTAL");
             tc.setCellStyle(titleStyle);
             r++; // dòng trống
 

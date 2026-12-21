@@ -487,11 +487,11 @@ public class WorkReportController {
     private WorkReport assertCanAccessReport(Long reportId, Authentication auth) {
         WorkReport r = reportId == null ? null : workReportService.getReportById(reportId);
         if (r == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo công việc.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy công việc.");
         }
         if (visibleOnly(List.of(r), auth).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Bạn không có quyền với báo cáo công việc này.");
+                    "Bạn không có quyền với công việc này.");
         }
         return r;
     }
@@ -624,7 +624,7 @@ public class WorkReportController {
                         ? "Dự án " + saved.getProjectName() + " — " : "")
                         + "giao bởi " + saved.getCreatedBy());
 
-        redirectAttributes.addFlashAttribute("successMessage", "Đã tạo nhiệm vụ & báo cáo công việc thành công!");
+        redirectAttributes.addFlashAttribute("successMessage", "Đã tạo nhiệm vụ thành công!");
         return "redirect:/work-reports";
     }
 

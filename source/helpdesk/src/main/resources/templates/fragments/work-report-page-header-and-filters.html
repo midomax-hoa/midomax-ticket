@@ -13,7 +13,7 @@
             <i class="fa-solid fa-bars" id="mobile-toggle-btn" style="display: none; cursor: pointer; font-size: 22px; color: var(--k-navy-950, #070B3A); margin: 6px 15px 0 0;"></i>
             <div>
                 <div class="wr-kicker">Quản lý dự án · Nhóm IT</div>
-                <h4 class="fw-bold m-0">Báo cáo công việc</h4>
+                <h4 class="fw-bold m-0">Theo dõi công việc</h4>
                 <small class="wr-lead">Kéo thẻ để đổi trạng thái. Bấm vào công việc để giao người, chỉnh timeline, thêm việc con, cập nhật tiến độ và nhật ký.</small>
             </div>
         </div>
@@ -30,7 +30,7 @@
 
     <section class="wr-panel" id="wrPanel" th:data-view="${v}">
         <div class="wr-panel-head">
-            <h2 class="wr-board-name">Nhóm IT · Báo cáo công việc</h2>
+            <h2 class="wr-board-name">Nhóm IT · Theo dõi công việc</h2>
             <span class="wr-sep"></span>
             <span class="wr-stack" th:with="shown=${assignees.size() > 5 ? 5 : assignees.size()}">
                 <span th:each="a, it : ${assignees}" th:if="${it.index < 5}" class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
@@ -61,7 +61,7 @@
             <!-- Ghim chế độ đang xem làm mặc định khi vào phân hệ (cookie wrPinnedView, xem WorkReportPinnedView) -->
             <button type="button" class="wr-pin" id="wrPinView" th:data-view="${v}" th:data-pinned="${pinnedView}"
                     th:classappend="${pinnedView == v ? 'on' : ''}"
-                    th:title="${pinnedView == v ? 'Đang là chế độ mặc định — bấm để bỏ ghim' : 'Ghim chế độ này làm mặc định khi mở Báo cáo công việc'}">
+                    th:title="${pinnedView == v ? 'Đang là chế độ mặc định — bấm để bỏ ghim' : 'Ghim chế độ này làm mặc định khi mở Theo dõi công việc'}">
                 <i class="fa-solid fa-thumbtack"></i><span th:text="${pinnedView == v ? 'Đã ghim' : 'Ghim chế độ này'}">Ghim chế độ này</span>
             </button>
         </nav>

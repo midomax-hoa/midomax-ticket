@@ -1338,9 +1338,9 @@
                 <div class="icon-wrapper"><i class="fa-solid fa-clipboard-check"></i></div>
                 <span>Duyệt Đơn Từ</span>
             </a>
-            <a href="/work-reports" th:classappend="${activePage == 'work-reports'} ? 'active' : ''" title="Báo Cáo Công Việc" th:if="${allowedModules != null and allowedModules.contains('REPORTS')}">
+            <a href="/work-reports" th:classappend="${activePage == 'work-reports'} ? 'active' : ''" title="Theo Dõi Công Việc" th:if="${allowedModules != null and allowedModules.contains('REPORTS')}">
                 <div class="icon-wrapper"><i class="fa-solid fa-layer-group"></i></div>
-                <span>Báo Cáo Công Việc</span>
+                <span>Theo Dõi Công Việc</span>
             </a>
             <!-- Quản Lý Nhân Sự là menu cha; Hồ Sơ Nhân Viên và Chấm Công nằm trong nó. -->
             <a href="/employees"
