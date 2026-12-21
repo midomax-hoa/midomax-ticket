@@ -564,18 +564,15 @@ public class TicketController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ticket chưa được IT báo hoàn thành nên chưa thể xác nhận.");
         }
-        {
-            String username = resolveReporterIdentity(authentication);
-            ticket.setStatus("CLOSED");
-            ticket.setClosedAt(LocalDateTime.now());
-            ticket.setCloseReason("Người dùng (" + username + ") xác nhận đã xử lý xong (hết lỗi)");
-            if (userFeedback != null && !userFeedback.trim().isEmpty()) {
-                ticket.setUserFeedback(userFeedback.trim());
-            }
-            ticketService.updateTicket(id, ticket);
-            emailService.sendTicketNotification(ticket, "CLOSED");
-            redirectAttributes.addFlashAttribute("successMsg", "Đã xác nhận hoàn thành Ticket #" + id + " thành công!");
+        ticket.setStatus("CLOSED");
+        ticket.setClosedAt(LocalDateTime.now());
+        ticket.setCloseReason("Người dùng (" + reporterNameOf(ticket) + ") xác nhận đã xử lý xong (hết lỗi)");
+        if (userFeedback != null && !userFeedback.trim().isEmpty()) {
+            ticket.setUserFeedback(userFeedback.trim());
         }
+        ticketService.updateTicket(id, ticket);
+        emailService.sendTicketNotification(ticket, "CLOSED");
+        redirectAttributes.addFlashAttribute("successMsg", "Đã xác nhận hoàn thành Ticket #" + id + " thành công!");
         return "redirect:/ticket-management";
     }
 
@@ -590,22 +587,19 @@ public class TicketController {
         Ticket ticket = ticketService.getTicketById(id);
         // Báo còn lỗi là phản hồi của người gửi — IT muốn làm tiếp thì tự chuyển trạng thái In Progress.
         assertIsReporter(authentication, ticket);
-        {
-            String username = resolveReporterIdentity(authentication);
-            ticket.setStatus("PROGRESS");
-            // Mở lại → xoá mốc "đã xong" cũ. Nếu giữ, lần IT xử lý xong tiếp theo không ghi mốc mới
-            // (chỉ ghi khi đang trống) và lịch tự đóng 3 ngày tính từ mốc cũ → ticket bị đóng gần như ngay.
-            ticket.setItCompletedAt(null);
-            ticket.setCompletedAt(null);
-            ticket.setClosedAt(null);
-            ticket.setUserFeedback(userFeedback.trim());
-            String timeStr = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
-            String noteLine = "[" + timeStr + "] " + username + " phản hồi còn lỗi: " + userFeedback.trim();
-            ticket.setNotes((ticket.getNotes() != null && !ticket.getNotes().isEmpty() ? ticket.getNotes() + "\n" : "") + noteLine);
-            ticketService.updateTicket(id, ticket);
-            emailService.sendTicketNotification(ticket, "REOPENED");
-            redirectAttributes.addFlashAttribute("warningMsg", "Đã gửi phản hồi lỗi Ticket #" + id + " tới bộ phận IT!");
-        }
+        ticket.setStatus("PROGRESS");
+        // Mở lại → xoá mốc "đã xong" cũ. Nếu giữ, lần IT xử lý xong tiếp theo không ghi mốc mới
+        // (chỉ ghi khi đang trống) và lịch tự đóng 3 ngày tính từ mốc cũ → ticket bị đóng gần như ngay.
+        ticket.setItCompletedAt(null);
+        ticket.setCompletedAt(null);
+        ticket.setClosedAt(null);
+        ticket.setUserFeedback(userFeedback.trim());
+        String timeStr = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+        String noteLine = "[" + timeStr + "] " + reporterNameOf(ticket) + " phản hồi còn lỗi: " + userFeedback.trim();
+        ticket.setNotes((ticket.getNotes() != null && !ticket.getNotes().isEmpty() ? ticket.getNotes() + "\n" : "") + noteLine);
+        ticketService.updateTicket(id, ticket);
+        emailService.sendTicketNotification(ticket, "REOPENED");
+        redirectAttributes.addFlashAttribute("warningMsg", "Đã gửi phản hồi lỗi Ticket #" + id + " tới bộ phận IT!");
         return "redirect:/ticket-management";
     }
 
@@ -735,6 +729,13 @@ public class TicketController {
     private boolean isReporter(Authentication authentication, Ticket ticket) {
         if (authentication == null || ticket == null || ticket.getReporterName() == null) return false;
         return ticket.getReporterName().equalsIgnoreCase(resolveReporterIdentity(authentication));
+    }
+
+    /** Họ tên người gửi (tra từ tài khoản) để ghi vào lý do đóng / ghi chú; chưa có họ tên thì dùng email. */
+    private String reporterNameOf(Ticket ticket) {
+        reporterDisplayService.fillDisplayName(ticket);
+        String name = ticket.getReporterDisplayName();
+        return name != null && !name.isBlank() ? name.trim() : ticket.getReporterName();
     }
 
     private void assertIsReporter(Authentication authentication, Ticket ticket) {

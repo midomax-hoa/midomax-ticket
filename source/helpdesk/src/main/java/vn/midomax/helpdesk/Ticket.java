@@ -87,6 +87,17 @@ public class Ticket {
     public void setUserFeedback(String userFeedback) { this.userFeedback = userFeedback; }
 
     public String getCloseReason() { return closeReason; }
+
+    /**
+     * Lý do đóng để HIỂN THỊ: ticket cũ lưu "Người dùng (email) xác nhận..." → thay email người gửi bằng
+     * họ tên (reporterDisplayName, điền lúc render). Không đổi dữ liệu đã lưu.
+     */
+    public String getCloseReasonDisplay() {
+        if (closeReason == null || reporterName == null || reporterName.isBlank()
+                || reporterDisplayName == null || reporterDisplayName.isBlank()) return closeReason;
+        return closeReason.replaceAll("(?i)" + java.util.regex.Pattern.quote(reporterName.trim()),
+                java.util.regex.Matcher.quoteReplacement(reporterDisplayName.trim()));
+    }
     public void setCloseReason(String closeReason) { this.closeReason = closeReason; }
 
     public String getItCompletedAtStr() {

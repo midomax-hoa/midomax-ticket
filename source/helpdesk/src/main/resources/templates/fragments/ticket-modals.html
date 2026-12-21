@@ -2230,7 +2230,7 @@
 
                             if (itCompletedEl) itCompletedEl.textContent = ticket.itCompletedAtStr || ticket.completedAtStr || 'Đã hoàn thành';
                             if (closedAtEl) closedAtEl.textContent = ticket.closedAtStr || (isClosed ? 'Đã đóng' : 'Chưa đóng');
-                            if (reasonEl) reasonEl.textContent = ticket.closeReason || (isClosed ? 'Đóng tác vụ' : 'Đang chờ xác nhận');
+                            if (reasonEl) reasonEl.textContent = ticket.closeReasonDisplay || ticket.closeReason || (isClosed ? 'Đóng tác vụ' : 'Đang chờ xác nhận');
 
                             if (feedbackWrapper && feedbackEl) {
                                 if (ticket.userFeedback && ticket.userFeedback.trim() !== '') {

@@ -39,6 +39,7 @@ class TicketOnlyReporterConfirmsTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private TicketRepository ticketRepository;
     @Autowired private TicketAutoCloseScheduler autoCloseScheduler;
+    @Autowired private AppUserRepository appUserRepository;
 
     private DefaultOidcUser user(String email, String role, String... groups) {
         OidcIdToken token = new OidcIdToken("t", Instant.now(), Instant.now().plusSeconds(3600),
@@ -106,6 +107,25 @@ class TicketOnlyReporterConfirmsTest {
                         .with(oidcLogin().oidcUser(user(REPORTER, "ROLE_USER"))).with(csrf()))
                 .andExpect(status().is3xxRedirection());
         assertThat(statusOf(t.getId())).isEqualTo("CLOSED");
+    }
+
+    @Test
+    void lyDoDongGhiHoTenNguoiGuiKhongPhaiEmail() throws Exception {
+        appUserRepository.save(new AppUser(REPORTER, "Nguyễn Thành Tín", "USER"));
+        Ticket t = resolvedTicket(LocalDateTime.now().minusHours(1));
+        mockMvc.perform(post("/ticket/user-confirm-resolve").param("id", t.getId().toString())
+                        .with(oidcLogin().oidcUser(user(REPORTER, "ROLE_USER"))).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertThat(ticketRepository.findById(t.getId()).orElseThrow().getCloseReason())
+                .isEqualTo("Người dùng (Nguyễn Thành Tín) xác nhận đã xử lý xong (hết lỗi)");
+
+        // Ticket cũ đã lưu email trong lý do đóng → hiển thị ra họ tên
+        Ticket old = resolvedTicket(LocalDateTime.now().minusDays(1));
+        old.setStatus("CLOSED");
+        old.setCloseReason("Người dùng (" + REPORTER.toUpperCase() + ") xác nhận đã xử lý xong (hết lỗi)");
+        ticketRepository.save(old);
+        mockMvc.perform(get("/ticket/detail/" + old.getId()).with(oidcLogin().oidcUser(user(IT, "ROLE_IT", "SOFTWARE"))))
+                .andExpect(jsonPath("$.closeReasonDisplay").value("Người dùng (Nguyễn Thành Tín) xác nhận đã xử lý xong (hết lỗi)"));
     }
 
     @Test

@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Ticket: lý do đóng hiện họ tên người gửi thay email
+
+- Trước: "Người dùng (tinnt@midomax.vn) xác nhận đã xử lý xong (hết lỗi)".
+- Nay: xác nhận mới và ghi chú "còn lỗi" lưu họ tên (`TicketController.reporterNameOf`, lùi về email nếu chưa có họ tên); ticket cũ đã lưu email được thay bằng họ tên lúc hiển thị (`Ticket.getCloseReasonDisplay`, JSON `closeReasonDisplay`). Test `TicketOnlyReporterConfirmsTest.lyDoDongGhiHoTenNguoiGuiKhongPhaiEmail`.
+
 ## [2026-12-21] Ticket: chỉ người gửi xác nhận hoàn thành, IT không xác nhận thay
 
 - Trước: khối "Xác nhận hoàn thành / Phản hồi còn lỗi" hiện cho mọi người mở ticket RESOLVED, API cho cả IT phụ trách / Admin gọi; IT còn chọn được "Closed" ở form sửa → đóng thay người gửi.
