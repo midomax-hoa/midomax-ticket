@@ -88,6 +88,9 @@
 .wr-caps { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--k-on-dark-muted, #A9B0D6); }
 .wr-d-side .wr-caps:not(:first-child) { margin-top: 18px; }
 .wr-d-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* Người theo dõi: chip avatar + họ tên */
+.wr-d-person { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px;
+  background: rgba(255,255,255,.08); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .wr-person, .wr-plain { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid transparent; border-radius: 22px;
   background: none; color: #fff; font: 600 14px var(--k-font-body, inherit); }
 .wr-person i { font-size: 10px; } .wr-plain { padding: 5px 10px; border-radius: 6px; border-color: rgba(255,255,255,.18); font-size: 13px; }

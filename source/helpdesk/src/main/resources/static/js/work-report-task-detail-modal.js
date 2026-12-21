@@ -40,14 +40,18 @@
         $('detailIdLabel').textContent = '#' + r.id;
         $('detailProjectName').textContent = r.projectName || 'Dự án chung';
         $('detailTaskTitle').textContent = r.taskTitle || 'Nhiệm vụ';
-        $('detailCreatedBy').textContent = handle(r.createdBy) || '--';
+        U.setNames(data.names); // hiện họ tên thay vì tài khoản đăng nhập
+        $('detailCreatedBy').textContent = r.createdBy ? U.nameOf(r.createdBy) : '--';
         $('detailCreatedAt').textContent = fmt(r.createdAt);
-        $('detailAssignee').textContent = handle(r.assignee) || 'Chưa giao';
+        $('detailAssignee').textContent = r.assignee ? U.nameOf(r.assignee) : 'Chưa giao';
         var a = $('detailAssigneeAv');
         a.className = 'wr-av wr-c' + colorOf(handle(r.assignee));
-        a.textContent = (handle(r.assignee).charAt(0) || '+').toUpperCase();
+        a.textContent = r.assignee ? U.initialOf(r.assignee) : '+';
         var watchers = String(r.watchers || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        $('detailWatchersContainer').innerHTML = watchers.length ? watchers.map(function (w) { return av(w); }).join('') : '<span class="wr-muted">Chưa có</span>';
+        // Người theo dõi: avatar + họ tên (trước chỉ có chữ cái, không biết là ai)
+        $('detailWatchersContainer').innerHTML = watchers.length ? watchers.map(function (w) {
+            return '<span class="wr-d-person">' + av(w) + '<span>' + esc(U.nameOf(w)) + '</span></span>';
+        }).join('') : '<span class="wr-muted">Chưa có</span>';
         var pri = PRI[String(r.priority || 'NORMAL').toUpperCase()] || PRI.NORMAL;
         $('detailPriority').className = 'wr-pri ' + pri[1];
         $('detailPriority').textContent = pri[0];
@@ -74,7 +78,7 @@
         var banner = $('detailBanner');
         if (r.awaitingOwnerConfirm) {
             banner.className = 'wr-banner wait';
-            banner.innerHTML = '<i class="fa-regular fa-clock"></i><span class="grow">Việc con đã xong hết — chờ <b>' + esc(handle(r.createdBy) || 'người tạo') + '</b> chốt hoàn thành.</span>' +
+            banner.innerHTML = '<i class="fa-regular fa-clock"></i><span class="grow">Việc con đã xong hết — chờ <b>' + esc(r.createdBy ? U.nameOf(r.createdBy) : 'người tạo') + '</b> chốt hoàn thành.</span>' +
                 (mine ? '<button type="button" class="btn btn-sm btn-success" onclick="confirmReportCompletion(' + Number(r.id) + ')">Xác nhận</button>' : '');
         } else if (st === 'COMPLETED') {
             banner.className = 'wr-banner done';

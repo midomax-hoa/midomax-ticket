@@ -1,5 +1,12 @@
 # Project Changelog
 
+## [2026-12-21] Chi tiết công việc hiện họ tên thay vì tài khoản
+
+- Modal chi tiết công việc trước hiện tài khoản đăng nhập ("dev02"), người theo dõi chỉ là chữ cái → không biết là ai.
+- `GET /work-reports/detail/{id}` trả thêm `names` (tài khoản → họ tên từ AppUser) **chỉ cho người có trong việc**: người tạo, phụ trách, theo dõi, phụ trách việc con/checklist, người bình luận (`WorkReportPeopleNames`), không lộ cả danh bạ.
+- JS `WrUi.nameOf/initialOf`: IT phụ trách, "Tạo bởi", banner chờ chốt, người bình luận hiện họ tên; người theo dõi thành chip avatar + họ tên; chữ avatar lấy theo tên gọi (Nguyễn Văn **B**ảo → B). Chưa có họ tên thì giữ tài khoản.
+- Không đổi dữ liệu đã lưu (lọc "việc của tôi" vẫn so khớp theo tài khoản). Test `WorkReportDetailPeopleNamesTest`.
+
 ## [2026-12-21] Báo cáo công việc: mặc định "Tất cả ngày" + ghim chế độ xem
 
 - Bộ lọc ngày mặc định đổi từ "7 ngày qua" sang **Tất cả ngày** (`WorkReportController`, `dateFilter` mặc định `ALL`).

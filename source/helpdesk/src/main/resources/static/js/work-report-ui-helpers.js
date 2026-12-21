@@ -17,9 +17,16 @@
         for (var i = 0; i < s.length; i++) h = (31 * h + s.charCodeAt(i)) | 0;
         return ((h % 6) + 6) % 6;
     }
+    /* Họ tên theo tài khoản, server gửi kèm chi tiết công việc (data.names, khoá = handle viết thường). */
+    var names = {};
+    function setNames(map) { names = map || {}; }
+    /** "dev02" → "Nguyễn Văn An"; chưa có họ tên trong hệ thống thì giữ tên tài khoản. */
+    function nameOf(s) { var h = handle(s); return names[h.toLowerCase()] || h; }
+    /** Chữ cái avatar: tên gọi (từ cuối) của họ tên, kiểu Việt Nam — "Nguyễn Văn An" → "A". */
+    function initialOf(s) { var w = nameOf(s).split(/\s+/).filter(Boolean); return ((w[w.length - 1] || '?').charAt(0)).toUpperCase(); }
     function av(name, extra) {
         var n = handle(name);
-        return '<span class="wr-av wr-c' + colorOf(n) + (extra ? ' ' + extra : '') + '" title="' + esc(n) + '">' + esc((n.charAt(0) || '?').toUpperCase()) + '</span>';
+        return '<span class="wr-av wr-c' + colorOf(n) + (extra ? ' ' + extra : '') + '" title="' + esc(nameOf(name)) + '">' + esc(initialOf(name)) + '</span>';
     }
     function fmt(v, withYear) {
         if (!v) return '--';
@@ -31,5 +38,6 @@
     function post(url, data) {
         return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
     }
-    window.WrUi = { esc: esc, handle: handle, colorOf: colorOf, av: av, fmt: fmt, post: post };
+    window.WrUi = { esc: esc, handle: handle, colorOf: colorOf, av: av, fmt: fmt, post: post,
+                    setNames: setNames, nameOf: nameOf, initialOf: initialOf };
 })();

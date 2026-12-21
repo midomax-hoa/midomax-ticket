@@ -45,7 +45,7 @@
         feed.innerHTML = comments.length ? comments.map(function (c) {
             var body = U.esc(c.content).replace(/@([\w.\-]+)/g, '<span class="wr-at">@$1</span>');
             return '<div class="wr-cmt" data-cid="' + Number(c.id) + '">' + U.av(c.author) + '<div class="grow">' +
-                '<div class="wr-cmt-head"><b>' + U.esc(U.handle(c.author) || 'Ẩn danh') + '</b><small>' + U.esc(U.fmt(c.createdAt)) + '</small></div>' +
+                '<div class="wr-cmt-head"><b>' + U.esc(c.author ? U.nameOf(c.author) : 'Ẩn danh') + '</b><small>' + U.esc(U.fmt(c.createdAt)) + '</small></div>' +
                 '<div class="bub">' + body + '</div><div class="wr-reacts">' + reactBar(reacts[c.id]) + '</div></div></div>';
         }).join('') : '<p class="wr-chat-empty"><i class="fa-regular fa-comment-dots"></i>Chưa có bình luận nào.<br>Hãy là người mở đầu cuộc trò chuyện!</p>';
         feed.scrollTop = feed.scrollHeight;

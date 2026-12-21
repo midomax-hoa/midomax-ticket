@@ -875,10 +875,18 @@ public class WorkReportController {
         if (r != null && !visibleOnly(List.of(r), authentication).isEmpty()) {
             res.put("report", r);
             res.put("canEdit", editableIds(authentication).contains(id)); // false = việc cha chỉ xem + bình luận
-            res.put("subtasks", workReportService.getSubTasks(id));
-            res.put("childReports", visibleOnly(workReportService.getChildReports(id), authentication));
+            List<WorkSubTask> subtasks = workReportService.getSubTasks(id);
+            res.put("subtasks", subtasks);
+            List<WorkReport> children = visibleOnly(workReportService.getChildReports(id), authentication);
+            res.put("childReports", children);
             List<WorkComment> comments = workReportService.getComments(id);
             res.put("comments", comments);
+            // Họ tên hiển thị thay cho tài khoản (dev02 → Nguyễn Văn A), chỉ của người có trong việc này
+            List<String> people = new ArrayList<>(Arrays.asList(r.getCreatedBy(), r.getAssignee(), r.getWatchers()));
+            children.forEach(c -> people.add(c.getAssignee()));
+            subtasks.forEach(s -> people.add(s.getAssignee()));
+            comments.forEach(c -> people.add(c.getAuthor()));
+            res.put("names", WorkReportPeopleNames.build(people, appUserRepository.findAll()));
             res.put("reactions", reactionService.summarize(
                     comments.stream().map(WorkComment::getId).collect(Collectors.toList()), currentHandle(authentication)));
         }
