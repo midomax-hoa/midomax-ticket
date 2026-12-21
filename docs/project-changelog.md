@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Sidebar hết chớp khi chuyển phân hệ
+
+- Nguyên nhân: lúc trang mới hiện (pagereveal), font Be Vietnam Pro và Font Awesome chưa nạp xong → sidebar mới vẽ chữ font dự phòng, icon trống rồi mới đổi → chớp.
+- `fragments/sidebar.html`: view transition giữ ảnh sidebar cũ (đã đủ font) 0,32s, sidebar thật của trang mới hiện ở cuối (chỉ khác mục đang chọn). Desktop; mobile và `prefers-reduced-motion` giữ nguyên.
+
 ## [2026-12-21] Chi tiết công việc hiện họ tên thay vì tài khoản
 
 - Modal chi tiết công việc trước hiện tài khoản đăng nhập ("dev02"), người theo dõi chỉ là chữ cái → không biết là ai.

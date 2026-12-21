@@ -20,8 +20,13 @@
     <style>
         #sidebar.sidebar { view-transition-name: app-sidebar; }
         ::view-transition-group(app-sidebar) { animation-duration: 0s; }
-        ::view-transition-old(app-sidebar) { display: none; }
-        ::view-transition-new(app-sidebar) { animation: none; }
+        /* Lúc trang mới hiện, font chữ (Be Vietnam Pro) và font icon (Font Awesome) chưa nạp xong (~vài chục ms):
+           sidebar mới hiện chữ font dự phòng + icon trống rồi mới đủ → chớp. Nên GIỮ ẢNH sidebar cũ (đã đủ font)
+           0,32s cho font kịp nạp, rồi mới thay bằng sidebar thật của trang mới (chỉ khác mục đang chọn). */
+        ::view-transition-old(app-sidebar) { animation: spn-hold .32s linear both; }
+        ::view-transition-new(app-sidebar) { animation: spn-late-in .32s linear both; }
+        @keyframes spn-hold { from, to { opacity: 1; } }
+        @keyframes spn-late-in { 0%, 80% { opacity: 0; } 100% { opacity: 1; } }
         ::view-transition-old(root) { animation: spn-fade-out .16s ease-in both; }
         ::view-transition-new(root) { animation: spn-fade-in .22s ease-out both; }
         @keyframes spn-fade-out { to { opacity: 0; } }
