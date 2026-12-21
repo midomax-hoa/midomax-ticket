@@ -58,6 +58,12 @@
                th:classappend="${v == 'timeline' ? 'active' : ''}"><i class="fa-solid fa-bars-staggered"></i>Timeline</a>
             <a th:href="@{/work-reports(view='dashboard', assignee=${currentAssignee}, project=${currentProject}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
                th:classappend="${v == 'dashboard' ? 'active' : ''}"><i class="fa-solid fa-chart-simple"></i>Dashboard</a>
+            <!-- Ghim chế độ đang xem làm mặc định khi vào phân hệ (cookie wrPinnedView, xem WorkReportPinnedView) -->
+            <button type="button" class="wr-pin" id="wrPinView" th:data-view="${v}" th:data-pinned="${pinnedView}"
+                    th:classappend="${pinnedView == v ? 'on' : ''}"
+                    th:title="${pinnedView == v ? 'Đang là chế độ mặc định — bấm để bỏ ghim' : 'Ghim chế độ này làm mặc định khi mở Báo cáo công việc'}">
+                <i class="fa-solid fa-thumbtack"></i><span th:text="${pinnedView == v ? 'Đã ghim' : 'Ghim chế độ này'}">Ghim chế độ này</span>
+            </button>
         </nav>
 
         <div class="wr-filters">

@@ -1,5 +1,12 @@
 # Project Changelog
 
+## [2026-12-21] Báo cáo công việc: mặc định "Tất cả ngày" + ghim chế độ xem
+
+- Bộ lọc ngày mặc định đổi từ "7 ngày qua" sang **Tất cả ngày** (`WorkReportController`, `dateFilter` mặc định `ALL`).
+- Nút **"Ghim chế độ này"** cuối thanh tab: ghim Bảng / Backlog / Danh sách / Lịch / Timeline / Dashboard làm mặc định khi mở phân hệ; tab đã ghim có dấu ghim đỏ, bấm lại để bỏ ghim.
+- Lưu ở cookie `wrPinnedView` (path `/work-reports`, 1 năm, mỗi trình duyệt nhớ riêng, không đổi DB). Server đọc cookie khi URL không có `?view=` (`WorkReportPinnedView`, chỉ nhận đúng 6 tên chế độ) nên mở thẳng đúng chế độ, không nhảy trang; `?view=` trên link vẫn ưu tiên.
+- JS `work-report-pin-default-view.js`, test `WorkReportPinnedViewAndDefaultFilterTest`.
+
 ## [2026-12-21] Chuyển phân hệ mượt, hết chớp/nhảy trang
 
 - **Nguyên nhân:** `kamito-theme.css` (kèm `@import` font Google) nạp ở CUỐI sidebar → mỗi lần đổi trang, trình duyệt vẽ sidebar trắng + font cũ trước rồi mới đổi màu/font; menu sidebar bị cuộn về đầu.

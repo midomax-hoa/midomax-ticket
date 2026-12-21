@@ -136,13 +136,18 @@ public class WorkReportController {
             @RequestParam(name = "assignee", required = false, defaultValue = "ALL") String assignee,
             @RequestParam(name = "project", required = false, defaultValue = "ALL") String project,
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status,
-            // Mặc định lọc 7 ngày qua để trang mở nhanh; muốn xem hết chọn "Tất cả" (có phân trang).
-            @RequestParam(name = "dateFilter", required = false, defaultValue = "WEEK") String dateFilter,
+            // Mặc định xem tất cả ngày (người dùng muốn thấy hết); danh sách vẫn có phân trang.
+            @RequestParam(name = "dateFilter", required = false, defaultValue = "ALL") String dateFilter,
             @RequestParam(name = "page", required = false, defaultValue = "1") String pageParam,
-            // Vào phân hệ (menu, chuông, sau khi lưu) mở chế độ Bảng trước; tab Danh sách vẫn truyền view=list
-            @RequestParam(name = "view", required = false, defaultValue = "board") String view,
+            // Không truyền view (vào từ menu, chuông, sau khi lưu) → mở chế độ người dùng đã ghim, chưa ghim thì Bảng
+            @RequestParam(name = "view", required = false) String viewParam,
+            @CookieValue(name = WorkReportPinnedView.COOKIE, required = false) String pinnedCookie,
             Model model,
             Authentication authentication) {
+
+        String pinnedView = WorkReportPinnedView.valid(pinnedCookie) ? pinnedCookie : null;
+        String view = WorkReportPinnedView.resolve(viewParam, pinnedView);
+        model.addAttribute("pinnedView", pinnedView);
 
         String username = currentHandle(authentication);
         boolean isManagerOrIT = authentication != null && authentication.getAuthorities().stream()

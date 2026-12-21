@@ -32,6 +32,14 @@
   font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
 .wr-tabs a:hover { color: var(--k-text-900, #0E1233); }
 .wr-tabs a.active { color: var(--k-text-900, #0E1233); font-weight: 700; border-bottom-color: var(--k-red, #ED1C24); }
+/* Nút ghim chế độ xem mặc định: nằm cuối thanh tab; đã ghim thì tô đỏ */
+.wr-pin { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--k-concrete-300, #D3D3CE); background: #fff; color: var(--k-text-500, #5B6080); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.wr-pin:hover { color: var(--k-text-900, #0E1233); border-color: var(--k-text-500, #5B6080); }
+.wr-pin i { transform: rotate(35deg); transition: transform .2s; }
+.wr-pin.on { color: var(--k-red, #ED1C24); border-color: var(--k-red, #ED1C24); background: var(--k-red-50, #FDE8E9); }
+.wr-pin.on i { transform: rotate(0); }
+.wr-tabs a.wr-pinned::after { content: "\f08d"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px; color: var(--k-red, #ED1C24); margin-left: -2px; }
 .wr-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 20px; }
 .wr-fld { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--k-concrete-300, #D3D3CE);
   border-radius: 8px; background: #fff; color: var(--k-text-500, #5B6080); }
