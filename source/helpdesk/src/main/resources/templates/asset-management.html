@@ -576,11 +576,11 @@
 
                             <div class="col-md-4">
                                 <label class="form-label">Loại tài sản</label>
-                                <input type="text" name="assetType" id="f-assetType" class="form-control" placeholder="VD: Laptop, Màn hình, Switch...">
+                                <input type="text" name="assetType" id="f-assetType" class="form-control">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Nhà sản xuất</label>
-                                <input type="text" name="manufacturer" id="f-manufacturer" class="form-control" placeholder="VD: Dell, HP, Cisco...">
+                                <input type="text" name="manufacturer" id="f-manufacturer" class="form-control">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Model</label>
@@ -629,8 +629,7 @@
                             <div class="col-12">
                                 <!-- Như sổ theo dõi Excel: tên thiết bị / cấu hình ghi ở đây, bảng hiện ngay dưới Loại tài sản -->
                                 <label class="form-label">Thông tin chi tiết <small class="text-muted">(tên thiết bị / cấu hình)</small></label>
-                                <textarea name="details" id="f-details" class="form-control" rows="2"
-                                          placeholder="VD: LÒ VI SÓNG TOSHIBA · CORE I5-1334U / RAM 16GB / SSD 512GB"></textarea>
+                                <textarea name="details" id="f-details" class="form-control" rows="2"></textarea>
                             </div>
                         </div>
 
@@ -660,18 +659,15 @@
                                     <div class="row g-2">
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-handoverBy">Họ tên người giao</label>
-                                            <input type="text" name="handoverBy" id="f-handoverBy" class="form-control"
-                                                   placeholder="VD: Nguyễn Thành Tín">
+                                            <input type="text" name="handoverBy" id="f-handoverBy" class="form-control">
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-handoverByPosition">Chức vụ người giao</label>
-                                            <input type="text" name="handoverByPosition" id="f-handoverByPosition" class="form-control"
-                                                   placeholder="VD: Nhân viên IT">
+                                            <input type="text" name="handoverByPosition" id="f-handoverByPosition" class="form-control">
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-handoverByDepartment">Phòng ban người giao</label>
-                                            <input type="text" name="handoverByDepartment" id="f-handoverByDepartment" class="form-control"
-                                                   placeholder="VD: Phòng CNTT">
+                                            <input type="text" name="handoverByDepartment" id="f-handoverByDepartment" class="form-control">
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-handoverDate">Thời gian bàn giao</label>
@@ -691,18 +687,15 @@
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-assignedToPosition">Chức vụ người nhận</label>
-                                            <input type="text" name="assignedToPosition" id="f-assignedToPosition" class="form-control"
-                                                   placeholder="VD: Kế toán tổng hợp">
+                                            <input type="text" name="assignedToPosition" id="f-assignedToPosition" class="form-control">
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-assignedToDepartment">Bộ phận người nhận</label>
-                                            <input type="text" name="assignedToDepartment" id="f-assignedToDepartment" class="form-control"
-                                                   placeholder="VD: Tài chính - Kế toán">
+                                            <input type="text" name="assignedToDepartment" id="f-assignedToDepartment" class="form-control">
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-assignedToLocation">Địa điểm sử dụng</label>
-                                            <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control"
-                                                   placeholder="VD: 188 Trần Quang Khải">
+                                            <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control">
                                         </div>
                                     </div>
                                 </fieldset>
@@ -931,7 +924,7 @@
                     <form th:action="@{/assets/category/save}" method="post" class="row g-2 align-items-end mb-4">
                         <div class="col-md-4">
                             <label class="form-label">Tên danh mục mới</label>
-                            <input type="text" name="name" class="form-control" placeholder="VD: Máy chiếu" required>
+                            <input type="text" name="name" class="form-control" required>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Icon (FontAwesome)</label>
@@ -1046,7 +1039,7 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label small fw-semibold mb-1">Ghi chú</label>
-                                <input type="text" class="form-control form-control-sm" name="note" placeholder="VD: bàn giao kèm chuột, phím">
+                                <input type="text" class="form-control form-control-sm" name="note">
                             </div>
                         </div>
 
@@ -1458,8 +1451,8 @@
             const p = prefill || {};
             const tr = document.createElement('tr');
             tr.innerHTML =
-                '<td><input type="text" name="accName" class="form-control form-control-sm" placeholder="VD: Chuột"></td>'
-                + '<td><input type="text" name="accSpec" class="form-control form-control-sm" placeholder="VD: Lenovo"></td>'
+                '<td><input type="text" name="accName" class="form-control form-control-sm"></td>'
+                + '<td><input type="text" name="accSpec" class="form-control form-control-sm"></td>'
                 + '<td><input type="text" name="accSerial" class="form-control form-control-sm" placeholder="Serial (nếu có)"></td>'
                 + '<td><input type="text" name="accQuantity" class="form-control form-control-sm"></td>'
                 + '<td><input type="text" name="accCondition" class="form-control form-control-sm"></td>'

@@ -1,5 +1,9 @@
 # Project Changelog
 
+## [2026-12-21] Bỏ gợi ý "VD: ..." trong các form
+
+- Bỏ 54 gợi ý mờ "VD: ..." / "Ví dụ: ..." (placeholder) trong các form: tài sản & biên bản bàn giao, nhân sự, chấm công, chi phí, ngân sách, gia hạn, license 365, user, theo dõi công việc. Ô nhập để trống; gợi ý dạng "Tìm ..." của ô tìm kiếm giữ nguyên.
+
 ## [2026-12-21] Theo dõi công việc: nhập công việc / dự án cũ bằng Excel theo mẫu
 
 - Nút **Nhập Excel** ở đầu trang → hộp gồm hướng dẫn, **Tải file mẫu** (`GET /work-reports/import-template`), chọn file `.xlsx` (≤ 5 MB) → `POST /work-reports/import`.

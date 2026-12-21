@@ -249,7 +249,7 @@
                                 <div class="row g-3">
                                     <div class="col-md-3">
                                         <label class="form-label">Mã số lao động <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" th:field="*{employeeCode}" placeholder="VD: NV001" required>
+                                        <input type="text" class="form-control" th:field="*{employeeCode}" required>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
@@ -268,23 +268,23 @@
                                 <div class="row g-3">
                                     <div class="col-md-3">
                                         <label class="form-label">Phòng ban</label>
-                                        <input type="text" class="form-control" th:field="*{department}" placeholder="VD: IT, HR, Kế toán...">
+                                        <input type="text" class="form-control" th:field="*{department}">
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label">Bộ phận</label>
-                                        <input type="text" class="form-control" th:field="*{division}" placeholder="VD: Hạ tầng, Phần mềm...">
+                                        <input type="text" class="form-control" th:field="*{division}">
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label">Chức vụ</label>
-                                        <input type="text" class="form-control" th:field="*{position}" placeholder="VD: Trưởng phòng, Nhân viên...">
+                                        <input type="text" class="form-control" th:field="*{position}">
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label">Chức danh chuyên môn</label>
-                                        <input type="text" class="form-control" th:field="*{professionalTitle}" placeholder="VD: Kỹ sư CNTT...">
+                                        <input type="text" class="form-control" th:field="*{professionalTitle}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Chi nhánh</label>
-                                        <input type="text" class="form-control" th:field="*{branch}" placeholder="VD: Hà Nội, HCM...">
+                                        <input type="text" class="form-control" th:field="*{branch}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Tình trạng hôn nhân</label>
@@ -298,7 +298,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Nguồn tuyển dụng</label>
-                                        <input type="text" class="form-control" th:field="*{recruitmentSource}" placeholder="VD: Giới thiệu nội bộ, Job portal...">
+                                        <input type="text" class="form-control" th:field="*{recruitmentSource}">
                                     </div>
                                 </div>
                                 <div class="section-divider mt-4">Trình độ học vấn</div>
@@ -317,7 +317,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Chuyên ngành học</label>
-                                        <input type="text" class="form-control" th:field="*{major}" placeholder="VD: Công nghệ thông tin, Kinh tế...">
+                                        <input type="text" class="form-control" th:field="*{major}">
                                     </div>
                                 </div>
                             </div>
@@ -340,11 +340,11 @@
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label">Nơi cấp CCCD</label>
-                                        <input type="text" class="form-control" th:field="*{idCardIssuePlace}" placeholder="VD: Cục CA Hà Nội">
+                                        <input type="text" class="form-control" th:field="*{idCardIssuePlace}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Mã số thuế cá nhân</label>
-                                        <input type="text" class="form-control" th:field="*{taxCode}" placeholder="VD: 1234567890">
+                                        <input type="text" class="form-control" th:field="*{taxCode}">
                                     </div>
                                 </div>
 
@@ -423,7 +423,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Số HĐLĐ</label>
-                                        <input type="text" class="form-control" th:field="*{contractNumber}" placeholder="VD: HĐ-2024-001">
+                                        <input type="text" class="form-control" th:field="*{contractNumber}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Tình trạng làm việc</label>
@@ -465,11 +465,11 @@
                                 <div class="row g-3">
                                     <div class="col-md-4">
                                         <label class="form-label">Số sổ bảo hiểm</label>
-                                        <input type="text" class="form-control" th:field="*{socialInsuranceNumber}" placeholder="VD: QG1234567">
+                                        <input type="text" class="form-control" th:field="*{socialInsuranceNumber}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Mức đóng bảo hiểm</label>
-                                        <input type="text" class="form-control" th:field="*{insurancePremium}" placeholder="VD: 5,000,000 đ">
+                                        <input type="text" class="form-control" th:field="*{insurancePremium}">
                                     </div>
                                     <div class="col-md-4 d-flex align-items-end">
                                         <div class="form-check mb-1">
@@ -483,15 +483,15 @@
                                 <div class="row g-3">
                                     <div class="col-md-4">
                                         <label class="form-label">Số tài khoản ngân hàng</label>
-                                        <input type="text" class="form-control" th:field="*{bankAccountNumber}" placeholder="VD: 1234567890123">
+                                        <input type="text" class="form-control" th:field="*{bankAccountNumber}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Ngân hàng</label>
-                                        <input type="text" class="form-control" th:field="*{bankName}" placeholder="VD: Vietcombank, BIDV...">
+                                        <input type="text" class="form-control" th:field="*{bankName}">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Chi nhánh ngân hàng</label>
-                                        <input type="text" class="form-control" th:field="*{bankBranch}" placeholder="VD: Chi nhánh Hà Nội">
+                                        <input type="text" class="form-control" th:field="*{bankBranch}">
                                     </div>
                                 </div>
                             </div>
@@ -587,7 +587,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Năm sinh</label>
-                                            <input type="text" class="form-control" th:field="*{fatherYob}" placeholder="VD: 1965">
+                                            <input type="text" class="form-control" th:field="*{fatherYob}">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label">Số điện thoại</label>
@@ -606,7 +606,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Năm sinh</label>
-                                            <input type="text" class="form-control" th:field="*{motherYob}" placeholder="VD: 1968">
+                                            <input type="text" class="form-control" th:field="*{motherYob}">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label">Số điện thoại</label>
@@ -625,7 +625,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Năm sinh</label>
-                                            <input type="text" class="form-control" th:field="*{spouseYob}" placeholder="VD: 1995">
+                                            <input type="text" class="form-control" th:field="*{spouseYob}">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label">Số điện thoại</label>

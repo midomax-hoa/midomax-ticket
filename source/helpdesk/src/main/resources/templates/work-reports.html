@@ -773,7 +773,7 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">Tên Dự Án / Hạng Mục Lớn <span class="text-danger">*</span></label>
-                                <input type="text" name="projectName" class="form-control shadow-sm" placeholder="VD: Hệ thống Helpdesk v2, Hạ tầng Mạng..." list="projectSuggestions">
+                                <input type="text" name="projectName" class="form-control shadow-sm" list="projectSuggestions">
                                 <datalist id="projectSuggestions">
                                     <option th:each="p : ${projectNames}" th:value="${p}"></option>
                                     <option value="Hệ thống Helpdesk v2"></option>
@@ -795,7 +795,7 @@
                             </div>
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small text-dark">Tên Nhiệm Vụ / Tính Năng Chi Tiết <span class="text-danger">*</span></label>
-                                <input type="text" name="taskTitle" class="form-control shadow-sm" required placeholder="VD: Tích hợp giao diện Kanban, Code API đồng bộ Azure...">
+                                <input type="text" name="taskTitle" class="form-control shadow-sm" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">Trạng Thái Ban Đầu</label>
@@ -884,7 +884,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark">Người Theo Dõi (cách nhau bằng dấu phẩy)</label>
-                            <input type="text" name="watchers" id="updateReportWatchers" class="form-control shadow-sm" placeholder="VD: tin, trung, admin...">
+                            <input type="text" name="watchers" id="updateReportWatchers" class="form-control shadow-sm">
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark">Báo Cáo / Ghi Chú Tiến Độ</label>
@@ -926,7 +926,7 @@
                     </div>
                     <div class="mb-2">
                         <label class="form-label fw-bold small text-dark">Người theo dõi (Watchers):</label>
-                        <input type="text" id="inlineWatchersInput" class="form-control form-control-sm shadow-sm mb-2" placeholder="VD: tin, trung, admin">
+                        <input type="text" id="inlineWatchersInput" class="form-control form-control-sm shadow-sm mb-2">
                         <div class="border rounded p-2 bg-light" style="max-height: 120px; overflow-y: auto;">
                             <div class="small text-muted fw-bold mb-1" style="font-size: 10px;">CHỌN NHANH:</div>
                             <div th:each="a : ${assignees}" class="form-check form-check-inline m-1">

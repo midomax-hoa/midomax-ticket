@@ -26,7 +26,7 @@
                             <div class="col-md-6">
                                 <label class="form-label">Chi phí nhóm 2 <span class="text-muted">(OPEX / CAPEX...)</span></label>
                                 <input type="text" name="groupCategory" id="bi-groupCategory" class="form-control"
-                                       list="bi-groupList" placeholder="VD: OPEX">
+                                       list="bi-groupList">
                                 <datalist id="bi-groupList">
                                     <option th:each="g : ${budgetGroupMap.keySet()}" th:value="${g}"></option>
                                 </datalist>
@@ -34,7 +34,7 @@
                             <div class="col-md-6">
                                 <label class="form-label">Chi phí nhóm 3 <span class="text-muted">(nhóm chi tiết)</span></label>
                                 <input type="text" name="subCategory" id="bi-subCategory" class="form-control"
-                                       list="bi-subList" placeholder="VD: Phần cứng Laptop/PC">
+                                       list="bi-subList">
                                 <datalist id="bi-subList">
                                     <option th:each="b : ${budgetItems}" th:value="${b.subCategory}"></option>
                                 </datalist>
@@ -44,8 +44,7 @@
                         <div class="section-divider mt-3">Nội dung hạng mục</div>
                         <div class="mb-3">
                             <label class="form-label">Nội dung / Tên hạng mục <span class="text-danger">*</span></label>
-                            <input type="text" name="itemName" id="bi-itemName" class="form-control"
-                                   placeholder="VD: Màn hình Dell cho Designer" required>
+                            <input type="text" name="itemName" id="bi-itemName" class="form-control" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Mô tả chi tiết</label>
