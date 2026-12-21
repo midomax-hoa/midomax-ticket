@@ -590,6 +590,28 @@
         const USER_PAGE_SIZE = 10;
         let userPage = parseInt(sessionStorage.getItem('userMgmtPage')) || 1;
 
+        // Nhớ bộ lọc (phòng ban / vai trò / nguồn / từ khoá) trong phiên: lưu phân quyền xong trang
+        // tải lại vẫn đúng danh sách đang lọc + đúng trang, không bị bỏ lọc nhảy về đầu.
+        const USER_FILTER_KEY = 'userMgmtFilters';
+        const USER_FILTER_IDS = ['deptFilter', 'roleFilter', 'sourceFilter', 'userSearch'];
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(USER_FILTER_KEY) || '{}');
+            USER_FILTER_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                const v = saved[id];
+                if (!el || v == null) return;
+                // Bộ lọc dạng chọn chỉ nhận giá trị còn tồn tại (phòng ban có thể đã đổi)
+                if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) return;
+                el.value = v;
+            });
+        } catch (e) { /* bộ lọc lưu hỏng thì bỏ qua */ }
+
+        /** Tải lại trang sau khi lưu nhưng giữ chỗ đang cuộn (bộ lọc + trang đã nhớ ở trên). */
+        function reloadKeepView() {
+            sessionStorage.setItem('userMgmtScroll', String(window.scrollY));
+            location.reload();
+        }
+
         function renderUserTable() {
             const val = $('#deptFilter').val();
             const role = $('#roleFilter').val();
@@ -630,6 +652,9 @@
                 pager.removeClass('d-flex').addClass('d-none');
             }
             sessionStorage.setItem('userMgmtPage', userPage);
+            const filters = {};
+            USER_FILTER_IDS.forEach(id => { const el = document.getElementById(id); if (el) filters[id] = el.value; });
+            sessionStorage.setItem(USER_FILTER_KEY, JSON.stringify(filters));
         }
 
         // Đổi bộ lọc hay từ khóa thì về trang 1
@@ -638,6 +663,16 @@
         $('#user-prev').click(function() { userPage--; renderUserTable(); });
         $('#user-next').click(function() { userPage++; renderUserTable(); });
         renderUserTable();
+        // Vừa lưu xong (reloadKeepView) thì cuộn về đúng chỗ cũ
+        (function() {
+            const y = sessionStorage.getItem('userMgmtScroll');
+            if (y == null) return;
+            sessionStorage.removeItem('userMgmtScroll');
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            const go = () => window.scrollTo(0, parseInt(y) || 0);
+            go();
+            window.addEventListener('load', go);
+        })();
 
         // Chọn gợi ý từ server (tối đa 10): thu hẹp bảng về đúng user đó (khớp theo email — duy nhất)
         // rồi mở modal phân quyền của họ, dùng lại chính handler của nút .btn-edit-role.
@@ -722,7 +757,7 @@
                     type: 'DELETE',
                     success: function(res) {
                         toastr.success(res);
-                        setTimeout(() => location.reload(), 1000);
+                        setTimeout(() => reloadKeepView(), 1000);
                     },
                     error: function(err) {
                         toastr.error(err.responseText || "Lỗi khi xóa user");
@@ -836,7 +871,7 @@
                 data: JSON.stringify({ id: id, role: role, itGroups: checkedGroups('.edit-it-group'), department: $('#editUserDept').val(), modules: checkedGroups('.edit-user-module'), deptHead: $('#editUserDeptHead').prop('checked') }),
                 success: function(res) {
                     toastr.success(res);
-                    setTimeout(() => location.reload(), 1000);
+                    setTimeout(() => reloadKeepView(), 1000);
                 },
                 error: function(err) {
                     toastr.error(err.responseText || "Lỗi cập nhật quyền");
@@ -886,7 +921,7 @@
                 data: JSON.stringify(payload),
                 success: function(res) {
                     toastr.success(res);
-                    setTimeout(() => location.reload(), 1000);
+                    setTimeout(() => reloadKeepView(), 1000);
                 },
                 error: function(err) {
                     toastr.error(err.responseText || "Lỗi khi tạo user");
@@ -922,7 +957,7 @@
                 data: JSON.stringify({ id: $('#resetUserId').val(), password: password }),
                 success: function(res) {
                     toastr.success(res);
-                    setTimeout(() => location.reload(), 1000);
+                    setTimeout(() => reloadKeepView(), 1000);
                 },
                 error: function(err) {
                     toastr.error(err.responseText || "Lỗi khi đặt lại mật khẩu");
@@ -944,7 +979,7 @@
                     if (changes.length) msg += '\n\n' + changes.join('\n');
                     if (notFound.length) msg += `\n\nKhông còn trên 365 (${notFound.length}): ` + notFound.join(', ');
                     alert(msg); // alert hiển thị chữ thuần, không chèn HTML từ dữ liệu
-                    if (changes.length) location.reload();
+                    if (changes.length) reloadKeepView();
                 })
                 .fail(function(xhr) {
                     toastr.error((xhr.responseJSON && xhr.responseJSON.error) || 'Không cập nhật được, vui lòng thử lại.');
@@ -1117,7 +1152,7 @@
                 if(success) {
                     btn.removeClass('btn-primary').addClass('btn-success').html('<i class="fa-solid fa-check"></i> Đã đồng bộ');
                     toastr.success(`Đã đồng bộ: ${user.fullName}`);
-                    setTimeout(() => location.reload(), 1200);
+                    setTimeout(() => reloadKeepView(), 1200);
                 } else {
                     btn.prop('disabled', false).html('Phân quyền');
                     toastr.error(`Lỗi: ${msg}`);
@@ -1151,7 +1186,7 @@
                     completed++;
                     if(completed === checked.length) {
                         toastr.info(`Đồng bộ hoàn tất. Thành công: ${successCount}, Lỗi: ${errorCount}`);
-                        setTimeout(() => location.reload(), 1500);
+                        setTimeout(() => reloadKeepView(), 1500);
                     }
                 });
             });

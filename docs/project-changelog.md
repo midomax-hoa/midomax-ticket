@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Quản lý User: lưu phân quyền không còn bỏ bộ lọc
+
+- Trước: trang chỉ nhớ số trang; lưu phân quyền (AJAX) xong `location.reload()` → bộ lọc phòng ban / vai trò / nguồn / từ khoá trống, danh sách nhảy về đầu.
+- Nay (`user-management.html`): bộ lọc lưu trong sessionStorage (`userMgmtFilters`) và khôi phục khi tải lại (giá trị chọn không còn tồn tại thì bỏ qua); mọi chỗ lưu dùng `reloadKeepView()` giữ cả vị trí cuộn.
+
 ## [2026-12-21] Lưu xong không còn nhảy về đầu / mất bộ lọc
 
 - Trang tài sản: sửa tài sản xong trước nhảy về danh sách "Tất cả" (mất danh mục, tìm kiếm, trang đang xem). Nay form gửi kèm `returnQuery` → quay về đúng bộ lọc + trang (`AssetListReturnUrl.of`). Thêm mới vẫn nhảy tới trang chứa tài sản mới.
