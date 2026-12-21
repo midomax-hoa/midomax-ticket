@@ -1,5 +1,12 @@
 # Project Changelog
 
+## [2026-12-21] Thiết bị kèm theo: có mã = tài sản riêng, trống mã = kèm theo máy chính
+
+- Form tài sản, dòng "Thêm sản phẩm bàn giao cùng đợt": **có mã kiểm kê** → lưu thành tài sản riêng (in kèm mã như cũ); **dòng mới để trống mã** → thiết bị kèm theo của máy chính (chuột, bàn phím, sạc...), KHÔNG tạo dòng trong danh sách.
+- Lưu ở cột mới `assets.accessories_json` (migration **V24**), helper `AssetAccessories`. Mở lại form Sửa hiện lại các dòng trống mã; xoá dòng rồi Lưu là bỏ thiết bị kèm theo.
+- Lập biên bản bàn giao: mục "Phụ kiện kèm theo" tự điền thiết bị kèm theo của các máy đang chọn (tình trạng lấy theo máy chính), sửa/xoá được cho riêng biên bản đó.
+- Dòng không mã đã lưu thành tài sản từ trước (có id) vẫn giữ là tài sản, không tự chuyển đổi.
+
 ## [2026-12-21] Sửa lỗi thêm sản phẩm không lưu & phụ kiện biên bản sinh mã
 
 - **Thêm sản phẩm khi sửa tài sản không lưu**: `@RequestParam List<String>` biến MỘT ô trống (dòng chuột/bàn phím không mã) thành danh sách rỗng nên dòng bị bỏ qua; ô có dấu phẩy ("Chuột, bàn phím") còn bị tách làm hai làm lệch dòng. Nay đọc thẳng `request.getParameterValues` qua `AssetFormRows` (form tài sản + phụ kiện biên bản).

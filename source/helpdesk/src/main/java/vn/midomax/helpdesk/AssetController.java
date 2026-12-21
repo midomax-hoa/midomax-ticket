@@ -342,6 +342,9 @@ public class AssetController {
         // Bàn giao 1 lần nhiều sản phẩm: các dòng "Thêm sản phẩm" dùng chung danh mục,
         // địa điểm, người nhận, người giao, thời gian và tình trạng với sản phẩm chính.
         int extraSaved = 0, extraUpdated = 0;
+        // Dòng MỚI để trống mã kiểm kê = thiết bị kèm theo của máy chính (chuột, bàn phím...):
+        // không tạo tài sản riêng, lưu vào máy chính và in ở mục phụ kiện của biên bản.
+        List<AssetAccessories.Item> accessories = new ArrayList<>();
         if (extraCodes != null) {
             for (int i = 0; i < extraCodes.size(); i++) {
                 String exCode = trim(extraCodes.get(i));
@@ -359,6 +362,12 @@ public class AssetController {
                 // Dòng có extraId là sản phẩm ĐÃ CÓ trong cùng đợt bàn giao (mở form sửa
                 // sẽ nạp sẵn) -> cập nhật; không có id thì mới là sản phẩm thêm mới.
                 Long exId = extraIds != null && i < extraIds.size() ? extraIds.get(i) : null;
+                if (exCode == null && (exId == null || exId <= 0)) {
+                    Integer accQty = extraQtys != null && i < extraQtys.size() ? extraQtys.get(i) : null;
+                    accessories.add(new AssetAccessories.Item(valueAt(extraTypes, i), valueAt(extraManufacturers, i),
+                            valueAt(extraModels, i), valueAt(extraSerials, i), accQty == null || accQty < 1 ? 1 : accQty));
+                    continue;
+                }
                 Asset extra = (exId != null && exId > 0) ? assetRepository.findById(exId).orElse(null) : null;
                 boolean isNewExtra = (extra == null);
 
@@ -408,6 +417,9 @@ public class AssetController {
                 }
             }
         }
+        // Form luôn gửi đủ các dòng đang hiện, nên ghi đè: xoá dòng trên form = bỏ thiết bị kèm theo
+        asset.setAccessoriesJson(AssetAccessories.toJson(accessories));
+        assetRepository.save(asset);
 
         // Logic tự động lưu vết Lịch Sử Người Sử Dụng / Bàn Giao
         boolean isNew = (id == null);
@@ -897,6 +909,8 @@ public class AssetController {
             m.put("manufacturer", a.getManufacturer());
             m.put("model", a.getModel());
             m.put("details", a.getDetails());
+            // Chuỗi JSON thiết bị kèm theo (JS tự JSON.parse) — nạp lại form sửa và biên bản bàn giao
+            m.put("accessoriesJson", a.getAccessoriesJson());
             m.put("serialNumber", a.getSerialNumber());
             m.put("purchaseDate", a.getPurchaseDateInput());
             m.put("warrantyExpiry", a.getWarrantyExpiryInput());

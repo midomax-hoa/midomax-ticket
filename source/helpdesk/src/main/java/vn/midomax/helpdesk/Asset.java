@@ -46,6 +46,10 @@ public class Asset {
     @Column(columnDefinition = "TEXT")
     private String details; // Thông tin chi tiết (cấu hình, mô tả...)
 
+    /** Thiết bị kèm theo không mã kiểm kê (JSON, xem AssetAccessories). Null/rỗng = không có. */
+    @Column(name = "accessories_json", columnDefinition = "TEXT")
+    private String accessoriesJson;
+
     private String serialNumber; // Serial Number
     private LocalDate purchaseDate; // Ngày mua
 
@@ -111,6 +115,9 @@ public class Asset {
 
     public String getDetails() { return details; }
     public void setDetails(String details) { this.details = details; }
+
+    public String getAccessoriesJson() { return accessoriesJson; }
+    public void setAccessoriesJson(String accessoriesJson) { this.accessoriesJson = accessoriesJson; }
 
     public String getSerialNumber() { return serialNumber; }
     public void setSerialNumber(String serialNumber) { this.serialNumber = serialNumber; }

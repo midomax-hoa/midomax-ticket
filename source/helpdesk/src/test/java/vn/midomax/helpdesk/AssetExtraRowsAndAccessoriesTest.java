@@ -48,32 +48,63 @@ class AssetExtraRowsAndAccessoriesTest {
         return assetRepository.save(a);
     }
 
+    private MockHttpServletRequestBuilder saveForm(Asset base) {
+        return post("/assets/save")
+                .param("id", String.valueOf(base.getId()))
+                .param("inventoryCode", "ZQE-00001")
+                .param("assetType", "Laptop")
+                .param("assignedToName", "Nguyễn Văn Zq")
+                .param("status", "Đang sử dụng");
+    }
+
     @Test
-    void suaTaiSan_themMotDongKhongMa_vanLuu_vaKhongTachDauPhay() throws Exception {
+    void dongTrongMa_laThietBiKemTheo_khongTaoDongMoi_vaKhongTachDauPhay() throws Exception {
         Asset base = saveBase();
         long before = assetRepository.count();
 
-        mockMvc.perform(admin(post("/assets/save")
-                        .param("id", String.valueOf(base.getId()))
-                        .param("inventoryCode", "ZQE-00001")
-                        .param("assetType", "Laptop")
-                        .param("assignedToName", "Nguyễn Văn Zq")
-                        .param("status", "Đang sử dụng")
+        mockMvc.perform(admin(saveForm(base)
                         .param("extraId", "")
                         .param("extraCode", "")
                         .param("extraType", "Chuột, bàn phím")
-                        .param("extraManufacturer", "")
+                        .param("extraManufacturer", "Logitech")
                         .param("extraModel", "")
                         .param("extraSerial", "")
                         .param("extraQty", "2")))
                 .andExpect(status().is3xxRedirection());
 
+        assertThat(assetRepository.count()).isEqualTo(before);
+        var items = AssetAccessories.parse(assetRepository.findById(base.getId()).orElseThrow().getAccessoriesJson());
+        assertThat(items).hasSize(1);
+        assertThat(items.get(0).type()).isEqualTo("Chuột, bàn phím");
+        assertThat(items.get(0).manufacturer()).isEqualTo("Logitech");
+        assertThat(items.get(0).quantity()).isEqualTo(2);
+
+        // Lưu lại form không còn dòng nào -> bỏ thiết bị kèm theo
+        mockMvc.perform(admin(saveForm(base))).andExpect(status().is3xxRedirection());
+        assertThat(assetRepository.findById(base.getId()).orElseThrow().getAccessoriesJson()).isNull();
+    }
+
+    @Test
+    void dongCoMa_luuThanhTaiSanRieng() throws Exception {
+        Asset base = saveBase();
+        long before = assetRepository.count();
+
+        mockMvc.perform(admin(saveForm(base)
+                        .param("extraId", "", "")
+                        .param("extraCode", "ZQE-00002", "")
+                        .param("extraType", "Màn hình", "Chuột")
+                        .param("extraManufacturer", "Dell", "")
+                        .param("extraModel", "P2422H", "")
+                        .param("extraSerial", "SN1", "")
+                        .param("extraQty", "1", "1")))
+                .andExpect(status().is3xxRedirection());
+
         assertThat(assetRepository.count()).isEqualTo(before + 1);
-        Asset extra = assetRepository.findAll().stream()
-                .filter(a -> "Chuột, bàn phím".equals(a.getAssetType())).findFirst().orElseThrow();
-        assertThat(extra.getInventoryCode()).isNull();
-        assertThat(extra.getQuantity()).isEqualTo(2);
-        assertThat(extra.getAssignedToName()).isEqualTo("Nguyễn Văn Zq");
+        Asset monitor = assetRepository.findByInventoryCode("ZQE-00002").orElseThrow();
+        assertThat(monitor.getAssetType()).isEqualTo("Màn hình");
+        assertThat(monitor.getAssignedToName()).isEqualTo("Nguyễn Văn Zq");
+        assertThat(AssetAccessories.parse(assetRepository.findById(base.getId()).orElseThrow().getAccessoriesJson()))
+                .extracting(AssetAccessories.Item::type).containsExactly("Chuột");
     }
 
     @Test

@@ -632,6 +632,10 @@
                         <button type="button" id="btnAddExtraProduct" class="btn btn-sm btn-outline-primary mt-2" onclick="addExtraProductRow()">
                             <i class="fa-solid fa-plus me-1"></i> Thêm sản phẩm bàn giao cùng đợt
                         </button>
+                        <small class="text-muted d-block mt-1">
+                            Có <b>mã kiểm kê</b> → lưu thành tài sản riêng, in kèm mã.
+                            Để <b>trống mã</b> → thiết bị kèm theo máy này (chuột, bàn phím, sạc...), không tạo dòng mới, tự in vào biên bản bàn giao.
+                        </small>
 
                         <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
                             <p class="section-divider mb-0">Bàn giao</p>
@@ -795,7 +799,7 @@
                         <!-- Phụ kiện kèm theo (chuột, bàn phím, sạc...): CHỈ in vào biên bản, không cấp mã
                              kiểm kê, không tạo dòng tài sản mới. Thiết bị cần theo dõi thì thêm ở form tài sản. -->
                         <p class="section-divider">Phụ kiện kèm theo
-                            <span class="text-muted fw-normal text-lowercase">(chỉ in vào biên bản — không cần mã, không tạo tài sản mới)</span></p>
+                            <span class="text-muted fw-normal text-lowercase">(tự điền thiết bị kèm theo của máy — chỉ in vào biên bản, không cần mã)</span></p>
                         <div class="table-responsive">
                             <table class="table table-sm mb-2">
                                 <thead>
@@ -1169,7 +1173,14 @@
             // form sửa, nạp lại đúng các sản phẩm cùng đợt để nhìn thấy y như lúc nhập.
             document.getElementById('extraProducts').innerHTML = '';
             document.getElementById('btnAddExtraProduct').style.display = '';
-            if (row) loadBatchSiblings(assetOf(row));
+            if (row) {
+                loadBatchSiblings(assetOf(row));
+                // Thiết bị kèm theo (không mã) của máy này -> các dòng trống mã
+                accessoriesOf(assetOf(row)).forEach(x => addExtraProductRow({
+                    id: '', inventoryCode: '', assetType: x.type, manufacturer: x.manufacturer,
+                    model: x.model, serialNumber: x.serial, quantity: x.quantity
+                }));
+            }
             new bootstrap.Modal(document.getElementById('assetModal')).show();
         }
 
@@ -1189,6 +1200,12 @@
             });
         }
 
+        /** Thiết bị kèm theo đã lưu của một tài sản (mảng {type, manufacturer, model, serial, quantity}). */
+        function accessoriesOf(a) {
+            try { return a && a.accessoriesJson ? (JSON.parse(a.accessoriesJson) || []) : []; }
+            catch (e) { return []; }
+        }
+
         function addExtraProductRow(existing) {
             const wrap = document.getElementById('extraProducts');
             const div = document.createElement('div');
@@ -1197,7 +1214,8 @@
             div.innerHTML =
                 '<input type="hidden" name="extraId" value="' + (existing ? existing.id : '') + '">' +
                 '<div class="col-md-2"><label class="form-label small mb-1">Mã kiểm kê</label>' +
-                '<input type="text" name="extraCode" class="form-control form-control-sm" placeholder="Bỏ trống nếu không có"></div>' +
+                '<input type="text" name="extraCode" class="form-control form-control-sm" placeholder="Trống = kèm theo"' +
+                ' title="Có mã: lưu thành tài sản riêng. Để trống: thiết bị kèm theo máy chính (chuột, bàn phím...), in vào biên bản."></div>' +
                 '<div class="col-md-2"><label class="form-label small mb-1">Loại tài sản</label>' +
                 '<input type="text" name="extraType" class="form-control form-control-sm" placeholder="Laptop, Chuột..."></div>' +
                 '<div class="col-md-2"><label class="form-label small mb-1">Nhà sản xuất</label>' +
@@ -1359,7 +1377,13 @@
                 form.appendChild(hidden);
             });
 
+            // Tự điền thiết bị kèm theo đã lưu của các máy đang chọn (sửa/xoá được cho riêng biên bản này)
             document.getElementById('ho-accessories').innerHTML = '';
+            assets.forEach(a => accessoriesOf(a).forEach(x => addAccessoryRow({
+                name: [x.type, x.manufacturer].filter(Boolean).join(' '),
+                spec: x.model, serial: x.serial, quantity: x.quantity,
+                condition: a.inventoryCondition || a.status || 'Mới'
+            })));
 
             // Mỗi lần mở modal là một biên bản mới — xóa lựa chọn ký online cũ
             document.getElementById('ho-sign-online').checked = false;
@@ -1421,16 +1445,25 @@
             }
         });
 
-        function addAccessoryRow() {
+        /** Thêm dòng phụ kiện (chỉ in biên bản); prefill = thiết bị kèm theo đã lưu của máy. */
+        function addAccessoryRow(prefill) {
+            const p = prefill || {};
             const tr = document.createElement('tr');
             tr.innerHTML =
                 '<td><input type="text" name="accName" class="form-control form-control-sm" placeholder="VD: Chuột"></td>'
                 + '<td><input type="text" name="accSpec" class="form-control form-control-sm" placeholder="VD: Lenovo"></td>'
                 + '<td><input type="text" name="accSerial" class="form-control form-control-sm" placeholder="Serial (nếu có)"></td>'
-                + '<td><input type="text" name="accQuantity" class="form-control form-control-sm" value="1"></td>'
-                + '<td><input type="text" name="accCondition" class="form-control form-control-sm" value="Mới"></td>'
+                + '<td><input type="text" name="accQuantity" class="form-control form-control-sm"></td>'
+                + '<td><input type="text" name="accCondition" class="form-control form-control-sm"></td>'
                 + '<td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest(\'tr\').remove()">'
                 + '<i class="fa-solid fa-xmark"></i></button></td>';
+            // Gán qua .value (không ghép chuỗi HTML) để tên có dấu nháy / ký tự đặc biệt không vỡ ô
+            const set = (n, v) => { tr.querySelector('[name="' + n + '"]').value = v == null ? '' : v; };
+            set('accName', p.name);
+            set('accSpec', p.spec);
+            set('accSerial', p.serial);
+            set('accQuantity', p.quantity || 1);
+            set('accCondition', p.condition || 'Mới');
             document.getElementById('ho-accessories').appendChild(tr);
         }
 
