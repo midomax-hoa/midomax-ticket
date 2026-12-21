@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-21] Lưu xong không còn nhảy về đầu / mất bộ lọc
+
+- Trang tài sản: sửa tài sản xong trước nhảy về danh sách "Tất cả" (mất danh mục, tìm kiếm, trang đang xem). Nay form gửi kèm `returnQuery` → quay về đúng bộ lọc + trang (`AssetListReturnUrl.of`). Thêm mới vẫn nhảy tới trang chứa tài sản mới.
+- Các thao tác khác trên trang tài sản (kiểm kê, xoá, bàn giao, thu hồi, biên bản, nhập Excel...) quay về đúng trang đang xem theo Referer cùng trang `/assets` (`AssetListReturnUrl.back`). Chỉ giữ `categoryId/status/keyword/page`, bỏ tham số lạ, Referer trang khác bị bỏ qua.
+- Mọi trang có sidebar: bấm Lưu form xong, trang tải lại đúng địa chỉ cũ trong 1 phút thì cuộn về vị trí cũ (`static/js/page-scroll-keep-after-form-save.js`). Test `AssetListReturnUrlTest`.
+
 ## [2026-12-21] Bỏ gợi ý "VD: ..." trong các form
 
 - Bỏ 54 gợi ý mờ "VD: ..." / "Ví dụ: ..." (placeholder) trong các form: tài sản & biên bản bàn giao, nhân sự, chấm công, chi phí, ngân sách, gia hạn, license 365, user, theo dõi công việc. Ô nhập để trống; gợi ý dạng "Tìm ..." của ô tìm kiếm giữ nguyên.

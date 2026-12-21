@@ -545,8 +545,11 @@
     <div class="modal fade" id="assetModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content" style="border-radius: 16px;">
-                <form th:action="@{/assets/save}" method="post" id="assetForm" enctype="multipart/form-data">
+                <form th:action="@{/assets/save}" method="post" id="assetForm" enctype="multipart/form-data"
+                      onsubmit="this.returnQuery.value = location.search">
                     <input type="hidden" name="id" id="f-id">
+                    <!-- Bộ lọc + trang đang xem, để sửa xong quay về đúng chỗ (AssetController.backToList) -->
+                    <input type="hidden" name="returnQuery">
                     <div class="modal-header" style="background:#1e3a8a; color:#fff; border-radius: 16px 16px 0 0;">
                         <h5 class="modal-title" id="assetModalTitle"><i class="fa-solid fa-box me-2"></i>Thêm tài sản</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>

@@ -98,7 +98,7 @@ public class AssetDocumentController {
         if (result.getSaved() == 0 && !result.hasErrors()) {
             ra.addFlashAttribute("errorMessage", "Chưa chọn ảnh nào để tải lên.");
         }
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     @PostMapping("/delete/{id}")
@@ -111,6 +111,6 @@ public class AssetDocumentController {
         } else {
             ra.addFlashAttribute("errorMessage", "Không tìm thấy ảnh biên bản cần xoá.");
         }
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 }

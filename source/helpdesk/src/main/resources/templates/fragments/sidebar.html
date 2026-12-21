@@ -1646,6 +1646,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <link rel="stylesheet" th:href="@{/css/kamito-mobile-density.css(v=2)}">
 <!-- Giữ vị trí cuộn menu khi đổi trang: nạp đồng bộ (không defer) để khôi phục trước lần vẽ đầu -->
 <script th:src="@{/js/sidebar-scroll-keep-on-navigation.js(v=1)}"></script>
+<script th:src="@{/js/page-scroll-keep-after-form-save.js(v=1)}"></script>
 <!-- Tải trước trang khi rê chuột vào mục menu (~200ms) → bấm là mở gần như tức thì.
      Chỉ prefetch (tải HTML), không prerender nên không chạy JS/không gọi API của trang đích. -->
 <script type="speculationrules">

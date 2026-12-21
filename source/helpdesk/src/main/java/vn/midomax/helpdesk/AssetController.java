@@ -87,7 +87,7 @@ public class AssetController {
                                RedirectAttributes redirectAttributes) {
         if (file == null || file.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Chưa chọn file Excel.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         List<ExcelService.AssetImportRow> rows;
@@ -95,12 +95,12 @@ public class AssetController {
             rows = excelService.parseAssetsFromExcel(file.getInputStream());
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không đọc được file Excel: " + e.getMessage());
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
         if (rows.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Không tìm thấy dòng nào có Mã kiểm kê. Kiểm tra lại dòng tiêu đề của file.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         AssetExcelImportService.Result res = assetExcelImportService.importRows(rows, ReporterIdentity.of(authentication));
@@ -291,7 +291,7 @@ public class AssetController {
             asset = assetRepository.findById(id).orElse(null);
             if (asset == null) {
                 redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy tài sản cần sửa.");
-                return "redirect:/assets";
+                return "redirect:" + AssetListReturnUrl.back();
             }
             oldAssignedName = asset.getAssignedToName();
             oldStatus = asset.getStatus();
@@ -305,7 +305,7 @@ public class AssetController {
         if (code != null && !code.equalsIgnoreCase(asset.getInventoryCode())
                 && assetRepository.existsByInventoryCode(code)) {
             redirectAttributes.addFlashAttribute("errorMessage", "Mã kiểm kê \"" + code + "\" đã tồn tại.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         asset.setInventoryCode(code);
@@ -495,6 +495,8 @@ public class AssetController {
         // Danh sách xếp cũ->mới và chia 5 dòng/trang, nên tài sản vừa lưu thường nằm ở
         // trang cuối. Nhảy thẳng tới trang chứa nó để thấy ngay kết quả.
         int targetPage = pageOf(asset.getId());
+        // Sửa tài sản: quay về đúng bộ lọc + trang đang xem, không nhảy về danh sách "Tất cả".
+        String returnQuery = id != null ? request.getParameter("returnQuery") : null;
 
         if (needsDoc && hasFiles) {
             AssetDocumentService.UploadResult up = assetDocumentService.upload(
@@ -508,18 +510,19 @@ public class AssetController {
                 redirectAttributes.addFlashAttribute("errorMessage", String.join(" ", up.getErrors()));
             }
             redirectAttributes.addFlashAttribute("successMessage", okMsg);
-            return "redirect:/assets?page=" + targetPage;
+            return "redirect:" + AssetListReturnUrl.of(returnQuery, targetPage, null);
         }
 
         if (needsDoc && statusChanged) {
             redirectAttributes.addFlashAttribute("successMessage", okMsg
                     + " Tài sản chuyển sang " + newStatus.toUpperCase()
                     + " — vui lòng tải ảnh biên bản " + docLabel + " lên.");
-            return "redirect:/assets?statusDoc=" + asset.getId() + "&docType=" + docType + "&page=" + targetPage;
+            return "redirect:" + AssetListReturnUrl.of(returnQuery, targetPage,
+                    "statusDoc=" + asset.getId() + "&docType=" + docType);
         }
 
         redirectAttributes.addFlashAttribute("successMessage", okMsg);
-        return "redirect:/assets?page=" + targetPage;
+        return "redirect:" + AssetListReturnUrl.of(returnQuery, targetPage, null);
     }
 
     /** Trang cuối của danh sách mặc định — nơi các tài sản vừa thêm nằm. */
@@ -583,7 +586,7 @@ public class AssetController {
         Asset asset = assetRepository.findById(id).orElse(null);
         if (asset == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy tài sản.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         LocalDate date = parseDate(dateRaw);
@@ -602,7 +605,7 @@ public class AssetController {
         assetRepository.save(asset);
         redirectAttributes.addFlashAttribute("successMessage",
                 "Đã ghi nhận kiểm kê cho " + asset.getInventoryCode() + ".");
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     /** Xóa một tài sản. */
@@ -616,7 +619,7 @@ public class AssetController {
             redirectAttributes.addFlashAttribute("successMessage",
                     "Đã xóa tài sản " + asset.getInventoryCode() + ".");
         }
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     /**
@@ -761,12 +764,12 @@ public class AssetController {
         if (assets == null) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Không lập được biên bản: chưa chọn tài sản hoặc các tài sản khác người nhận.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
         if (signerIdentity == null || signerIdentity.isBlank()) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Chưa chọn nhân viên ký. Nhập email nhân viên ở mục Ký online trước khi lưu.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         Map<Long, AssetCategory> categoryById = new LinkedHashMap<>();
@@ -790,7 +793,7 @@ public class AssetController {
                             ? signerName : signerIdentity)
                     + ". Tạo ticket và chọn \"Đính kèm biên bản chờ ký\" để gửi cho nhân viên ký.");
         }
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     /** Gộp các mảng song song từ form thành danh sách phụ kiện (chỉ để in biên bản), bỏ dòng trống. */
@@ -835,7 +838,7 @@ public class AssetController {
 
         if (name == null || name.isBlank()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng nhập tên danh mục.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
         String cleanName = name.trim();
 
@@ -844,7 +847,7 @@ public class AssetController {
             category = categoryRepository.findById(id).orElse(null);
             if (category == null) {
                 redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy danh mục.");
-                return "redirect:/assets";
+                return "redirect:" + AssetListReturnUrl.back();
             }
         } else {
             category = new AssetCategory();
@@ -853,7 +856,7 @@ public class AssetController {
 
         if (!cleanName.equalsIgnoreCase(category.getName()) && categoryRepository.existsByName(cleanName)) {
             redirectAttributes.addFlashAttribute("errorMessage", "Danh mục \"" + cleanName + "\" đã tồn tại.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
 
         category.setName(cleanName);
@@ -864,7 +867,7 @@ public class AssetController {
 
         redirectAttributes.addFlashAttribute("successMessage",
                 (id != null ? "Đã cập nhật danh mục " : "Đã thêm danh mục ") + cleanName + ".");
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     /** Xóa danh mục. Chặn nếu vẫn còn tài sản thuộc danh mục đó. */
@@ -872,18 +875,18 @@ public class AssetController {
     public String deleteCategory(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         AssetCategory category = categoryRepository.findById(id).orElse(null);
         if (category == null) {
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
         long used = assetRepository.countByCategoryId(id);
         if (used > 0) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Không thể xóa \"" + category.getName() + "\": còn " + used
                             + " tài sản đang thuộc danh mục này.");
-            return "redirect:/assets";
+            return "redirect:" + AssetListReturnUrl.back();
         }
         categoryRepository.delete(category);
         redirectAttributes.addFlashAttribute("successMessage", "Đã xóa danh mục " + category.getName() + ".");
-        return "redirect:/assets";
+        return "redirect:" + AssetListReturnUrl.back();
     }
 
     // ===== Helper =====
