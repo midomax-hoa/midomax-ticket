@@ -1,0 +1,21 @@
+/* Danh mục tài sản gom về MỘT HÀNG cuộn ngang (asset-management.html) — thay cho 3 hàng chip xuống dòng.
+   Nút ‹ › chỉ hiện khi còn chỗ để cuộn về phía đó (JS asset-category-strip-one-row-scroll.js gắn class). */
+.cat-strip-wrap { position: relative; display: flex; align-items: center; gap: 6px; }
+.cat-strip-wrap .cat-strip {
+  flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important;
+  overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 0;
+}
+.cat-strip-wrap .cat-strip::-webkit-scrollbar { display: none; }
+.cat-strip-wrap .cat-chip { padding: 6px 12px; font-size: 13px; flex: 0 0 auto; }
+/* Mờ dần ở mép đang còn danh mục bị che */
+.cat-strip-wrap.can-prev .cat-strip { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+.cat-strip-wrap.can-next .cat-strip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.cat-strip-wrap.can-prev.can-next .cat-strip { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.cat-nav {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 8px; display: none;
+  align-items: center; justify-content: center; border: 1px solid var(--k-concrete-300, #d6d6d0);
+  background: #fff; color: var(--k-text-900, #111); font-size: 13px;
+}
+.cat-nav:hover { border-color: var(--k-navy-300, #8a93b8); background: var(--k-concrete-100, #f0f0ed); }
+.cat-strip-wrap.can-prev .cat-prev, .cat-strip-wrap.can-next .cat-next { display: inline-flex; }
+@media (max-width: 767px) { .cat-nav { display: none !important; } }

@@ -253,7 +253,10 @@
         </div>
 
         <!-- CATEGORY FILTER CHIPS -->
-        <div class="d-flex flex-wrap gap-2 mb-3 cat-strip">
+        <!-- Một hàng, cuộn ngang (nút ‹ ›, lăn chuột, vuốt); chip đang chọn tự cuộn vào giữa -->
+        <div class="cat-strip-wrap mb-3">
+        <button type="button" class="cat-nav cat-prev" aria-label="Danh mục trước"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="d-flex gap-2 cat-strip">
             <a th:href="@{/assets(status=${selectedStatus}, keyword=${keyword})}" class="cat-chip"
                th:classappend="${selectedCategoryId == null} ? 'active' : ''">
                 <i class="fa-solid fa-border-all"></i> Tất cả
@@ -267,6 +270,10 @@
                 <span class="count" th:text="${countByCategory[c.id]}">0</span>
             </a>
         </div>
+        <button type="button" class="cat-nav cat-next" aria-label="Danh mục tiếp"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <link rel="stylesheet" th:href="@{/css/asset-category-strip-one-row-scroll.css(v=1)}">
+        <script th:src="@{/js/asset-category-strip-one-row-scroll.js(v=1)}" defer></script>
 
         <!-- FILTER BAR -->
         <div class="widget-card filter-bar mb-3" style="padding: 16px 20px;">

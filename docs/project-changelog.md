@@ -1,5 +1,10 @@
 # Project Changelog
 
+## [2026-12-21] Danh mục tài sản gom về một hàng
+
+- Trang tài sản: 15 chip danh mục trước xuống 3 hàng → nay **một hàng cuộn ngang**, chip nhỏ hơn; nút ‹ › chỉ hiện khi còn danh mục bị che, mép bị che mờ dần, lăn chuột dọc = cuộn ngang, chip đang chọn tự cuộn vào giữa. Mobile vẫn vuốt.
+- File mới: `static/css/asset-category-strip-one-row-scroll.css`, `static/js/asset-category-strip-one-row-scroll.js`.
+
 ## [2026-12-21] Hết chớp nội dung khi chuyển trang / chuyển tab
 
 - Trước: trang cũ mờ đi và trang mới hiện lên cùng lúc → giữa chừng cả hai nửa trong suốt, thẻ trắng tối xuống màu nền rồi sáng lại = chớp (cả khi đổi phân hệ lẫn đổi tab trong cùng mục).
