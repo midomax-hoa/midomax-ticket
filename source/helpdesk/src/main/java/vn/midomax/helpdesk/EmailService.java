@@ -118,18 +118,16 @@ public class EmailService {
 
         try {
             if ("CREATED".equalsIgnoreCase(eventType)) {
-                // 1. Notify Reporter
+                // 1. Người gửi: chỉ chuông (đã thấy ticket ngay trên Portal, không cần mail)
                 String repTitle = "🎟️ [MIDOMAX IT] Đã tiếp nhận Ticket " + ticketIdStr + ": " + title;
-                String repMsg = "Chào <b>" + reporterName + "</b>,<br><br>Yêu cầu hỗ trợ IT <b>'" + title + "'</b> của bạn đã được Hệ thống Helpdesk Midomax tiếp nhận thành công. Mức ưu tiên: <b>" + priority + "</b>.<br>Bộ phận IT sẽ sớm phân công nhân sự kiểm tra và xử lý theo cam kết chất lượng dịch vụ.";
                 saveNotification(reporterName, repTitle, "Yêu cầu '" + title + "' của bạn đã được hệ thống IT tiếp nhận. Mức ưu tiên: " + priority, "TICKET_CREATED", linkUrl);
-                sendHtmlEmail(reporterEmail, repTitle, buildEmailTemplate("XÁC NHẬN TIẾP NHẬN YÊU CẦU IT", repTitle, repMsg, ticket));
 
-                // 2. If already assigned, notify Assignee
+                // 2. If already assigned, notify Assignee (cần xử lý → có mail)
                 if (assigneeName != null && !assigneeName.isEmpty()) {
                     String assTitle = "🎯 [MIDOMAX IT] Bạn được phân công Ticket " + ticketIdStr + ": " + title;
                     String assMsg = "Chào <b>" + assigneeName + "</b>,<br><br>Bạn vừa được Quản trị viên chỉ định phụ trách xử lý yêu cầu hỗ trợ mới <b>'" + title + "'</b> từ người yêu cầu <b>" + reporterName + "</b>.<br>Vui lòng kiểm tra trên cổng Helpdesk và tiến hành khắc phục kịp thời.";
                     saveNotification(assigneeName, assTitle, "Bạn được chỉ định xử lý yêu cầu mới: '" + title + "' từ " + reporterName, "TICKET_ASSIGNED", linkUrl);
-                    sendHtmlEmail(assigneeEmail, assTitle, buildEmailTemplate("PHÂN CÔNG NHIỆM VỤ IT MỚI", assTitle, assMsg, ticket));
+                    sendHtmlEmail(assigneeEmail, mailSubject(ticket), buildEmailTemplate("PHÂN CÔNG NHIỆM VỤ IT MỚI", assTitle, assMsg, ticket));
                 }
 
                 // 3. Notify Admin in UI Notification Bell only (do not send email to system sender it01@midomax.vn)
@@ -137,18 +135,16 @@ public class EmailService {
                 saveNotification("admin", adminTitle, "Có yêu cầu hỗ trợ mới từ '" + reporterName + "': '" + title + "'", "TICKET_CREATED", linkUrl);
                 saveNotification("it01@midomax.vn", adminTitle, "Có yêu cầu hỗ trợ mới từ '" + reporterName + "': '" + title + "'", "TICKET_CREATED", linkUrl);
             } else if ("ASSIGNED".equalsIgnoreCase(eventType) || "PROGRESS".equalsIgnoreCase(eventType)) {
-                // 1. Notify Reporter that ticket is being handled
+                // 1. Người gửi: chỉ chuông (chỉ là thông tin, không cần làm gì)
                 String repTitle = "👨‍💻 [MIDOMAX IT] Ticket " + ticketIdStr + " đang được xử lý";
-                String repMsg = "Chào <b>" + reporterName + "</b>,<br><br>Chuyên viên IT <b>" + (assigneeName != null ? assigneeName : "Chuyên viên IT") + "</b> đã tiếp nhận và đang tiến hành xử lý yêu cầu <b>'" + title + "'</b> của bạn.";
                 saveNotification(reporterName, repTitle, "Nhân sự IT " + (assigneeName != null ? assigneeName : "Chuyên viên IT") + " đã tiếp nhận xử lý yêu cầu", "TICKET_ASSIGNED", linkUrl);
-                sendHtmlEmail(reporterEmail, repTitle, buildEmailTemplate("ĐANG TIẾN HÀNH XỬ LÝ YÊU CẦU", repTitle, repMsg, ticket));
 
                 // 2. Notify Assignee
                 if (assigneeName != null && !assigneeName.isEmpty()) {
                     String assTitle = "🎯 [MIDOMAX IT] Bạn được phân công Ticket " + ticketIdStr + ": " + title;
                     String assMsg = "Chào <b>" + assigneeName + "</b>,<br><br>Bạn vừa được Quản trị viên chỉ định phụ trách xử lý yêu cầu hỗ trợ <b>'" + title + "'</b> (Mức ưu tiên: <b>" + priority + "</b>) từ <b>" + reporterName + "</b>.<br><br>Vui lòng kiểm tra trên Cổng thông tin Helpdesk để tiến hành xử lý kịp thời.";
                     saveNotification(assigneeName, assTitle, "Bạn được chỉ định xử lý yêu cầu: '" + title + "' từ " + reporterName, "TICKET_ASSIGNED", linkUrl);
-                    sendHtmlEmail(assigneeEmail, assTitle, buildEmailTemplate("NHIỆM VỤ IT MỚI ĐƯỢC PHÂN CÔNG", assTitle, assMsg, ticket));
+                    sendHtmlEmail(assigneeEmail, mailSubject(ticket), buildEmailTemplate("NHIỆM VỤ IT MỚI ĐƯỢC PHÂN CÔNG", assTitle, assMsg, ticket));
                 }
             } else if ("RESOLVED".equalsIgnoreCase(eventType) || "COMPLETED".equalsIgnoreCase(eventType)) {
                 String fixNote = ticket.getFixNote() != null && !ticket.getFixNote().trim().isEmpty() ? ticket.getFixNote() : "Đã hoàn thành xử lý yêu cầu và kiểm tra kỹ thuật.";
@@ -157,7 +153,7 @@ public class EmailService {
                 String repTitle = "✅ [MIDOMAX IT] Ticket " + ticketIdStr + " đã được IT xử lý xong - Vui lòng kiểm tra & xác nhận";
                 String repMsg = "Chào <b>" + reporterName + "</b>,<br><br>Yêu cầu hỗ trợ <b>'" + title + "'</b> của bạn đã được chuyên viên IT <b>" + (assigneeName != null ? assigneeName : "") + "</b> xử lý xong.<br><br><b>💡 Giải pháp / Ghi chú kỹ thuật từ IT:</b><br>" + fixNote + "<br><br>👉 <b>Vui lòng truy cập Cổng Helpdesk để kiểm tra và bấm 'Xác nhận hoàn thành (hết lỗi)' hoặc ghi chú phản hồi nếu còn lỗi.</b><br><i style='color: #64748b; font-size: 13px;'>* Lưu ý: Hệ thống sẽ tự động đóng Ticket này sau 3 ngày nếu không nhận được phản hồi từ bạn.</i>";
                 saveNotification(reporterName, repTitle, "Yêu cầu '" + title + "' đã được IT xử lý xong. Vui lòng xác nhận hoặc phản hồi.", "TICKET_RESOLVED", linkUrl);
-                sendHtmlEmail(reporterEmail, repTitle, buildEmailTemplate("XÁC NHẬN KẾT QUẢ XỬ LÝ IT", repTitle, repMsg, ticket));
+                sendHtmlEmail(reporterEmail, mailSubject(ticket), buildEmailTemplate("XÁC NHẬN KẾT QUẢ XỬ LÝ IT", repTitle, repMsg, ticket));
 
                 // 2. Notify Assignee
                 if (assigneeName != null && !assigneeName.isEmpty()) {
@@ -168,16 +164,13 @@ public class EmailService {
             } else if ("CLOSED".equalsIgnoreCase(eventType)) {
                 String closeReason = ticket.getCloseReason() != null ? ticket.getCloseReason() : "Ticket đã được đóng thành công.";
                 
+                // Đóng ticket: kết thúc, không ai cần làm gì → chỉ chuông, không mail
                 String repTitle = "🔒 [MIDOMAX IT] Ticket " + ticketIdStr + " ĐÃ ĐÓNG TÁC VỤ";
-                String repMsg = "Chào <b>" + reporterName + "</b>,<br><br>Ticket #" + ticket.getId() + " - <b>'" + title + "'</b> đã chính thức được đóng.<br><b>Ghi chú đóng:</b> " + closeReason;
                 saveNotification(reporterName, repTitle, "Ticket #" + ticket.getId() + " đã chính thức đóng", "TICKET_CLOSED", linkUrl);
-                sendHtmlEmail(reporterEmail, repTitle, buildEmailTemplate("TICKET ĐÃ ĐÓNG CHÍNH THỨC", repTitle, repMsg, ticket));
 
                 if (assigneeName != null && !assigneeName.isEmpty()) {
                     String assTitle = "🔒 [MIDOMAX IT] Ticket " + ticketIdStr + " ĐÃ ĐÓNG";
-                    String assMsg = "Chào <b>" + assigneeName + "</b>,<br><br>Ticket #" + ticket.getId() + " - <b>'" + title + "'</b> đã được đóng.<br><b>Lý do/Trạng thái:</b> " + closeReason;
                     saveNotification(assigneeName, assTitle, "Ticket #" + ticket.getId() + " đã đóng: " + closeReason, "TICKET_CLOSED", linkUrl);
-                    sendHtmlEmail(assigneeEmail, assTitle, buildEmailTemplate("TICKET ĐÃ ĐÓNG", assTitle, assMsg, ticket));
                 }
             } else if ("REOPENED".equalsIgnoreCase(eventType)) {
                 String userFeedback = ticket.getUserFeedback() != null ? ticket.getUserFeedback() : "Người dùng phản hồi chưa hết lỗi.";
@@ -186,12 +179,21 @@ public class EmailService {
                     String assTitle = "⚠️ [MIDOMAX IT] Phản hồi lỗi còn tồn tại trên Ticket " + ticketIdStr;
                     String assMsg = "Chào <b>" + assigneeName + "</b>,<br><br>Người dùng <b>" + reporterName + "</b> phản hồi công việc <b>'" + title + "'</b> chưa hết lỗi và cần xử lý tiếp.<br><br><b>📌 Ghi chú phản hồi lỗi từ User:</b><br><span style='color: #dc2626; font-weight: bold;'>" + userFeedback + "</span><br><br>Vui lòng kiểm tra và tiếp tục khắc phục cho người dùng.";
                     saveNotification(assigneeName, assTitle, "Người dùng " + reporterName + " phản hồi Ticket #" + ticket.getId() + " còn lỗi: " + userFeedback, "TICKET_REOPENED", linkUrl);
-                    sendHtmlEmail(assigneeEmail, assTitle, buildEmailTemplate("PHẢN HỒI LỖI TỪ NGƯỜI DÙNG", assTitle, assMsg, ticket));
+                    sendHtmlEmail(assigneeEmail, mailSubject(ticket), buildEmailTemplate("PHẢN HỒI LỖI TỪ NGƯỜI DÙNG", assTitle, assMsg, ticket));
                 }
             }
         } catch (Exception e) {
             System.err.println("[EMAIL NOTIFICATION ERROR] Error processing notification: " + e.getMessage());
         }
+    }
+
+    /**
+     * Tiêu đề mail cố định cho mỗi ticket → Outlook gom mọi mail của ticket vào một cuộc hội thoại.
+     * Nội dung từng bước nằm ở tiêu đề lớn trong thân mail.
+     */
+    static String mailSubject(Ticket ticket) {
+        String title = ticket.getTitle() != null ? ticket.getTitle() : "Yêu cầu hỗ trợ IT";
+        return "[MIDOMAX IT] Ticket #" + ticket.getId() + ": " + title;
     }
 
     /** Chuông thông báo trong app, KHÔNG gửi email (dùng cho báo cáo công việc...). */

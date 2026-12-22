@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-22] Ticket: chỉ gửi mail khi cần xử lý, gom 1 luồng Outlook
+
+- Trước: người gửi nhận 4 mail/ticket (tiếp nhận, đang xử lý, xử lý xong, đã đóng), IT nhận thêm mail đóng; mỗi mail một tiêu đề khác nhau → không gom luồng, giống spam.
+- Nay (`EmailService.sendTicketNotification`): mail chỉ gửi khi người nhận cần làm gì — IT được giao việc (tạo kèm giao / giao lại), người gửi cần xác nhận (RESOLVED), IT nhận phản hồi còn lỗi (REOPENED). Tạo ticket, đang xử lý, đã đóng (kể cả tự đóng sau 3 ngày) chỉ báo chuông trong app. Người gửi còn 1 mail/ticket.
+- Mọi mail dùng chung tiêu đề `[MIDOMAX IT] Ticket #id: tiêu đề` (`EmailService.mailSubject`) để Outlook gom một cuộc hội thoại; bước cụ thể nằm ở tiêu đề lớn trong thân mail. Test `TicketEmailOnlyWhenActionNeededTest` (5).
+
 ## [2026-12-21] Ticket: lý do đóng hiện họ tên người gửi thay email
 
 - Trước: "Người dùng (tinnt@midomax.vn) xác nhận đã xử lý xong (hết lỗi)".
