@@ -1,5 +1,11 @@
 # Project Changelog
 
+## [2026-12-22] Chuông thông báo: Admin/IT đúng nhóm thấy ticket mới
+
+- Trước: chuông "Ticket mới" chỉ lưu cho người nhận `admin` và `it01@midomax.vn` → Admin/Manager/IT đăng nhập 365 không bao giờ thấy ticket mới; ticket chưa ai nhận mà người gửi báo "còn lỗi" thì không ai được báo.
+- Nay: `TicketStaffBellRecipients` chọn mọi ADMIN/MANAGER + IT có nhóm trùng danh mục ticket (đúng phạm vi xem ticket), bỏ người gửi và người được giao; dùng cho chuông ticket mới và phản hồi còn lỗi khi chưa có người nhận. Tiêu đề chuông ticket mới hiện họ tên người gửi.
+- `NotificationController`: tài khoản 365 tra AppUser theo email (trước tra theo tên hiển thị nên thiếu khóa họ tên). Icon riêng cho chuông "đã đóng" / "còn lỗi". Test `TicketStaffBellRecipientsTest`.
+
 ## [2026-12-22] Ticket: chỉ gửi mail khi cần xử lý, gom 1 luồng Outlook
 
 - Trước: người gửi nhận 4 mail/ticket (tiếp nhận, đang xử lý, xử lý xong, đã đóng), IT nhận thêm mail đóng; mỗi mail một tiêu đề khác nhau → không gom luồng, giống spam.

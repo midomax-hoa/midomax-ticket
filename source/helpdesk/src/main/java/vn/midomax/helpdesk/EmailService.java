@@ -33,6 +33,9 @@ public class EmailService {
     @Autowired
     private TicketReporterDisplayService reporterDisplayService;
 
+    @Autowired
+    private TicketStaffBellRecipients staffRecipients;
+
     public String resolveEmail(String nameOrUsername) {
         if (nameOrUsername == null || nameOrUsername.trim().isEmpty()) {
             return null;
@@ -130,10 +133,14 @@ public class EmailService {
                     sendHtmlEmail(assigneeEmail, mailSubject(ticket), buildEmailTemplate("PHÂN CÔNG NHIỆM VỤ IT MỚI", assTitle, assMsg, ticket));
                 }
 
-                // 3. Notify Admin in UI Notification Bell only (do not send email to system sender it01@midomax.vn)
-                String adminTitle = "📢 [MIDOMAX IT] Ticket Mới " + ticketIdStr + " từ " + reporterName + ": " + title;
-                saveNotification("admin", adminTitle, "Có yêu cầu hỗ trợ mới từ '" + reporterName + "': '" + title + "'", "TICKET_CREATED", linkUrl);
-                saveNotification("it01@midomax.vn", adminTitle, "Có yêu cầu hỗ trợ mới từ '" + reporterName + "': '" + title + "'", "TICKET_CREATED", linkUrl);
+                // 3. Admin/Manager + IT đúng nhóm danh mục: chỉ chuông (không mail)
+                String reporterLabel = ticket.getReporterDisplayName() != null && !ticket.getReporterDisplayName().isBlank()
+                        ? ticket.getReporterDisplayName() : reporterName;
+                String adminTitle = "📢 [MIDOMAX IT] Ticket Mới " + ticketIdStr + " từ " + reporterLabel + ": " + title;
+                String adminMsg = "Có yêu cầu hỗ trợ mới từ '" + reporterLabel + "': '" + title + "'";
+                for (String staff : staffRecipients.forTicket(ticket, reporterEmail, assigneeEmail)) {
+                    saveNotification(staff, adminTitle, adminMsg, "TICKET_CREATED", linkUrl);
+                }
             } else if ("ASSIGNED".equalsIgnoreCase(eventType) || "PROGRESS".equalsIgnoreCase(eventType)) {
                 // 1. Người gửi: chỉ chuông (chỉ là thông tin, không cần làm gì)
                 String repTitle = "👨‍💻 [MIDOMAX IT] Ticket " + ticketIdStr + " đang được xử lý";
@@ -180,6 +187,12 @@ public class EmailService {
                     String assMsg = "Chào <b>" + assigneeName + "</b>,<br><br>Người dùng <b>" + reporterName + "</b> phản hồi công việc <b>'" + title + "'</b> chưa hết lỗi và cần xử lý tiếp.<br><br><b>📌 Ghi chú phản hồi lỗi từ User:</b><br><span style='color: #dc2626; font-weight: bold;'>" + userFeedback + "</span><br><br>Vui lòng kiểm tra và tiếp tục khắc phục cho người dùng.";
                     saveNotification(assigneeName, assTitle, "Người dùng " + reporterName + " phản hồi Ticket #" + ticket.getId() + " còn lỗi: " + userFeedback, "TICKET_REOPENED", linkUrl);
                     sendHtmlEmail(assigneeEmail, mailSubject(ticket), buildEmailTemplate("PHẢN HỒI LỖI TỪ NGƯỜI DÙNG", assTitle, assMsg, ticket));
+                } else {
+                    // Chưa ai nhận: báo chuông cho Admin/IT đúng nhóm để không bị bỏ sót
+                    String staffTitle = "⚠️ [MIDOMAX IT] Phản hồi lỗi còn tồn tại trên Ticket " + ticketIdStr;
+                    for (String staff : staffRecipients.forTicket(ticket, reporterEmail)) {
+                        saveNotification(staff, staffTitle, "Người gửi phản hồi Ticket #" + ticket.getId() + " còn lỗi: " + userFeedback, "TICKET_REOPENED", linkUrl);
+                    }
                 }
             }
         } catch (Exception e) {

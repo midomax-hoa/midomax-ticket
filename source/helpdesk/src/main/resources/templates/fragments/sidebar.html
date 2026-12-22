@@ -1496,6 +1496,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (type === 'TICKET_CREATED') return 'fa-ticket text-primary';
         if (type === 'TICKET_ASSIGNED') return 'fa-user-check text-warning';
         if (type === 'TICKET_RESOLVED') return 'fa-check-circle text-success';
+        if (type === 'TICKET_CLOSED') return 'fa-lock text-secondary';
+        if (type === 'TICKET_REOPENED') return 'fa-triangle-exclamation text-danger';
         return 'fa-bell text-info';
     }
 

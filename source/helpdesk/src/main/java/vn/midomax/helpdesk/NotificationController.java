@@ -61,7 +61,7 @@ public class NotificationController {
         }
         
         // Find by email in AppUser
-        AppUser u = appUserRepository.findByEmail(username).orElse(null);
+        AppUser u = appUserRepository.findByEmail(email != null ? email : username).orElse(null);
         if (u != null) {
             if (u.getEmail() != null) {
                 keys.add(u.getEmail());
