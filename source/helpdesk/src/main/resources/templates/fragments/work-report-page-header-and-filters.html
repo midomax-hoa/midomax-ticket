@@ -34,6 +34,8 @@
     <th:block th:replace="~{fragments/work-report-import-modal-and-result :: result}"></th:block>
     <th:block th:replace="~{fragments/work-report-import-modal-and-result :: modal}"></th:block>
 
+    <div class="alert alert-warning mx-4" role="alert" th:if="${openTaskError}" th:text="${openTaskError}">Không mở được công việc</div>
+
     <section class="wr-panel" id="wrPanel" th:data-view="${v}">
         <div class="wr-panel-head">
             <h2 class="wr-board-name">Nhóm IT · Theo dõi công việc</h2>
@@ -45,8 +47,20 @@
             </span>
             <span class="wr-mine">
                 <i class="fa-regular fa-user"></i>
-                <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${currentUser}">bạn</th:block>
-                · <b th:classappend="${headerCounters.waitingMe > 0 ? 'wr-mine-alert' : ''}" th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt
+                <!-- Bấm vào con số → khung danh sách như chuông; bấm một việc → /work-reports/open/{id} tới đúng việc đó -->
+                <span class="dropdown">
+                    <button type="button" class="wr-mine-btn" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
+                        <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${currentUser}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
+                    </button>
+                    <th:block th:replace="~{:: mineMenu('Việc đang giao cho bạn', ${myAssignedTasks}, 'Bạn không có việc nào đang được giao.')}"></th:block>
+                </span>
+                ·
+                <span class="dropdown">
+                    <button type="button" class="wr-mine-btn" id="wrMineWaiting" data-bs-toggle="dropdown" aria-expanded="false">
+                        <b th:classappend="${headerCounters.waitingMe > 0 ? 'wr-mine-alert' : ''}" th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt<i class="fa-solid fa-chevron-down wr-caret"></i>
+                    </button>
+                    <th:block th:replace="~{:: mineMenu('Việc chờ bạn chốt', ${myWaitingTasks}, 'Không có việc nào chờ bạn chốt.')}"></th:block>
+                </span>
             </span>
         </div>
 
@@ -159,5 +173,19 @@
         </div>
     </section>
 </th:block>
+
+<!-- Khung danh sách việc của tôi: items = List<WorkReportPersonalTaskList.Item> -->
+<div th:fragment="mineMenu(heading, items, emptyText)" class="dropdown-menu wr-dd-menu wr-mine-menu">
+    <div class="wr-mine-head"><span th:text="${heading}">Việc của bạn</span><b th:text="${#lists.size(items)}">0</b></div>
+    <a class="dropdown-item" th:each="t : ${items}" th:href="@{/work-reports/open/{id}(id=${t.id})}">
+        <i class="wr-pdot" th:classappend="'wr-c' + ${wrColors.get(t.project) ?: 1}"></i>
+        <span class="wr-mine-main">
+            <span class="wr-mine-title" th:text="${t.title}">Tên việc</span>
+            <small th:text="${t.project + (t.parentTitle != null ? ' · việc con của ' + t.parentTitle : '') + ' · ' + t.progress + '%'}">Dự án · 0%</small>
+        </span>
+        <small class="wr-mine-due" th:classappend="${t.dueClass}" th:text="${t.dueLabel}">Hạn</small>
+    </a>
+    <div class="wr-dd-empty" th:if="${#lists.isEmpty(items)}" th:text="${emptyText}">Trống</div>
+</div>
 </body>
 </html>

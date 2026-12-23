@@ -29,6 +29,19 @@
 .wr-stack .wr-more { --c: var(--k-concrete-600, #6B6C68); font-size: 10px; width: auto; min-width: 26px; padding: 0 6px; border-radius: 13px; }
 .wr-mine { display: inline-flex; align-items: center; gap: 6px; color: var(--k-text-500, #5B6080); font-size: 13px; flex-wrap: wrap; }
 .wr-mine b { color: var(--k-text-900, #0E1233); } .wr-mine b.wr-mine-alert { color: #B35400; }
+/* Bấm vào bộ đếm → khung danh sách việc của tôi (dùng chung khung .wr-dd-menu với bộ lọc) */
+.wr-mine-btn { padding: 4px 2px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.wr-mine-btn:hover, .wr-mine-btn.show { color: var(--k-text-900, #0E1233); text-decoration: underline; text-underline-offset: 3px; }
+.wr-mine-btn .wr-caret { font-size: 10px; margin-left: 5px; }
+.wr-dd-menu.wr-mine-menu { width: 380px; max-width: calc(100vw - 32px); max-height: 420px; }
+.wr-mine-head { display: flex; justify-content: space-between; padding: 6px 8px 8px; font-size: 13px; font-weight: 700; color: var(--k-text-900, #0E1233); }
+.wr-dd-menu.wr-mine-menu .dropdown-item { padding: 9px 8px; white-space: normal; }
+.wr-mine-main { flex: 1; min-width: 0; } .wr-mine-main small { display: block; font-weight: 400; color: var(--k-text-500, #5B6080); }
+.wr-mine-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-mine-due { flex: none; color: var(--k-text-500, #5B6080); }
+.wr-mine-due.over { color: var(--k-red, #ED1C24); } .wr-mine-due.today { color: #B35400; }
+/* Dòng vừa được mở từ link /work-reports/open/{id} */
+.wr-row-target { background-color: var(--k-blue-50, #E8ECFD) !important; border-left-color: var(--k-blue-500, #2440E6) !important; }
 .wr-tabs { display: flex; gap: 6px; padding: 0 20px; border-bottom: 1px solid var(--k-concrete-200, #E4E4E0); overflow-x: auto; }
 .wr-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 10px 10px; color: var(--k-text-500, #5B6080); font-size: 13px;
   font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }

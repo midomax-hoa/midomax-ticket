@@ -82,6 +82,9 @@ public class WorkReportController {
     /** Số thẻ tối đa trong 1 lần sắp thứ tự trên Bảng (/board/move). */
     private static final int MAX_BOARD_ORDER_IDS = 1000;
 
+    /** Số việc cha mỗi trang ở Danh sách. */
+    private static final int LIST_PAGE_SIZE = 50;
+
     private static final Map<String, String> STATUS_LABELS = Map.of(
             "BACKLOG", "Backlog", "PLANNING", "Lên kế hoạch", "PROGRESS", "Đang thực hiện",
             "TESTING", "Đang kiểm thử", "COMPLETED", "Hoàn thành");
@@ -117,15 +120,15 @@ public class WorkReportController {
         return s;
     }
 
-    /** Gửi chuông cho danh sách người nhận, bỏ người thao tác và bỏ trùng. Lỗi không làm hỏng nghiệp vụ chính. */
-    private void bell(Collection<String> recipients, String actor, String title, String message) {
+    /** Gửi chuông (bấm vào mở đúng công việc reportId) cho danh sách người nhận, bỏ người thao tác và bỏ trùng. Lỗi không làm hỏng nghiệp vụ chính. */
+    private void bell(Collection<String> recipients, String actor, String title, String message, Long reportId) {
         Set<String> sent = new HashSet<>();
         for (String r : recipients) {
             if (r == null) continue;
             String c = r.trim().toLowerCase();
             if (c.isEmpty() || c.equals(actor) || !sent.add(c)) continue;
             try {
-                emailService.notifyBell(c, title, message, "REPORT", "/work-reports");
+                emailService.notifyBell(c, title, message, "REPORT", "/work-reports/open/" + reportId);
             } catch (Exception ignored) {
             }
         }
@@ -238,7 +241,7 @@ public class WorkReportController {
         } catch (NumberFormatException e) {
             page = 1;
         }
-        final int pageSize = 50;
+        final int pageSize = LIST_PAGE_SIZE;
         int totalPages = 1;
         int currentPageNum = 1;
         if ("ALL".equalsIgnoreCase(dateFilter) || dateFilter == null || dateFilter.isEmpty()) {
@@ -296,6 +299,9 @@ public class WorkReportController {
             model.addAttribute("dashBySla", timelineBuilder.bySla(rawReports));
         }
         model.addAttribute("headerCounters", timelineBuilder.headerCounters(allReports, username));
+        LocalDateTime now = LocalDateTime.now();
+        model.addAttribute("myAssignedTasks", WorkReportPersonalTaskList.assigned(allReports, username, now));
+        model.addAttribute("myWaitingTasks", WorkReportPersonalTaskList.waiting(allReports, username, now));
         model.addAttribute("wrColors", timelineBuilder.colorMap(assignees, projectNames));
 
         model.addAttribute("reports", parentReports);
@@ -321,6 +327,27 @@ public class WorkReportController {
         model.addAttribute("currentUser", username);
 
         return "work-reports";
+    }
+
+    /**
+     * Link tới đúng một công việc (khung "việc đang giao cho bạn", chuông): chuyển về trang Danh sách chứa nó
+     * — việc Backlog thì về tab Backlog — rồi work-report-open-task-from-link.js tô sáng và mở chi tiết.
+     */
+    @GetMapping("/open/{id}")
+    public String openTask(@PathVariable("id") Long id, Authentication authentication,
+                           RedirectAttributes redirectAttributes) {
+        List<WorkReport> scoped = allVisible(authentication);
+        WorkReport target = scoped.stream().filter(r -> r.getId().equals(id)).findFirst().orElse(null);
+        if (target == null) {
+            // Chuông cũ của việc đã xoá, hoặc việc không còn giao cho mình
+            redirectAttributes.addFlashAttribute("openTaskError",
+                    "Công việc #" + id + " không còn tồn tại hoặc bạn không còn quyền xem.");
+            return "redirect:/work-reports";
+        }
+        WorkReport root = WorkReportPersonalTaskList.rootOf(target, scoped);
+        String place = root.isBacklog() ? "view=backlog" : "view=list&page="
+                + WorkReportPersonalTaskList.listPageOf(root.getId(), WorkReportBacklogViewBuilder.excludeBacklog(scoped), LIST_PAGE_SIZE);
+        return "redirect:/work-reports?" + place + "&open=" + id + "&root=" + root.getId();
     }
 
     /**
@@ -622,7 +649,7 @@ public class WorkReportController {
                 "📋 Bạn được giao việc mới: " + saved.getTaskTitle(),
                 (saved.getProjectName() != null && !saved.getProjectName().isEmpty()
                         ? "Dự án " + saved.getProjectName() + " — " : "")
-                        + "giao bởi " + saved.getCreatedBy());
+                        + "giao bởi " + saved.getCreatedBy(), saved.getId());
 
         redirectAttributes.addFlashAttribute("successMessage", "Đã tạo nhiệm vụ thành công!");
         return "redirect:/work-reports";
@@ -667,7 +694,7 @@ public class WorkReportController {
 
         workReportService.updateFullReport(id, taskTitle, projectName, assignee, status, progressPercentage, dailyReport, watchers, dueDateStr, delayReason);
 
-        notifyReportChanges(authentication, reportTitle, creator,
+        notifyReportChanges(authentication, id, reportTitle, creator,
                 oldAssignee, assignee, oldStatus, status, oldWatchers, watchers);
 
         redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật công việc thành công!");
@@ -675,7 +702,7 @@ public class WorkReportController {
     }
 
     /** Bắn chuông cho các thay đổi của một báo cáo: giao việc mới, gắn watcher mới, đổi trạng thái. */
-    private void notifyReportChanges(Authentication authentication, String reportTitle, String creator,
+    private void notifyReportChanges(Authentication authentication, Long reportId, String reportTitle, String creator,
                                      String oldAssignee, String newAssignee,
                                      String oldStatus, String newStatus,
                                      Set<String> oldWatchers, String newWatchersRaw) {
@@ -686,7 +713,7 @@ public class WorkReportController {
                 && (oldAssignee == null || !newAssignee.trim().equalsIgnoreCase(oldAssignee.trim()))) {
             bell(List.of(newAssignee), actor,
                     "📋 Bạn được giao việc: " + reportTitle,
-                    "Chuyển giao bởi " + (actor.isEmpty() ? "hệ thống" : actor));
+                    "Chuyển giao bởi " + (actor.isEmpty() ? "hệ thống" : actor), reportId);
         }
 
         // 2. Watcher mới được gắn -> báo từng người mới
@@ -695,7 +722,7 @@ public class WorkReportController {
             added.removeAll(oldWatchers);
             bell(added, actor,
                     "👀 Bạn được gắn theo dõi: " + reportTitle,
-                    (actor.isEmpty() ? "Bạn" : actor) + " đã thêm bạn vào danh sách theo dõi công việc này");
+                    (actor.isEmpty() ? "Bạn" : actor) + " đã thêm bạn vào danh sách theo dõi công việc này", reportId);
         }
 
         // 3. Đổi trạng thái -> báo người tạo + người làm + watchers cũ
@@ -708,7 +735,7 @@ public class WorkReportController {
             bell(recipients, actor,
                     "🔄 " + reportTitle + " → " + statusLabel(newStatus),
                     (actor.isEmpty() ? "Hệ thống" : actor) + " đã chuyển trạng thái từ "
-                            + statusLabel(oldStatus) + " sang " + statusLabel(newStatus));
+                            + statusLabel(oldStatus) + " sang " + statusLabel(newStatus), reportId);
         }
     }
 
@@ -761,7 +788,7 @@ public class WorkReportController {
                 workReportService.updateInline(id, status, priority, assignee, watchers, dueDateStr, delayReason);
             }
 
-            notifyReportChanges(authentication, reportTitle, creator,
+            notifyReportChanges(authentication, id, reportTitle, creator,
                     oldAssignee, assignee, oldStatus, status, oldWatchers, watchers);
             return "success";
         } catch (IllegalStateException e) {
@@ -805,7 +832,7 @@ public class WorkReportController {
         if (assignee != null && !assignee.isBlank()) {
             bell(List.of(assignee), actorOf(authentication),
                     "📌 Bạn được giao việc con: " + title,
-                    parent != null ? "Thuộc công việc: " + parent.getTaskTitle() : "");
+                    parent != null ? "Thuộc công việc: " + parent.getTaskTitle() : "", workReportId);
         }
         return subTask;
     }
@@ -859,7 +886,7 @@ public class WorkReportController {
             String preview = content.length() > 80 ? content.substring(0, 80) + "..." : content;
             bell(relatedOf(report), commenter.split("@")[0].trim().toLowerCase(),
                     "💬 Bình luận mới ở: " + report.getTaskTitle(),
-                    commenter.split("@")[0] + ": " + preview);
+                    commenter.split("@")[0] + ": " + preview, workReportId);
         }
         return comment;
     }

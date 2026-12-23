@@ -187,10 +187,8 @@ public class WorkReportTimelineAndDashboardViewBuilder {
     /** "x việc đang giao cho bạn · y việc chờ bạn chốt" — trong phạm vi user được thấy. */
     public Map<String, Long> headerCounters(List<WorkReport> scoped, String me) {
         Map<String, Long> m = new HashMap<>();
-        m.put("assignedToMe", scoped.stream().filter(r -> me != null && me.equalsIgnoreCase(r.getAssignee())
-                && !"COMPLETED".equalsIgnoreCase(r.getStatus())).count());
-        m.put("waitingMe", scoped.stream().filter(r -> me != null && me.equalsIgnoreCase(r.getCreatedBy())
-                && r.isAwaitingOwnerConfirm()).count());
+        m.put("assignedToMe", scoped.stream().filter(r -> WorkReportPersonalTaskList.isAssignedTo(r, me)).count());
+        m.put("waitingMe", scoped.stream().filter(r -> WorkReportPersonalTaskList.isWaitingFor(r, me)).count());
         return m;
     }
 
