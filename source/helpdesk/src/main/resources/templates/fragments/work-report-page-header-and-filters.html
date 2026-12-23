@@ -49,15 +49,14 @@
                 <i class="fa-regular fa-user"></i>
                 <!-- Bấm vào con số → khung danh sách như chuông; bấm một việc → /work-reports/open/{id} tới đúng việc đó -->
                 <span class="dropdown">
-                    <button type="button" class="wr-mine-btn" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.assignedToMe > 0 ? 'on' : ''}" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
                         <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${currentUser}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
                     </button>
                     <th:block th:replace="~{:: mineMenu('Việc đang giao cho bạn', ${myAssignedTasks}, 'Bạn không có việc nào đang được giao.')}"></th:block>
                 </span>
-                ·
                 <span class="dropdown">
-                    <button type="button" class="wr-mine-btn" id="wrMineWaiting" data-bs-toggle="dropdown" aria-expanded="false">
-                        <b th:classappend="${headerCounters.waitingMe > 0 ? 'wr-mine-alert' : ''}" th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt<i class="fa-solid fa-chevron-down wr-caret"></i>
+                    <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.waitingMe > 0 ? 'on' : ''}" id="wrMineWaiting" data-bs-toggle="dropdown" aria-expanded="false">
+                        <b th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt<i class="fa-solid fa-chevron-down wr-caret"></i>
                     </button>
                     <th:block th:replace="~{:: mineMenu('Việc chờ bạn chốt', ${myWaitingTasks}, 'Không có việc nào chờ bạn chốt.')}"></th:block>
                 </span>

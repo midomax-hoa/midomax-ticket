@@ -3,7 +3,7 @@
 ## [2026-12-23] Theo dõi công việc: bấm "việc đang giao cho bạn" ra danh sách, chọn việc nào tới đúng việc đó
 
 - Trước: dòng "N việc đang giao cho… · N việc chờ bạn chốt" chỉ là chữ; chuông giao việc / theo dõi / đổi trạng thái / bình luận bấm vào chỉ về trang chung.
-- Nay: bấm từng số xổ khung danh sách kiểu chuông (`WorkReportPersonalTaskList`, gồm cả việc con, quá hạn lên đầu, chung luật với bộ đếm). Bấm một việc → `GET /work-reports/open/{id}` chuyển tới đúng trang của Danh sách (việc Backlog về tab Backlog), mở nhóm dự án + việc con, tô sáng dòng và mở chi tiết (`work-report-open-task-from-link.js`).
+- Nay: bấm từng số xổ khung danh sách kiểu chuông (`WorkReportPersonalTaskList`, gồm cả việc con, quá hạn lên đầu, chung luật với bộ đếm). Bấm một việc → `GET /work-reports/open/{id}` chuyển tới đúng trang của Danh sách (việc Backlog về tab Backlog), mở nhóm dự án + việc con, tô sáng dòng và mở chi tiết (`work-report-open-task-from-link.js`). Hai con số là nút bo tròn, có việc thì tô đỏ, 0 việc thì xám.
 - Chuông mới của phân hệ dùng cùng link; chuông cũ đã lưu vẫn về trang chung. Việc đã xoá / không còn quyền xem thì báo rõ, không lộ nội dung. Test `WorkReportOpenTaskFromListTest` (5).
 
 ## [2026-12-22] Chuông thông báo: Admin/IT đúng nhóm thấy ticket mới

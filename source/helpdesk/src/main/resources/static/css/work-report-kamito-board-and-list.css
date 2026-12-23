@@ -28,10 +28,14 @@
 .wr-stack { display: flex; padding-left: 8px; } .wr-stack .wr-av { margin-left: -8px; border: 2px solid #fff; }
 .wr-stack .wr-more { --c: var(--k-concrete-600, #6B6C68); font-size: 10px; width: auto; min-width: 26px; padding: 0 6px; border-radius: 13px; }
 .wr-mine { display: inline-flex; align-items: center; gap: 6px; color: var(--k-text-500, #5B6080); font-size: 13px; flex-wrap: wrap; }
-.wr-mine b { color: var(--k-text-900, #0E1233); } .wr-mine b.wr-mine-alert { color: #B35400; }
+.wr-mine b { color: var(--k-text-900, #0E1233); }
 /* Bấm vào bộ đếm → khung danh sách việc của tôi (dùng chung khung .wr-dd-menu với bộ lọc) */
-.wr-mine-btn { padding: 4px 2px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-.wr-mine-btn:hover, .wr-mine-btn.show { color: var(--k-text-900, #0E1233); text-decoration: underline; text-underline-offset: 3px; }
+.wr-mine-btn { padding: 5px 12px; border: 1px solid var(--k-concrete-300, #D3D3CE); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+.wr-mine-btn:hover, .wr-mine-btn.show { color: var(--k-text-900, #0E1233); border-color: var(--k-text-500, #5B6080); }
+/* Có việc (> 0): tô đỏ như nút "Đã ghim" để người được giao để ý */
+.wr-mine-btn.on, .wr-mine-btn.on b { color: var(--k-red, #ED1C24); }
+.wr-mine-btn.on { border-color: var(--k-red, #ED1C24); background: var(--k-red-50, #FDE8E9); }
+.wr-mine-btn.on:hover, .wr-mine-btn.on.show { box-shadow: 0 0 0 1px var(--k-red, #ED1C24); }
 .wr-mine-btn .wr-caret { font-size: 10px; margin-left: 5px; }
 .wr-dd-menu.wr-mine-menu { width: 380px; max-width: calc(100vw - 32px); max-height: 420px; }
 .wr-mine-head { display: flex; justify-content: space-between; padding: 6px 8px 8px; font-size: 13px; font-weight: 700; color: var(--k-text-900, #0E1233); }
