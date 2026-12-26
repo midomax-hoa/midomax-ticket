@@ -37,6 +37,12 @@
         .warn { color: #B35400; font-weight: 600; }
         .bad { color: var(--k-red-700, #C4141B); font-weight: 600; }
         .muted0 { color: var(--k-concrete-300, #D9D9D2); }
+        /* Nhãn trạng thái gửi mail = .badge-soft như trang Duyệt đơn */
+        .badge-soft { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+        .badge-soft::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .b-pending { background: #FFF1E0; color: #B35400; }
+        .b-ok { background: #E3F6F3; color: #0E7D72; }
+        .b-no { background: var(--k-red-50, #FDE8E9); color: var(--k-red-700, #C4141B); }
 
         /* ===== MOBILE =====
            3 thẻ thống kê có min-width:170px nên không xếp nổi 2 thẻ/hàng (170*2+16 > 349),
@@ -117,6 +123,7 @@
                     <input type="hidden" name="department" th:value="${selectedDept}">
                     <input type="hidden" name="deviceId" th:value="${selectedDeviceId}">
                     <input type="hidden" name="search" th:value="${searchQuery}">
+                    <input type="hidden" name="issuesOnly" th:value="${issuesOnly}">
                     <button class="btn text-white fw-bold" style="background:var(--k-blue-500,#2440E6);">
                         <i class="fa-solid fa-envelope me-1"></i>Gửi mail bảng công
                     </button>
@@ -126,6 +133,10 @@
 
         <div th:if="${successMessage}" class="alert alert-success py-2" th:text="${successMessage}"></div>
         <div th:if="${errorMessage}" class="alert alert-danger py-2" th:text="${errorMessage}"></div>
+
+        <div id="mail-progress" class="alert alert-light border py-2" role="status" th:if="${mail.pending > 0}"
+             th:attr="data-url=@{/attendance/timesheet/mail-status(month=${month},year=${year})}"
+             th:text="'Đang gửi mail bảng công: còn ' + ${mail.pending} + ', đã gửi ' + ${mail.sent} + ', lỗi ' + ${mail.failed}"></div>
 
         <!-- 3 ô tổng quan: nhìn một phát biết còn bao nhiêu người phải xử -->
         <div class="d-flex gap-3 mb-3 flex-wrap">
@@ -223,13 +234,21 @@
                             <td class="num" th:classappend="${r.otMinutes == 0} ? 'muted0'"
                                 th:text="${#numbers.formatDecimal(r.otHours,1,1)}">1.5</td>
                             <td class="text-center">
+                                <div class="d-inline-flex align-items-center gap-2">
                                 <!-- Mở trang XEM TRƯỚC — nút gửi thật nằm trong đó, duyệt xong mới gửi được -->
-                                <a th:if="${r.email != null}" class="btn btn-sm btn-outline-primary" target="_blank"
-                                   th:href="@{/attendance/timesheet/preview(month=${month},year=${year},employeeCode=${r.employeeCode})}"
+                                <a th:if="${r.hasEmail}" class="btn btn-sm btn-outline-primary" target="_blank"
+                                   th:href="@{/attendance/timesheet/preview(month=${month},year=${year},employeeCode=${r.employeeCode},userId=${r.userId})}"
                                    th:title="'Xem trước rồi gửi qua ' + ${r.email}">
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
-                                <span th:if="${r.email == null}" class="muted0" title="Chưa có email">—</span>
+                                <span th:if="${!r.hasEmail}" class="muted0" title="Chưa có email">—</span>
+                                <div th:attr="data-mail-user=${r.userId}" th:with="m=${mailByUser.get(r.userId)}">
+                                    <th:block th:if="${m != null}">
+                                        <span th:class="'badge-soft ' + ${m.badge}" th:text="${m.label}" th:title="${m.error}"></span>
+                                        <div class="emp-meta" th:if="${m.time != null}" th:text="${m.time}"></div>
+                                    </th:block>
+                                </div>
+                                </div>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(rows)}">
@@ -244,11 +263,59 @@
                 <b>Công chuẩn</b> = số ngày làm việc theo ca của từng người trong tháng ·
                 <b>Vắng KP</b> = vắng không phép ·
                 Dòng nền đỏ là người <b>cần kiểm tra</b> (có ngày thiếu chấm hoặc vắng không phép), còn lại là công hợp lệ ·
-                Bấm <b>tên nhân viên</b> để xem và sửa công từng ngày, bấm <i class="fa-solid fa-eye"></i> để xem trước rồi gửi bảng công qua email.
+                Bấm <b>tên nhân viên</b> để xem và sửa công từng ngày, bấm <i class="fa-solid fa-eye"></i> để xem trước rồi gửi bảng công qua email ·
+                Gửi hàng loạt <b>bỏ qua</b> người đã nhận đúng bảng công đó.
             </small>
         </div>
     </div>
 
     <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Còn mail đang chờ thì hỏi lại mỗi 5 giây và cập nhật nhãn tại chỗ
+        (function () {
+            const line = document.getElementById('mail-progress');
+            if (!line) return;
+
+            function element(tag, className, text) {
+                const el = document.createElement(tag);
+                el.className = className;
+                el.textContent = text;
+                return el;
+            }
+
+            function show(row) {
+                const cell = document.querySelector('[data-mail-user="' + row.userId + '"]');
+                if (!cell) return;
+                const badge = element('span', 'badge-soft ' + row.badge, row.label);
+                if (row.error) badge.title = row.error;
+                cell.replaceChildren(badge);
+                if (row.time) cell.append(element('div', 'emp-meta', row.time));
+            }
+
+            function poll() {
+                fetch(line.dataset.url)
+                    .then(function (res) {
+                        // Hết phiên đăng nhập thì bị chuyển trang: dừng hỏi
+                        if (res.redirected || res.status === 401 || res.status === 403) return null;
+                        if (!res.ok) throw new Error(res.status);
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        if (!data) return;
+                        data.rows.forEach(show);
+                        if (data.pending === 0) {
+                            line.textContent = 'Đã gửi xong mail bảng công: đã gửi ' + data.sent + ', lỗi ' + data.failed;
+                            return;
+                        }
+                        line.textContent = 'Đang gửi mail bảng công: còn ' + data.pending
+                            + ', đã gửi ' + data.sent + ', lỗi ' + data.failed;
+                        setTimeout(poll, 5000);
+                    })
+                    .catch(function () { setTimeout(poll, 5000); }); // mạng chập chờn: thử lại
+            }
+
+            setTimeout(poll, 5000);
+        })();
+    </script>
 </body>
 </html>

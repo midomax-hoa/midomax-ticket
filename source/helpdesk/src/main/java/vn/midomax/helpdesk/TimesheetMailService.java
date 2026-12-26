@@ -8,32 +8,19 @@ import java.time.YearMonth;
 import java.util.Locale;
 
 /**
- * Dựng và gửi mail "Bảng chi tiết chấm công" hằng tháng cho từng nhân viên,
- * theo mẫu của phòng HCNS (bảng định mức + chi tiết công + hạn phản hồi).
- * Gửi qua GraphEmailService (Microsoft 365) như mọi mail khác của hệ thống.
+ * Dựng mail "Bảng chi tiết chấm công" hằng tháng cho từng nhân viên, theo mẫu của phòng
+ * HCNS (bảng định mức + chi tiết công + hạn phản hồi). Việc gửi do TimesheetMailWorker làm,
+ * ĐỨNG TÊN mailbox của nhân sự đang thao tác để nhân viên phản hồi là tới thẳng nhân sự.
  */
 @Service
 public class TimesheetMailService {
 
-    private final GraphEmailService graphEmailService;
-
     @Value("${app.base-url}")
     private String baseUrl;
 
-    public TimesheetMailService(GraphEmailService graphEmailService) {
-        this.graphEmailService = graphEmailService;
-    }
-
-    /**
-     * Gửi bảng công của một người, ĐỨNG TÊN mailbox của nhân sự đang thao tác
-     * (senderEmail) thay vì hộp thư hệ thống it01 — nhân viên phản hồi là tới
-     * thẳng nhân sự. Ném exception nếu Graph từ chối — controller gom đếm.
-     */
-    public void send(AttendanceTimesheetController.TimesheetRow row, String email,
-                     YearMonth ym, String senderEmail) {
-        String subject = "[MIDOMAX] Bảng chi tiết chấm công tháng "
+    public String subject(YearMonth ym) {
+        return "[MIDOMAX] Bảng chi tiết chấm công tháng "
                 + String.format(Locale.US, "%02d/%d", ym.getMonthValue(), ym.getYear());
-        graphEmailService.sendEmailFrom(senderEmail, email, subject, html(row, ym));
     }
 
     /** Nội dung mail y như bản gửi đi — trang XEM TRƯỚC dùng chung để không lệch. */

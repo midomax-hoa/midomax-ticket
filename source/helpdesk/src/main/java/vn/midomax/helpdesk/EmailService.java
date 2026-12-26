@@ -25,6 +25,9 @@ public class EmailService {
     private GraphEmailService graphEmailService;
 
     @Autowired
+    private MailDispatcher mailDispatcher;
+
+    @Autowired
     private AppUserRepository appUserRepository;
 
     @Autowired
@@ -248,8 +251,9 @@ public class EmailService {
     private void sendHtmlEmail(String toEmail, String subject, String htmlContent) {
         if (toEmail == null || toEmail.trim().isEmpty()) return;
 
-        // Gọi sang service Graph API để thực hiện gửi email thực tế
-        graphEmailService.sendEmail(toEmail, subject, htmlContent);
+        // Gửi ở nền để request không chờ Graph. Chỉ giữ chuỗi đã dựng sẵn, không mang entity sang thread khác.
+        mailDispatcher.submitTicketMail(toEmail + " | " + subject,
+                () -> graphEmailService.sendEmail(toEmail, subject, htmlContent));
     }
 
     private String buildEmailTemplate(String headerTitle, String subject, String messageContent, Ticket ticket) {

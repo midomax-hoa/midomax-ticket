@@ -20,6 +20,7 @@ import static org.mockito.Mockito.verify;
 class TicketMailRecipientExactMatchTest {
 
     @Autowired private EmailService emailService;
+    @Autowired private MailDispatcher mailDispatcher;
     @Autowired private TicketServiceImpl ticketService;
     @Autowired private AppUserRepository appUserRepository;
     @Autowired private EmployeeRepository employeeRepository;
@@ -97,6 +98,7 @@ class TicketMailRecipientExactMatchTest {
         t.setReporterName("Nguyễn Văn Tính");
         for (String event : List.of("CREATED", "RESOLVED", "REOPENED")) emailService.sendTicketNotification(t, event);
 
+        mailDispatcher.awaitTicketMails();
         verify(graphEmailService, never()).sendEmail(any(), any(), any());
         assertThat(types("Nguyễn Văn Tính")).containsExactlyInAnyOrder("TICKET_CREATED", "TICKET_RESOLVED");
         assertThat(types("zqexact.admin@midomax.vn")).containsExactlyInAnyOrder("TICKET_CREATED", "TICKET_REOPENED");

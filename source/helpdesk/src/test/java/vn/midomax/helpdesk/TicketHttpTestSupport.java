@@ -46,6 +46,7 @@ abstract class TicketHttpTestSupport {
     @Autowired TicketService ticketService;
     @Autowired AppUserRepository appUserRepository;
     @Autowired NotificationRepository notificationRepository;
+    @Autowired MailDispatcher mailDispatcher;
     @MockitoBean GraphEmailService graphEmailService; // chỉ chặn mail thật, còn lại chạy thật
 
     private final List<Long> ticketIds = new ArrayList<>();
@@ -53,6 +54,7 @@ abstract class TicketHttpTestSupport {
 
     @AfterEach
     void donDuLieu() {
+        mailDispatcher.awaitTicketMails(); // mail còn trong hàng không được lọt sang test sau
         ticketRepository.deleteAllById(ticketIds);
         appUserRepository.deleteAllById(userIds);
         notificationRepository.deleteAll(notificationRepository.findByRecipientInAndReadStatusFalse(
@@ -111,6 +113,7 @@ abstract class TicketHttpTestSupport {
     }
 
     void verifyMails(String to, int count) {
+        mailDispatcher.awaitTicketMails(); // mail gửi ở nền: chờ gửi xong rồi mới đếm
         verify(graphEmailService, times(count)).sendEmail(argThat(to::equalsIgnoreCase), anyString(), anyString());
     }
 }

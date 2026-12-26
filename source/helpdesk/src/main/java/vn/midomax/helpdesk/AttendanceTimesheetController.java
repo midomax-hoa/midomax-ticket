@@ -40,6 +40,8 @@ public class AttendanceTimesheetController {
     private final AppUserRepository appUserRepository;
     private final TimesheetMailService timesheetMailService;
     private final HolidayRepository holidayRepo;
+    private final TimesheetMailQueueService mailQueue;
+    private final TimesheetMailProgress mailProgress;
 
     public AttendanceTimesheetController(AttendanceService attendanceService,
                                          AttendanceDeviceRepository deviceRepo,
@@ -47,7 +49,11 @@ public class AttendanceTimesheetController {
                                          ExcelService excelService,
                                          AppUserRepository appUserRepository,
                                          TimesheetMailService timesheetMailService,
-                                         HolidayRepository holidayRepo) {
+                                         HolidayRepository holidayRepo,
+                                         TimesheetMailQueueService mailQueue,
+                                         TimesheetMailProgress mailProgress) {
+        this.mailQueue = mailQueue;
+        this.mailProgress = mailProgress;
         this.holidayRepo = holidayRepo;
         this.attendanceService = attendanceService;
         this.deviceRepo = deviceRepo;
@@ -59,6 +65,7 @@ public class AttendanceTimesheetController {
 
     /** Một dòng bảng công: nhân viên + các tổng của tháng. */
     public static class TimesheetRow {
+        Long userId;
         String employeeCode;
         String email;
         String fullName;
@@ -76,8 +83,11 @@ public class AttendanceTimesheetController {
         int otMinutes;          // tổng phút tăng ca
         int missingDays;        // số ngày chỉ quét 1 lần (thiếu giờ vào/ra) — phải xử tay
 
+        public Long getUserId() { return userId; }
         public String getEmployeeCode() { return employeeCode; }
         public String getEmail() { return email; }
+        /** Tài khoản local lưu tên đăng nhập ở cột email: không có "@" là không gửi được. */
+        public boolean isHasEmail() { return email != null && email.contains("@"); }
         public String getFullName() { return fullName; }
         public String getDepartment() { return department; }
         public String getDeviceName() { return deviceName; }
@@ -126,6 +136,10 @@ public class AttendanceTimesheetController {
         }
         model.addAttribute("issuesOnly", onlyIssues);
 
+        TimesheetMailProgress.Summary mail = mailProgress.of(ym);
+        model.addAttribute("mail", mail);
+        model.addAttribute("mailByUser", mail.byUser());
+
         model.addAttribute("rows", rows);
         model.addAttribute("month", ym.getMonthValue());
         model.addAttribute("year", ym.getYear());
@@ -148,80 +162,62 @@ public class AttendanceTimesheetController {
      */
     @GetMapping("/preview")
     public ResponseEntity<String> preview(@RequestParam Integer month, @RequestParam Integer year,
-                                          @RequestParam String employeeCode) {
+                                          @RequestParam String employeeCode,
+                                          @RequestParam(required = false) Long userId) {
         YearMonth ym = resolveMonth(month, year);
-        TimesheetRow row = buildRows(ym, null, null, null).stream()
-                .filter(r -> employeeCode.equals(r.getEmployeeCode()))
+        MediaType html = new MediaType("text", "html", java.nio.charset.StandardCharsets.UTF_8);
+        TimesheetRow row = onePerson(buildRows(ym, null, null, null), employeeCode, userId).stream()
                 .findFirst().orElse(null);
         if (row == null) {
-            return ResponseEntity.status(404).contentType(MediaType.TEXT_HTML)
-                    .body("<p style='font-family:sans-serif;'>Không tìm thấy bảng công của mã " + employeeCode + ".</p>");
+            return ResponseEntity.status(404).contentType(html).body(TimesheetPreviewPage.notFound(employeeCode));
         }
-
-        String mailHtml = timesheetMailService.html(row, ym);
-        // Nhúng qua iframe srcdoc để nội dung mail giữ nguyên, không đụng CSS trang ngoài
-        String srcdoc = mailHtml.replace("&", "&amp;").replace("\"", "&quot;");
-        String email = row.getEmail() == null ? "(chưa có email)" : row.getEmail();
-        String page = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Xem trước bảng công</title></head>"
-                + "<body style='margin:0; font-family:Segoe UI,Arial,sans-serif;'>"
-                + "<div style='position:sticky; top:0; background:#1e3a8a; color:#fff; padding:12px 20px;"
-                + " display:flex; align-items:center; gap:14px; flex-wrap:wrap;'>"
-                + "<b>XEM TRƯỚC</b> — bảng công tháng " + ym.getMonthValue() + "/" + ym.getYear()
-                + " của " + row.getFullName() + " · sẽ gửi đến <b>" + email + "</b>"
-                + (row.getEmail() == null ? "" :
-                    "<form method='post' action='/attendance/timesheet/send-mail' style='margin:0 0 0 auto;'"
-                    + " onsubmit=\"return confirm('Xác nhận gửi mail bảng công cho " + row.getFullName() + "?');\">"
-                    + "<input type='hidden' name='month' value='" + ym.getMonthValue() + "'>"
-                    + "<input type='hidden' name='year' value='" + ym.getYear() + "'>"
-                    + "<input type='hidden' name='employeeCode' value='" + row.getEmployeeCode() + "'>"
-                    + "<button style='background:#15803d; color:#fff; border:none; padding:8px 18px;"
-                    + " border-radius:8px; font-weight:700; cursor:pointer;'>✉ Xác nhận gửi mail</button></form>")
-                + "</div>"
-                + "<iframe style='width:100%; height:calc(100vh - 58px); border:0; background:#fff;'"
-                + " srcdoc=\"" + srcdoc + "\"></iframe>"
-                + "</body></html>";
-        return ResponseEntity.ok().contentType(new MediaType("text", "html", java.nio.charset.StandardCharsets.UTF_8)).body(page);
+        return ResponseEntity.ok().contentType(html)
+                .body(TimesheetPreviewPage.render(row, ym, timesheetMailService.html(row, ym)));
     }
 
     /**
-     * Gửi mail "Bảng chi tiết chấm công" cho nhân viên theo mẫu HCNS.
+     * Xếp mail "Bảng chi tiết chấm công" vào hàng gửi nền (theo mẫu HCNS) rồi trả trang ngay.
      * Có employeeCode -> gửi một người; không có -> gửi TẤT CẢ theo bộ lọc đang xem.
-     * Người không có email trong hệ thống được đếm riêng để nhân sự biết mà bổ sung.
      */
     @org.springframework.web.bind.annotation.PostMapping("/send-mail")
     public String sendMail(@RequestParam Integer month, @RequestParam Integer year,
                            @RequestParam(required = false) String department,
                            @RequestParam(required = false) Long deviceId,
                            @RequestParam(required = false) String search,
+                           @RequestParam(required = false) Boolean issuesOnly,
                            @RequestParam(required = false) String employeeCode,
+                           @RequestParam(required = false) Long userId,
                            org.springframework.security.core.Authentication authentication,
                            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
         YearMonth ym = resolveMonth(month, year);
+        String user = authentication == null ? null : authentication.getName();
         // Mail đứng tên NHÂN SỰ đang thao tác. Tên đăng nhập không phải email
         // (tài khoản local kiểu "admin") thì để null -> rơi về hộp thư hệ thống.
-        String sender = authentication != null && authentication.getName() != null
-                && authentication.getName().contains("@") ? authentication.getName() : null;
+        String sender = user != null && user.contains("@") ? user : null;
         List<TimesheetRow> rows = buildRows(ym, department, deviceId, search);
-        if (employeeCode != null && !employeeCode.isBlank()) {
-            rows = rows.stream().filter(r -> employeeCode.equals(r.getEmployeeCode())).toList();
+        boolean single = employeeCode != null && !employeeCode.isBlank();
+        if (single) {
+            rows = onePerson(rows, employeeCode, userId);
+        } else if (Boolean.TRUE.equals(issuesOnly)) {
+            rows = rows.stream().filter(TimesheetRow::isNeedsReview).toList();
         }
 
-        int sent = 0, noEmail = 0, failed = 0;
-        for (TimesheetRow r : rows) {
-            if (r.getEmail() == null || r.getEmail().isBlank()) { noEmail++; continue; }
-            try {
-                timesheetMailService.send(r, r.getEmail(), ym, sender);
-                sent++;
-            } catch (Exception e) {
-                failed++;
-            }
+        try {
+            redirect.addFlashAttribute("successMessage",
+                    mailQueue.enqueue(rows, ym, single, user, sender).message());
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            redirect.addFlashAttribute("errorMessage",
+                    "Bảng công tháng này vừa được gửi từ nơi khác, chờ một chút rồi bấm lại.");
         }
-        StringBuilder msg = new StringBuilder("Đã gửi bảng công tháng " + ym.getMonthValue() + "/" + ym.getYear()
-                + " cho " + sent + " nhân viên.");
-        if (noEmail > 0) msg.append(" ").append(noEmail).append(" người chưa có email trong hệ thống.");
-        if (failed > 0) msg.append(" ").append(failed).append(" mail gửi LỖI — kiểm tra kết nối Microsoft 365.");
-        redirect.addFlashAttribute(failed > 0 ? "errorMessage" : "successMessage", msg.toString());
         return "redirect:/attendance/timesheet?month=" + ym.getMonthValue() + "&year=" + ym.getYear();
+    }
+
+    /** Mã chấm công trùng nhau giữa các máy, nên có userId thì chỉ đúng người đó. */
+    private static List<TimesheetRow> onePerson(List<TimesheetRow> rows, String employeeCode, Long userId) {
+        return rows.stream()
+                .filter(r -> employeeCode.equals(r.getEmployeeCode()))
+                .filter(r -> userId == null || userId.equals(r.getUserId()))
+                .toList();
     }
 
     /** Tính lại công cả tháng ngay tại đây — khỏi phải chạy qua trang Lịch Chấm Công. */
@@ -296,6 +292,7 @@ public class AttendanceTimesheetController {
 
             String code = u.getEmployeeCode().trim();
             TimesheetRow row = new TimesheetRow();
+            row.userId = u.getId();
             row.employeeCode = code;
             row.email = u.getEmail();
             row.fullName = u.getFullName() != null && !u.getFullName().isBlank() ? u.getFullName() : u.getEmail();

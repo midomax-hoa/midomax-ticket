@@ -28,6 +28,7 @@ class TicketEmailOnlyWhenActionNeededTest {
     private static final String SUBJECT = "[MIDOMAX IT] Ticket #4242: Máy in không in được";
 
     @Autowired private EmailService emailService;
+    @Autowired private MailDispatcher mailDispatcher;
     @MockitoBean private GraphEmailService graphEmailService;
 
     private Ticket ticket;
@@ -42,8 +43,10 @@ class TicketEmailOnlyWhenActionNeededTest {
     }
 
     private void send(String event) {
+        mailDispatcher.awaitTicketMails();
         clearInvocations(graphEmailService);
         emailService.sendTicketNotification(ticket, event);
+        mailDispatcher.awaitTicketMails(); // mail gửi ở nền: chờ xong rồi mới kiểm
     }
 
     @Test
