@@ -568,7 +568,8 @@ public class TicketServiceImpl implements TicketService {
         }
 
         List<Map<String, Object>> result = new java.util.ArrayList<>();
-        List<AppUser> itUsers = appUserRepository.findAll().stream()
+        // So lại bằng Java vì collation của MySQL có thể coi "ROLE_IT " (thừa dấu cách) là khớp.
+        List<AppUser> itUsers = appUserRepository.findByRoleIgnoreCaseOrderByIdAsc("ROLE_IT").stream()
                 .filter(u -> "ROLE_IT".equalsIgnoreCase(u.getRole()))
                 .filter(u -> u.getEmail() != null && !u.getEmail().trim().isEmpty())
                 .sorted(java.util.Comparator.comparing(u -> displayNameOf(u).toLowerCase()))

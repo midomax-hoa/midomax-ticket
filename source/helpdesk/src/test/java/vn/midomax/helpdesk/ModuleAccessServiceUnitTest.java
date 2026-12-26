@@ -12,6 +12,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +37,7 @@ class ModuleAccessServiceUnitTest {
         ReflectionTestUtils.setField(service, "appUserRepository", appUserRepository);
         user = new AppUser(EMAIL, "Unit Regress", "ROLE_USER");
         user.setDepartment("B2B");
-        when(appUserRepository.findAll()).thenReturn(List.of(user));
+        when(appUserRepository.findLoginCandidates(anyString(), anyString())).thenReturn(List.of(user));
         when(accessRepository.findAll()).thenReturn(matrixRows);
     }
 

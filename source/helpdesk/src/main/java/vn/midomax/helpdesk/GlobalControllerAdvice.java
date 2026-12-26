@@ -4,11 +4,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.thymeleaf.context.LazyContextVariable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
@@ -18,6 +20,19 @@ public class GlobalControllerAdvice {
 
     @Autowired
     private AppUserRepository appUserRepository;
+
+    /**
+     * Biến chỉ được tính khi template thật sự đọc tới (và chỉ tính một lần). Advice chạy ở
+     * MỌI request, kể cả API JSON bị gọi liên tục, nên không được truy vấn sẵn ở đây.
+     */
+    static <T> LazyContextVariable<T> lazy(Supplier<T> loader) {
+        return new LazyContextVariable<T>() {
+            @Override
+            protected T loadValue() {
+                return loader.get();
+            }
+        };
+    }
 
     /**
      * Dữ liệu cho ô "Danh mục" và "Người xử lý" của ticket.
@@ -33,7 +48,8 @@ public class GlobalControllerAdvice {
      */
     @ModelAttribute
     public void addGlobalAttributes(Model model) {
-        List<Map<String, Object>> itStaff = ticketService.getItWorkloadStatus();
+        // itNameByEmail và itEmailsByCategory đọc lại itStaff này nên mỗi request chỉ tính một lần.
+        LazyContextVariable<List<Map<String, Object>>> itStaff = lazy(ticketService::getItWorkloadStatus);
         model.addAttribute("itStaff", itStaff);
         model.addAttribute("itGroups", ItGroup.values());
 
@@ -46,15 +62,23 @@ public class GlobalControllerAdvice {
         model.addAttribute("categoryLabels", categoryLabels);
         model.addAttribute("categoryIcons", categoryIcons);
 
+        model.addAttribute("itNameByEmail", lazy(() -> nameByEmail(itStaff.getValue())));
+        model.addAttribute("itEmailsByCategory", lazy(() -> emailsByCategory(itStaff.getValue())));
+        model.addAttribute("requesterOptions", lazy(this::requesterOptions));
+    }
+
+    private static Map<String, String> nameByEmail(List<Map<String, Object>> itStaff) {
         Map<String, String> itNameByEmail = new LinkedHashMap<>();
         for (Map<String, Object> staff : itStaff) {
             itNameByEmail.put(String.valueOf(staff.get("email")), String.valueOf(staff.get("name")));
         }
-        model.addAttribute("itNameByEmail", itNameByEmail);
+        return itNameByEmail;
+    }
 
-        // Tính sẵn ở đây thay vì lọc bằng biểu thức trong template: bên trong phép lọc
-        // .?[...] của SpEL, ngữ cảnh đổi sang từng phần tử nên không đọc được biến ngoài
-        // như ticket.category — viết kiểu đó sẽ ném EL1008E lúc render.
+    // Tính sẵn ở đây thay vì lọc bằng biểu thức trong template: bên trong phép lọc
+    // .?[...] của SpEL, ngữ cảnh đổi sang từng phần tử nên không đọc được biến ngoài
+    // như ticket.category — viết kiểu đó sẽ ném EL1008E lúc render.
+    private static Map<String, List<String>> emailsByCategory(List<Map<String, Object>> itStaff) {
         Map<String, List<String>> itEmailsByCategory = new LinkedHashMap<>();
         for (ItGroup group : ItGroup.values()) {
             List<String> emails = new ArrayList<>();
@@ -66,18 +90,20 @@ public class GlobalControllerAdvice {
             }
             itEmailsByCategory.put(group.name(), emails);
         }
-        model.addAttribute("itEmailsByCategory", itEmailsByCategory);
+        return itEmailsByCategory;
+    }
 
-        // Gợi ý cho ô "tạo giùm" ticket: admin chọn đúng nhân viên trong hệ thống
-        // (khớp email khi lưu reporterName) thay vì gõ tên tự do không khớp danh tính.
+    // Gợi ý cho ô "tạo giùm" ticket: admin chọn đúng nhân viên trong hệ thống
+    // (khớp email khi lưu reporterName) thay vì gõ tên tự do không khớp danh tính.
+    private List<Map<String, String>> requesterOptions() {
         List<Map<String, String>> requesterOptions = new ArrayList<>();
-        for (AppUser u : appUserRepository.findAll()) {
+        for (AppUserRepository.NameAndEmail u : appUserRepository.findAllNamesAndEmails()) {
             if (u.getEmail() == null || u.getEmail().isBlank()) continue;
             Map<String, String> opt = new LinkedHashMap<>();
             opt.put("email", u.getEmail().trim());
             opt.put("name", u.getFullName() != null ? u.getFullName().trim() : u.getEmail().trim());
             requesterOptions.add(opt);
         }
-        model.addAttribute("requesterOptions", requesterOptions);
+        return requesterOptions;
     }
 }

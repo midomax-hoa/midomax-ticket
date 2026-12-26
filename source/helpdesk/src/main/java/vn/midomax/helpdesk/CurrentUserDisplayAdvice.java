@@ -6,6 +6,7 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.thymeleaf.context.LazyContextVariable;
 
 /**
  * Cấp biến ${displayName} cho mọi trang: tên hiển thị đẹp của người đang đăng nhập.
@@ -21,7 +22,11 @@ public class CurrentUserDisplayAdvice {
     private ModuleAccessService moduleAccessService;
 
     @ModelAttribute("displayName")
-    public String displayName(Authentication auth) {
+    public LazyContextVariable<String> displayName(Authentication auth) {
+        return GlobalControllerAdvice.lazy(() -> resolveName(auth));
+    }
+
+    private String resolveName(Authentication auth) {
         if (auth == null) return "";
 
         if (auth.getPrincipal() instanceof OidcUser oidcUser) {

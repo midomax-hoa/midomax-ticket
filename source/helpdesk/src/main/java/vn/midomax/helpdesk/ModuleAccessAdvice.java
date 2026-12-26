@@ -5,6 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.thymeleaf.context.LazyContextVariable;
 
 import java.util.Set;
 
@@ -22,9 +23,9 @@ public class ModuleAccessAdvice {
     private AppUserRepository appUserRepository;
 
     @ModelAttribute("allowedModules")
-    public Set<String> allowedModules() {
+    public LazyContextVariable<Set<String>> allowedModules() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return moduleAccessService.modulesOf(auth);
+        return GlobalControllerAdvice.lazy(() -> moduleAccessService.modulesOf(auth));
     }
 
     /**
@@ -32,8 +33,12 @@ public class ModuleAccessAdvice {
      * (Admin, trưởng phòng, hoặc thuộc phòng NSHC). Hiện menu "Duyệt Đơn Từ".
      */
     @ModelAttribute("canApproveLeave")
-    public boolean canApproveLeave() {
+    public LazyContextVariable<Boolean> canApproveLeave() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return GlobalControllerAdvice.lazy(() -> mayApproveLeave(auth));
+    }
+
+    private boolean mayApproveLeave(Authentication auth) {
         if (auth == null || auth.getName() == null) return false;
         if (auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
             return true;
@@ -42,12 +47,14 @@ public class ModuleAccessAdvice {
         String prefix = login.split("@")[0];
         String email365 = ReporterIdentity.emailOf(auth);
         String email365Lower = email365 == null ? null : email365.trim().toLowerCase();
-        for (AppUser u : appUserRepository.findAll()) {
+        String prefix365 = email365Lower == null ? prefix : email365Lower.split("@")[0];
+        // Danh sách đã xếp theo id: tài khoản đầu tiên khớp MỘT TRONG HAI danh tính quyết định.
+        for (AppUser u : appUserRepository.findLoginCandidates(prefix, prefix365)) {
             if (u.getEmail() == null) continue;
             String dbEmail = u.getEmail().trim().toLowerCase();
             String dbPrefix = dbEmail.split("@")[0];
             boolean match = dbEmail.equals(login) || dbPrefix.equals(prefix)
-                    || (email365Lower != null && (dbEmail.equals(email365Lower) || dbPrefix.equals(email365Lower.split("@")[0])));
+                    || (email365Lower != null && (dbEmail.equals(email365Lower) || dbPrefix.equals(prefix365)));
             if (match) {
                 return u.isDeptHead() || "NSHC".equals(u.getDepartment());
             }

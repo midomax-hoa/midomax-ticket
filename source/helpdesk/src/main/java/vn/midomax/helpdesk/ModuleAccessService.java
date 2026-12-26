@@ -22,8 +22,7 @@ import java.util.Set;
  * mọi phòng ban là ai cũng vào được, bỏ tick riêng từng user không còn tác dụng).
  * Sidebar dùng kết quả này để ẩn/hiện menu, ModuleAccessInterceptor dùng để chặn URL.
  *
- * Ma trận đọc thẳng từ DB mỗi lần (bảng chỉ vài chục dòng, rẻ hơn nhiều so với
- * findAll() user ngay bên dưới): sửa dữ liệu trực tiếp trong DB hay lưu từ UI đều có
+ * Ma trận đọc thẳng từ DB mỗi lần (bảng chỉ vài chục dòng): sửa dữ liệu trực tiếp trong DB hay lưu từ UI đều có
  * hiệu lực ngay, không phải khởi động lại app như hồi còn giữ cache trong RAM.
  */
 @Service
@@ -141,7 +140,8 @@ public class ModuleAccessService {
         if (loginName == null || loginName.isBlank()) return null;
         String clean = loginName.trim().toLowerCase();
         String prefix = clean.split("@")[0];
-        for (AppUser u : appUserRepository.findAll()) {
+        // Truy vấn chỉ thu hẹp ứng viên (đã xếp theo id); luật khớp vẫn so ở đây.
+        for (AppUser u : appUserRepository.findLoginCandidates(prefix, prefix)) {
             if (u.getEmail() == null) continue;
             String dbEmail = u.getEmail().trim().toLowerCase();
             if (dbEmail.equals(clean) || dbEmail.split("@")[0].equals(prefix)) {
