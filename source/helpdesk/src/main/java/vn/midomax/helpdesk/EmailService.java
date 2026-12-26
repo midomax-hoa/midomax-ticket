@@ -5,7 +5,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Service
 public class EmailService {
@@ -36,70 +39,82 @@ public class EmailService {
     @Autowired
     private TicketStaffBellRecipients staffRecipients;
 
+    /** Tên gọi tắt quen dùng của đội IT. Chỉ khớp khi trùng CẢ chuỗi: "tin" thì đúng, "Tính" thì không. */
+    private static final Map<String, String> KNOWN_ALIASES = Map.ofEntries(
+            Map.entry("admin", "it01@midomax.vn"), Map.entry("it01", "it01@midomax.vn"),
+            Map.entry("it", "it01@midomax.vn"), Map.entry("it admin", "it01@midomax.vn"),
+            Map.entry("quản trị viên", "it01@midomax.vn"),
+            Map.entry("kim", "Kim@midomax.vn"),
+            Map.entry("tín", "tinnt@midomax.vn"), Map.entry("tin", "tinnt@midomax.vn"),
+            Map.entry("hưng", "hung@midomax.vn"), Map.entry("hung", "hung@midomax.vn"),
+            Map.entry("bảo", "bao@midomax.vn"), Map.entry("bao", "bao@midomax.vn"),
+            Map.entry("trinh", "trinh@midomax.vn"));
+
+    /**
+     * Địa chỉ mail của một danh tính (email, tên gọi tắt, tiền tố email, mã nhân viên, họ tên đầy đủ).
+     * Chỉ khớp chính xác; không ra, hoặc ra nhiều người khác nhau thì trả null = không gửi mail —
+     * thà thiếu mail còn hơn gửi nhầm người (chuông trong app vẫn lưu theo danh tính gốc).
+     */
     public String resolveEmail(String nameOrUsername) {
-        if (nameOrUsername == null || nameOrUsername.trim().isEmpty()) {
-            return null;
-        }
-        String cleanName = nameOrUsername.trim();
-        if (cleanName.contains("@")) {
-            return cleanName;
-        }
+        if (nameOrUsername == null || nameOrUsername.isBlank()) return null;
+        String name = nameOrUsername.trim();
+        if (name.contains("@")) return name;
+        String alias = KNOWN_ALIASES.get(name.toLowerCase());
+        if (alias != null) return alias;
 
-        String lower = cleanName.toLowerCase();
+        List<AppUserRepository.NameAndEmail> users = appUserRepository.findAllNamesAndEmails();
+        Set<String> byUserPrefix = emails();
+        for (AppUserRepository.NameAndEmail u : users) {
+            if (same(prefixOf(u.getEmail()), name)) addEmail(byUserPrefix, u.getEmail());
+        }
+        if (!byUserPrefix.isEmpty()) return onlyOne(byUserPrefix);
 
-        // 1. Specific known staff keywords & short names in Midomax (substring & fuzzy match)
-        if (lower.equals("admin") || lower.equals("it01") || lower.equals("it") || lower.equals("it admin") || lower.equals("quản trị viên") || lower.startsWith("admin ") || lower.endsWith(" admin")) return "it01@midomax.vn";
-        if (lower.contains("kim")) return "Kim@midomax.vn";
-        if (lower.contains("tín") || lower.contains("tin")) return "tinnt@midomax.vn";
-        if (lower.contains("hưng") || lower.contains("hung")) return "hung@midomax.vn";
-        if (lower.contains("bảo") || lower.contains("bao")) return "bao@midomax.vn";
-        if (lower.contains("trinh")) return "trinh@midomax.vn";
-
-        // 2. Search in AppUser (by email prefix, exact email, or full name substring)
-        for (AppUser u : appUserRepository.findAll()) {
-            if (u.getEmail() != null) {
-                String dbEmail = u.getEmail().trim();
-                String prefix = dbEmail.split("@")[0].toLowerCase();
-                if (lower.equalsIgnoreCase(dbEmail) || lower.equalsIgnoreCase(prefix) || lower.contains(prefix)) {
-                    return dbEmail;
-                }
+        List<Employee> employees = employeeRepository.findAll();
+        Set<String> byCode = emails();
+        Set<String> byEmployeePrefix = emails();
+        // Trùng họ tên: gộp cả tài khoản lẫn hồ sơ nhân sự; mail cá nhân chỉ dùng khi không có mail công ty nào
+        Set<String> byFullName = emails();
+        Set<String> byFullNamePersonal = emails();
+        for (AppUserRepository.NameAndEmail u : users) {
+            if (same(u.getFullName(), name)) addEmail(byFullName, u.getEmail());
+        }
+        for (Employee e : employees) {
+            boolean hasCompanyEmail = e.getCompanyEmail() != null && !e.getCompanyEmail().isBlank();
+            if (same(e.getEmployeeCode(), name)) {
+                addEmail(byCode, hasCompanyEmail ? e.getCompanyEmail() : e.getPersonalEmail());
             }
-            if (u.getFullName() != null) {
-                String fullName = u.getFullName().trim().toLowerCase();
-                if (fullName.equalsIgnoreCase(lower) || fullName.contains(lower) || lower.contains(fullName)) {
-                    if (u.getEmail() != null && !u.getEmail().trim().isEmpty()) {
-                        return u.getEmail().trim();
-                    }
-                }
+            if (same(prefixOf(e.getCompanyEmail()), name)) addEmail(byEmployeePrefix, e.getCompanyEmail());
+            if (same(e.getFullName(), name)) {
+                addEmail(hasCompanyEmail ? byFullName : byFullNamePersonal,
+                        hasCompanyEmail ? e.getCompanyEmail() : e.getPersonalEmail());
             }
         }
-        
-        // 3. Search in Employee (by code, email prefix, or full name substring)
-        for (Employee e : employeeRepository.findAll()) {
-            if (e.getEmployeeCode() != null && e.getEmployeeCode().equalsIgnoreCase(cleanName)) {
-                return e.getCompanyEmail() != null && !e.getCompanyEmail().isEmpty() ? e.getCompanyEmail() : e.getPersonalEmail();
-            }
-            if (e.getCompanyEmail() != null) {
-                String compEmail = e.getCompanyEmail().trim();
-                String prefix = compEmail.split("@")[0].toLowerCase();
-                if (lower.equalsIgnoreCase(compEmail) || lower.equalsIgnoreCase(prefix) || lower.contains(prefix)) {
-                    return compEmail;
-                }
-            }
-            if (e.getFullName() != null) {
-                String fullName = e.getFullName().trim().toLowerCase();
-                if (fullName.equalsIgnoreCase(lower) || fullName.contains(lower) || lower.contains(fullName)) {
-                    return e.getCompanyEmail() != null && !e.getCompanyEmail().isEmpty() ? e.getCompanyEmail() : e.getPersonalEmail();
-                }
-            }
+        for (Set<String> found : List.of(byCode, byEmployeePrefix, byFullName, byFullNamePersonal)) {
+            if (!found.isEmpty()) return onlyOne(found);
         }
-        
-        // 4. Default fallback: remove diacritics / spaces and append @midomax.vn
-        String asciiName = java.text.Normalizer.normalize(cleanName, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
-                .toLowerCase()
-                .replaceAll("[^a-z0-9]", "");
-        return asciiName + "@midomax.vn";
+        return null;
+    }
+
+    private static boolean same(String stored, String name) {
+        return stored != null && stored.trim().equalsIgnoreCase(name);
+    }
+
+    private static String prefixOf(String email) {
+        return email == null ? null : email.trim().split("@", 2)[0];
+    }
+
+    /** Tập email không phân biệt hoa thường: cùng một hộp thư ghi khác kiểu chữ vẫn là một người. */
+    private static Set<String> emails() {
+        return new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    }
+
+    /** Tài khoản nội bộ lưu tên đăng nhập (không "@") ở cột email — không phải địa chỉ mail nên bỏ qua. */
+    private static void addEmail(Set<String> emails, String email) {
+        if (email != null && email.contains("@")) emails.add(email.trim());
+    }
+
+    private static String onlyOne(Set<String> emails) {
+        return emails.size() == 1 ? emails.iterator().next() : null;
     }
 
     public void sendTicketNotification(Ticket ticket, String eventType) {
@@ -138,7 +153,7 @@ public class EmailService {
                         ? ticket.getReporterDisplayName() : reporterName;
                 String adminTitle = "📢 [MIDOMAX IT] Ticket Mới " + ticketIdStr + " từ " + reporterLabel + ": " + title;
                 String adminMsg = "Có yêu cầu hỗ trợ mới từ '" + reporterLabel + "': '" + title + "'";
-                for (String staff : staffRecipients.forTicket(ticket, reporterEmail, assigneeEmail)) {
+                for (String staff : staffRecipients.forTicket(ticket, reporterName, assigneeName)) {
                     saveNotification(staff, adminTitle, adminMsg, "TICKET_CREATED", linkUrl);
                 }
             } else if ("ASSIGNED".equalsIgnoreCase(eventType) || "PROGRESS".equalsIgnoreCase(eventType)) {
@@ -190,7 +205,7 @@ public class EmailService {
                 } else {
                     // Chưa ai nhận: báo chuông cho Admin/IT đúng nhóm để không bị bỏ sót
                     String staffTitle = "⚠️ [MIDOMAX IT] Phản hồi lỗi còn tồn tại trên Ticket " + ticketIdStr;
-                    for (String staff : staffRecipients.forTicket(ticket, reporterEmail)) {
+                    for (String staff : staffRecipients.forTicket(ticket, reporterName)) {
                         saveNotification(staff, staffTitle, "Người gửi phản hồi Ticket #" + ticket.getId() + " còn lỗi: " + userFeedback, "TICKET_REOPENED", linkUrl);
                     }
                 }

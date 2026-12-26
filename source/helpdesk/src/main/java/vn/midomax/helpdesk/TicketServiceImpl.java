@@ -31,6 +31,11 @@ public class TicketServiceImpl implements TicketService {
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
     }
 
+    /**
+     * Đưa người xử lý về đúng email tài khoản. Chỉ nhận khi trùng chính xác (email / tên đăng nhập, phần trước "@",
+     * họ tên đầy đủ) và chỉ ra một người; còn lại giữ nguyên chữ đã nhập — đoán theo một phần tên sẽ giao
+     * ticket và gửi mail cho nhầm người.
+     */
     public String normalizeAssignee(String rawAssignee) {
         if (rawAssignee == null || rawAssignee.trim().isEmpty()) {
             return null;
@@ -39,43 +44,34 @@ public class TicketServiceImpl implements TicketService {
         if (clean.contains("@")) {
             return clean;
         }
-        String cleanAscii = removeDiacritics(clean).toLowerCase();
-
-        // 1. Check in AppUser by email, username, or full name
-        for (AppUser u : appUserRepository.findAll()) {
-            if (u.getEmail() != null && !u.getEmail().trim().isEmpty()) {
-                String dbEmail = u.getEmail().trim();
-                String prefix = dbEmail.contains("@") ? dbEmail.split("@")[0].toLowerCase() : dbEmail.toLowerCase();
-                if (clean.equalsIgnoreCase(dbEmail) || cleanAscii.equalsIgnoreCase(prefix)) {
-                    return dbEmail;
-                }
-                if (u.getFullName() != null && !u.getFullName().trim().isEmpty()) {
-                    String fullAscii = removeDiacritics(u.getFullName().trim()).toLowerCase();
-                    if (cleanAscii.equalsIgnoreCase(fullAscii) || fullAscii.contains(cleanAscii) || cleanAscii.contains(fullAscii)) {
-                        return dbEmail;
-                    }
-                }
-            }
+        // Mỗi phần tử: {email, họ tên}. Tài khoản xét trước hồ sơ nhân sự.
+        List<String[]> accounts = appUserRepository.findAllNamesAndEmails().stream()
+                .map(u -> new String[]{u.getEmail(), u.getFullName()}).toList();
+        for (String[] a : accounts) {
+            if (a[0] != null && a[0].trim().equalsIgnoreCase(clean)) return a[0].trim();
         }
-
-        // 2. Check in Employee by email, code, or full name
-        for (Employee e : employeeRepository.findAll()) {
-            String compEmail = e.getCompanyEmail() != null && !e.getCompanyEmail().trim().isEmpty() ? e.getCompanyEmail().trim() : e.getPersonalEmail();
-            if (compEmail != null && !compEmail.trim().isEmpty()) {
-                String prefix = compEmail.contains("@") ? compEmail.split("@")[0].toLowerCase() : compEmail.toLowerCase();
-                if (clean.equalsIgnoreCase(compEmail) || cleanAscii.equalsIgnoreCase(prefix)) {
-                    return compEmail;
-                }
-                if (e.getFullName() != null && !e.getFullName().trim().isEmpty()) {
-                    String fullAscii = removeDiacritics(e.getFullName().trim()).toLowerCase();
-                    if (cleanAscii.equalsIgnoreCase(fullAscii) || fullAscii.contains(cleanAscii) || cleanAscii.contains(fullAscii)) {
-                        return compEmail;
-                    }
-                }
-            }
+        String found = onlyExactMatch(accounts, clean);
+        if (found == null) {
+            found = onlyExactMatch(employeeRepository.findAll().stream()
+                    .map(e -> new String[]{e.getCompanyEmail() != null && !e.getCompanyEmail().isBlank()
+                            ? e.getCompanyEmail() : e.getPersonalEmail(), e.getFullName()}).toList(), clean);
         }
+        return found != null ? found : clean;
+    }
 
-        return clean;
+    /** Email của người DUY NHẤT trùng phần trước "@", không có thì trùng họ tên (bỏ dấu); trùng nhiều người → null. */
+    private String onlyExactMatch(List<String[]> people, String name) {
+        String key = removeDiacritics(name).toLowerCase();
+        for (int byName = 0; byName <= 1; byName++) {
+            java.util.Set<String> emails = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+            for (String[] p : people) {
+                if (p[0] == null || p[0].isBlank() || p[byName] == null) continue;
+                String value = byName == 1 ? p[1].trim() : p[0].trim().split("@", 2)[0];
+                if (removeDiacritics(value).toLowerCase().equals(key)) emails.add(p[0].trim());
+            }
+            if (!emails.isEmpty()) return emails.size() == 1 ? emails.iterator().next() : null;
+        }
+        return null;
     }
 
     @jakarta.annotation.PostConstruct
@@ -119,7 +115,7 @@ public class TicketServiceImpl implements TicketService {
                     break;
                 case "closed":
                 case "resolved":
-                    status = "RESOLVED";
+                    status = TicketRepository.DONE;
                     break;
                 default:
                     // 'all' or empty tab -> no filter
@@ -194,15 +190,16 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
-    public Ticket updateTicket(Long id, Ticket updatedTicket) {
-        Ticket ticket = getTicketById(id);
-        String oldStatus = ticket.getStatus();
-        String oldAssignee = ticket.getAssignee();
+    public Ticket updateTicket(Long id, Ticket updatedTicket, TicketBeforeUpdate before) {
+        // Nguyên tắc 1: Khi đã chọn thời gian dự kiến xong thì không được thay đổi nữa
+        boolean newEstimate = before.estimatedCompletionTime() == null && updatedTicket.getEstimatedCompletionTime() != null;
+        if (newEstimate && updatedTicket.getEstimatedCompletionTime().isBefore(LocalDateTime.now().minusMinutes(2))) {
+            throw new IllegalArgumentException("Không thể đặt lịch dự kiến hoàn thành trong quá khứ!");
+        }
 
-        // KHÔNG khóa RESOLVED ở đây được: các controller nạp ticket rồi sửa TRƯỚC khi
-        // gọi hàm này, mà Hibernate (open-in-view) trả về đúng đối tượng đã sửa — nên
-        // đọc trạng thái tại đây là đọc trạng thái MỚI, không phải trạng thái đang lưu.
-        // Chốt khóa đã chuyển lên controller (xem assertEditableStatus).
+        // Đối tượng này thường CHÍNH LÀ updatedTicket đã bị controller sửa (open-in-view), nên muốn biết
+        // giá trị cũ phải đọc từ before. Khóa ticket RESOLVED nằm ở controller (xem assertEditableStatus).
+        Ticket ticket = getTicketById(id);
 
         ticket.setTitle(updatedTicket.getTitle());
         if (updatedTicket.getDescription() != null) {
@@ -227,11 +224,7 @@ public class TicketServiceImpl implements TicketService {
         if (updatedTicket.getFixNote() != null) {
             ticket.setFixNote(updatedTicket.getFixNote());
         }
-        // Nguyên tắc 1: Khi đã chọn thời gian dự kiến xong thì không được thay đổi nữa
-        if (ticket.getEstimatedCompletionTime() == null && updatedTicket.getEstimatedCompletionTime() != null) {
-            if (updatedTicket.getEstimatedCompletionTime().isBefore(LocalDateTime.now().minusMinutes(2))) {
-                throw new IllegalArgumentException("Không thể đặt lịch dự kiến hoàn thành trong quá khứ!");
-            }
+        if (newEstimate) {
             ticket.setEstimatedCompletionTime(updatedTicket.getEstimatedCompletionTime());
         }
         if (updatedTicket.getCompletedAt() != null) {
@@ -257,15 +250,20 @@ public class TicketServiceImpl implements TicketService {
             ticket.setItApproval(updatedTicket.getItApproval());
         }
         Ticket saved = ticketRepository.save(ticket);
-        boolean isNewlyAssigned = saved.getAssignee() != null && !saved.getAssignee().trim().isEmpty() &&
-                (oldAssignee == null || oldAssignee.trim().isEmpty() || !oldAssignee.equalsIgnoreCase(saved.getAssignee()) || "OPEN".equalsIgnoreCase(oldStatus));
-
-        if (!"RESOLVED".equalsIgnoreCase(oldStatus) && "RESOLVED".equalsIgnoreCase(saved.getStatus())) {
+        boolean resolved = "RESOLVED".equalsIgnoreCase(saved.getStatus());
+        if (resolved && !"RESOLVED".equalsIgnoreCase(before.status())) {
             emailService.sendTicketNotification(saved, "RESOLVED");
-        } else if (isNewlyAssigned) {
+        } else if (!resolved && !"CLOSED".equalsIgnoreCase(saved.getStatus())
+                && isNewAssignee(before.assignee(), saved.getAssignee())) {
             emailService.sendTicketNotification(saved, "ASSIGNED");
         }
         return saved;
+    }
+
+    /** Có người xử lý mới thật không: so theo danh tính đã chuẩn hoá (dữ liệu cũ có thể lưu tên thay vì email). */
+    private boolean isNewAssignee(String oldAssignee, String newAssignee) {
+        String now = normalizeAssignee(newAssignee);
+        return now != null && !now.equalsIgnoreCase(normalizeAssignee(oldAssignee));
     }
 
     @Override
@@ -617,7 +615,7 @@ public class TicketServiceImpl implements TicketService {
     public Page<Ticket> getTicketsForDeptHead(List<String> reporterNames, String tab, String search, int page) {
         String status = null;
         if (tab != null && ("closed".equalsIgnoreCase(tab) || "resolved".equalsIgnoreCase(tab))) {
-            status = "RESOLVED";
+            status = TicketRepository.DONE;
         }
         String cleanSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
         String searchId = null;
@@ -657,7 +655,8 @@ public class TicketServiceImpl implements TicketService {
         stats.put("total", ticketRepository.countByReporterNameIn(reporterNames));
         stats.put("open", ticketRepository.countByReporterNameInAndStatus(reporterNames, "OPEN"));
         stats.put("inProgress", ticketRepository.countByReporterNameInAndStatus(reporterNames, "PROGRESS"));
-        stats.put("resolved", ticketRepository.countByReporterNameInAndStatus(reporterNames, "RESOLVED"));
+        stats.put("resolved", ticketRepository.countByReporterNameInAndStatus(reporterNames, "RESOLVED")
+                + ticketRepository.countByReporterNameInAndStatus(reporterNames, "CLOSED"));
         stats.put("mine", ticketRepository.countByReporterName(ownIdentity));
         return stats;
     }
@@ -669,7 +668,7 @@ public class TicketServiceImpl implements TicketService {
             switch (tab.toLowerCase()) {
                 case "closed":
                 case "resolved":
-                    status = "RESOLVED";
+                    status = TicketRepository.DONE;
                     break;
                 default:
                     break;
@@ -703,7 +702,8 @@ public class TicketServiceImpl implements TicketService {
         stats.put("total", ticketRepository.countByReporterName(username));
         stats.put("open", ticketRepository.countByReporterNameAndStatus(username, "OPEN"));
         stats.put("inProgress", ticketRepository.countByReporterNameAndStatus(username, "PROGRESS"));
-        stats.put("resolved", ticketRepository.countByReporterNameAndStatus(username, "RESOLVED"));
+        stats.put("resolved", ticketRepository.countByReporterNameAndStatus(username, "RESOLVED")
+                + ticketRepository.countByReporterNameAndStatus(username, "CLOSED"));
         stats.put("mine", ticketRepository.countByReporterName(username)); // mine với user cũng chính là total của họ
         return stats;
     }
@@ -728,7 +728,7 @@ public class TicketServiceImpl implements TicketService {
                     break;
                 case "closed":
                 case "resolved":
-                    if (status == null) status = "RESOLVED";
+                    if (status == null) status = TicketRepository.DONE;
                     break;
                 default:
                     break;
@@ -811,7 +811,7 @@ public class TicketServiceImpl implements TicketService {
             switch (tab.toLowerCase()) {
                 case "closed":
                 case "resolved":
-                    resolvedStatus = "RESOLVED";
+                    resolvedStatus = TicketRepository.DONE;
                     break;
                 default:
                     break;

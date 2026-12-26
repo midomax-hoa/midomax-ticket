@@ -208,11 +208,12 @@ public class AssetSignService {
         try {
             Ticket existing = ticketService.getTicketById(req.getTicketId());
             if (existing == null || "RESOLVED".equalsIgnoreCase(existing.getStatus())) return;
+            TicketBeforeUpdate before = TicketBeforeUpdate.of(existing);
             Ticket update = new Ticket();
             update.setTitle(existing.getTitle()); // updateTicket ghi đè title vô điều kiện
             update.setStatus("RESOLVED");
             update.setFixNote("Đã ký biên bản điện tử. " + pdfService.signedLine(req));
-            ticketService.updateTicket(req.getTicketId(), update);
+            ticketService.updateTicket(req.getTicketId(), update, before);
         } catch (Exception e) {
             // Ticket hỏng/không tồn tại thì biên bản ký vẫn hợp lệ, chỉ ghi log
             org.slf4j.LoggerFactory.getLogger(AssetSignService.class)

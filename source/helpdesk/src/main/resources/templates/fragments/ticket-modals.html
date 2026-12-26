@@ -2617,7 +2617,9 @@
 
         /**
          * Đổ lại danh sách người xử lý theo danh mục đang chọn.
-         * desiredValue: giá trị muốn giữ; bỏ trống thì giữ giá trị hiện tại.
+         * - Form TẠO ticket: luôn chọn sẵn IT đầu tiên của nhóm.
+         * - Popup chi tiết: chưa có ai thì giữ trống; đổi danh mục thì người ngoài nhóm chuyển sang IT của nhóm mới.
+         * desiredValue: chỉ truyền khi MỞ popup = người đang lưu trong ticket, giữ đúng người đó kể cả ngoài nhóm.
          */
         function refreshAssigneeOptions(categoryId, assigneeId, placeholder, desiredValue) {
             const catEl = document.getElementById(categoryId);
@@ -2626,14 +2628,20 @@
 
             const ts = asgEl.tomselect;
             const category = catEl ? catEl.value : '';
-            const list = itStaffForCategory(category);
+            let list = itStaffForCategory(category);
+            const autoPickFirst = assigneeId !== 'detail-assignee';
             let keep = desiredValue !== undefined ? desiredValue : (ts ? ts.getValue() : asgEl.value);
 
-            // Nếu người đang chọn không thuộc nhóm danh mục này -> Tự động chuyển sang IT thuộc nhóm
             if (keep && !list.some(it => it.email === keep)) {
-                keep = list.length > 0 ? list[0].email : '';
+                if (desiredValue !== undefined) {
+                    // Mở popup: thêm chính người đang xử lý vào danh sách
+                    list = [IT_STAFF.find(it => it.email === keep) || { email: keep, name: keep }].concat(list);
+                } else {
+                    // Người đang chọn không thuộc nhóm danh mục này -> Tự động chuyển sang IT thuộc nhóm
+                    keep = list.length > 0 ? list[0].email : '';
+                }
             }
-            if ((!keep || keep === '') && (!placeholder || placeholder.trim().length === 0) && list.length > 0) {
+            if (!keep && autoPickFirst && list.length > 0) {
                 keep = list[0].email;
             }
 
@@ -2645,14 +2653,14 @@
                 }
                 list.forEach(it => ts.addOption({ value: it.email, text: itOptionText(it) }));
                 ts.refreshOptions(false);
-                ts.setValue(keep || (list.length > 0 ? list[0].email : ''), true);
+                ts.setValue(keep || '', true);
             } else {
                 asgEl.innerHTML = '';
                 if (placeholder && placeholder.trim().length > 0) {
                     asgEl.add(new Option(placeholder, ''));
                 }
                 list.forEach(it => asgEl.add(new Option(itOptionText(it), it.email)));
-                asgEl.value = keep || (list.length > 0 ? list[0].email : '');
+                asgEl.value = keep || '';
             }
         }
 
@@ -2679,6 +2687,20 @@
             }
             refreshAssigneeOptions(categoryId, assigneeId, placeholder);
         });
+
+        // Lịch dự kiến đã qua giờ thì chặn ngay tại nút Lưu (chọn "bây giờ" rồi để popup mở vài phút cũng thành
+        // quá khứ). Không nghe 'submit' vì đoạn khoá nút bên dưới chạy trước và sẽ khoá form. Server vẫn kiểm lại.
+        const detailSaveBtn = document.getElementById('detail-save-btn');
+        if (detailSaveBtn) {
+            detailSaveBtn.addEventListener('click', event => {
+                const est = document.getElementById('detail-estimatedCompletionTime');
+                const time = est && !est.disabled ? parseLocalTime(est.value) : null;
+                if (time && time.getTime() < getVnNow().getTime() - 120000) {
+                    event.preventDefault();
+                    alert('Không thể đặt lịch dự kiến hoàn thành trong quá khứ! Vui lòng chọn lại giờ.');
+                }
+            });
+        }
 
         // FUTURISTIC TECH LOADING & ANTI-DOUBLE CLICK SUBMIT SYSTEM
         (function() {

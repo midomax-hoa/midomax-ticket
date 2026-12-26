@@ -17,7 +17,11 @@ public interface TicketService {
 
     Ticket createTicket(Ticket ticket);
 
-    Ticket updateTicket(Long id, Ticket updatedTicket);
+    /**
+     * Lưu thay đổi và là nơi DUY NHẤT quyết định báo "đã xử lý xong" (RESOLVED) / "được phân công" (ASSIGNED).
+     * @param before trạng thái trước khi sửa, chụp ngay sau khi nạp ticket (xem TicketBeforeUpdate)
+     */
+    Ticket updateTicket(Long id, Ticket updatedTicket, TicketBeforeUpdate before);
 
     Ticket assignTicket(Long id, String assignee);
 

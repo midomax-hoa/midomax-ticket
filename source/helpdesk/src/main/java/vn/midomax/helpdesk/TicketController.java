@@ -395,6 +395,8 @@ public class TicketController {
             Authentication authentication) {
 
         Ticket existing = ticketService.getTicketById(id);
+        TicketBeforeUpdate before = TicketBeforeUpdate.of(existing);
+        assertNewEstimateNotInPast(before, estimatedCompletionTime);
         assertCanAccess(authentication, existing, true); // chỉ người trong phạm vi mới được sửa
         assertEditableStatus(existing, status);          // ticket đã RESOLVED thì khóa nội dung
         assertNotClosingOnBehalf(existing, status);      // IT/Admin không đóng thay người gửi
@@ -437,13 +439,11 @@ public class TicketController {
             } else if (existing.getCompletedAt() == null) {
                 existing.setCompletedAt(LocalDateTime.now());
             }
-            emailService.sendTicketNotification(existing, "RESOLVED");
         } else if ("CLOSED".equalsIgnoreCase(existing.getStatus())) {
             if (existing.getClosedAt() == null) existing.setClosedAt(LocalDateTime.now());
             if (existing.getCloseReason() == null || existing.getCloseReason().isEmpty()) {
                 existing.setCloseReason("Đã đóng công việc bởi chuyên viên IT/Admin");
             }
-            emailService.sendTicketNotification(existing, "CLOSED");
         }
 
         // Xử lý upload file hình ảnh xác nhận hoàn thành
@@ -456,7 +456,7 @@ public class TicketController {
             existing.setTitle("❗ Hỗ trợ " + existing.getTitle());
         }
 
-        ticketService.updateTicket(id, existing);
+        ticketService.updateTicket(id, existing, before);
 
         return "redirect:/ticket-management";
     }
@@ -497,6 +497,8 @@ public class TicketController {
             Authentication authentication) {
 
         Ticket existing = ticketService.getTicketById(id);
+        TicketBeforeUpdate before = TicketBeforeUpdate.of(existing);
+        assertNewEstimateNotInPast(before, estimatedCompletionTime);
         assertCanAccess(authentication, existing, true);
         assertEditableStatus(existing, status);
         assertNotClosingOnBehalf(existing, status);
@@ -531,20 +533,18 @@ public class TicketController {
             } else if (existing.getCompletedAt() == null) {
                 existing.setCompletedAt(LocalDateTime.now());
             }
-            emailService.sendTicketNotification(existing, "RESOLVED");
         } else if ("CLOSED".equalsIgnoreCase(existing.getStatus())) {
             if (existing.getClosedAt() == null) existing.setClosedAt(LocalDateTime.now());
             if (existing.getCloseReason() == null || existing.getCloseReason().isEmpty()) {
                 existing.setCloseReason("Đóng công việc bởi chuyên viên IT/Admin");
             }
-            emailService.sendTicketNotification(existing, "CLOSED");
         }
         
         if ("PROGRESS".equals(existing.getStatus()) && existing.getTitle() != null && !existing.getTitle().startsWith("❗ Hỗ trợ ")) {
             existing.setTitle("❗ Hỗ trợ " + existing.getTitle());
         }
 
-        ticketService.updateTicket(id, existing);
+        ticketService.updateTicket(id, existing, before);
         return "success";
     }
 
@@ -557,6 +557,7 @@ public class TicketController {
             RedirectAttributes redirectAttributes) {
 
         Ticket ticket = ticketService.getTicketById(id);
+        TicketBeforeUpdate before = TicketBeforeUpdate.of(ticket);
         // CHỈ NGƯỜI GỬI ticket được xác nhận hoàn thành — IT phụ trách / Admin không xác nhận thay.
         // Người gửi không phản hồi thì TicketAutoCloseScheduler tự đóng sau 3 ngày.
         assertIsReporter(authentication, ticket);
@@ -570,7 +571,7 @@ public class TicketController {
         if (userFeedback != null && !userFeedback.trim().isEmpty()) {
             ticket.setUserFeedback(userFeedback.trim());
         }
-        ticketService.updateTicket(id, ticket);
+        ticketService.updateTicket(id, ticket, before);
         emailService.sendTicketNotification(ticket, "CLOSED");
         redirectAttributes.addFlashAttribute("successMsg", "Đã xác nhận hoàn thành Ticket #" + id + " thành công!");
         return "redirect:/ticket-management";
@@ -585,6 +586,7 @@ public class TicketController {
             RedirectAttributes redirectAttributes) {
 
         Ticket ticket = ticketService.getTicketById(id);
+        TicketBeforeUpdate before = TicketBeforeUpdate.of(ticket);
         // Báo còn lỗi là phản hồi của người gửi — IT muốn làm tiếp thì tự chuyển trạng thái In Progress.
         assertIsReporter(authentication, ticket);
         ticket.setStatus("PROGRESS");
@@ -597,7 +599,7 @@ public class TicketController {
         String timeStr = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
         String noteLine = "[" + timeStr + "] " + reporterNameOf(ticket) + " phản hồi còn lỗi: " + userFeedback.trim();
         ticket.setNotes((ticket.getNotes() != null && !ticket.getNotes().isEmpty() ? ticket.getNotes() + "\n" : "") + noteLine);
-        ticketService.updateTicket(id, ticket);
+        ticketService.updateTicket(id, ticket, before);
         emailService.sendTicketNotification(ticket, "REOPENED");
         redirectAttributes.addFlashAttribute("warningMsg", "Đã gửi phản hồi lỗi Ticket #" + id + " tới bộ phận IT!");
         return "redirect:/ticket-management";
@@ -723,6 +725,18 @@ public class TicketController {
         }
         throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Ticket đã hoàn thành, chỉ có thể đóng hoặc mở lại khi người dùng báo còn lỗi.");
+    }
+
+    /**
+     * Lịch dự kiến MỚI không được nằm trong quá khứ (cho trễ 2 phút như service). Lịch đã lưu thì không đổi
+     * được nữa nên gửi lại vẫn cho qua. Phải gọi trước khi sửa ticket hay lưu file để bị từ chối là không lưu gì.
+     */
+    private void assertNewEstimateNotInPast(TicketBeforeUpdate before, String estimate) {
+        LocalDateTime time = parseDateTime(estimate); // sai định dạng → null, phần lưu bên dưới cũng bỏ qua
+        if (before.estimatedCompletionTime() == null && time != null && time.isBefore(LocalDateTime.now().minusMinutes(2))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Không thể đặt lịch dự kiến hoàn thành trong quá khứ!");
+        }
     }
 
     /** Người đang đăng nhập có phải người gửi ticket không (so theo email đăng nhập, như canAccessTicket). */

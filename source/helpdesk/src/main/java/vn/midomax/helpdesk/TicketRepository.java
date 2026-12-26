@@ -12,6 +12,11 @@ import java.util.List;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
+    /** Giá trị :status đặc biệt cho tab "Đã đóng": lấy cả RESOLVED lẫn CLOSED. Bộ lọc trạng thái thường vẫn khớp đúng một. */
+    String DONE = "__DONE__";
+
+    String STATUS_OR_DONE = "(:status IS NULL OR t.status = :status OR (:status = '" + DONE + "' AND t.status IN ('RESOLVED', 'CLOSED'))) AND ";
+
     // Count tickets by status
     long countByStatus(String status);
 
@@ -41,7 +46,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     // Lọc theo tab (all, mine, unassigned, closed/resolved) và từ khóa tìm kiếm
     @Query("SELECT t FROM Ticket t WHERE " +
-           "(:status IS NULL OR t.status = :status) AND " +
+           STATUS_OR_DONE +
            "(:assignee IS NULL OR t.assignee = :assignee) AND " +
            "(:isUnassigned IS NULL OR (:isUnassigned = true AND (t.assignee IS NULL OR TRIM(t.assignee) = ''))) AND " +
            "(:search IS NULL OR " +
@@ -63,7 +68,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // Ticket của MỘT DANH SÁCH người gửi (trưởng phòng xem ticket cả phòng mình).
     // reporterName lưu email (365) hoặc username (local) nên truyền cả hai dạng cho mỗi người.
     @Query("SELECT t FROM Ticket t WHERE t.reporterName IN :reporterNames AND " +
-           "(:status IS NULL OR t.status = :status) AND " +
+           STATUS_OR_DONE +
            "(:search IS NULL OR " +
            "  LOWER(t.title) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "  LOWER(t.description) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
@@ -84,7 +89,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     // Lọc ticket do chính user tạo
     @Query("SELECT t FROM Ticket t WHERE t.reporterName = :reporterName AND " +
-           "(:status IS NULL OR t.status = :status) AND " +
+           STATUS_OR_DONE +
            "(:search IS NULL OR " +
            "  LOWER(t.title) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "  LOWER(t.description) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
@@ -106,7 +111,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // để tránh sinh mệnh đề IN () rỗng khi user chưa được xếp nhóm nào.
     @Query("SELECT t FROM Ticket t WHERE " +
            "((:hasGroups = 1 AND t.category IN :groups) OR t.assignee = :identity OR t.reporterName = :identity) AND " +
-           "(:status IS NULL OR t.status = :status) AND " +
+           STATUS_OR_DONE +
            "(:priority IS NULL OR t.priority = :priority) AND " +
            "(:category IS NULL OR t.category = :category) AND " +
            "(:filterAssignee IS NULL OR t.assignee = :filterAssignee) AND " +
@@ -180,7 +185,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     // Lọc đa điều kiện nâng cao (cho bộ lọc + export) - ADMIN
     @Query("SELECT t FROM Ticket t WHERE " +
-           "(:status IS NULL OR t.status = :status) AND " +
+           STATUS_OR_DONE +
            "(:priority IS NULL OR t.priority = :priority) AND " +
            "(:category IS NULL OR t.category = :category) AND " +
            "(:assignee IS NULL OR t.assignee = :assignee) AND " +

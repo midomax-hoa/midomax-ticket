@@ -1064,6 +1064,10 @@
                                 <!-- Chỉ liệt kê IT thuộc đúng nhóm của danh mục ticket (danh mục = tên nhóm). -->
                                 <select class="assign-select edit-mode-only assignee-select">
                                     <option value="" th:selected="${ticket.assignee == null}">-- Chọn --</option>
+                                    <!-- Người đang xử lý ngoài nhóm vẫn phải có trong ô, nếu không lưu dòng là mất người xử lý. -->
+                                    <option th:if="${!#strings.isEmpty(ticket.assignee) and !#lists.contains(itEmailsByCategory[ticket.category] ?: {}, ticket.assignee)}"
+                                            th:value="${ticket.assignee}" th:text="${itNameByEmail[ticket.assignee] ?: ticket.assignee}"
+                                            selected="selected">Người đang xử lý</option>
                                     <option th:each="it : ${itStaff}"
                                             th:if="${#lists.contains(it.groups, ticket.category)}"
                                             th:value="${it.email}" th:text="${it.name}"

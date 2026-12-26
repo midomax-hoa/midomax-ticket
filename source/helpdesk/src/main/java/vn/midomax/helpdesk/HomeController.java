@@ -55,7 +55,9 @@ public class HomeController {
                 .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy")));
         long open = ticketService.countTicketsByReporterAndStatus(identity, "OPEN");
         long progress = ticketService.countTicketsByReporterAndStatus(identity, "PROGRESS");
-        long resolved = ticketService.countTicketsByReporterAndStatus(identity, "RESOLVED");
+        // "Đã xong" gồm cả RESOLVED lẫn CLOSED, như số của Admin/IT
+        long resolved = ticketService.countTicketsByReporterAndStatus(identity, "RESOLVED")
+                + ticketService.countTicketsByReporterAndStatus(identity, "CLOSED");
         model.addAttribute("openCount", open);
         model.addAttribute("progressCount", progress);
         model.addAttribute("resolvedCount", resolved);
