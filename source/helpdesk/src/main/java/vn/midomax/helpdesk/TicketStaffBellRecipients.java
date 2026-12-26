@@ -31,9 +31,9 @@ public class TicketStaffBellRecipients {
         for (AppUser u : appUserRepository.findAll()) {
             String email = u.getEmail();
             if (email == null || email.isBlank()) continue;
-            String role = u.getRole() == null ? "" : u.getRole().trim().toUpperCase();
-            boolean staff = role.equals("ADMIN") || role.equals("MANAGER")
-                    || (role.equals("IT") && group != null && u.getItGroups().contains(group));
+            String role = UserAuthorityMapper.normalizeRole(u.getRole()); // DB lưu ROLE_ADMIN, ROLE_IT...
+            boolean staff = role.equals("ROLE_ADMIN") || role.equals("ROLE_MANAGER")
+                    || (role.equals("ROLE_IT") && group != null && u.getItGroups().contains(group));
             if (staff && !skip.contains(email.trim().toLowerCase())) {
                 result.add(email.trim().toLowerCase());
             }

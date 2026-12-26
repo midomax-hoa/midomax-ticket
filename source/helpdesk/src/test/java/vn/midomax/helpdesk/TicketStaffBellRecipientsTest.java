@@ -11,7 +11,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ticket mới phải báo chuông cho Admin/Manager và IT đúng nhóm danh mục, không chỉ "admin"/"it01". */
+/**
+ * Ticket mới phải báo chuông cho Admin/Manager và IT đúng nhóm danh mục, không chỉ "admin"/"it01".
+ * Vai trò phải ghi đúng dạng lưu thật trong DB (ROLE_*), nếu không test xanh mà chuông không tới ai.
+ */
 @SpringBootTest
 @Transactional
 class TicketStaffBellRecipientsTest {
@@ -39,10 +42,10 @@ class TicketStaffBellRecipientsTest {
 
     @Test
     void ticketMoiBaoChuongAdminVaITDungNhom() {
-        user(ADMIN, "ADMIN");
-        user(IT_SW, "IT", ItGroup.SOFTWARE);
-        user(IT_HD, "IT", ItGroup.HELPDESK);
-        user(REPORTER, "USER");
+        user(ADMIN, "ROLE_ADMIN");
+        user(IT_SW, "ROLE_IT", ItGroup.SOFTWARE);
+        user(IT_HD, "ROLE_IT", ItGroup.HELPDESK);
+        user(REPORTER, "ROLE_USER");
 
         Ticket t = new Ticket();
         t.setId(9191L);
