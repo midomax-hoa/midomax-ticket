@@ -1,5 +1,75 @@
 # Project Changelog
 
+## [2026-12-26] Ticket: người nhận xử lý không tự xác nhận hoàn thành, kể cả ticket do chính mình gửi
+
+- **Lỗ hổng (mức vừa)**: từ 21/12 chỉ người gửi được xác nhận hoàn thành. Nhưng IT tạo ticket (hộ người dùng gọi điện / nhắn) thì người gửi chính là IT đó; tự nhận xử lý xong vẫn thấy nút "Xác nhận hoàn thành" và tự đóng được — thực chất vẫn là IT xác nhận thay người dùng.
+- **Nay** (`TicketController.userConfirmResolve`): người XỬ LÝ ticket bấm xác nhận → 403, kể cả khi họ là người gửi. Người xử lý = đang đứng tên nhận việc (assignee) HOẶC là người đã bấm báo hoàn thành (`tickets.resolved_by`, migration `V27`). Phải xét cả người báo hoàn thành: chỉ xét assignee thì lách được bằng cách không gán / gỡ gán rồi tự xác nhận. Ticket loại này không ai xác nhận thì tự đóng sau 3 ngày (`TicketAutoCloseScheduler`).
+- **Sửa kèm (mức vừa)**: IT mở lại ticket (In Progress) rồi báo xong lần nữa thì mốc tính 3 ngày tự đóng được ghi mới (`stampResolved`); trước đây giữ mốc lần đầu nên ticket có thể bị tự đóng gần như ngay, người gửi không kịp kiểm tra.
+- **Giao diện** (`fragments/ticket-modals.html`): `/ticket/detail` trả thêm `viewerIsHandler`; người vừa gửi vừa xử lý thấy hộp "Đang chờ người gửi xác nhận" thay cho hai nút xác nhận / báo còn lỗi.
+- Không đổi: người gửi không phải người xử lý vẫn xác nhận / báo còn lỗi như cũ; IT muốn làm tiếp thì tự chuyển trạng thái In Progress.
+- Test: `TicketOnlyReporterConfirmsTest.nguoiNhanXuLyKhongTuXacNhanKeCaKhiLaNguoiGui`, `.nguoiBaoHoanThanhKhongTuXacNhanDuChuaGanHoacGoGan`.
+
+## [2026-12-26] Rà soát toàn bộ phần thay đổi (3 lượt soát độc lập) — các điểm đã sửa
+
+- **Ô đánh giá (mức vừa)**: ai cũng tạo được ô, nên người tạo ô có thể đổi "Tốt" thành "Kém" hoặc xoá ô đang chứa đánh giá của người khác. Nay ô đã chứa việc do người khác tạo thì chỉ Admin đổi tên / xoá (`WorkBoardColumnService.assertReviewBoxOwner`, `WorkReportRepository.countInColumnNotCreatedBy`).
+- **Bộ lọc tick nhiều (mức vừa)**: Enter ở ô tìm khi chưa gõ gì đi theo link "Mọi dự án / Mọi công việc" làm mất hết ô đã tick → nay Enter = Áp dụng, có chữ thì tick dòng khớp đầu tiên (`work-report-filter-dropdown-search.js`).
+- **Bảng (mức vừa)**: chọn công việc, "Mọi công việc", "Bảng tổng", link việc cha / việc con trên thẻ làm rơi bộ lọc người / ngày → nay giữ nguyên.
+- **Nhập Excel**: dòng chỉ có cột Loại việc (kéo sẵn cả cột) coi là dòng trống; ô quá 255 ký tự báo lỗi theo dòng thay vì lỗi DB; ô công thức lấy giá trị đã tính; lỗi hệ thống không còn in thông báo kỹ thuật ra màn hình.
+- **Nhỏ**: khung chuông và menu lọc dự án không tràn màn hình điện thoại; nhãn "chờ nhận / đánh giá" ở Danh sách không còn bị cắt; chặn bấm hai lần khi thêm cột; gõ tay "@TIN" khi thêm việc con nhanh gửi đúng tài khoản "tin"; đang gõ dở việc con mà bấm "Thêm việc con" lần nữa không mất chữ.
+- **Ghi nhận, chưa sửa**: bộ lọc công việc ở Bảng liệt kê mọi việc cha (chưa giới hạn số dòng); nhập Excel đọc cả file vào bộ nhớ trước khi áp giới hạn 2000 dòng; Dashboard và trang công việc nạp toàn bộ bảng `work_reports` mỗi lần mở; `WorkReportController` 1.169 dòng.
+
+## [2026-12-26] Theo dõi công việc: ô đánh giá trên Bảng (nhìn lại sau khi hoàn thành)
+
+- **Ô đánh giá**: nằm liền hàng sau các cột làm việc (viền cam + nhãn "Đánh giá", không tách vùng riêng); cuối Bảng có nút "Thêm ô đánh giá" ngay dưới "Thêm cột" — tên tự đặt (Tốt, Cần xem xét...). Kéo việc **đã hoàn thành** vào ô để đánh giá; trạng thái và tiến độ không đổi. Việc chưa xong kéo vào bị trả về kèm lý do. Kéo ra cột Hoàn thành = bỏ đánh giá, kéo sang ô khác = đổi đánh giá. Đổi tên / xoá ô ở menu ⋯ như cột thường; xoá ô thì việc về cột Hoàn thành.
+- **Quyền**: chỉ người tạo việc hoặc Admin được đưa việc vào / đổi / rút khỏi ô đánh giá (`/work-reports/board/move` trả 403 cho người khác; danh sách `order` gửi kèm không kéo được việc khác vào hay ra khỏi ô). Người liên quan nhận chuông khi việc được đánh giá.
+- **Nhãn đánh giá** (= tên ô) hiện ở Danh sách, popup chi tiết và cột "Đánh giá" trong file Excel xuất ra.
+- **Đổi tên / xoá ô đánh giá**: chỉ người tạo ô hoặc Admin hệ thống (tên ô là nhãn đánh giá của mọi việc trong ô) — khác cột thường, ROLE_IT / quản lý không tự động có quyền này.
+- Việc mới hoàn thành không tự rơi vào ô đánh giá (kể cả thêm thẻ nhanh gửi kèm id ô); việc đã đánh giá bị mở lại thì mất đánh giá, hoàn thành lần nữa về cột Hoàn thành.
+- Thay đổi kèm theo: mỗi lần việc đổi trạng thái, cột đã lưu của thẻ được bỏ (`WorkReport.onUpdate`) — trước đây thẻ mở lại rồi hoàn thành lại sẽ quay về đúng cột Hoàn thành tự đặt cũ, nay về cột Hoàn thành đầu tiên. Kéo thẻ trên Bảng không bị ảnh hưởng.
+- Kỹ thuật: `work_board_columns.review` (migration V26), `WorkBoardColumn.review`, `WorkBoardColumnService.reviewLabels/reviewLabelOf`, `fragments/work-report-review-tag`, test `WorkBoardReviewColumnTest`.
+
+## [2026-12-25] Chuông thông báo ở mọi trang; Dashboard công việc trong trang Dashboard
+
+- **Chuông ở mọi trang**: trước đây chỉ trang nào tự đặt icon chuông ở thanh đầu trang mới có (Dashboard, Trang chủ, Ticket...), 16 trang còn lại (Mạng, Gia hạn, Tài sản, Chấm công, Sổ hoá đơn, Theo dõi công việc...) không có. Nay `fragments/sidebar.html` tự gắn chuông vào `.topbar` khi trang chưa có (`ensureTopbarBell`), dùng chung khung thông báo sẵn có. Trang Theo dõi công việc đặt chuông sẵn trên hàng nút Excel. Sửa kèm: số đỏ không còn đè lên tiêu đề "Thông Báo Hệ Thống" trong khung thông báo.
+- **Dashboard công việc trong trang Dashboard**: cuối trang `/dashboard` có khối "Theo dõi công việc" (4 ô số liệu + 4 biểu đồ, nhúng lại `fragments/work-report-dashboard-view`). Chỉ người vào được phân hệ Theo dõi công việc mới thấy; số liệu tính trên việc họ được xem, không tính Backlog. `DashboardController`, `WorkReportTimelineAndDashboardViewBuilder.dashboardModel`.
+
+## [2026-12-25] Theo dõi công việc: tiến độ chung của từng dự án ở Danh sách
+
+- Mỗi nhóm dự án hiện thanh tiến độ, % và số việc xong ("1/3 việc xong"). % = trung bình tiến độ các việc cha người xem được thấy (không đổi theo bộ lọc, không tính Backlog); chỉ 100% khi mọi việc hoàn thành. `WorkReportTimelineAndDashboardViewBuilder.projectProgress`.
+
+## [2026-12-25] Theo dõi công việc: bảng riêng của từng công việc (việc cha + việc con)
+
+- Tab Bảng dùng một bộ lọc **Mọi công việc** dạng tick (thay cho lọc dự án, tìm được theo cả tên dự án). Tick từ 2 việc → chỉ hiện các việc cha đó. Tick 1 việc (hoặc bấm số việc con "2/5" trên thẻ) → `?view=board&task=id`, bảng chỉ còn việc cha đó và từng việc con, mỗi việc một thẻ, kéo-thả đổi trạng thái như bảng tổng, dùng chung các cột.
+- Kéo xong thẻ việc cha và tiến độ tự cập nhật tại chỗ; "Thêm việc con" ngay trong cột (tên, @người, tiến độ). Người chỉ được giao việc con vẫn không thấy các việc con khác.
+- `WorkReportTaskBoard`, `WorkReportBoardAndCalendarViewBuilder.buildTaskBoard`. Test `WorkReportTaskBoardTest`.
+
+## [2026-12-24] Theo dõi công việc: file mẫu nhập Excel có Loại việc và ghi rõ trường bắt buộc
+
+- Cột đầu **Loại việc** chọn Việc cha / Việc con; cột **Thuộc việc cha** chọn từ danh sách việc cha đã điền trong file (sheet ẩn `DS viec cha`). Việc con để trống Dự án thì lấy theo việc cha.
+- Tiêu đề ghi (BẮT BUỘC) / (không bắt buộc) và khác màu, bấm vào ô hiện chú thích, ô bắt buộc còn thiếu tô hồng; sheet hướng dẫn thành bảng từng cột. File mẫu cũ vẫn nhập được.
+
+## [2026-12-23] Theo dõi công việc: nhận việc / từ chối kèm lý do
+
+- Giao hoặc chuyển việc cho người khác: việc ở trạng thái "Chờ nhận", người được giao bấm **Nhận việc** hoặc **Từ chối** (bắt buộc ghi lý do) trong popup chi tiết. Tự giao cho mình, việc cũ và việc nhập Excel không cần nhận.
+- Người giao và người tạo được báo chuông; việc bị từ chối hiện nhãn đỏ + nút **Giao lại**, lý do lưu cả vào bình luận, không còn tính vào "việc đang giao cho bạn" của người từ chối.
+- Migration `V25`; `WorkReportAcceptanceController`, `work-report-task-accept-or-decline.js`. Test `WorkReportAcceptanceTest`.
+
+## [2026-12-23] Theo dõi công việc: sửa lỗi người được giao tự dời hạn chót
+
+- Lỗi (nghiêm trọng vừa): người được giao / người theo dõi đổi được hạn do người giao đặt, tránh được chấm quá hạn.
+- Nay việc đã có hạn thì chỉ người tạo việc hoặc Admin được đổi (`WorkReport.deadlineLockedFor`), chặn ở server cho `/update-inline` và `/update`; giao diện khoá theo ở popup, Danh sách, form cập nhật, kéo thả Lịch. Việc chưa có hạn vẫn đặt được, trừ khi hạn mới của việc cha đè lên hạn đã khoá của việc con. Test `WorkReportDeadlineLockTest`.
+
+## [2026-12-23] Theo dõi công việc: thêm việc con nhanh trong popup chi tiết
+
+- Nút "Thêm việc con" dưới nhật ký mở ô nhập ngay tại chỗ (tên, @người phụ trách, tiến độ; Enter để thêm liên tiếp) thay vì form đầy đủ. Để trống người thì giao cho người phụ trách việc cha; hạn theo việc cha. Nút ở cột Thao tác cũng mở ô này; ở Danh sách, bấm "Thêm việc con" mở thẳng dòng nhập tại chỗ. Không còn form popup thêm việc con.
+- Nhãn "IT phụ trách" đổi thành "Người phụ trách" (popup, Danh sách, Dashboard, form) vì phân hệ dùng chung toàn công ty.
+- `/work-reports/api/create-subtask` báo chuông cho người được giao như form đầy đủ. Test `WorkReportQuickSubtaskTest`.
+
+## [2026-12-23] Theo dõi công việc: lọc nhiều dự án cùng lúc
+
+- Trước: bộ lọc dự án chỉ chọn được 1. Nay tick nhiều dự án rồi bấm **Áp dụng**; giữ nguyên khi đổi tab, lọc người / ngày, chuyển trang, xuất Excel. URL lặp `?project=A&project=B` (`WorkReportProjectFilter`, tên có dấu phẩy vẫn đúng).
+- Đang lọc nhiều dự án mà thêm thẻ nhanh / ghi Backlog: có ô chọn việc mới thuộc dự án nào. Test `WorkReportMultiProjectFilterTest`.
+
 ## [2026-12-23] Theo dõi công việc: bấm "việc đang giao cho bạn" ra danh sách, chọn việc nào tới đúng việc đó
 
 - Trước: dòng "N việc đang giao cho… · N việc chờ bạn chốt" chỉ là chữ; chuông giao việc / theo dõi / đổi trạng thái / bình luận bấm vào chỉ về trang chung.
