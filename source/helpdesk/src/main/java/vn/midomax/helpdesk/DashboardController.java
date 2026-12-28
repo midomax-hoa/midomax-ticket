@@ -28,6 +28,9 @@ public class DashboardController {
     @Autowired
     private WorkReportTimelineAndDashboardViewBuilder workDashboardBuilder;
 
+    @Autowired
+    private ModuleAccessService moduleAccessService;
+
     // Điều hướng khi người dùng truy cập vào đường dẫn /dashboard
     @GetMapping("/dashboard")
     public String showDashboard(Model model, Authentication authentication) {
@@ -67,9 +70,8 @@ public class DashboardController {
         
         // Khối "Theo dõi công việc": cùng số liệu với tab Dashboard của phân hệ đó. Chỉ người vào được phân hệ
         // mới thấy, và chỉ tính việc họ được xem (tạo / được giao / theo dõi), không tính Backlog.
-        // allowedModules do ModuleAccessAdvice đã tính sẵn cho mọi trang → không tính lại quyền lần nữa.
-        if (model.getAttribute("allowedModules") instanceof java.util.Set<?> modules
-                && modules.contains(AppModule.REPORTS.name())) {
+        // Hỏi thẳng ModuleAccessService: allowedModules trong model chỉ được tính khi template cần, ở đây chưa có giá trị.
+        if (moduleAccessService.canAccess(authentication, AppModule.REPORTS)) {
             try {
                 List<WorkReport> visible = WorkReportVisibility.filter(workReportService.getAllReports(),
                         WorkReportController.currentHandle(authentication));
