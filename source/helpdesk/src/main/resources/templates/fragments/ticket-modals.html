@@ -1034,7 +1034,7 @@
                                             <i class="fa-solid fa-hourglass-half fs-5 text-info mt-1"></i>
                                             <div class="small">
                                                 <div class="fw-bold text-dark mb-1">Đang chờ người gửi xác nhận kết quả</div>
-                                                Chỉ người gửi ticket được bấm xác nhận hoàn thành hoặc báo còn lỗi — IT không xác nhận thay.
+                                                Chỉ người gửi ticket được bấm xác nhận hoàn thành hoặc báo còn lỗi — người xử lý ticket không xác nhận thay, kể cả ticket do chính mình tạo.
                                                 Không phản hồi thì hệ thống tự đóng sau 3 ngày<span id="it-waiting-auto-close"></span>.
                                             </div>
                                         </div>
@@ -2204,12 +2204,14 @@
                     const userConfirmBox = document.getElementById('user-confirm-box');
                     const closeInfoBox = document.getElementById('ticket-close-info-box');
 
-                    // Chỉ NGƯỜI GỬI được xác nhận / báo còn lỗi; IT/Admin chỉ thấy đang chờ + mốc tự đóng 3 ngày
+                    // Chỉ NGƯỜI GỬI được xác nhận / báo còn lỗi; IT/Admin chỉ thấy đang chờ + mốc tự đóng 3 ngày.
+                    // Người xử lý (nhận việc hoặc đã báo hoàn thành) không tự xác nhận, kể cả khi chính họ gửi ticket (server cũng chặn).
                     const awaitingConfirm = ticket.status.toUpperCase() === 'RESOLVED';
-                    if (userConfirmBox) userConfirmBox.classList.toggle('d-none', !(awaitingConfirm && ticket.viewerIsReporter));
+                    const canConfirm = ticket.viewerIsReporter && !ticket.viewerIsHandler;
+                    if (userConfirmBox) userConfirmBox.classList.toggle('d-none', !(awaitingConfirm && canConfirm));
                     const itWaitingBox = document.getElementById('it-waiting-confirm-box');
                     if (itWaitingBox) {
-                        itWaitingBox.classList.toggle('d-none', !(awaitingConfirm && !ticket.viewerIsReporter));
+                        itWaitingBox.classList.toggle('d-none', !(awaitingConfirm && !canConfirm));
                         document.getElementById('it-waiting-auto-close').textContent =
                             ticket.autoCloseAtStr ? ' (khoảng ' + ticket.autoCloseAtStr + ')' : '';
                     }

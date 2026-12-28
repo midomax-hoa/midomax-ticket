@@ -400,6 +400,7 @@ public class TicketController {
         assertCanAccess(authentication, existing, true); // chỉ người trong phạm vi mới được sửa
         assertEditableStatus(existing, status);          // ticket đã RESOLVED thì khóa nội dung
         assertNotClosingOnBehalf(existing, status);      // IT/Admin không đóng thay người gửi
+        String oldStatus = existing.getStatus();
 
         if (status != null && !status.isBlank()) {
             existing.setStatus(status.toUpperCase());
@@ -427,6 +428,7 @@ public class TicketController {
                 // Ignore parsing errors
             }
         }
+        stampResolved(existing, oldStatus, authentication);
         if ("RESOLVED".equalsIgnoreCase(existing.getStatus())) {
             if (existing.getItCompletedAt() == null) existing.setItCompletedAt(LocalDateTime.now());
             if (completedAtStr != null && !completedAtStr.trim().isEmpty()) {
@@ -469,6 +471,7 @@ public class TicketController {
         assertCanAccess(authentication, ticket, false); // chặn xem chéo ticket ngoài phạm vi
         reporterDisplayService.fillDisplayName(ticket); // hộp chi tiết hiện họ tên người gửi, không chỉ email
         ticket.setViewerIsReporter(isReporter(authentication, ticket)); // chỉ người gửi thấy nút xác nhận
+        ticket.setViewerIsHandler(isHandler(authentication, ticket)); // ...trừ khi họ cũng là người xử lý
         return ticket;
     }
 
@@ -502,6 +505,7 @@ public class TicketController {
         assertCanAccess(authentication, existing, true);
         assertEditableStatus(existing, status);
         assertNotClosingOnBehalf(existing, status);
+        String oldStatus = existing.getStatus();
 
         if (priority != null && !priority.isBlank()) {
             existing.setPriority(priority.toUpperCase());
@@ -521,6 +525,7 @@ public class TicketController {
                 // Ignore parsing errors
             }
         }
+        stampResolved(existing, oldStatus, authentication);
         if ("RESOLVED".equalsIgnoreCase(existing.getStatus())) {
             if (existing.getItCompletedAt() == null) existing.setItCompletedAt(LocalDateTime.now());
             if (completedAtStr != null && !completedAtStr.trim().isEmpty()) {
@@ -561,6 +566,13 @@ public class TicketController {
         // CHỈ NGƯỜI GỬI ticket được xác nhận hoàn thành — IT phụ trách / Admin không xác nhận thay.
         // Người gửi không phản hồi thì TicketAutoCloseScheduler tự đóng sau 3 ngày.
         assertIsReporter(authentication, ticket);
+        // Người xử lý không tự xác nhận việc mình làm — kể cả khi chính họ là người gửi
+        // (IT tạo ticket hộ người dùng rồi tự làm): nếu cho thì vẫn là IT xác nhận thay người dùng.
+        if (isHandler(authentication, ticket)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Người xử lý ticket (người nhận việc hoặc người báo hoàn thành) không tự xác nhận được. "
+                            + "Không có phản hồi thì hệ thống tự đóng sau 3 ngày.");
+        }
         if (!"RESOLVED".equalsIgnoreCase(ticket.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ticket chưa được IT báo hoàn thành nên chưa thể xác nhận.");
@@ -745,6 +757,33 @@ public class TicketController {
         return ticket.getReporterName().equalsIgnoreCase(resolveReporterIdentity(authentication));
     }
 
+    /**
+     * Người đang đăng nhập có phải người XỬ LÝ ticket không: đang đứng tên nhận việc (assignee) hoặc là người
+     * đã bấm báo hoàn thành (resolvedBy). Phải xét cả resolvedBy: chỉ xét assignee thì lách được bằng cách
+     * không gán / gỡ gán rồi tự xác nhận.
+     */
+    private boolean isHandler(Authentication authentication, Ticket ticket) {
+        if (authentication == null || ticket == null) return false;
+        String me = resolveReporterIdentity(authentication);
+        return sameIdentity(ticket.getAssignee(), me) || sameIdentity(ticket.getResolvedBy(), me);
+    }
+
+    private static boolean sameIdentity(String stored, String me) {
+        return stored != null && me != null && stored.trim().equalsIgnoreCase(me.trim());
+    }
+
+    /**
+     * Ticket VỪA chuyển sang RESOLVED: ghi ai báo hoàn thành và tính lại mốc tự đóng 3 ngày.
+     * Mốc phải ghi mới ở mỗi lần báo xong — IT mở lại (In Progress) rồi báo xong lần nữa mà giữ mốc cũ thì
+     * lịch tự đóng tính từ lần đầu, ticket bị đóng gần như ngay và người gửi không kịp kiểm tra.
+     */
+    private void stampResolved(Ticket ticket, String oldStatus, Authentication authentication) {
+        if (!"RESOLVED".equalsIgnoreCase(ticket.getStatus()) || "RESOLVED".equalsIgnoreCase(oldStatus)) return;
+        ticket.setResolvedBy(resolveReporterIdentity(authentication));
+        ticket.setItCompletedAt(LocalDateTime.now());
+        ticket.setCompletedAt(null); // khối bên dưới điền lại theo giờ nhập tay hoặc giờ hiện tại
+    }
+
     /** Họ tên người gửi (tra từ tài khoản) để ghi vào lý do đóng / ghi chú; chưa có họ tên thì dùng email. */
     private String reporterNameOf(Ticket ticket) {
         reporterDisplayService.fillDisplayName(ticket);
@@ -761,7 +800,7 @@ public class TicketController {
     }
 
     /**
-     * Đóng ticket (CLOSED) chỉ có 2 đường: người gửi bấm xác nhận (/ticket/user-confirm-resolve) hoặc
+     * Đóng ticket (CLOSED) chỉ có 2 đường: người gửi (không phải người xử lý) bấm xác nhận (/ticket/user-confirm-resolve) hoặc
      * tự đóng sau 3 ngày không phản hồi. IT/Admin chọn "Closed" ở form sửa = xác nhận thay → chặn.
      * Ticket đã đóng sẵn thì lưu lại (vd bổ sung ghi chú) vẫn được.
      */

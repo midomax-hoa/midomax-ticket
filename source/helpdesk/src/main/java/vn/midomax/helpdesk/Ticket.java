@@ -56,6 +56,7 @@ public class Ticket {
     private String fixNote; // Ghi chú của IT/Admin về những gì đã fix khi hoàn thành
 
     private LocalDateTime itCompletedAt; // Thời gian IT hoàn thành xử lý
+    private String resolvedBy; // Ai bấm báo hoàn thành (email) — người này không tự xác nhận được
     private LocalDateTime closedAt; // Thời gian đóng ticket chính thức
 
     @Column(columnDefinition = "TEXT")
@@ -171,6 +172,16 @@ public class Ticket {
 
     public boolean isViewerIsReporter() { return viewerIsReporter; }
     public void setViewerIsReporter(boolean viewerIsReporter) { this.viewerIsReporter = viewerIsReporter; }
+
+    /** Người đang xem có phải người xử lý không (đứng tên nhận việc hoặc đã bấm báo hoàn thành) — người xử lý không tự xác nhận, kể cả ticket do chính mình gửi. Không lưu DB. */
+    @Transient
+    private boolean viewerIsHandler;
+
+    public boolean isViewerIsHandler() { return viewerIsHandler; }
+    public void setViewerIsHandler(boolean viewerIsHandler) { this.viewerIsHandler = viewerIsHandler; }
+
+    public String getResolvedBy() { return resolvedBy; }
+    public void setResolvedBy(String resolvedBy) { this.resolvedBy = resolvedBy; }
 
     /**
      * Mốc hệ thống tự đóng ticket RESOLVED nếu người gửi không phản hồi: 3 ngày sau khi IT hoàn thành

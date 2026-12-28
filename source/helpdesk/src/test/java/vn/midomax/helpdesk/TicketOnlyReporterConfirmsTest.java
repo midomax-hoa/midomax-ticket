@@ -40,6 +40,7 @@ class TicketOnlyReporterConfirmsTest {
     @Autowired private TicketRepository ticketRepository;
     @Autowired private TicketAutoCloseScheduler autoCloseScheduler;
     @Autowired private AppUserRepository appUserRepository;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean private GraphEmailService graphEmailService; // không gửi mail thật
 
     private DefaultOidcUser user(String email, String role, String... groups) {
         OidcIdToken token = new OidcIdToken("t", Instant.now(), Instant.now().plusSeconds(3600),
@@ -107,6 +108,73 @@ class TicketOnlyReporterConfirmsTest {
                         .with(oidcLogin().oidcUser(user(REPORTER, "ROLE_USER"))).with(csrf()))
                 .andExpect(status().is3xxRedirection());
         assertThat(statusOf(t.getId())).isEqualTo("CLOSED");
+    }
+
+    /** IT tạo ticket (hộ người dùng) rồi tự nhận: vừa là người gửi vừa là người xử lý → vẫn không tự xác nhận được. */
+    @Test
+    void nguoiNhanXuLyKhongTuXacNhanKeCaKhiLaNguoiGui() throws Exception {
+        Ticket t = resolvedTicket(LocalDateTime.now().minusDays(3).minusHours(1));
+        t.setReporterName(IT);
+        t.setAssignee(IT.toUpperCase()); // so không phân biệt hoa thường
+        ticketRepository.save(t);
+        DefaultOidcUser it = user(IT, "ROLE_IT", "SOFTWARE");
+
+        mockMvc.perform(get("/ticket/detail/" + t.getId()).with(oidcLogin().oidcUser(it)))
+                .andExpect(jsonPath("$.viewerIsReporter").value(true))
+                .andExpect(jsonPath("$.viewerIsHandler").value(true));
+        mockMvc.perform(post("/ticket/user-confirm-resolve").param("id", t.getId().toString())
+                        .with(oidcLogin().oidcUser(it)).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(statusOf(t.getId())).isEqualTo("RESOLVED");
+
+        // Người gửi KHÔNG phải người xử lý thì không bị ảnh hưởng
+        mockMvc.perform(get("/ticket/detail/" + resolvedTicket(LocalDateTime.now()).getId()).with(oidcLogin().oidcUser(user(REPORTER, "ROLE_USER"))))
+                .andExpect(jsonPath("$.viewerIsReporter").value(true))
+                .andExpect(jsonPath("$.viewerIsHandler").value(false));
+
+        // Không ai xác nhận được → vẫn tự đóng sau 3 ngày
+        autoCloseScheduler.autoCloseUnconfirmedTickets();
+        assertThat(statusOf(t.getId())).isEqualTo("CLOSED");
+    }
+
+    /** Lách luật: không đứng tên xử lý (chưa gán / gỡ gán) rồi tự báo xong và tự xác nhận → vẫn bị chặn nhờ resolvedBy. */
+    @Test
+    void nguoiBaoHoanThanhKhongTuXacNhanDuChuaGanHoacGoGan() throws Exception {
+        Ticket t = resolvedTicket(LocalDateTime.now().minusDays(4)); // từng báo xong 4 ngày trước rồi mở lại
+        t.setStatus("PROGRESS");
+        t.setReporterName(IT);
+        t.setAssignee(null);
+        ticketRepository.save(t);
+        DefaultOidcUser it = user(IT, "ROLE_IT", "SOFTWARE");
+        String id = t.getId().toString();
+
+        mockMvc.perform(post("/ticket/update-inline").param("id", id).param("status", "resolved")
+                        .with(oidcLogin().oidcUser(it)).with(csrf()))
+                .andExpect(status().isOk());
+        Ticket saved = ticketRepository.findById(t.getId()).orElseThrow();
+        assertThat(saved.getStatus()).isEqualTo("RESOLVED");
+        assertThat(saved.getResolvedBy()).isEqualToIgnoringCase(IT);
+        // Báo xong lần nữa phải tính lại mốc 3 ngày — không dùng mốc cũ rồi tự đóng ngay
+        assertThat(saved.getItCompletedAt()).isAfter(LocalDateTime.now().minusMinutes(5));
+        autoCloseScheduler.autoCloseUnconfirmedTickets();
+        assertThat(statusOf(t.getId())).isEqualTo("RESOLVED");
+
+        mockMvc.perform(get("/ticket/detail/" + id).with(oidcLogin().oidcUser(it)))
+                .andExpect(jsonPath("$.viewerIsReporter").value(true))
+                .andExpect(jsonPath("$.viewerIsHandler").value(true));
+        mockMvc.perform(post("/ticket/user-confirm-resolve").param("id", id).with(oidcLogin().oidcUser(it)).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        // Tự gán rồi gỡ gán cũng không lách được
+        for (String assignee : List.of(IT, "")) {
+            mockMvc.perform(post("/ticket/assign").param("id", id).param("assignee", assignee)
+                            .with(oidcLogin().oidcUser(it)).with(csrf()))
+                    .andExpect(status().isOk());
+        }
+        assertThat(ticketRepository.findById(t.getId()).orElseThrow().getAssignee()).isNull();
+        mockMvc.perform(post("/ticket/user-confirm-resolve").param("id", id).with(oidcLogin().oidcUser(it)).with(csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(statusOf(t.getId())).isEqualTo("RESOLVED");
     }
 
     @Test
