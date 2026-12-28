@@ -568,7 +568,7 @@
                             <th:block th:each="r : ${entry.value}">
                                 <div class="task-wrapper" style="display: flex; flex-direction: column; width: 100%;"
                                      th:data-sla="${r.slaStatus}"
-                                     th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + (r.assignee ?: '')}">
+                                     th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + (r.assignee ?: '') + ' ' + wrPeople.name(r.assignee)}">
                                     <!-- PARENT ROW -->
                                     <!-- hasKids: việc này có việc con thật → tiến độ & trạng thái TỰ TÍNH, khoá sửa tay -->
                                     <div th:id="'task-row-' + ${r.id}" class="grid-row task-row px-3" style="background-color: #ffffff; border-left: 3px solid transparent;"
@@ -2361,7 +2361,7 @@
     <script src="/js/work-report-task-detail-modal.js?v=13"></script>
     <script src="/js/work-report-task-accept-or-decline.js?v=1"></script>
     <script src="/js/work-report-task-detail-return-flow.js?v=1"></script>
-    <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=2"></script>
+    <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=3"></script>
     <script src="/js/work-report-search-and-sla-filter.js?v=2"></script>
     <script src="/js/work-report-filter-dropdown-search.js?v=4"></script>
     <script src="/js/work-report-pin-default-view.js?v=2"></script>

@@ -21,10 +21,13 @@ public class WorkReportAcceptanceController {
 
     private final WorkReportService workReportService;
     private final EmailService emailService;
+    private final AppUserRepository appUserRepository;
 
-    public WorkReportAcceptanceController(WorkReportService workReportService, EmailService emailService) {
+    public WorkReportAcceptanceController(WorkReportService workReportService, EmailService emailService,
+                                          AppUserRepository appUserRepository) {
         this.workReportService = workReportService;
         this.emailService = emailService;
+        this.appUserRepository = appUserRepository;
     }
 
     @PostMapping("/work-reports/api/{id}/respond")
@@ -60,7 +63,8 @@ public class WorkReportAcceptanceController {
         for (String h : new String[]{r.getAssignedBy(), r.getCreatedBy()}) {
             if (h != null && !h.isBlank() && !h.trim().equalsIgnoreCase(me)) to.add(h.trim().toLowerCase());
         }
-        String title = (accept ? "✅ " + me + " đã nhận việc: " : "⛔ " + me + " từ chối nhận việc: ") + r.getTaskTitle();
+        String who = WorkReportPeopleNames.of(appUserRepository.findAll()).name(me);
+        String title = (accept ? "✅ " + who + " đã nhận việc: " : "⛔ " + who + " từ chối nhận việc: ") + r.getTaskTitle();
         if (title.length() > 250) title = title.substring(0, 249) + "…"; // cột title 255 ký tự
         String message = accept ? "Dự án " + r.getProjectName()
                 : "Lý do: " + (note.length() > 150 ? note.substring(0, 150) + "…" : note);

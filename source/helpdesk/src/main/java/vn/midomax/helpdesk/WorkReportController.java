@@ -120,6 +120,11 @@ public class WorkReportController {
         return s;
     }
 
+    /** Họ tên để ghi vào nội dung chuông; người nhận / so sánh vẫn dùng tài khoản. */
+    private String nameOf(String who) {
+        return WorkReportPeopleNames.of(appUserRepository.findAll()).name(who);
+    }
+
     /** Gửi chuông (bấm vào mở đúng công việc reportId) cho danh sách người nhận, bỏ người thao tác và bỏ trùng. Lỗi không làm hỏng nghiệp vụ chính. */
     private void bell(Collection<String> recipients, String actor, String title, String message, Long reportId) {
         Set<String> sent = new HashSet<>();
@@ -702,7 +707,7 @@ public class WorkReportController {
                 "📋 Bạn được giao việc mới: " + saved.getTaskTitle(),
                 (saved.getProjectName() != null && !saved.getProjectName().isEmpty()
                         ? "Dự án " + saved.getProjectName() + " — " : "")
-                        + "giao bởi " + saved.getCreatedBy(), saved.getId());
+                        + "giao bởi " + nameOf(saved.getCreatedBy()), saved.getId());
 
         redirectAttributes.addFlashAttribute("successMessage", "Đã tạo nhiệm vụ thành công!");
         return "redirect:/work-reports";
@@ -777,7 +782,7 @@ public class WorkReportController {
                 && (oldAssignee == null || !newAssignee.trim().equalsIgnoreCase(oldAssignee.trim()))) {
             bell(List.of(newAssignee), actor,
                     "📋 Bạn được giao việc: " + reportTitle,
-                    "Chuyển giao bởi " + (actor.isEmpty() ? "hệ thống" : actor), reportId);
+                    "Chuyển giao bởi " + (actor.isEmpty() ? "hệ thống" : nameOf(actor)), reportId);
         }
 
         // 2. Watcher mới được gắn -> báo từng người mới
@@ -786,7 +791,7 @@ public class WorkReportController {
             added.removeAll(oldWatchers);
             bell(added, actor,
                     "👀 Bạn được gắn theo dõi: " + reportTitle,
-                    (actor.isEmpty() ? "Bạn" : actor) + " đã thêm bạn vào danh sách theo dõi công việc này", reportId);
+                    (actor.isEmpty() ? "Bạn" : nameOf(actor)) + " đã thêm bạn vào danh sách theo dõi công việc này", reportId);
         }
 
         // 3. Đổi trạng thái -> báo người tạo + người làm + watchers cũ
@@ -798,7 +803,7 @@ public class WorkReportController {
             recipients.addAll(oldWatchers);
             bell(recipients, actor,
                     "🔄 " + reportTitle + " → " + statusLabel(newStatus),
-                    (actor.isEmpty() ? "Hệ thống" : actor) + " đã chuyển trạng thái từ "
+                    (actor.isEmpty() ? "Hệ thống" : nameOf(actor)) + " đã chuyển trạng thái từ "
                             + statusLabel(oldStatus) + " sang " + statusLabel(newStatus), reportId);
         }
     }
@@ -952,7 +957,7 @@ public class WorkReportController {
             String preview = content.length() > 80 ? content.substring(0, 80) + "..." : content;
             bell(relatedOf(report), commenter.split("@")[0].trim().toLowerCase(),
                     "💬 Bình luận mới ở: " + report.getTaskTitle(),
-                    commenter.split("@")[0] + ": " + preview, workReportId);
+                    nameOf(commenter) + ": " + preview, workReportId);
         }
         return comment;
     }
@@ -1039,7 +1044,7 @@ public class WorkReportController {
             boardColumnService.placeCards(columnId, List.of(id));
             if (changesReview) {
                 bell(relatedOf(card), me, "⭐ Đánh giá: " + column.getName(),
-                        me + " đã đánh giá việc \"" + card.getTaskTitle() + "\": " + column.getName(), id);
+                        nameOf(me) + " đã đánh giá việc \"" + card.getTaskTitle() + "\": " + column.getName(), id);
             }
             return ResponseEntity.ok(Map.of("status", "success"));
         }
@@ -1157,7 +1162,7 @@ public class WorkReportController {
             workReportService.saveReport(child);
             WorkReport parent = workReportService.getReportById(parentId);
             bell(List.of(child.getAssignee()), actorOf(authentication), "📋 Bạn được giao việc mới: " + child.getTaskTitle(),
-                    "Việc con của: " + parent.getTaskTitle() + " — giao bởi " + child.getCreatedBy(), child.getId());
+                    "Việc con của: " + parent.getTaskTitle() + " — giao bởi " + nameOf(child.getCreatedBy()), child.getId());
             if (child.getWatchers() != null) {
                 bell(List.of(child.getWatchers().split(",")), actorOf(authentication), "👀 Bạn được gắn theo dõi: " + child.getTaskTitle(),
                         "Việc con của: " + parent.getTaskTitle(), child.getId());

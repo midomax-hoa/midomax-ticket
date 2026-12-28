@@ -27,7 +27,7 @@
 
     function reactBtn(type, s) {
         var b = (s && s[type]) || { count: 0, by: [] }, on = !!(s && s.mine && s.mine.indexOf(type) !== -1), L = LABEL[type];
-        var tip = b.count ? b.by.map(U.handle).join(', ') + ' ' + L[2] : L[0];
+        var tip = b.count ? b.by.map(U.nameOf).join(', ') + ' ' + L[2] : L[0];
         return '<button type="button" class="wr-react ' + type.toLowerCase() + (on ? ' on' : '') + '" data-react="' + type + '" aria-pressed="' + on +
             '" title="' + U.esc(tip) + '"><i class="' + (on ? 'fa-solid ' : 'fa-regular ') + L[1] + '"></i><span>' + L[0] + '</span>' +
             (b.count ? '<b>' + Number(b.count) + '</b>' : '') + '</button>';

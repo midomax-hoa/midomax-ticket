@@ -114,7 +114,7 @@
                        th:href="@{/work-reports(view=${v}, assignee='ALL', project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
                         <span class="wr-av wr-all"><i class="fa-solid fa-users"></i></span>Mọi người
                     </a>
-                    <a th:each="a : ${assignees}" class="dropdown-item" th:data-dd-alt="${a}" th:title="${a}" th:classappend="${currentAssignee == a ? 'active' : ''}"
+                    <a th:each="a : ${assignees}" class="dropdown-item" th:data-dd-alt="${a}" th:classappend="${currentAssignee == a ? 'active' : ''}"
                        th:href="@{/work-reports(view=${v}, assignee=${a}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
                         <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
                               th:text="${wrPeople.initial(a)}">A</span><span th:text="${wrPeople.name(a)}">admin</span>
