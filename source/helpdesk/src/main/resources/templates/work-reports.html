@@ -1766,7 +1766,7 @@
             if (!confirm('Xác nhận toàn bộ việc con đã hoàn thành và chốt báo cáo này ở 100%?')) return;
             fetch('/work-reports/api/' + reportId + '/confirm-complete', {
                 method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'Accept': 'application/json' }
             })
             .then(res => res.json())
             .then(data => {

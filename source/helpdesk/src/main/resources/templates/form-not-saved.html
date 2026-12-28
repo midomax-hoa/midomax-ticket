@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Hiện khi form bị chặn vì mã CSRF cũ hoặc file quá lớn. CsrfRejectedHandler dựng trang này ngoài Spring MVC
+     nên không dùng được @{...}, sidebar hay biến của GlobalControllerAdvice. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chưa lưu được - Midomax IT System</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #F0F0ED; color: #0E1233; font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; }
+        .box { background: #fff; border-top: 5px solid #ED1C24; border-radius: 8px; max-width: 460px; margin: 16px; padding: 28px; box-shadow: 0 8px 24px rgba(7, 11, 58, .12); }
+        h1 { margin: 0 0 12px; font-size: 20px; color: #141C6E; }
+        p { margin: 0 0 12px; line-height: 1.6; }
+        .hint { color: #5B6080; font-size: 14px; }
+        button, a { display: inline-block; margin: 8px 8px 0 0; padding: 10px 18px; border-radius: 8px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+        button { border: 1px solid #ED1C24; background: #ED1C24; color: #fff; }
+        a { border: 1px solid #D3D3CE; color: #141C6E; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Chưa lưu được dữ liệu</h1>
+        <p th:text="${message}">Phiên làm việc đã thay đổi, vui lòng tải lại trang (F5) rồi thử lại.</p>
+        <p class="hint">Nội dung vừa gửi chưa được ghi nhận.</p>
+        <button type="button" onclick="history.back()">Quay lại</button>
+        <a href="/">Về trang chủ</a>
+    </div>
+</body>
+</html>

@@ -74,7 +74,7 @@ public class EmployeeController {
         return "redirect:/employees";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteEmployee(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         employeeService.deleteEmployee(id);
         redirectAttributes.addFlashAttribute("successMessage", "Đã xóa nhân viên!");

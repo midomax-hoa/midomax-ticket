@@ -7,6 +7,9 @@
          - rel=expect #sidebar: chờ đọc xong sidebar rồi mới vẽ, để sidebar có mặt ngay khung đầu
            (không còn cảnh trang hiện ra rồi sidebar mới nhảy vào). Trình duyệt cũ bỏ qua cả hai. -->
     <th:block th:fragment="tags">
+        <!-- Gắn mã chống giả mạo (CSRF) vào mọi form POST và fetch/$.ajax.
+             Nạp đồng bộ, đứng TRƯỚC mọi script khác. Trang không có sidebar mà có form/fetch thì tự nạp file này. -->
+        <script th:src="@{/js/csrf-token-attach-to-requests.js(v=1)}"></script>
         <style>@view-transition { navigation: auto; }</style>
         <link rel="expect" href="#sidebar" blocking="render">
     </th:block>

@@ -12,7 +12,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import vn.midomax.helpdesk.security.CsrfRejectedHandler;
 import vn.midomax.helpdesk.security.CustomAuthenticationSuccessHandler;
+import vn.midomax.helpdesk.security.MaskedOrCookieCsrfTokenRequestHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -27,11 +31,20 @@ public class SecurityConfig {
     @Autowired
     private CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
 
+    @Autowired
+    private CsrfRejectedHandler csrfRejectedHandler;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authenticationProvider(authenticationProvider())
-            .csrf(csrf -> csrf.disable()) // Tắt chống giả mạo CSRF tạm thời
+            // Chống giả mạo yêu cầu (CSRF). Mã nằm trong cookie để JS đọc được mã MỚI NHẤT lúc gửi: mở nhiều
+            // tab, đăng nhập lại, trang login để qua đêm vẫn dùng được (js/csrf-token-attach-to-requests.js).
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfTokenRepository())
+                .csrfTokenRequestHandler(new MaskedOrCookieCsrfTokenRequestHandler())
+            )
+            .exceptionHandling(ex -> ex.accessDeniedHandler(csrfRejectedHandler))
             .authorizeHttpRequests(auth -> auth
                 // /api/notifications KHÔNG được để permitAll: nội dung chuông là tiêu đề
                 // ticket, báo cáo, tình trạng đơn nghỉ — phải đăng nhập mới đọc được.
@@ -67,11 +80,23 @@ public class SecurityConfig {
                 .permitAll()
             )
             .logout(logout -> logout
+                // Bật CSRF thì Spring chỉ nhận POST /logout; khai rõ để link "Đăng xuất" (GET) ở sidebar vẫn chạy.
+                .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
             );
         
         return http.build();
+    }
+
+    /** Cookie tự có cờ Secure khi vào bằng https (sau Traefik nhờ X-Forwarded-Proto), http localhost thì không. */
+    private static CookieCsrfTokenRepository csrfTokenRepository() {
+        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        // Tên riêng: XSRF-TOKEN là tên mặc định của Laravel / Angular, app khác ở *.midomax.vn có thể ghi đè
+        repository.setCookieName("HELPDESK-XSRF");
+        repository.setHeaderName("X-HELPDESK-XSRF");
+        repository.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
+        return repository;
     }
 
     @Bean

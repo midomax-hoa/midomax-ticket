@@ -98,10 +98,10 @@
                                                  data-ip=${d.ipAddress}, data-port=${d.port},
                                                  data-key=${d.commKey}, data-active=${d.active}"
                                         onclick="editDevice(this)"><i class="fa-solid fa-pen"></i></button>
-                                <a th:href="@{'/attendance/devices/delete/' + ${d.id}}" class="btn btn-sm btn-outline-danger"
-                                   onclick="return confirm('Xoá máy này? Log đã tải về vẫn được giữ lại.')" title="Xoá">
-                                    <i class="fa-solid fa-trash"></i>
-                                </a>
+                                <form th:action="@{'/attendance/devices/delete/' + ${d.id}}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xoá máy này? Log đã tải về vẫn được giữ lại.')">
+                                    <button class="btn btn-sm btn-outline-danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(devices)}">

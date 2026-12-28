@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Nhập - Midomax IT System</title>
+    <!-- Trang login để mở lâu: lúc gửi form lấy lại mã CSRF mới nhất -->
+    <script th:src="@{/js/csrf-token-attach-to-requests.js(v=1)}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -560,6 +562,9 @@
                 <!-- Error & Logout Alerts -->
                 <div th:if="${param.error}" class="alert alert-danger py-2.5 px-3 mb-3 rounded-3 small border-0 shadow-sm" role="alert">
                     <i class="fa-solid fa-circle-exclamation me-1.5"></i> Sai tên đăng nhập hoặc mật khẩu.
+                </div>
+                <div th:if="${param.expired}" class="alert alert-warning py-2.5 px-3 mb-3 rounded-3 small border-0 shadow-sm" role="alert">
+                    <i class="fa-solid fa-clock-rotate-left me-1.5"></i> Phiên làm việc đã hết hạn, vui lòng đăng nhập lại.
                 </div>
                 <div th:if="${param.logout}" class="alert alert-success py-2.5 px-3 mb-3 rounded-3 small border-0 shadow-sm" role="alert">
                     <i class="fa-solid fa-circle-check me-1.5"></i> Bạn đã đăng xuất thành công.

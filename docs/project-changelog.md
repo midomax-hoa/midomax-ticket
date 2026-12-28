@@ -1,5 +1,26 @@
 # Project Changelog
 
+## [2026-12-28] Bảo mật: bật chống giả mạo yêu cầu (CSRF) toàn hệ thống
+
+- **Lỗ hổng (mức cao)**: CSRF tắt từ đầu, một trang web lạ có thể mượn phiên đăng nhập của nhân viên để gửi thao tác. Nay mọi yêu cầu ghi dữ liệu phải kèm mã; thiếu / sai mã → 403.
+- **Cách gắn mã**: `js/csrf-token-attach-to-requests.js` (nạp trong `fragments/page-transition-head.html` và `login.html`) tự gắn vào fetch, `$.ajax` và mọi form POST, đọc cookie `HELPDESK-XSRF` ngay lúc gửi nên mở nhiều tab hay để trang đăng nhập qua đêm vẫn dùng được. **Trang mới có form / fetch ghi dữ liệu phải nạp script này** (test `CsrfScriptOnEveryPageTest` chặn nếu quên).
+- **Link xoá GET → POST**: xoá máy chấm công, ca, ngày lễ, nhân viên. Nút bấm và câu hỏi xác nhận giữ nguyên.
+- **Báo lỗi dễ hiểu**: hết phiên → trang đăng nhập; mã cũ → trang "Chưa lưu được dữ liệu"; tệp vượt dung lượng → báo giới hạn (`server.tomcat.max-swallow-size`, env `MAX_SWALLOW_SIZE` phải lớn hơn `MAX_REQUEST_SIZE`).
+- `SecurityConfig`, `security/MaskedOrCookieCsrfTokenRequestHandler`, `security/CsrfRejectedHandler`. Test `CsrfProtectionTest`, `CsrfOversizedUploadTest`.
+
+## [2026-12-28] Theo dõi công việc: hiện họ tên thay cho tài khoản mail
+
+- Bộ lọc người, avatar, thẻ, Danh sách, Backlog, Lịch, Timeline, Dashboard, ô chọn người, gợi ý @ và nội dung chuông hiện họ tên; danh sách người xếp theo họ tên, tìm được cả tên lẫn tài khoản. Trùng họ tên thì kèm tài khoản "Lê Văn Trung (trung1)"; chưa có họ tên thì giữ tài khoản.
+- Dữ liệu lưu, tham số URL và chữ chèn sau @ vẫn là tài khoản. `WorkReportPeopleNames` (template: `wrPeople.name / initial`), JS: `WrUi.nameOf / initialOf`. Cột người phụ trách ở Danh sách rộng 210px.
+- Sửa kèm: khối "Theo dõi công việc" ở trang Dashboard không hiện (đọc `allowedModules` trước khi được tính).
+
+## [2026-12-26] Mail gửi ở nền, ticket báo đúng người, vá bảo mật, tăng tốc
+
+- **Mail**: lưu ticket không còn chờ Microsoft; bảng công gửi dần ở nền, có trạng thái từng người, không gửi trùng (`MailDispatcher`, `TimesheetMailQueueService`, bảng `timesheet_mail_status`, env tuỳ chọn `APP_MAIL_TIMESHEET_DELAY_MS`).
+- **Ticket**: đổi người xử lý báo đúng người và không báo lặp; chuông ticket mới tới đúng Admin / IT (vai trò lưu dạng `ROLE_*`); tab đã đóng và ô chọn người xử lý hiển thị đúng.
+- **Bảo mật (mức nghiêm trọng)**: gỡ `spring-data-rest` vì tự mở API đọc / sửa / xoá mọi bảng cho người dùng thường.
+- **Hiệu năng**: giảm truy vấn user mỗi request, cache và nén tệp tĩnh, thêm chỉ mục.
+
 ## [2026-12-26] Ticket: người nhận xử lý không tự xác nhận hoàn thành, kể cả ticket do chính mình gửi
 
 - **Lỗ hổng (mức vừa)**: từ 21/12 chỉ người gửi được xác nhận hoàn thành. Nhưng IT tạo ticket (hộ người dùng gọi điện / nhắn) thì người gửi chính là IT đó; tự nhận xử lý xong vẫn thấy nút "Xác nhận hoàn thành" và tự đóng được — thực chất vẫn là IT xác nhận thay người dùng.

@@ -398,7 +398,7 @@ public class AttendanceController {
         return "redirect:/attendance/devices";
     }
 
-    @GetMapping("/devices/delete/{id}")
+    @PostMapping("/devices/delete/{id}")
     public String deleteDevice(@PathVariable Long id, RedirectAttributes redirect) {
         deviceRepo.deleteById(id);
         redirect.addFlashAttribute("successMessage", "Đã xoá thiết bị.");
@@ -533,7 +533,7 @@ public class AttendanceController {
         return "redirect:/attendance/shifts";
     }
 
-    @GetMapping("/shifts/holidays/delete/{id}")
+    @PostMapping("/shifts/holidays/delete/{id}")
     public String deleteHoliday(@PathVariable Long id, RedirectAttributes redirect) {
         holidayRepo.deleteById(id);
         redirect.addFlashAttribute("successMessage", "Đã xoá đợt nghỉ lễ / làm bù.");
@@ -556,7 +556,7 @@ public class AttendanceController {
         return "redirect:/attendance/shifts";
     }
 
-    @GetMapping("/shifts/delete/{id}")
+    @PostMapping("/shifts/delete/{id}")
     public String deleteShift(@PathVariable Long id, RedirectAttributes redirect) {
         shiftRepo.deleteById(id);
         redirect.addFlashAttribute("successMessage", "Đã xoá ca làm việc.");

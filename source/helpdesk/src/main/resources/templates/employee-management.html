@@ -185,7 +185,10 @@
                             <td class="text-center" style="white-space:nowrap;">
                                 <a th:href="@{/employees(id=${emp.id}, action='view')}" class="abtn" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a>
                                 <a th:href="@{/employees(id=${emp.id}, action='edit')}" class="abtn" title="Sửa"><i class="fa-solid fa-pen"></i></a>
-                                <a th:href="@{/employees/delete/{id}(id=${emp.id})}" class="abtn del" onclick="return confirm('Bạn có chắc chắn muốn xóa nhân viên này?');" title="Xóa"><i class="fa-solid fa-trash"></i></a>
+                                <form th:action="@{/employees/delete/{id}(id=${emp.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân viên này?');">
+                                    <button type="submit" class="abtn del" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                         <tr th:if="${employees.empty}">

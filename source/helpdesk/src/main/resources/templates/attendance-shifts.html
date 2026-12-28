@@ -111,8 +111,10 @@
                                                          data-cross=${s.crossMidnight}, data-days=${s.workingWeekdays},
                                                          data-default=${s.isDefault}, data-active=${s.active}"
                                                 onclick="editShift(this)"><i class="fa-solid fa-pen"></i></button>
-                                        <a th:href="@{'/attendance/shifts/delete/' + ${s.id}}" class="btn btn-sm btn-outline-danger"
-                                           onclick="return confirm('Xoá ca này?')" title="Xoá"><i class="fa-solid fa-trash"></i></a>
+                                        <form th:action="@{'/attendance/shifts/delete/' + ${s.id}}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xoá ca này?')">
+                                            <button class="btn btn-sm btn-outline-danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
                                     </td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(shifts)}">
@@ -260,9 +262,10 @@
                                                 th:attr="data-id=${h.id}, data-name=${h.name}, data-from=${h.dateFrom},
                                                          data-to=${h.dateTo}, data-type=${h.type}"
                                                 onclick="editHoliday(this)"><i class="fa-solid fa-pen"></i></button>
-                                        <a th:href="@{'/attendance/shifts/holidays/delete/' + ${h.id}}" class="btn btn-sm btn-outline-danger"
-                                           onclick="return confirm('Xoá đợt này? Cần Tính lại công để gỡ khỏi bảng công.')" title="Xoá">
-                                            <i class="fa-solid fa-trash"></i></a>
+                                        <form th:action="@{'/attendance/shifts/holidays/delete/' + ${h.id}}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xoá đợt này? Cần Tính lại công để gỡ khỏi bảng công.')">
+                                            <button class="btn btn-sm btn-outline-danger" title="Xoá"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
                                     </td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(holidays)}">
