@@ -208,7 +208,8 @@ public class WorkReportController {
         // Danh sách tên để giao việc / gõ "@ten": lấy TOÀN BỘ app_users, không lọc theo role,
         // vì báo cáo công việc nay mở cho mọi user nên ai cũng có thể được tag hoặc giao việc con.
         // Không dùng allReports làm nguồn chính vì với user thường nó đã bị lọc theo quyền xem.
-        Set<String> assignees = new TreeSet<>();
+        WorkReportPeopleNames people = WorkReportPeopleNames.of(users);
+        Set<String> assignees = new TreeSet<>(people.byName()); // dropdown hiện họ tên nên xếp theo họ tên
         allReports.forEach(r -> {
             if (r.getAssignee() != null && !r.getAssignee().isEmpty()) {
                 assignees.add(r.getAssignee());
@@ -309,7 +310,7 @@ public class WorkReportController {
             model.addAttribute("timeline", timelineBuilder.buildTimeline(timelineParents, allReports, today));
         } else if ("dashboard".equalsIgnoreCase(view)) {
             // Dashboard tính cả việc con, theo bộ lọc người / dự án / trạng thái đang chọn
-            model.addAllAttributes(timelineBuilder.dashboardModel(rawReports));
+            model.addAllAttributes(timelineBuilder.dashboardModel(rawReports, people));
         }
         model.addAttribute("headerCounters", timelineBuilder.headerCounters(allReports, username));
         LocalDateTime now = LocalDateTime.now();
@@ -329,6 +330,7 @@ public class WorkReportController {
         model.addAttribute("completedCount", completed);
         model.addAttribute("projectNames", projectNames);
         model.addAttribute("assignees", assignees);
+        model.addAttribute("wrPeople", people); // tài khoản → họ tên + chữ cái avatar
         model.addAttribute("allUsers", users);
         model.addAttribute("currentAssignee", assignee);
         model.addAttribute("currentProjects", projects.linkValues()); // ["ALL"] khi không lọc
@@ -387,11 +389,12 @@ public class WorkReportController {
         final Long wantedId = exactId;
         // Ghi chú: bỏ "#" đầu để "#123" vẫn khớp được chữ "123" trong tên/nhật ký
         final String text = idPart;
+        WorkReportPeopleNames people = WorkReportPeopleNames.of(appUserRepository.findAll());
 
         java.util.function.ToIntFunction<WorkReport> rank = r -> {
             if (wantedId != null && wantedId.equals(r.getId())) return 0;
             if (SearchSuggestionResponse.matches(text, r.getTaskTitle())) return 1;
-            if (SearchSuggestionResponse.matches(text, r.getDailyReport(), r.getAssignee(), r.getProjectName())) return 2;
+            if (SearchSuggestionResponse.matches(text, r.getDailyReport(), r.getAssignee(), people.name(r.getAssignee()), r.getProjectName())) return 2;
             return -1;
         };
         List<WorkReport> sorted = scoped.stream()
@@ -403,7 +406,7 @@ public class WorkReportController {
         return SearchSuggestionResponse.of(sorted, r -> {
             StringBuilder sub = new StringBuilder("#").append(r.getId());
             if (r.getProjectName() != null && !r.getProjectName().isBlank()) sub.append(" · ").append(r.getProjectName());
-            if (r.getAssignee() != null && !r.getAssignee().isBlank()) sub.append(" · ").append(r.getAssignee());
+            if (r.getAssignee() != null && !r.getAssignee().isBlank()) sub.append(" · ").append(people.name(r.getAssignee()));
             if (r.getParentId() != null && r.getParentId() > 0) sub.append(" · việc con");
             return new SearchSuggestionResponse.Item(r.getId(), r.getTaskTitle(), sub.toString(), statusLabel(r.getStatus()), null);
         });
@@ -457,7 +460,8 @@ public class WorkReportController {
         List<WorkReport> childReports = visibleOnly(workReportService.getChildReports(id), authentication);
 
         // Danh sách tên cho dropdown đổi người phụ trách — cùng nguồn với trang danh sách.
-        Set<String> assignees = new TreeSet<>();
+        WorkReportPeopleNames people = WorkReportPeopleNames.of(users);
+        Set<String> assignees = new TreeSet<>(people.byName());
         users.forEach(u -> {
             String handle = handleOf(u.getEmail());
             if (handle != null) {
@@ -472,6 +476,7 @@ public class WorkReportController {
         model.addAttribute("childReports", childReports);
         model.addAttribute("subtasks", workReportService.getSubTasks(id));
         model.addAttribute("assignees", assignees);
+        model.addAttribute("wrPeople", people); // tài khoản → họ tên + chữ cái avatar
         model.addAttribute("isAdmin", isManagerOrIT);
         model.addAttribute("currentUser", currentHandle(authentication));
         model.addAttribute("systemAdmin", isSystemAdmin(authentication));

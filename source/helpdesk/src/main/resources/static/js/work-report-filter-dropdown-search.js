@@ -22,11 +22,11 @@
         var items = Array.prototype.slice.call(menu.querySelectorAll('.dropdown-item'));
         if (!input) return;
 
-        // Chữ để so khớp = tên hiển thị, bỏ chữ cái trên avatar (.wr-av) để "aa" không khớp nhầm "admin"
+        // Chữ để so khớp = tên hiển thị + tài khoản (data-dd-alt), bỏ chữ cái trên avatar (.wr-av) để "aa" không khớp nhầm "admin"
         var texts = items.map(function (a) {
             return fold(Array.prototype.map.call(a.childNodes, function (n) {
                 return n.nodeType === 1 && n.classList.contains('wr-av') ? '' : n.textContent;
-            }).join(''));
+            }).join('') + ' ' + (a.getAttribute('data-dd-alt') || ''));
         });
 
         function visibleItems() { return items.filter(function (a) { return !a.hidden; }); }

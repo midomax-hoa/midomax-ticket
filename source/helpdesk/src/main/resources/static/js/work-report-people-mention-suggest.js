@@ -31,14 +31,14 @@
     /** Server đã lọc (không dấu) rồi, nên không lọc lại ở client: coi mọi mục đều khớp ô đang gõ. */
     function lookup(item, mentionText) { return mentionText || item.value; }
 
-    /** Dòng menu: avatar chữ cái đầu + @handle + tên hiển thị (đã escape). */
+    /** Dòng menu: avatar + họ tên + tài khoản (chữ sẽ được chèn vào ô), đã escape. */
     function menuItem(item, withAt) {
-        var h = item.original.value, name = item.original.key;
+        var h = item.original.value, name = item.original.key || h;
         return '<div class="mention-item" style="padding:4px 8px;display:flex;align-items:center;gap:8px;">' +
             '<div style="background:#070B3A;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;">' +
-            esc(h.charAt(0).toUpperCase()) + '</div>' +
-            '<span class="fw-bold small text-dark">' + (withAt ? '@' : '') + esc(h) + '</span>' +
-            (name && name !== h ? '<span class="small text-muted">' + esc(name) + '</span>' : '') +
+            esc(window.WrUi.initialOf(h)) + '</div>' +
+            '<span class="fw-bold small text-dark">' + esc(name) + '</span>' +
+            (name !== h || withAt ? '<span class="small text-muted">' + (withAt ? '@' : '') + esc(h) + '</span>' : '') +
             '</div>';
     }
 

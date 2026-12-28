@@ -32,7 +32,7 @@
                 <div class="name">
                     <button type="button" class="nm" th:data-id="${row.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:title="${row.title}">
                         <span class="wr-av" th:if="${!#strings.isEmpty(row.assignee)}" th:classappend="'wr-c' + ${wrColors.get(row.assignee) ?: 1}"
-                              th:title="${row.assignee}" th:text="${#strings.toUpperCase(#strings.substring(row.assignee, 0, 1))}">A</span>
+                              th:title="${wrPeople.name(row.assignee)}" th:text="${wrPeople.initial(row.assignee)}">A</span>
                         <span th:text="${row.title}">Việc</span>
                     </button>
                     <button type="button" class="wr-kid-toggle mini" th:if="${row.kidsTotal > 0}" th:data-tl-toggle="${row.id}"

@@ -138,7 +138,7 @@
                 <div class="wr-chat-feed" id="detailCommentsFeed"></div>
                 <footer class="wr-chat-compose">
                     <span class="wr-av" id="detailMeAv" th:classappend="'wr-c' + ${wrColors.get(currentUser) ?: 1}"
-                          th:text="${currentUser != null && !#strings.isEmpty(currentUser) ? #strings.toUpperCase(#strings.substring(currentUser, 0, 1)) : '?'}">A</span>
+                          th:text="${currentUser != null && !#strings.isEmpty(currentUser) ? wrPeople.initial(currentUser) : '?'}">A</span>
                     <textarea class="wr-d-area sm" id="detailNewCommentText" rows="2" placeholder="Viết bình luận... gõ @ten để nhắc tên (Ctrl+Enter để gửi)"></textarea>
                     <button type="button" class="wr-chat-send" onclick="sendTaskComment()" title="Gửi" aria-label="Gửi bình luận"><i class="fa-solid fa-paper-plane"></i></button>
                 </footer>

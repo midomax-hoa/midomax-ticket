@@ -31,7 +31,7 @@
         events: window.wrCalendarEvents || [],
         eventDidMount: function (info) {
             var p = info.event.extendedProps;
-            info.el.title = info.event.title + '\nDự án: ' + (p.project || '—') + '\nPhụ trách: ' + (p.assignee || '—')
+            info.el.title = info.event.title + '\nDự án: ' + (p.project || '—') + '\nPhụ trách: ' + (p.assignee ? window.WrUi.nameOf(p.assignee) : '—')
                 + '\nTiến độ: ' + p.progress + '% · ' + p.sla;
         },
         eventClick: function (info) {

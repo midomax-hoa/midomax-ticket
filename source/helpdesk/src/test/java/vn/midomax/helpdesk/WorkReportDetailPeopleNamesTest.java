@@ -63,4 +63,50 @@ class WorkReportDetailPeopleNamesTest {
         assertThat(WorkReportPeopleNames.handleOf(" Dev02@Midomax.vn ")).isEqualTo("dev02");
         assertThat(WorkReportPeopleNames.handleOf(null)).isEmpty();
     }
+
+    @Test
+    void doiTaiKhoanSangHoTenVaChuCaiAvatar() {
+        WorkReportPeopleNames people = WorkReportPeopleNames.of(List.of(
+                new AppUser("anbpt@midomax.vn", "Bùi Phạm Thúy An", "USER"),
+                new AppUser("tin@midomax.vn", "Nguyễn Trọng Tín (IT)", "USER"),
+                new AppUser("trung1@midomax.vn", "Lê Văn Trung", "USER"),
+                new AppUser("trung2@midomax.vn", "lê văn trung", "USER"),
+                new AppUser("chuaten@midomax.vn", " ", "USER")));
+
+        assertThat(people.name("anbpt")).isEqualTo("Bùi Phạm Thúy An");
+        assertThat(people.name(" ANBPT@midomax.vn")).isEqualTo("Bùi Phạm Thúy An");
+        assertThat(people.initial("anbpt")).as("tên gọi, không phải họ").isEqualTo("A");
+        assertThat(people.initial("tin")).as("bỏ phần trong ngoặc").isEqualTo("T");
+        assertThat(people.name("trung1")).as("trùng họ tên thì kèm tài khoản").isEqualTo("Lê Văn Trung (trung1)");
+        assertThat(people.initial("trung2")).isEqualTo("T");
+        assertThat(people.name("chuaten@midomax.vn")).as("chưa có họ tên").isEqualTo("chuaten");
+        assertThat(people.name(null)).isEmpty();
+        assertThat(people.initial("")).isEqualTo("?");
+        assertThat(java.util.stream.Stream.of("trung2", "tin", "trung1", "anbpt").sorted(people.byName()).toList())
+                .as("xếp theo họ tên").containsExactly("anbpt", "trung1", "trung2", "tin");
+    }
+
+    @Test
+    void moiCheDoXemHienHoTenThayTaiKhoan() throws Exception {
+        appUserRepository.save(new AppUser("zqnguoitao@midomax.vn", "Đỗ Thị Người Tạo", "USER"));
+        appUserRepository.save(new AppUser("zqphutrach@midomax.vn", "Nguyễn Văn Phụ Trách", "USER"));
+        WorkReport r = new WorkReport();
+        r.setTaskTitle("Việc thử họ tên");
+        r.setProjectName("Dự án thử");
+        r.setCreatedBy("zqnguoitao");
+        r.setAssignee("zqphutrach");
+        r.setStatus("PROGRESS");
+        workReportRepository.save(r);
+        OidcIdToken token = new OidcIdToken("token", Instant.now(), Instant.now().plusSeconds(3600),
+                Map.of("sub", "sub", "name", "Zq Nguoi Tao", "email", "zqnguoitao@midomax.vn"));
+        DefaultOidcUser me = new DefaultOidcUser(List.of(new SimpleGrantedAuthority("ROLE_ADMIN")), token, "name");
+
+        for (String view : List.of("board", "list", "timeline", "dashboard", "backlog", "calendar")) {
+            String html = mockMvc.perform(get("/work-reports").param("view", view).with(oidcLogin().oidcUser(me)))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            // Chữ hiện ra (nội dung thẻ) không còn tài khoản; link lọc và giá trị gửi đi vẫn là tài khoản
+            assertThat(html).as(view).contains(">Nguyễn Văn Phụ Trách<", "assignee=zqphutrach")
+                    .doesNotContain(">zqphutrach<", ">ZQPHUTRACH<", ">zqnguoitao<", ">ZQNGUOITAO<");
+        }
+    }
 }

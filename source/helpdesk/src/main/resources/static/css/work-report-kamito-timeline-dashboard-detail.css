@@ -58,7 +58,7 @@
 .wr-vbar small { position: absolute; top: 100%; margin-top: 6px; white-space: nowrap; color: var(--k-text-500, #5B6080); font-size: 12px; }
 .wr-chart-card:has(.wr-vbars) { padding-bottom: 40px; }
 .wr-hbars { display: flex; flex-direction: column; gap: 10px; max-height: 230px; overflow-y: auto; }
-.wr-hbar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 32px; align-items: center; gap: 10px; }
+.wr-hbar { display: grid; grid-template-columns: minmax(90px, 36%) minmax(0, 1fr) 32px; align-items: center; gap: 10px; }
 .wr-hbar small { color: var(--k-text-500, #5B6080); font-size: 12px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wr-hbar span { height: 22px; background: var(--k-concrete-100, #F0F0ED); border-radius: 3px; overflow: hidden; }
 .wr-hbar span i { display: block; height: 100%; min-width: 2px; border-radius: 3px; }

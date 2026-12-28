@@ -44,7 +44,7 @@
             <span class="wr-sep"></span>
             <span class="wr-stack" th:with="shown=${assignees.size() > 5 ? 5 : assignees.size()}">
                 <span th:each="a, it : ${assignees}" th:if="${it.index < 5}" class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
-                      th:title="${a}" th:text="${#strings.toUpperCase(#strings.substring(a, 0, 1))}">A</span>
+                      th:title="${wrPeople.name(a)}" th:text="${wrPeople.initial(a)}">A</span>
                 <span class="wr-av wr-more" th:if="${assignees.size() > 5}" th:text="'+' + ${assignees.size() - 5}" th:title="${'Còn ' + (assignees.size() - 5) + ' người nữa'}">+3</span>
             </span>
             <span class="wr-mine">
@@ -52,7 +52,7 @@
                 <!-- Bấm vào con số → khung danh sách như chuông; bấm một việc → /work-reports/open/{id} tới đúng việc đó -->
                 <span class="dropdown">
                     <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.assignedToMe > 0 ? 'on' : ''}" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
-                        <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${currentUser}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
+                        <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${wrPeople.name(currentUser)}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
                     </button>
                     <th:block th:replace="~{:: mineMenu('Việc đang giao cho bạn', ${myAssignedTasks}, 'Bạn không có việc nào đang được giao.')}"></th:block>
                 </span>
@@ -99,8 +99,8 @@
                         aria-expanded="false" aria-label="Lọc theo người phụ trách">
                     <th:block th:if="${picked}">
                         <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(currentAssignee) ?: 1}"
-                              th:text="${#strings.toUpperCase(#strings.substring(currentAssignee, 0, 1))}">A</span>
-                        <span th:text="${currentAssignee}">admin</span>
+                              th:text="${wrPeople.initial(currentAssignee)}">A</span>
+                        <span class="wr-dd-label" th:text="${wrPeople.name(currentAssignee)}">admin</span>
                     </th:block>
                     <th:block th:unless="${picked}"><i class="fa-solid fa-users"></i><span>Mọi người</span></th:block>
                     <i class="fa-solid fa-chevron-down wr-caret"></i>
@@ -114,10 +114,10 @@
                        th:href="@{/work-reports(view=${v}, assignee='ALL', project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
                         <span class="wr-av wr-all"><i class="fa-solid fa-users"></i></span>Mọi người
                     </a>
-                    <a th:each="a : ${assignees}" class="dropdown-item" th:classappend="${currentAssignee == a ? 'active' : ''}"
+                    <a th:each="a : ${assignees}" class="dropdown-item" th:data-dd-alt="${a}" th:title="${a}" th:classappend="${currentAssignee == a ? 'active' : ''}"
                        th:href="@{/work-reports(view=${v}, assignee=${a}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
                         <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
-                              th:text="${#strings.toUpperCase(#strings.substring(a, 0, 1))}">A</span><span th:text="${a}">admin</span>
+                              th:text="${wrPeople.initial(a)}">A</span><span th:text="${wrPeople.name(a)}">admin</span>
                     </a>
                     <div class="wr-dd-empty" hidden>Không có người khớp</div>
                 </div>

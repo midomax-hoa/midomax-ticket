@@ -60,7 +60,7 @@
                                   done=${r.status == 'COMPLETED'}"
                          th:classappend="${(locked ? 'is-locked ' : '') + (isRoot ? 'is-root ' : '') + (done ? 'is-done' : '')}"
                          th:data-id="${r.id}"
-                         th:title="${locked ? 'Việc có việc con do ' + r.createdBy + ' giao: trạng thái tự tính theo việc con, không kéo được' : null}"
+                         th:title="${locked ? 'Việc có việc con do ' + wrPeople.name(r.createdBy) + ' giao: trạng thái tự tính theo việc con, không kéo được' : null}"
                          th:data-status="${r.status}"
                          th:data-due="${r.effectiveDueDate != null ? #temporals.format(r.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                          th:data-delay="${r.delayReason != null ? r.delayReason : ''}"
@@ -84,7 +84,7 @@
                     <span th:replace="~{fragments/work-report-accept-tag :: tag(${r})}"></span>
 
                     <div class="wr-wait" th:if="${r.awaitingOwnerConfirm}">
-                        <i class="fa-regular fa-clock"></i><span th:text="${'Chờ ' + (r.createdBy ?: 'người tạo') + ' chốt'}">Chờ chốt</span>
+                        <i class="fa-regular fa-clock"></i><span th:text="${'Chờ ' + (r.createdBy != null ? wrPeople.name(r.createdBy) : 'người tạo') + ' chốt'}">Chờ chốt</span>
                         <button type="button" class="btn btn-sm" th:if="${mine}" th:data-id="${r.id}"
                                 onclick="confirmReportCompletion(this.getAttribute('data-id')); event.stopPropagation();"><i class="fa-solid fa-check me-1"></i>Xác nhận</button>
                     </div>
@@ -113,12 +113,12 @@
                         <span class="wr-b" th:if="${locked}" title="Bạn chỉ xem được — việc cha có việc con chỉ người tạo được đổi trạng thái"><i class="fa-solid fa-lock"></i></span>
                         <span class="wr-mems">
                             <span class="wr-av lead" th:if="${r.assignee != null && !#strings.isEmpty(r.assignee)}"
-                                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + r.assignee}"
-                                  th:text="${#strings.toUpperCase(#strings.substring(r.assignee, 0, 1))}">A</span>
+                                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + wrPeople.name(r.assignee)}"
+                                  th:text="${wrPeople.initial(r.assignee)}">A</span>
                             <th:block th:if="${r.watchers != null && !#strings.isEmpty(r.watchers)}">
                                 <th:block th:each="w, it : ${#strings.arraySplit(r.watchers, ',')}" th:with="wn=${#strings.trim(w)}">
                                     <span class="wr-av" th:if="${it.index < 3 && !#strings.isEmpty(wn)}" th:classappend="'wr-c' + ${wrColors.get(wn) ?: 1}"
-                                          th:title="${'Theo dõi: ' + wn}" th:text="${#strings.toUpperCase(#strings.substring(wn, 0, 1))}">W</span>
+                                          th:title="${'Theo dõi: ' + wrPeople.name(wn)}" th:text="${wrPeople.initial(wn)}">W</span>
                                 </th:block>
                             </th:block>
                         </span>
@@ -137,7 +137,7 @@
                     <!-- Bảng của một công việc: thẻ mới là việc con → @người + tiến độ (cột "Đang làm") -->
                     <div class="wr-addcard-row" th:if="${boardTask != null}">
                         <input type="text" class="wr-addcard-who" data-add-who autocomplete="off" aria-label="Người phụ trách"
-                               th:placeholder="${'@ ' + (boardTask.assignee ?: 'người phụ trách')}"
+                               th:placeholder="${'@ ' + (boardTask.assignee != null ? wrPeople.name(boardTask.assignee) : 'người phụ trách')}"
                                title="Gõ @ để chọn, để trống = người phụ trách việc cha. Chọn nhiều người thì người đầu phụ trách, những người sau theo dõi">
                         <select class="wr-addcard-pg" data-add-progress th:if="${col.status == 'PROGRESS'}" aria-label="Tiến độ" title="Tiến độ">
                             <option th:each="p : ${#numbers.sequence(0, 90, 10)}" th:value="${p}" th:text="${p + '%'}">0%</option>

@@ -36,12 +36,12 @@
                         th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Tên việc</button>
                 <span class="wr-bl-meta">
                     <span class="wr-proj" th:classappend="'wr-c' + ${wrColors.get(pj) ?: 1}" th:text="${pj}">Dự án</span>
-                    <span th:text="${'#' + r.id + ' · ghi ' + (r.createdAt != null ? #temporals.format(r.createdAt, 'dd/MM') : '') + ' bởi ' + (r.createdBy ?: '')}">#1</span>
+                    <span th:text="${'#' + r.id + ' · ghi ' + (r.createdAt != null ? #temporals.format(r.createdAt, 'dd/MM') : '') + ' bởi ' + wrPeople.name(r.createdBy)}">#1</span>
                 </span>
             </div>
             <span class="wr-av" th:if="${r.assignee != null && !#strings.isEmpty(r.assignee)}"
-                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + r.assignee}"
-                  th:text="${#strings.toUpperCase(#strings.substring(r.assignee, 0, 1))}">A</span>
+                  th:classappend="'wr-c' + ${wrColors.get(r.assignee) ?: 1}" th:title="${'Phụ trách: ' + wrPeople.name(r.assignee)}"
+                  th:text="${wrPeople.initial(r.assignee)}">A</span>
             <button type="button" class="wr-bl-go" data-bl-go title="Chuyển sang cột Chưa bắt đầu trên Bảng">
                 Đưa lên Bảng<i class="fa-solid fa-arrow-right"></i>
             </button>

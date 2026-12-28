@@ -75,7 +75,8 @@ public class DashboardController {
             try {
                 List<WorkReport> visible = WorkReportVisibility.filter(workReportService.getAllReports(),
                         WorkReportController.currentHandle(authentication));
-                model.addAllAttributes(workDashboardBuilder.dashboardModel(WorkReportBacklogViewBuilder.excludeBacklog(visible)));
+                model.addAllAttributes(workDashboardBuilder.dashboardModel(
+                        WorkReportBacklogViewBuilder.excludeBacklog(visible), WorkReportPeopleNames.of(appUserRepository.findAll())));
             } catch (RuntimeException e) {
                 // Khối phụ: lỗi ở đây chỉ ẩn khối công việc, không làm hỏng cả trang Dashboard ticket
                 log.warn("Không nạp được khối Theo dõi công việc cho trang Dashboard", e);

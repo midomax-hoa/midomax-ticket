@@ -17,13 +17,14 @@
         for (var i = 0; i < s.length; i++) h = (31 * h + s.charCodeAt(i)) | 0;
         return ((h % 6) + 6) % 6;
     }
-    /* Họ tên theo tài khoản, server gửi kèm chi tiết công việc (data.names, khoá = handle viết thường). */
-    var names = {};
-    function setNames(map) { names = map || {}; }
+    /* Họ tên theo tài khoản (khoá = handle viết thường): trang gửi sẵn cả danh sách, chi tiết công việc bổ sung data.names. */
+    var names = Object.assign({}, window.wrPeopleNames);
+    function setNames(map) { Object.assign(names, map || {}); }
     /** "dev02" → "Nguyễn Văn An"; chưa có họ tên trong hệ thống thì giữ tên tài khoản. */
     function nameOf(s) { var h = handle(s); return names[h.toLowerCase()] || h; }
-    /** Chữ cái avatar: tên gọi (từ cuối) của họ tên, kiểu Việt Nam — "Nguyễn Văn An" → "A". */
-    function initialOf(s) { var w = nameOf(s).split(/\s+/).filter(Boolean); return ((w[w.length - 1] || '?').charAt(0)).toUpperCase(); }
+    /** Chữ cái avatar: tên gọi (từ cuối) của họ tên, kiểu Việt Nam — "Nguyễn Văn An" → "A"; bỏ phần trong ngoặc ở cuối.
+     *  Cùng quy tắc với WorkReportPeopleNames.initial (Java). */
+    function initialOf(s) { var w = nameOf(s).replace(/\s*\([^)]*\)\s*$/, '').split(/\s+/).filter(Boolean); return ((w[w.length - 1] || '?').charAt(0)).toUpperCase(); }
     function av(name, extra) {
         var n = handle(name);
         return '<span class="wr-av wr-c' + colorOf(n) + (extra ? ' ' + extra : '') + '" title="' + esc(nameOf(name)) + '">' + esc(initialOf(name)) + '</span>';

@@ -158,13 +158,22 @@ public class WorkReportTimelineAndDashboardViewBuilder {
 
     /** Nhiều người/dự án nhất lên trước; màu theo cùng bảng màu avatar/chip dự án ({@link #colorOf}). */
     public List<Bar> byKey(List<WorkReport> reports, Function<WorkReport, String> key) {
+        return byKey(reports, key, Function.identity());
+    }
+
+    /** labelOf: chữ hiện trên biểu đồ (vd họ tên), màu vẫn tính theo khoá để khớp avatar. */
+    private List<Bar> byKey(List<WorkReport> reports, Function<WorkReport, String> key, Function<String, String> labelOf) {
         Map<String, Long> n = count(reports, key);
         List<String> order = n.entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
                 .map(Map.Entry::getKey).collect(Collectors.toList());
         Map<String, String> colors = new HashMap<>();
-        order.forEach(k -> colors.put(k, PALETTE[colorOf(k)]));
-        return bars(order, n, Map.of(), colors);
+        Map<String, String> labels = new HashMap<>();
+        order.forEach(k -> {
+            colors.put(k, PALETTE[colorOf(k)]);
+            labels.put(k, labelOf.apply(k));
+        });
+        return bars(order, n, labels, colors);
     }
 
     /** conic-gradient cho biểu đồ tròn dự án, tỉ lệ theo số việc. */
@@ -183,12 +192,12 @@ public class WorkReportTimelineAndDashboardViewBuilder {
     }
 
     /** Trọn bộ biến của fragment work-report-dashboard-view :: dashboard — trang Theo dõi công việc và trang Dashboard dùng chung. */
-    public Map<String, Object> dashboardModel(List<WorkReport> reports) {
+    public Map<String, Object> dashboardModel(List<WorkReport> reports, WorkReportPeopleNames people) {
         List<Bar> byProject = byKey(reports, WorkReportTimelineAndDashboardViewBuilder::projectOf);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("dashTotals", dashboardTotals(reports));
         m.put("dashByStatus", byStatus(reports));
-        m.put("dashByAssignee", byKey(reports, WorkReport::getAssignee));
+        m.put("dashByAssignee", byKey(reports, WorkReport::getAssignee, people::name));
         m.put("dashByProject", byProject);
         m.put("dashProjectDonut", donutGradient(byProject));
         m.put("dashBySla", bySla(reports));
