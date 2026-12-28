@@ -24,7 +24,7 @@ public interface WorkReportService {
     WorkComment addComment(Long workReportId, String author, String content);
     WorkReport updateInline(Long id, String status, String priority, String assignee, String watchers, String dueDateStr, String delayReason);
     List<WorkReport> getChildReports(Long parentId);
-    WorkReport createSubReport(Long parentId, String taskTitle, String assignee, String watchers, String status, String dueDateStr);
+    WorkReport createSubReport(Long parentId, String taskTitle, String assignee, String watchers, String status, String dueDateStr, Integer progress);
     WorkReport updateFullReport(Long id, String taskTitle, String projectName, String assignee, String status, Integer progress, String dailyReport, String watchers, String dueDateStr, String delayReason);
     void recalculateParentProgress(Long workReportId);
 

@@ -71,7 +71,7 @@ class WorkReportBacklogTest {
         child.setParentId(1L);
         WorkReport onBoard = backlog(4L, "URGENT");
         onBoard.setStatus("PLANNING");
-        assertThat(WorkReportBacklogViewBuilder.build(List.of(low, urgent, child, onBoard), "ALL", "ALL"))
+        assertThat(WorkReportBacklogViewBuilder.build(List.of(low, urgent, child, onBoard), "ALL", WorkReportProjectFilter.ALL))
                 .extracting(WorkReport::getId).containsExactly(2L, 1L);
     }
 

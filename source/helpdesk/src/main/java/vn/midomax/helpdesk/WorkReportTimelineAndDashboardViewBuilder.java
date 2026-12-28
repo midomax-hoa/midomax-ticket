@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 /**
  * Dữ liệu cho 2 chế độ xem mới của trang Báo cáo công việc (theo bản thiết kế bảng công việc Kamito):
  * - Timeline: mỗi việc một thanh từ ngày bắt đầu tới hạn chót trên khung 24 ngày quanh hôm nay.
- * - Dashboard: số liệu tổng + biểu đồ theo trạng thái / IT phụ trách / dự án / chấm SLA (tính cả việc con).
+ * - Dashboard: số liệu tổng + biểu đồ theo trạng thái / người phụ trách / dự án / chấm SLA (tính cả việc con).
  * Chỉ đọc danh sách ĐÃ áp quyền xem + bộ lọc ở controller; không đổi luật nghiệp vụ nào.
  */
 @Component
@@ -181,6 +181,43 @@ public class WorkReportTimelineAndDashboardViewBuilder {
         }
         return sb.toString();
     }
+
+    /** Trọn bộ biến của fragment work-report-dashboard-view :: dashboard — trang Theo dõi công việc và trang Dashboard dùng chung. */
+    public Map<String, Object> dashboardModel(List<WorkReport> reports) {
+        List<Bar> byProject = byKey(reports, WorkReportTimelineAndDashboardViewBuilder::projectOf);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("dashTotals", dashboardTotals(reports));
+        m.put("dashByStatus", byStatus(reports));
+        m.put("dashByAssignee", byKey(reports, WorkReport::getAssignee));
+        m.put("dashByProject", byProject);
+        m.put("dashProjectDonut", donutGradient(byProject));
+        m.put("dashBySla", bySla(reports));
+        return m;
+    }
+
+    // ===== Danh sách: tiến độ chung của từng dự án =====
+
+    /** done/total đếm việc cha; pct là trung bình tiến độ các việc cha. */
+    public record ProjectProgress(int pct, int done, int total) {}
+
+    /**
+     * Tiến độ chung theo dự án, tính trên MỌI việc cha được xem (không theo bộ lọc / trang đang mở, nếu không con số
+     * nhảy theo bộ lọc). Tiến độ việc cha đã gom từ việc con nên không cộng việc con lần nữa.
+     * Còn việc chưa hoàn thành thì tối đa 99%.
+     */
+    public Map<String, ProjectProgress> projectProgress(List<WorkReport> scoped) {
+        return scoped.stream().filter(r -> r.getParentId() == null || r.getParentId() <= 0)
+                .collect(Collectors.groupingBy(WorkReportTimelineAndDashboardViewBuilder::projectOf,
+                        Collectors.collectingAndThen(Collectors.toList(), tasks -> {
+                            int done = (int) tasks.stream().filter(WorkReportTimelineAndDashboardViewBuilder::isCompleted).count();
+                            double avg = tasks.stream().mapToInt(r -> isCompleted(r) ? 100
+                                    : r.getProgressPercentage() != null ? r.getProgressPercentage() : 0).average().orElse(0);
+                            int pct = done == tasks.size() ? 100 : (int) Math.min(99, Math.round(avg));
+                            return new ProjectProgress(pct, done, tasks.size());
+                        })));
+    }
+
+    private static boolean isCompleted(WorkReport r) { return "COMPLETED".equalsIgnoreCase(r.getStatus()); }
 
     // ===== Đầu trang =====
 

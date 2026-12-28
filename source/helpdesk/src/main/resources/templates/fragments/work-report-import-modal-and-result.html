@@ -39,9 +39,16 @@
                     <ol class="small ps-3 mb-3">
                         <li class="mb-1">Tải <b>file mẫu</b> của hệ thống, điền công việc / dự án cũ vào sheet
                             "Nhap cong viec" (xem hướng dẫn ở sheet "Huong dan").</li>
-                        <li class="mb-1">Giữ nguyên dòng tiêu đề và thứ tự cột. Việc con ghi tên việc cha ở cột "Việc cha".</li>
+                        <li class="mb-1">Điền các <b>Việc cha</b> trước, rồi tới <b>Việc con</b> và chọn việc cha của nó trong danh sách.
+                            Giữ nguyên dòng tiêu đề và thứ tự cột.</li>
                         <li>Chọn file đã điền rồi bấm <b>Nhập</b>. Có dòng sai thì không dòng nào được lưu, hệ thống báo dòng cần sửa.</li>
                     </ol>
+                    <div class="small border rounded p-2 mb-3 bg-light">
+                        <div><b class="text-danger">Bắt buộc:</b> Loại việc, Tên công việc</div>
+                        <div><b class="text-danger">Bắt buộc với việc cha:</b> Dự án (việc con để trống sẽ lấy theo việc cha)</div>
+                        <div><b class="text-danger">Bắt buộc với việc con:</b> Thuộc việc cha</div>
+                        <div class="text-muted">Không bắt buộc: người phụ trách, người theo dõi, trạng thái, tiến độ, các ngày, ưu tiên, ghi chú</div>
+                    </div>
                     <a th:href="@{/work-reports/import-template}" class="btn btn-outline-success btn-sm fw-bold mb-3 d-inline-block">
                         <i class="fa-solid fa-download me-2"></i>Tải file mẫu
                     </a>

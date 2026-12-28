@@ -24,8 +24,8 @@
             var title = input.value.trim();
             if (!title) return;
             var params = { taskTitle: title, status: 'BACKLOG' };
-            var project = new URLSearchParams(location.search).get('project');
-            if (project && project !== 'ALL') params.projectName = project;
+            var project = form.querySelector('[data-quick-project]'); // có khi đang lọc dự án
+            if (project) params.projectName = project.value;
             input.disabled = true;
             post('/work-reports/api/quick-create', params)
                 .then(function (res) { return res.json(); })

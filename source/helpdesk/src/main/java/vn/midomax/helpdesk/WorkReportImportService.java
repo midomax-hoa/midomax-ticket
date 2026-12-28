@@ -36,9 +36,13 @@ public class WorkReportImportService {
         accounts.add(actorHandle);
 
         // Việc cha trong file, khoá = dự án + tên (không dấu, không hoa thường)
+        // (thêm khoá dự án trống + tên: việc con không ghi dự án thì tìm theo tên trong cả file)
         Map<String, List<WorkReportImportParser.Line>> parentsByKey = new HashMap<>();
         for (WorkReportImportParser.Line l : lines) {
-            if (l.parent().isEmpty()) parentsByKey.computeIfAbsent(key(l.project(), l.title()), k -> new ArrayList<>()).add(l);
+            if (!l.parent().isEmpty()) continue;
+            for (String k : List.of(key(l.project(), l.title()), key("", l.title()))) {
+                parentsByKey.computeIfAbsent(k, x -> new ArrayList<>()).add(l);
+            }
         }
         for (WorkReportImportParser.Line l : lines) {
             List<String> e = new ArrayList<>();
@@ -50,9 +54,10 @@ public class WorkReportImportService {
             }
             if (!l.parent().isEmpty()) {
                 List<WorkReportImportParser.Line> p = parentsByKey.get(key(l.project(), l.parent()));
-                if (p == null) e.add("không thấy việc cha \"" + l.parent() + "\" trong dự án \"" + l.project() + "\" của file");
+                if (p == null) e.add("không thấy việc cha \"" + l.parent() + "\"" + (l.project().isEmpty() ? "" : " trong dự án \"" + l.project() + "\"") + " của file");
                 else if (p.size() > 1) e.add("việc cha \"" + l.parent() + "\" bị trùng tên ở các dòng "
-                        + p.stream().map(x -> String.valueOf(x.excelRow())).toList());
+                        + p.stream().map(x -> String.valueOf(x.excelRow())).toList()
+                        + (l.project().isEmpty() ? ", hãy điền thêm Dự án cho việc con" : ""));
                 if (WorkReport.STATUS_BACKLOG.equals(l.status())) e.add("\"Để sau\" chỉ dùng cho việc cha");
             }
             if (!e.isEmpty()) errors.add("Dòng " + l.excelRow() + ": " + String.join("; ", e));
@@ -62,25 +67,26 @@ public class WorkReportImportService {
             return new Result(0, 0, errors);
         }
 
-        Map<String, Long> savedParents = new HashMap<>();
+        Map<Integer, Long> savedParents = new HashMap<>();
         int parents = 0, children = 0;
         for (WorkReportImportParser.Line l : lines) {
             if (!l.parent().isEmpty()) continue;
-            savedParents.put(key(l.project(), l.title()), workReportService.saveReport(toReport(l, null, actorHandle)).getId());
+            savedParents.put(l.excelRow(), workReportService.saveReport(toReport(l, l.project(), null, actorHandle)).getId());
             parents++;
         }
         for (WorkReportImportParser.Line l : lines) {
             if (l.parent().isEmpty()) continue;
-            workReportService.saveReport(toReport(l, savedParents.get(key(l.project(), l.parent())), actorHandle));
+            WorkReportImportParser.Line p = parentsByKey.get(key(l.project(), l.parent())).get(0);
+            workReportService.saveReport(toReport(l, p.project(), savedParents.get(p.excelRow()), actorHandle));
             children++;
         }
         return new Result(parents, children, errors);
     }
 
-    private static WorkReport toReport(WorkReportImportParser.Line l, Long parentId, String actor) {
+    private static WorkReport toReport(WorkReportImportParser.Line l, String project, Long parentId, String actor) {
         WorkReport r = new WorkReport();
         r.setParentId(parentId);
-        r.setProjectName(l.project());
+        r.setProjectName(project);
         r.setTaskTitle(l.title());
         String a = WorkReportPeopleNames.handleOf(l.assignee());
         r.setAssignee(a.isEmpty() ? actor : a);

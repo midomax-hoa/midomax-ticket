@@ -1583,8 +1583,32 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.appendChild(notifDropdown);
     }
 
+    // Trang chưa đặt sẵn chuông ở thanh đầu trang thì gắn thêm ở đây → trang nào cũng có chuông.
+    // Có cụm nút bên phải thì chuông nằm cuối cụm đó; chỉ có 1 nút lẻ thì gom nút đó với chuông thành một cụm;
+    // không có gì thì tạo cụm riêng sát mép phải.
+    (function ensureTopbarBell() {
+        const topbar = document.querySelector('.main-content .topbar');
+        if (!topbar || topbar.querySelector('.fa-bell')) return;
+        const last = topbar.lastElementChild;
+        const action = last && last !== topbar.firstElementChild && !last.matches('h1, h2, h3, h4, h5, #mobile-toggle-btn')
+                && !last.querySelector('h1, h2, h3, h4, h5, #mobile-toggle-btn') ? last : null;
+        let slot = action && action.tagName === 'DIV' ? action : null;
+        if (!slot) {
+            slot = document.createElement('div');
+            slot.className = 'd-flex align-items-center gap-3 ms-auto';
+            topbar.appendChild(slot);
+            if (action) slot.appendChild(action);
+        }
+        const wrap = document.createElement('span');
+        wrap.className = 'position-relative ms-2 d-inline-block';
+        wrap.innerHTML = '<i class="fa-solid fa-bell fs-5" style="cursor: pointer;"></i>';
+        slot.appendChild(wrap);
+    })();
+
     // Initialize all bell icons on the page
     document.querySelectorAll('.fa-bell').forEach(bell => {
+        // Icon trang trí ở tiêu đề khung thông báo không phải chuông: gắn số đỏ vào đó sẽ đè lên chữ tiêu đề
+        if (bell.closest('#global-notif-dropdown')) return;
         if (!bell.parentElement.classList.contains('position-relative')) {
             bell.parentElement.style.position = 'relative';
         }
@@ -1660,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <link rel="stylesheet" th:href="@{/css/sidebar-christmas-logo-decor.css(v=1)}">
 <script th:src="@{/js/server-typeahead-suggestions.js(v=1)}" defer></script>
 <!-- GLOBAL NOTIFICATION DROPDOWN MENU -->
-<div id="global-notif-dropdown" class="shadow-lg rounded-4 border-0" style="display: none; position: fixed; top: 70px; right: 25px; width: 380px; max-height: 520px; background: white; z-index: 999999; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important; border: 1px solid #cbd5e1 !important;">
+<div id="global-notif-dropdown" class="shadow-lg rounded-4 border-0" style="display: none; position: fixed; top: 70px; right: 25px; width: min(380px, calc(100vw - 50px)); max-height: 520px; background: white; z-index: 999999; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2) !important; border: 1px solid #cbd5e1 !important;">
     <div style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; color: white;">
         <div class="d-flex align-items-center gap-2">
             <i class="fa-solid fa-bell fs-5"></i>

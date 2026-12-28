@@ -5,6 +5,10 @@
  *   (server tự chặn hoàn thành khi còn việc con chưa xong; quá hạn thì hỏi lý do qua promptDelayReasonIfNeeded).
  * - Sau đó lưu cột + thứ tự thẻ qua POST /work-reports/board/move {id, columnId, order}.
  * - Kéo trong cùng cột / sang cột cùng trạng thái chỉ lưu vị trí.
+ * - Ô ĐÁNH GIÁ (.wr-col-body[data-review]): chỉ nhận việc đã hoàn thành, không đổi trạng thái; server chỉ cho
+ *   người tạo việc / Admin đánh giá, bị từ chối thì thẻ quay về chỗ cũ.
+ * Bảng của một công việc (#wrBoard[data-task]): thẻ gồm việc cha + việc con; lưu xong thì lấy lại thẻ từ server
+ * vì tiến độ / trạng thái việc cha tự tính theo việc con.
  * Người dùng huỷ hộp thoại hoặc server từ chối đổi trạng thái thì thẻ tự quay về chỗ cũ.
  */
 (function () {
@@ -38,6 +42,29 @@
     }
     window.WrBoard = { refreshColumns: refreshColumns, post: post };
 
+    var TASK_ID = board.getAttribute('data-task');
+    var refreshSeq = 0;
+    /** Lấy lại thẻ + thanh tên việc từ server, thay tại chỗ (giữ vị trí cuộn, không tải lại trang). */
+    function refreshTaskBoard() {
+        if (!TASK_ID) return;
+        var seq = ++refreshSeq;
+        fetch(window.location.href).then(function (res) { return res.ok ? res.text() : Promise.reject(new Error('HTTP ' + res.status)); })
+            .then(function (html) {
+                // Đang kéo / đang lưu thẻ khác thì thôi: lần lưu sau sẽ làm mới
+                if (seq !== refreshSeq || justDragged || board.querySelector('.is-saving')) return;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var fresh = doc.querySelectorAll('#wrBoard .wr-col-body'), bodies = board.querySelectorAll('.wr-col-body');
+                if (fresh.length !== bodies.length) { window.location.reload(); return; } // người khác vừa thêm / xoá cột
+                bodies.forEach(function (body, i) { body.replaceChildren.apply(body, Array.prototype.slice.call(fresh[i].childNodes)); });
+                var bar = document.getElementById('wrTaskBar'), newBar = doc.getElementById('wrTaskBar');
+                if (bar && newBar) bar.replaceWith(newBar);
+                refreshColumns();
+                var search = document.getElementById('wrSearch');
+                if (search) search.dispatchEvent(new Event('input')); // áp lại ô tìm + SLA cho thẻ mới
+            })
+            .catch(function (e) { console.warn('Chưa làm mới được bảng công việc', e); });
+    }
+
     /** Trả thẻ về đúng vị trí cũ trong cột cũ. */
     function revert(evt) {
         var ref = evt.from.children[evt.oldIndex] || evt.from.querySelector('.wr-empty');
@@ -57,17 +84,23 @@
         alert(msg);
     }
 
-    /** Lưu cột + thứ tự thẻ trong cột đích. */
-    function savePlace(evt) {
+    /** Lưu cột + thứ tự thẻ trong cột đích. statusChanged: trạng thái vừa đổi xong → lỗi lưu vị trí không trả thẻ về cột cũ. */
+    function savePlace(evt, statusChanged) {
         var card = evt.item, colId = evt.to.getAttribute('data-col-id');
-        if (!colId) { card.classList.remove('is-saving'); flash(card, 'is-saved'); return; }
+        if (!colId) { card.classList.remove('is-saving'); flash(card, 'is-saved'); refreshTaskBoard(); return; }
         var order = Array.prototype.map.call(evt.to.querySelectorAll('.wr-card'), function (c) { return c.getAttribute('data-id'); });
+        // Việc cha và việc con sắp thứ tự ở hai bảng khác nhau: không để bảng này ghi đè chỗ của việc cha trên bảng tổng
+        if (TASK_ID) {
+            var isRoot = card.getAttribute('data-id') === TASK_ID;
+            if (isRoot && evt.from === evt.to) { card.classList.remove('is-saving'); refreshTaskBoard(); return; }
+            order = isRoot ? [TASK_ID] : order.filter(function (id) { return id !== TASK_ID; });
+        }
         post('/work-reports/board/move', { id: card.getAttribute('data-id'), columnId: colId, order: order.join(',') })
             .then(function (res) { return res.json().catch(function () { return {}; }); })
             .then(function (data) {
                 card.classList.remove('is-saving');
-                if (data.status === 'success') flash(card, 'is-saved');
-                else { flash(card, 'is-error'); alert(data.message || 'Không lưu được vị trí thẻ.'); }
+                if (data.status === 'success') { flash(card, 'is-saved'); setTimeout(refreshTaskBoard, 600); }
+                else { if (!statusChanged) revert(evt); flash(card, 'is-error'); alert(data.message || 'Không lưu được vị trí thẻ.'); }
             })
             .catch(function () {
                 card.classList.remove('is-saving');
@@ -101,7 +134,7 @@
                     if (label) label.textContent = pct + '%';
                     bar.parentNode.classList.toggle('is-done', pct === 100);
                 }
-                savePlace(evt);
+                savePlace(evt, true);
             })
             .catch(function () { fail(evt, 'Mất kết nối hoặc không có quyền sửa công việc này.'); });
     }
@@ -112,6 +145,13 @@
         refreshColumns();
         var card = evt.item;
         var status = evt.to.getAttribute('data-status');
+        // Ô đánh giá không phải lối tắt để hoàn thành việc: việc chưa xong kéo vào thì trả về
+        if (evt.to.getAttribute('data-review') === '1' && statusOf(card.getAttribute('data-status')) !== 'COMPLETED') {
+            revert(evt);
+            flash(card, 'is-error');
+            alert('Chỉ việc đã hoàn thành mới đưa vào ô đánh giá được. Hãy hoàn thành việc trước rồi mới đánh giá.');
+            return;
+        }
         if (statusOf(card.getAttribute('data-status')) === status) {
             card.classList.add('is-saving');
             savePlace(evt);

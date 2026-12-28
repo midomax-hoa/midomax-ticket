@@ -42,5 +42,27 @@
             '</div>';
     }
 
-    window.WrPeopleSuggest = { values: values, lookup: lookup, menuItem: menuItem };
+    /**
+     * Đọc ô "@người" khi thêm việc con nhanh: người đầu phụ trách, những người sau theo dõi.
+     * Trả {assignee?, watchers?} (rỗng = để server giao cho người phụ trách việc cha); có tên lạ thì báo và trả null.
+     */
+    function readPicked(input) {
+        var typed = window.cleanMentionList(input.value);
+        var all = (window.allAssigneeNames || []).map(String);
+        var known = all.map(function (n) { return n.toLowerCase(); });
+        var unknown = typed.filter(function (n) { return known.indexOf(n.toLowerCase()) < 0; })[0];
+        // Gõ tay "@TIN" thì gửi đúng tên tài khoản "tin", không tạo ra một người phụ trách khác chỉ vì viết hoa
+        var names = typed.map(function (n) { return all[known.indexOf(n.toLowerCase())]; });
+        if (unknown) {
+            alert('Không tìm thấy người tên "' + unknown + '". Gõ @ để chọn từ danh sách.');
+            input.focus();
+            return null;
+        }
+        var picked = {};
+        if (names.length) picked.assignee = names[0];
+        if (names.length > 1) picked.watchers = names.slice(1).join(',');
+        return picked;
+    }
+
+    window.WrPeopleSuggest = { values: values, lookup: lookup, menuItem: menuItem, readPicked: readPicked };
 })();

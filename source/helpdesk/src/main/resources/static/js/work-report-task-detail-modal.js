@@ -2,8 +2,8 @@
  * Modal CHI TIẾT CÔNG VIỆC (fragments/work-report-task-detail-modal.html) — đổ dữ liệu từ GET /work-reports/detail/{id}.
  * Checklist / nhật ký lưu ngay trong modal (không đóng); trang tự tải lại khi đóng modal nếu có thay đổi.
  * Bình luận + thả cảm xúc: khung trượt bên hông (work-report-task-comments-drawer-and-reactions.js). Hàm chung: WrUi.
- * Đổi trạng thái, giao lại, đổi hạn, thêm việc con: gọi lại các hàm sẵn có của trang (updateStatusAjax,
- * openInlineAssignModal, openInlineDateModal, openCreateSubReportModal) nên giữ nguyên luật server + giải trình trễ hạn.
+ * Thêm việc con: ô nhập nhanh ngay trong popup. Đổi trạng thái, giao lại, đổi hạn: gọi lại các hàm sẵn có của trang (updateStatusAjax,
+ * openInlineAssignModal, openInlineDateModal) nên giữ nguyên luật server + giải trình trễ hạn.
  */
 (function () {
     'use strict';
@@ -27,20 +27,78 @@
         inst.hide();
     }
 
+    function viewOnlyOf(data) { return data.canEdit === false; }
+
+    // ===== Thêm việc con nhanh: tên + @người + tiến độ; để trống người thì giao cho người phụ trách việc cha, hạn theo việc cha =====
+    function clearQuickKid() {
+        $('detailQuickKidInput').value = $('detailQuickKidWho').value = '';
+        $('detailQuickKidPg').value = '0';
+    }
+    /** Gắn gợi ý "@" ở lần mở đầu tiên: lúc này trang đã tạo xong mentionTributeNameList. */
+    var mentionAttached = false;
+    function attachQuickKidMention() {
+        if (mentionAttached || !window.mentionTributeNameList) return;
+        window.mentionTributeNameList.attach($('detailQuickKidWho'));
+        mentionAttached = true;
+    }
+    function toggleQuickKid(open) {
+        var wasOpen = !$('detailQuickKidForm').classList.contains('d-none');
+        $('detailQuickKidForm').classList.toggle('d-none', !open);
+        $('detailQuickKidOpen').classList.toggle('d-none', open);
+        if (!(open && wasOpen)) clearQuickKid(); // đang gõ dở mà bấm "Thêm việc con" lần nữa thì giữ chữ
+        if (open) {
+            attachQuickKidMention();
+            $('detailQuickKidForm').scrollIntoView({ block: 'center' }); // mở từ cột Thao tác thì ô nằm dưới tầm nhìn
+            $('detailQuickKidInput').focus();
+        }
+    }
+    $('detailQuickKidOpen').addEventListener('click', function () { toggleQuickKid(true); });
+    $('detailQuickKidClose').addEventListener('click', function () { toggleQuickKid(false); });
+    $('detailQuickKidForm').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); toggleQuickKid(false); $('detailQuickKidOpen').focus(); } // chỉ đóng ô, không đóng popup
+        else if (e.key === 'Enter' && e.target === $('detailQuickKidPg')) { e.preventDefault(); this.requestSubmit(); }
+    });
+    $('detailQuickKidWho').addEventListener('keydown', function (e) {
+        // Đang mở gợi ý @ thì Escape chỉ đóng gợi ý
+        if (e.key === 'Escape' && window.mentionTributeNameList && window.mentionTributeNameList.isActive) e.stopPropagation();
+    });
+    $('detailQuickKidForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = $('detailQuickKidInput'), title = input.value.trim();
+        if (!current || !title || input.disabled) return;
+        var picked = window.WrPeopleSuggest.readPicked($('detailQuickKidWho'));
+        if (!picked) return;
+        var body = Object.assign({ parentId: current.id, taskTitle: title, status: 'PLANNING', progress: $('detailQuickKidPg').value }, picked);
+        input.disabled = true;
+        post('/work-reports/api/create-subtask', body)
+            .then(function (res) { return res.json(); })
+            .then(function (d) {
+                if (d.status !== 'success') { alert(d.message || 'Không thêm được việc con!'); return; }
+                dirty = true;
+                clearQuickKid();
+                return load(current.id);
+            })
+            .catch(function (err) { console.error(err); alert('Lỗi kết nối khi thêm việc con!'); })
+            .then(function () { input.disabled = false; input.focus(); }); // giữ ô mở để nhập tiếp
+    });
+
     function render(data) {
         var r = data.report, kids = data.childReports || [], checks = data.subtasks || [];
+        if (!current || current.id !== r.id || viewOnlyOf(data)) toggleQuickKid(false); // sang việc khác thì đóng ô thêm nhanh
         current = r;
         kidsById = {};
         kids.forEach(function (k) { kidsById[k.id] = k; });
         window.currentDetailReportId = r.id;
         var mine = handle(r.createdBy).toLowerCase() === ME;
+        U.setNames(data.names); // hiện họ tên thay vì tài khoản đăng nhập
         // Việc cha chỉ hiện làm ngữ cảnh (mình chỉ làm việc con): xem + bình luận, không sửa
-        var viewOnly = data.canEdit === false;
+        var viewOnly = viewOnlyOf(data);
+        $('detailQuickKidOpen').disabled = $('detailKidSideBtn').disabled = viewOnly;
+        $('detailQuickKidWho').placeholder = '@ ' + (r.assignee ? U.nameOf(r.assignee) : 'người phụ trách'); // để trống = người phụ trách việc cha
         var locked = viewOnly || (kids.length > 0 && !mine);
         $('detailIdLabel').textContent = '#' + r.id;
         $('detailProjectName').textContent = r.projectName || 'Dự án chung';
         $('detailTaskTitle').textContent = r.taskTitle || 'Nhiệm vụ';
-        U.setNames(data.names); // hiện họ tên thay vì tài khoản đăng nhập
         $('detailCreatedBy').textContent = r.createdBy ? U.nameOf(r.createdBy) : '--';
         $('detailCreatedAt').textContent = fmt(r.createdAt);
         $('detailAssignee').textContent = r.assignee ? U.nameOf(r.assignee) : 'Chưa giao';
@@ -56,7 +114,15 @@
         $('detailPriority').className = 'wr-pri ' + pri[1];
         $('detailPriority').textContent = pri[0];
         $('detailDueDate').textContent = (r.startDate ? fmt(r.startDate) + ' → ' : '') + (r.effectiveDueDate ? fmt(r.effectiveDueDate) : 'Chưa đặt hạn');
-        $('detailSla').outerHTML = '<span id="detailSla">' + slaTag(r.slaStatus) + '</span>';
+        // Hạn đã đặt: chỉ người tạo việc / Admin đổi được (server cũng chặn)
+        var dueLocked = viewOnly || !!data.dueLocked;
+        $('detailDueBtn').disabled = dueLocked;
+        $('detailDueBtn').title = dueLocked ? 'Hạn đã đặt — chỉ người tạo việc mới được đổi' : 'Đổi hạn chót';
+        $('detailDueBtn').querySelector('i').className = dueLocked ? 'fa-solid fa-lock' : 'fa-regular fa-calendar';
+        $('detailDueSideBtn').classList.toggle('d-none', dueLocked);
+        // Nhãn đánh giá (việc đang nằm trong ô đánh giá trên Bảng) hiện cạnh SLA
+        $('detailSla').outerHTML = '<span id="detailSla">' + slaTag(r.slaStatus) + (data.reviewLabel
+            ? ' <span class="wr-review-tag" title="Đánh giá sau khi hoàn thành"><i class="fa-solid fa-star"></i>' + esc(data.reviewLabel) + '</span>' : '') + '</span>';
 
         var st = String(r.status || 'PLANNING').toUpperCase();
         st = STATUS_TEXT[st] ? st : 'PROGRESS';
@@ -89,6 +155,7 @@
         } else {
             banner.className = 'wr-banner d-none';
         }
+        window.WrAccept.render(r, ME);
         var hasDelay = r.delayReason && String(r.delayReason).trim();
         $('detailDelayReasonContainer').classList.toggle('d-none', !hasDelay);
         $('detailDelayReasonText').textContent = hasDelay ? r.delayReason : '';
@@ -99,7 +166,7 @@
         $('detailKidList').innerHTML = kids.length ? kids.map(function (k) {
             var p = k.progressPercentage || 0;
             return '<div class="wr-kid"><input type="checkbox" ' + (k.status === 'COMPLETED' ? 'checked' : '') + ' data-kid="' + Number(k.id) + '" aria-label="Đánh dấu hoàn thành">' +
-                '<a href="#" class="grow" data-open="' + Number(k.id) + '">' + esc(k.taskTitle) + '</a>' + av(k.assignee) +
+                '<a href="#" class="grow" data-open="' + Number(k.id) + '">' + esc(k.taskTitle) + '</a>' + window.WrAccept.tag(k) + av(k.assignee) +
                 '<span class="wr-kid-due">' + esc(fmt(k.effectiveDueDate || k.dueDate)) + '</span>' +
                 '<span class="wr-kid-pg"><i style="width:' + p + '%"></i></span><b>' + p + '%</b>' + slaTag(k.slaStatus) + '</div>';
         }).join('') : '<p class="wr-muted">Chưa có việc con.</p>';
@@ -185,7 +252,7 @@
             // Lưu xong các hộp này tải lại trang → WrDetailFlow tự mở lại popup; Huỷ thì quay lại ngay
             if (kind === 'assign') WrDetailFlow.via('inlineAssignModal', r.id, function () { openInlineAssignModal(r.id, r.assignee || '', r.watchers || ''); });
             else if (kind === 'date') WrDetailFlow.via('inlineDateModal', r.id, function () { openInlineDateModal(r.id); });
-            else if (kind === 'child') WrDetailFlow.via('createReportModal', r.id, function () { openCreateSubReportModal(r.id, r.taskTitle); });
+            else if (kind === 'child') toggleQuickKid(true); // nhập tại chỗ, không mở form đầy đủ
             return;
         }
         var seg = t.closest('#detailStatusSeg button');

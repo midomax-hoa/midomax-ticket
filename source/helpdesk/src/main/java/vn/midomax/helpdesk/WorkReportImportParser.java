@@ -19,7 +19,10 @@ import java.util.Locale;
  */
 final class WorkReportImportParser {
 
-    /** Một dòng hợp lệ về định dạng. status/priority đã đổi sang mã hệ thống. */
+    /**
+     * Một dòng hợp lệ về định dạng. status/priority đã đổi sang mã hệ thống.
+     * parent trống = việc cha; project trống = việc con lấy theo dự án của việc cha.
+     */
     record Line(int excelRow, String project, String title, String parent, String assignee, String watchers,
                 String status, Integer progress, LocalDate start, LocalDate due, LocalDate done,
                 String priority, String note) {
@@ -30,6 +33,9 @@ final class WorkReportImportParser {
 
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static final DataFormatter FMT = new DataFormatter(Locale.ROOT);
+    static {
+        FMT.setUseCachedValuesForFormulaCells(true); // ô công thức (vd =B2) → lấy giá trị đã tính, không lấy chữ công thức
+    }
 
     private WorkReportImportParser() {
     }
@@ -39,33 +45,39 @@ final class WorkReportImportParser {
         List<String> errors = new ArrayList<>();
         try (Workbook wb = WorkbookFactory.create(in)) {
             Sheet s = wb.getSheet(WorkReportImportTemplate.SHEET);
-            if (s == null || !headerOk(s.getRow(0))) {
+            boolean oldFile = s != null && headerOk(s.getRow(0), WorkReportImportTemplate.OLD_HEADERS);
+            if (s == null || !oldFile && !headerOk(s.getRow(0), WorkReportImportTemplate.HEADERS)) {
                 errors.add("File không đúng mẫu: hãy tải \"File mẫu\" của hệ thống, giữ nguyên sheet \""
                         + WorkReportImportTemplate.SHEET + "\" và dòng tiêu đề.");
                 return new Parsed(lines, errors);
             }
+            int o = oldFile ? 0 : 1; // file mẫu cũ không có cột Loại việc ở đầu
             for (int i = 1; i <= s.getLastRowNum(); i++) {
                 Row r = s.getRow(i);
-                if (r == null || blankRow(r)) continue;
+                if (r == null || blankRow(r, o)) continue;
                 if (lines.size() + errors.size() >= WorkReportImportTemplate.MAX_ROWS) {
                     errors.add("File quá " + WorkReportImportTemplate.MAX_ROWS + " dòng, hãy chia nhỏ.");
                     break;
                 }
                 List<String> rowErr = new ArrayList<>();
                 int n = i + 1;
-                String project = text(r, 0), title = text(r, 1);
-                if (project.isEmpty()) rowErr.add("thiếu Dự án");
+                String project = text(r, o), title = text(r, o + 1), parent = text(r, o + 2);
+                boolean child = oldFile ? !parent.isEmpty() : isChild(text(r, 0), parent, rowErr);
+                if (project.isEmpty() && (oldFile || !child)) rowErr.add("thiếu Dự án");
                 if (title.isEmpty()) rowErr.add("thiếu Tên công việc");
-                String status = status(text(r, 5), rowErr);
-                Integer progress = percent(text(r, 6), rowErr);
-                LocalDate start = date(r, 7, "Ngày bắt đầu", rowErr);
-                LocalDate due = date(r, 8, "Hạn hoàn thành", rowErr);
-                LocalDate done = date(r, 9, "Ngày hoàn thành", rowErr);
-                String priority = priority(text(r, 10), rowErr);
+                tooLong("Dự án", project, rowErr);
+                tooLong("Tên công việc", title, rowErr);
+                tooLong("Người theo dõi", text(r, o + 4), rowErr);
+                String status = status(text(r, o + 5), rowErr);
+                Integer progress = percent(text(r, o + 6), rowErr);
+                LocalDate start = date(r, o + 7, "Ngày bắt đầu", rowErr);
+                LocalDate due = date(r, o + 8, "Hạn hoàn thành", rowErr);
+                LocalDate done = date(r, o + 9, "Ngày hoàn thành", rowErr);
+                String priority = priority(text(r, o + 10), rowErr);
                 if (start != null && due != null && due.isBefore(start)) rowErr.add("Hạn hoàn thành trước Ngày bắt đầu");
                 if (rowErr.isEmpty()) {
-                    lines.add(new Line(n, project, title, text(r, 2), text(r, 3), text(r, 4), status, progress,
-                            start, due, done, priority, text(r, 11)));
+                    lines.add(new Line(n, project, title, parent, text(r, o + 3), text(r, o + 4), status, progress,
+                            start, due, done, priority, text(r, o + 11)));
                 } else {
                     errors.add("Dòng " + n + ": " + String.join("; ", rowErr));
                 }
@@ -77,16 +89,35 @@ final class WorkReportImportParser {
         return new Parsed(lines, errors);
     }
 
-    private static boolean headerOk(Row h) {
+    /** Loại việc phải khớp với ô Thuộc việc cha, để không nhập nhầm việc con thành việc cha. */
+    private static boolean isChild(String type, String parent, List<String> err) {
+        switch (key(type)) {
+            case "viec cha":
+                if (!parent.isEmpty()) err.add("là Việc cha thì để trống cột Thuộc việc cha (hoặc đổi Loại việc thành Việc con)");
+                return false;
+            case "viec con":
+                if (parent.isEmpty()) err.add("là Việc con thì phải chọn Thuộc việc cha");
+                return true;
+            case "": err.add("thiếu Loại việc (chọn Việc cha hoặc Việc con)"); return !parent.isEmpty();
+            default: err.add("Loại việc \"" + type + "\" không hợp lệ (Việc cha / Việc con)"); return !parent.isEmpty();
+        }
+    }
+
+    private static boolean headerOk(Row h, List<String> want) {
         if (h == null) return false;
-        List<String> want = WorkReportImportTemplate.HEADERS;
         for (int i = 0; i < want.size(); i++) if (!key(text(h, i)).equals(key(want.get(i)))) return false;
         return true;
     }
 
-    private static boolean blankRow(Row r) {
-        for (int i = 0; i < WorkReportImportTemplate.HEADERS.size(); i++) if (!text(r, i).isEmpty()) return false;
+    /** Dòng trống. Không tính cột Loại việc (from = 1): kéo sẵn "Việc cha / Việc con" xuống cả cột thì các dòng chưa điền gì vẫn là trống. */
+    private static boolean blankRow(Row r, int from) {
+        for (int i = from; i < WorkReportImportTemplate.HEADERS.size(); i++) if (!text(r, i).isEmpty()) return false;
         return true;
+    }
+
+    /** Cột chữ trong DB dài tối đa 255 ký tự: báo theo dòng thay vì để lỗi DB làm hỏng cả lần nhập. */
+    private static void tooLong(String label, String v, List<String> err) {
+        if (v.length() > 255) err.add(label + " dài quá 255 ký tự");
     }
 
     static String text(Row r, int col) {

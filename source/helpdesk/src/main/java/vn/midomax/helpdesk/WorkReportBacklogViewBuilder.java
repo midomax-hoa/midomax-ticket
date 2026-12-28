@@ -20,12 +20,12 @@ public final class WorkReportBacklogViewBuilder {
     private WorkReportBacklogViewBuilder() {
     }
 
-    public static List<WorkReport> build(List<WorkReport> scoped, String assignee, String project) {
+    public static List<WorkReport> build(List<WorkReport> scoped, String assignee, WorkReportProjectFilter projects) {
         return scoped.stream()
                 .filter(WorkReport::isBacklog)
                 .filter(r -> r.getParentId() == null || r.getParentId() <= 0)
                 .filter(r -> isAll(assignee) || assignee.equalsIgnoreCase(r.getAssignee()))
-                .filter(r -> isAll(project) || project.equalsIgnoreCase(r.getProjectName()))
+                .filter(projects::matches)
                 .sorted(Comparator.<WorkReport, Integer>comparing(r -> PRIORITY_RANK.getOrDefault(
                                 r.getPriority() == null ? "NORMAL" : r.getPriority().toUpperCase(), 2))
                         .thenComparing(WorkReport::getId, Comparator.nullsLast(Comparator.reverseOrder())))

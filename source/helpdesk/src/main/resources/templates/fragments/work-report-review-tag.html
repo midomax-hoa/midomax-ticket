@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Nhãn đánh giá của một việc đã hoàn thành = tên ô đánh giá nó đang nằm trên Bảng (reviewLabels: id ô → tên, WorkBoardColumnService). -->
+<span th:fragment="tag(r)" class="wr-review-tag" title="Đánh giá sau khi hoàn thành"
+      th:if="${reviewLabels != null and r.status == 'COMPLETED' and reviewLabels.containsKey(r.boardColumnId)}"><i
+        class="fa-solid fa-star"></i><span th:text="${reviewLabels.get(r.boardColumnId)}">Tốt</span></span>
+</body>
+</html>

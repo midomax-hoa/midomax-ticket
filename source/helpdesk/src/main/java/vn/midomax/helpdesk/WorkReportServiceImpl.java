@@ -484,7 +484,7 @@ public class WorkReportServiceImpl implements WorkReportService {
     }
 
     @Override
-    public WorkReport createSubReport(Long parentId, String taskTitle, String assignee, String watchers, String status, String dueDateStr) {
+    public WorkReport createSubReport(Long parentId, String taskTitle, String assignee, String watchers, String status, String dueDateStr, Integer progress) {
         WorkReport parent = getReportById(parentId);
         assertNotClosed(parent);
         WorkReport child = new WorkReport();
@@ -499,6 +499,11 @@ public class WorkReportServiceImpl implements WorkReportService {
         child.setStatus((status != null && !status.trim().isEmpty()) ? status.trim() : (parent != null && parent.getStatus() != null ? parent.getStatus() : "PLANNING"));
         if (child.isBacklog()) child.setStatus("PLANNING"); // việc con không nằm trong Backlog (kể cả khi cha đang ở Backlog)
         child.setProgressPercentage(0);
+        // Có nhập tiến độ thì trạng thái đi theo tiến độ
+        if (progress != null && progress > 0) {
+            child.setProgressPercentage(Math.min(progress, 100));
+            child.setStatus(progress >= 100 ? "COMPLETED" : "PROGRESS");
+        }
         if ("COMPLETED".equalsIgnoreCase(child.getStatus())) {
             child.setProgressPercentage(100);
         }

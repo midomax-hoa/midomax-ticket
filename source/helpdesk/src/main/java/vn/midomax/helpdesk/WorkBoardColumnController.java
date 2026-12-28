@@ -24,19 +24,21 @@ public class WorkBoardColumnController {
     }
 
     @PostMapping
-    public Map<String, Object> create(@RequestParam("name") String name, @RequestParam("status") String status,
+    public Map<String, Object> create(@RequestParam("name") String name,
+                                      @RequestParam(value = "status", required = false) String status,
+                                      @RequestParam(value = "review", defaultValue = "false") boolean review, // true = ô đánh giá
                                       Authentication auth) {
-        return json(service.create(name, status, WorkReportController.currentHandle(auth)));
+        return json(service.create(name, status, review, WorkReportController.currentHandle(auth)));
     }
 
     @PostMapping("/{id}/rename")
-    public Map<String, Object> rename(@PathVariable("id") Long id, @RequestParam("name") String name) {
-        return json(service.rename(id, name));
+    public Map<String, Object> rename(@PathVariable("id") Long id, @RequestParam("name") String name, Authentication auth) {
+        return json(service.rename(id, name, WorkReportController.currentHandle(auth), isAdmin(auth)));
     }
 
     @PostMapping("/{id}/delete")
     public Map<String, Object> delete(@PathVariable("id") Long id, Authentication auth) {
-        service.delete(id, WorkReportController.currentHandle(auth), isManager(auth));
+        service.delete(id, WorkReportController.currentHandle(auth), isManager(auth), isAdmin(auth));
         return Map.of("status", "success");
     }
 
@@ -66,6 +68,10 @@ public class WorkBoardColumnController {
         return ids;
     }
 
+    private static boolean isAdmin(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
     private static boolean isManager(Authentication auth) {
         return auth != null && auth.getAuthorities().stream().anyMatch(a -> Set.of("ROLE_ADMIN", "ROLE_IT", "ROLE_MANAGER")
                 .contains(a.getAuthority()));
@@ -77,6 +83,7 @@ public class WorkBoardColumnController {
         m.put("id", c.getId());
         m.put("name", c.getName());
         m.put("columnStatus", c.getStatus());
+        m.put("review", c.isReview());
         m.put("createdBy", c.getCreatedBy());
         return m;
     }

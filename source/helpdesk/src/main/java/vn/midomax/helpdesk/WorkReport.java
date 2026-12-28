@@ -63,6 +63,38 @@ public class WorkReport {
 
     private LocalDateTime updatedAt;
 
+    public static final String ACCEPT_PENDING = "PENDING", ACCEPT_ACCEPTED = "ACCEPTED", ACCEPT_DECLINED = "DECLINED";
+
+    /** Người được giao đã nhận việc chưa; null = không cần nhận (việc cũ, tự giao cho mình, nhập Excel). */
+    @Column(name = "accept_status", length = 20)
+    private String acceptStatus;
+
+    @Column(name = "decline_reason", length = 500)
+    private String declineReason;
+
+    @Column(name = "assigned_by")
+    private String assignedBy; // handle người giao gần nhất, để báo khi việc được nhận / bị từ chối
+
+    /** Gọi mỗi khi việc được giao cho người mới: giao cho người khác thì phải chờ họ nhận. */
+    public void assignedBy(String actor) {
+        boolean self = assignee == null || assignee.isBlank() || assignee.trim().equalsIgnoreCase(actor);
+        acceptStatus = self ? null : ACCEPT_PENDING;
+        assignedBy = self ? null : actor;
+        declineReason = null;
+    }
+
+    /** PENDING / DECLINED để hiện nhãn và nút; null khi không còn gì phải nhắc (đã nhận, không cần nhận, việc đã xong). */
+    @jakarta.persistence.Transient
+    public String getAcceptState() {
+        return isDone() || ACCEPT_ACCEPTED.equals(acceptStatus) ? null : acceptStatus;
+    }
+
+    public String getAcceptStatus() { return acceptStatus; }
+    public void setAcceptStatus(String acceptStatus) { this.acceptStatus = acceptStatus; }
+    public String getDeclineReason() { return declineReason; }
+    public void setDeclineReason(String declineReason) { this.declineReason = declineReason; }
+    public String getAssignedBy() { return assignedBy; }
+
     /** Cột trên Bảng công việc (work_board_columns.id); null = cột đầu tiên có cùng trạng thái. */
     @Column(name = "board_column_id")
     private Long boardColumnId;
@@ -118,10 +150,26 @@ public class WorkReport {
         stampCompletion();
     }
 
+    /** Trạng thái lúc nạp từ DB — để biết việc VỪA chuyển sang Hoàn thành ở lần lưu này. */
+    @jakarta.persistence.Transient
+    private String loadedStatus;
+
+    @jakarta.persistence.PostLoad
+    @jakarta.persistence.PostPersist
+    protected void rememberLoadedStatus() { loadedStatus = status; }
+
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
         stampCompletion();
+        // Đổi trạng thái → bỏ cột cũ (cột chỉ có nghĩa với đúng trạng thái của nó): thẻ về cột đầu tiên của trạng thái mới,
+        // nên việc đã đánh giá bị mở lại rồi hoàn thành lần nữa không tự quay lại ô đánh giá cũ.
+        // Kéo thẻ trên Bảng thì /board/move đặt cột mới ngay sau khi đổi trạng thái.
+        if (loadedStatus != null && (status == null || !loadedStatus.trim().equalsIgnoreCase(status.trim()))) {
+            boardColumnId = null;
+            boardPosition = null;
+        }
+        loadedStatus = status;
     }
 
     // Getters and Setters
@@ -246,6 +294,15 @@ public class WorkReport {
     @jakarta.persistence.Transient
     public LocalDateTime getEffectiveDueDate() {
         return parentDueDate != null ? parentDueDate : dueDate;
+    }
+
+    /**
+     * Việc đã có hạn chót thì chỉ người tạo việc (hoặc Admin) được đổi — người được giao / người theo dõi
+     * không tự dời hạn của mình. Việc chưa có hạn thì ai sửa được việc cũng đặt được.
+     */
+    public boolean deadlineLockedFor(String me, boolean admin) {
+        boolean creator = me != null && createdBy != null && me.trim().equalsIgnoreCase(createdBy.trim());
+        return getEffectiveDueDate() != null && !creator && !admin;
     }
 
     @jakarta.persistence.Transient

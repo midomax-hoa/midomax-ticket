@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Nhãn "chờ nhận việc" / "từ chối" của một việc (Bảng, Danh sách, dòng việc con). Nút bấm nằm trong popup chi tiết. -->
+<span th:fragment="tag(r)" th:if="${r.acceptState != null}" class="wr-acc" th:classappend="${r.acceptState == 'DECLINED' ? 'no' : ''}"
+      th:with="mine=${#strings.equalsIgnoreCase(r.assignee, currentUser)}, no=${r.acceptState == 'DECLINED'}"
+      th:title="${no ? 'Lý do: ' + r.declineReason : null}"><i
+        th:class="${no ? 'fa-solid fa-ban' : 'fa-regular fa-hourglass-half'}"></i><span
+        th:text="${no ? (mine ? 'Bạn' : r.assignee) + ' từ chối' : 'Chờ ' + (mine ? 'bạn' : r.assignee) + ' nhận'}">Chờ nhận</span></span>
+</body>
+</html>

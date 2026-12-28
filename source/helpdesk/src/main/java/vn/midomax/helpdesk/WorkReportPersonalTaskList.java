@@ -19,16 +19,18 @@ final class WorkReportPersonalTaskList {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    /** Một dòng trong khung. dueClass: over (quá hạn) / today / open / none (chưa có hạn). */
+    /** Một dòng trong khung. dueClass: over (quá hạn) / today / open / none (chưa có hạn); pending: chưa bấm nhận việc. */
     public record Item(Long id, String title, String project, String parentTitle, int progress,
-                       String dueLabel, String dueClass) {
+                       String dueLabel, String dueClass, boolean pending) {
     }
 
     private WorkReportPersonalTaskList() {
     }
 
+    /** Việc mình đã từ chối thì không tính là "đang giao cho bạn" nữa. */
     static boolean isAssignedTo(WorkReport r, String me) {
-        return me != null && me.equalsIgnoreCase(r.getAssignee()) && !"COMPLETED".equalsIgnoreCase(r.getStatus());
+        return me != null && me.equalsIgnoreCase(r.getAssignee()) && !"COMPLETED".equalsIgnoreCase(r.getStatus())
+                && !WorkReport.ACCEPT_DECLINED.equals(r.getAcceptState());
     }
 
     static boolean isWaitingFor(WorkReport r, String me) {
@@ -66,7 +68,8 @@ final class WorkReportPersonalTaskList {
         };
         return new Item(r.getId(), r.getTaskTitle(), WorkReportTimelineAndDashboardViewBuilder.projectOf(r),
                 r.getParentId() == null ? null : titles.get(r.getParentId()),
-                r.getProgressPercentage() == null ? 0 : r.getProgressPercentage(), label, cls);
+                r.getProgressPercentage() == null ? 0 : r.getProgressPercentage(), label, cls,
+                WorkReport.ACCEPT_PENDING.equals(r.getAcceptState()));
     }
 
     /** Việc gốc (cha trên cùng) chứa việc này; chính nó nếu là việc cha. */

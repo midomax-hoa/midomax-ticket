@@ -35,11 +35,14 @@ public class WorkReportBoardAndCalendarViewBuilder {
         private final String status, label, createdBy;
         private final List<WorkReport> cards;
         private final int hiddenCount;
+        private final boolean review;
 
         BoardColumn(WorkBoardColumn c, List<WorkReport> cards, int hiddenCount) {
             this.id = c.getId(); this.status = c.getStatus(); this.label = c.getName(); this.createdBy = c.getCreatedBy();
-            this.cards = cards; this.hiddenCount = hiddenCount;
+            this.cards = cards; this.hiddenCount = hiddenCount; this.review = c.isReview();
         }
+        /** Ô đánh giá (nhìn lại sau khi xong) — hiện liền sau các cột làm việc. */
+        public boolean isReview() { return review; }
         public Long getId() { return id; }
         public String getStatus() { return status; }
         public String getLabel() { return label; }
@@ -72,21 +75,33 @@ public class WorkReportBoardAndCalendarViewBuilder {
      */
     public List<BoardColumn> buildBoard(List<WorkReport> filtered, String dateFilter, LocalDate today,
                                         List<WorkBoardColumn> boardColumns) {
+        return layout(filtered.stream().filter(r -> r.getParentId() == null || r.getParentId() <= 0).collect(Collectors.toList()),
+                dateFilter, today, boardColumns, null);
+    }
+
+    /** Bảng của một công việc (xem {@link WorkReportTaskBoard}): cards gồm việc cha + việc con; việc cha ghim đầu cột của nó. */
+    public List<BoardColumn> buildTaskBoard(WorkReport root, List<WorkReport> cards, LocalDate today,
+                                            List<WorkBoardColumn> boardColumns) {
+        return layout(cards, "ALL", today, boardColumns, root.getId());
+    }
+
+    private List<BoardColumn> layout(List<WorkReport> reports, String dateFilter, LocalDate today,
+                                     List<WorkBoardColumn> boardColumns, Long pinnedId) {
         List<WorkBoardColumn> cols = new ArrayList<>(boardColumns == null || boardColumns.isEmpty() ? DEFAULT_COLUMNS : boardColumns);
         // Trạng thái nào không còn cột (vd 2 người xoá cùng lúc) thì thêm cột mặc định — thẻ không được biến mất
         for (WorkBoardColumn d : DEFAULT_COLUMNS) {
-            if (cols.stream().noneMatch(c -> d.getStatus().equals(c.getStatus()))) cols.add(d);
+            if (cols.stream().noneMatch(c -> !c.isReview() && d.getStatus().equals(c.getStatus()))) cols.add(d);
         }
+        cols.sort(Comparator.comparing(WorkBoardColumn::isReview)); // ô đánh giá luôn đứng sau các cột làm việc (sort ổn định)
         Map<Long, WorkBoardColumn> byId = new HashMap<>();
         Map<String, WorkBoardColumn> firstOfStatus = new HashMap<>();
         Map<WorkBoardColumn, List<WorkReport>> buckets = new IdentityHashMap<>();
         for (WorkBoardColumn c : cols) {
             if (c.getId() != null) byId.put(c.getId(), c);
-            firstOfStatus.putIfAbsent(c.getStatus(), c);
+            if (!c.isReview()) firstOfStatus.putIfAbsent(c.getStatus(), c); // việc mới xong không tự rơi vào ô đánh giá
             buckets.put(c, new ArrayList<>());
         }
-        for (WorkReport r : filtered) {
-            if (r.getParentId() != null && r.getParentId() > 0) continue;
+        for (WorkReport r : reports) {
             String st = normalizedStatus(r);
             WorkBoardColumn home = byId.get(r.getBoardColumnId());
             if (home == null || !st.equals(home.getStatus())) home = firstOfStatus.get(st);
@@ -101,8 +116,9 @@ public class WorkReportBoardAndCalendarViewBuilder {
                     WorkReportBoardAndCalendarViewBuilder::completedMoment, Comparator.nullsLast(Comparator.reverseOrder()))
                     : openCardOrder();
             List<WorkReport> cards = buckets.get(c);
-            cards.sort(Comparator.comparing((WorkReport r) -> manualPosition(r, c),
-                    Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(auto));
+            cards.sort(Comparator.comparing((WorkReport r) -> pinnedId == null || !pinnedId.equals(r.getId()))
+                    .thenComparing(r -> manualPosition(r, c), Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(auto));
             int hidden = 0;
             if (completedCol && cards.size() > MAX_COMPLETED_CARDS) {
                 hidden = cards.size() - MAX_COMPLETED_CARDS;
@@ -149,7 +165,7 @@ public class WorkReportBoardAndCalendarViewBuilder {
      * Màu theo SLA: quá hạn đỏ, hoàn thành xanh lá, đang làm xanh dương, còn lại xám.
      * Thymeleaf serialize List<Map> thành JSON có escape nên an toàn khi nhúng vào script.
      */
-    public List<Map<String, Object>> buildCalendarEvents(List<WorkReport> filtered) {
+    public List<Map<String, Object>> buildCalendarEvents(List<WorkReport> filtered, java.util.function.Predicate<WorkReport> canChangeDue) {
         DateTimeFormatter iso = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
         List<Map<String, Object>> events = new ArrayList<>();
         for (WorkReport r : filtered) {
@@ -167,7 +183,7 @@ public class WorkReportBoardAndCalendarViewBuilder {
             e.put("allDay", r.getEffectiveDueDate() == null);
             // Chỉ cho kéo đổi ngày khi sự kiện đang nằm ở hạn chót RIÊNG của việc: việc con ăn theo hạn
             // của việc cha (effectiveDueDate) và việc chỉ có ngày bắt đầu thì kéo cũng không đổi được gì.
-            e.put("editable", r.getDueDate() != null && r.getParentDueDate() == null);
+            e.put("editable", r.getDueDate() != null && r.getParentDueDate() == null && canChangeDue.test(r));
             e.put("backgroundColor", color);
             e.put("borderColor", color);
             e.put("extendedProps", Map.of(

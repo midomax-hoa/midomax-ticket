@@ -25,13 +25,15 @@
                     <button type="button" class="wr-d-x" data-bs-dismiss="modal" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
                 </header>
 
+                <!-- Nhận việc / Từ chối: work-report-task-accept-or-decline.js -->
+                <div class="wr-banner d-none" id="detailAccept"></div>
                 <div class="wr-banner d-none" id="detailBanner"></div>
 
                 <div class="wr-d-grid">
                     <div class="wr-d-main">
                         <div class="wr-d-meta">
                             <div>
-                                <span class="wr-caps">IT phụ trách</span>
+                                <span class="wr-caps">Người phụ trách</span>
                                 <button type="button" class="wr-person" data-wr-act="assign" title="Giao lại việc">
                                     <span class="wr-av" id="detailAssigneeAv">?</span><span id="detailAssignee">--</span><i class="fa-solid fa-chevron-down"></i>
                                 </button>
@@ -47,7 +49,7 @@
                             </div>
                             <div>
                                 <span class="wr-caps">Thời gian · SLA</span>
-                                <button type="button" class="wr-plain" data-wr-act="date" title="Đổi hạn chót">
+                                <button type="button" class="wr-plain" id="detailDueBtn" data-wr-act="date" title="Đổi hạn chót">
                                     <i class="fa-regular fa-calendar"></i><span id="detailDueDate">--</span>
                                 </button>
                                 <div><span class="wr-sla" id="detailSla">--</span></div>
@@ -81,7 +83,17 @@
                         <section class="wr-d-sec">
                             <h3><i class="fa-solid fa-layer-group"></i><span>Việc con (<span id="detailKidCount">0/0</span>)</span></h3>
                             <div id="detailKidList"></div>
-                            <button type="button" class="wr-d-btn inline" data-wr-act="child"><i class="fa-solid fa-plus"></i>Thêm việc con</button>
+                            <!-- Thêm nhanh tại chỗ: tên + @người + tiến độ (chỉ tên là bắt buộc); nút ở cột Thao tác cũng mở ô này -->
+                            <button type="button" class="wr-d-btn inline" id="detailQuickKidOpen"><i class="fa-solid fa-plus"></i>Thêm việc con</button>
+                            <form class="wr-row wr-qk d-none" id="detailQuickKidForm" autocomplete="off">
+                                <input type="text" class="wr-d-input" id="detailQuickKidInput" maxlength="255" placeholder="Tên việc con... (Enter để thêm)" aria-label="Tên việc con">
+                                <input type="text" class="wr-d-input wr-qk-who" id="detailQuickKidWho" placeholder="@ người phụ trách" aria-label="Người phụ trách" title="Gõ @ để chọn. Chọn nhiều người thì người đầu phụ trách, những người sau theo dõi">
+                                <select class="wr-d-input wr-qk-pg" id="detailQuickKidPg" aria-label="Tiến độ" title="Tiến độ">
+                                    <option th:each="p : ${#numbers.sequence(0, 90, 10)}" th:value="${p}" th:text="${p + '%'}">0%</option>
+                                </select>
+                                <button type="submit" class="wr-d-btn inline">Thêm</button>
+                                <button type="button" class="wr-icon-btn" id="detailQuickKidClose" title="Đóng" aria-label="Đóng ô thêm việc con"><i class="fa-solid fa-xmark"></i></button>
+                            </form>
                         </section>
 
                         <section class="wr-d-sec">
@@ -99,9 +111,9 @@
                         <button type="button" class="wr-d-btn wr-d-btn-chat" data-wr-chat="toggle" aria-controls="detailChat">
                             <i class="fa-regular fa-comments"></i>Bình luận<b class="wr-chat-count" data-wr-chat-count>0</b>
                         </button>
-                        <button type="button" class="wr-d-btn" data-wr-act="child"><i class="fa-solid fa-layer-group"></i>Thêm việc con</button>
+                        <button type="button" class="wr-d-btn" id="detailKidSideBtn" data-wr-act="child"><i class="fa-solid fa-layer-group"></i>Thêm việc con</button>
                         <button type="button" class="wr-d-btn" data-wr-act="assign"><i class="fa-solid fa-user-pen"></i>Giao lại việc</button>
-                        <button type="button" class="wr-d-btn" data-wr-act="date"><i class="fa-regular fa-calendar"></i>Đổi timeline</button>
+                        <button type="button" class="wr-d-btn" id="detailDueSideBtn" data-wr-act="date"><i class="fa-regular fa-calendar"></i>Đổi timeline</button>
                         <form method="post" class="m-0 d-none" id="detailDeleteForm" onsubmit="return confirm('Bạn có chắc muốn xóa công việc này?');">
                             <button type="submit" class="wr-d-btn danger"><i class="fa-regular fa-trash-can"></i>Xoá công việc</button>
                         </form>

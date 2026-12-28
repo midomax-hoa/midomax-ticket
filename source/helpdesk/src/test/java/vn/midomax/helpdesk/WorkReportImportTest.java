@@ -55,10 +55,13 @@ class WorkReportImportTest {
         return req.with(oidcLogin().oidcUser(new DefaultOidcUser(List.of(new SimpleGrantedAuthority("ROLE_ADMIN")), token, "name")));
     }
 
-    /** Lấy chính file mẫu của hệ thống rồi điền các dòng (mỗi dòng 12 cột theo HEADERS). */
+    /** Lấy chính file mẫu của hệ thống rồi điền các dòng (mỗi dòng 13 cột theo HEADERS). */
     private MockMultipartFile filled(String[]... rows) throws Exception {
-        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(WorkReportImportTemplate.build()));
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+        return filledIn(new XSSFWorkbook(new ByteArrayInputStream(WorkReportImportTemplate.build())), rows);
+    }
+
+    private MockMultipartFile filledIn(Workbook book, String[]... rows) throws Exception {
+        try (Workbook wb = book; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet s = wb.getSheet(WorkReportImportTemplate.SHEET);
             for (int i = 0; i < rows.length; i++) {
                 Row r = s.createRow(i + 1);
@@ -79,7 +82,7 @@ class WorkReportImportTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
         try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(body))) {
             assertThat(wb.getSheet(WorkReportImportTemplate.SHEET).getRow(0).getCell(1).getStringCellValue())
-                    .isEqualTo("Tên công việc *");
+                    .isEqualTo("Dự án\n(BẮT BUỘC với việc cha)");
             assertThat(wb.getSheet("Huong dan")).isNotNull();
         }
     }
@@ -87,9 +90,9 @@ class WorkReportImportTest {
     @Test
     void nhapDungMauLuuCaViecChaVaViecCon() throws Exception {
         MockMultipartFile f = filled(
-                new String[]{PROJECT, "Làm lại trang chủ", "", "", "zqnhapdev", "Hoàn thành", "", "01/03/2025", "30/06/2025", "20/06/2025", "Cao", "Xong đợt 1"},
-                new String[]{PROJECT, "Thiết kế banner", "làm lại TRANG CHỦ", "zqnhapdev@midomax.vn", "", "Hoàn thành", "", "", "", "", "", ""},
-                new String[]{PROJECT, "Viết nội dung", "Làm lại trang chủ", "", "", "Đang làm", "40", "", "", "", "", ""});
+                new String[]{"Việc cha", PROJECT, "Làm lại trang chủ", "", "", "zqnhapdev", "Hoàn thành", "", "01/03/2025", "30/06/2025", "20/06/2025", "Cao", "Xong đợt 1"},
+                new String[]{"Việc con", "", "Thiết kế banner", "làm lại TRANG CHỦ", "zqnhapdev@midomax.vn", "", "Hoàn thành", "", "", "", "", "", ""},
+                new String[]{"việc con", PROJECT, "Viết nội dung", "Làm lại trang chủ", "", "", "Đang làm", "40", "", "", "", "", ""});
         mockMvc.perform(asUser(multipart("/work-reports/import").file(f)).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("successMessage", "Đã nhập 1 việc cha và 2 việc con từ file."));
@@ -113,10 +116,10 @@ class WorkReportImportTest {
     @Test
     void coDongSaiThiKhongLuuDongNaoVaBaoDungDong() throws Exception {
         MockMultipartFile f = filled(
-                new String[]{PROJECT, "Việc đúng", "", "", "", "Kế hoạch", "", "", "", "", "", ""},
-                new String[]{"", "Thiếu dự án", "", "", "", "", "", "", "", "", "", ""},
-                new String[]{PROJECT, "Sai người", "", "khongcoai", "", "Đang làm", "150", "32/13/2025", "", "", "Gấp lắm", ""},
-                new String[]{PROJECT, "Con mồ côi", "Việc không tồn tại", "", "", "", "", "", "", "", "", ""});
+                new String[]{"Việc cha", PROJECT, "Việc đúng", "", "", "", "Kế hoạch", "", "", "", "", "", ""},
+                new String[]{"Việc cha", "", "Thiếu dự án", "", "", "", "", "", "", "", "", "", ""},
+                new String[]{"Việc cha", PROJECT, "Sai người", "", "khongcoai", "", "Đang làm", "150", "32/13/2025", "", "", "Gấp lắm", ""},
+                new String[]{"Việc con", PROJECT, "Con mồ côi", "Việc không tồn tại", "", "", "", "", "", "", "", "", ""});
         mockMvc.perform(asUser(multipart("/work-reports/import").file(f)).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("importErrorCount", 3))
@@ -128,6 +131,80 @@ class WorkReportImportTest {
                     assertThat(errs.get(2)).startsWith("Dòng 5:").contains("không thấy việc cha");
                 });
         assertThat(imported()).isEmpty();
+    }
+
+    /** Kéo sẵn cột Loại việc xuống các dòng chưa điền thì các dòng đó coi là trống; ô quá 255 ký tự báo theo dòng. */
+    @Test
+    void dongChiCoLoaiViecBoQuaVaOQuaDaiBaoTheoDong() throws Exception {
+        mockMvc.perform(asUser(multipart("/work-reports/import").file(filled(
+                        new String[]{"Việc cha", PROJECT, "Chỉ một việc", "", "", "", "", "", "", "", "", "", ""},
+                        new String[]{"Việc cha"}, new String[]{"Việc con"}))).with(csrf()))
+                .andExpect(flash().attribute("successMessage", "Đã nhập 1 việc cha và 0 việc con từ file."));
+
+        List<String> errs = errorsOf(filled(
+                new String[]{"Việc cha", PROJECT, "x".repeat(256), "", "", "", "", "", "", "", "", "", ""}));
+        assertThat(errs).hasSize(1);
+        assertThat(errs.get(0)).startsWith("Dòng 2:").contains("Tên công việc dài quá 255 ký tự");
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> errorsOf(MockMultipartFile f) throws Exception {
+        return (List<String>) mockMvc.perform(asUser(multipart("/work-reports/import").file(f)).with(csrf()))
+                .andReturn().getFlashMap().get("importErrors");
+    }
+
+    @Test
+    void loaiViecPhaiKhopVoiOThuocViecCha() throws Exception {
+        List<String> errs = errorsOf(filled(
+                new String[]{"Việc cha", PROJECT, "Cha A"},
+                new String[]{"", PROJECT, "Quên loại"},
+                new String[]{"Việc con", PROJECT, "Quên chọn cha"},
+                new String[]{"Việc cha", PROJECT, "Cha mà có cha", "Cha A"},
+                new String[]{"Việc cháu", PROJECT, "Loại lạ"}));
+        assertThat(errs).hasSize(4);
+        assertThat(errs.get(0)).startsWith("Dòng 3:").contains("thiếu Loại việc");
+        assertThat(errs.get(1)).startsWith("Dòng 4:").contains("phải chọn Thuộc việc cha");
+        assertThat(errs.get(2)).startsWith("Dòng 5:").contains("để trống cột Thuộc việc cha");
+        assertThat(errs.get(3)).startsWith("Dòng 6:").contains("không hợp lệ");
+        assertThat(imported()).isEmpty();
+    }
+
+    @Test
+    void viecConTrongDuAnMaTenChaTrungThiBaoDienDuAn() throws Exception {
+        List<String> errs = errorsOf(filled(
+                new String[]{"Việc cha", PROJECT, "Trùng"},
+                new String[]{"Việc cha", "ZQ Khác", "Trùng"},
+                new String[]{"Việc con", "", "Con", "Trùng"}));
+        assertThat(errs).singleElement().asString().startsWith("Dòng 4:").contains("điền thêm Dự án");
+    }
+
+    @Test
+    void fileMauCuVanNhapDuoc() throws Exception {
+        Workbook old = new XSSFWorkbook();
+        Row h = old.createSheet(WorkReportImportTemplate.SHEET).createRow(0);
+        for (int i = 0; i < WorkReportImportTemplate.OLD_HEADERS.size(); i++) h.createCell(i).setCellValue(WorkReportImportTemplate.OLD_HEADERS.get(i));
+        mockMvc.perform(asUser(multipart("/work-reports/import").file(filledIn(old,
+                        new String[]{PROJECT, "Cha", "", "", "", "", "", "", "", "", "Cao", "ghi chú"},
+                        new String[]{PROJECT, "Con", "Cha"}))).with(csrf()))
+                .andExpect(flash().attribute("successMessage", "Đã nhập 1 việc cha và 1 việc con từ file."));
+        assertThat(imported()).filteredOn(r -> r.getParentId() == null).singleElement()
+                .extracting(WorkReport::getPriority, WorkReport::getDailyReport).containsExactly("HIGH", "ghi chú");
+    }
+
+    /** Công thức sheet ẩn gom đúng tên các việc cha để làm danh sách chọn. */
+    @Test
+    void danhSachChonViecChaLayTuCacDongViecCha() throws Exception {
+        MockMultipartFile f = filled(
+                new String[]{"Việc cha", PROJECT, "Cha 1"}, new String[]{"Việc con", "", "Con", "Cha 1"},
+                new String[]{"Việc cha", PROJECT, "Cha 2"});
+        try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(f.getBytes()))) {
+            var eval = wb.getCreationHelper().createFormulaEvaluator();
+            Sheet p = wb.getSheet(WorkReportImportTemplate.PARENT_LIST_SHEET);
+            assertThat(eval.evaluate(p.getRow(1).getCell(1)).getStringValue()).isEqualTo("Cha 1");
+            assertThat(eval.evaluate(p.getRow(2).getCell(1)).getStringValue()).isEqualTo("Cha 2");
+            assertThat(eval.evaluate(p.getRow(3).getCell(1)).getStringValue()).isEmpty();
+            assertThat(eval.evaluate(p.getRow(3).getCell(0)).getNumberValue()).isEqualTo(2);
+        }
     }
 
     @Test

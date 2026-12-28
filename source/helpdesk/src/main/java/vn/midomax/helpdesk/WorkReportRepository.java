@@ -34,4 +34,9 @@ public interface WorkReportRepository extends JpaRepository<WorkReport, Long> {
     @Modifying(clearAutomatically = true)
     @Query("update WorkReport r set r.boardColumnId = null where r.boardColumnId = :col")
     int detachFromBoardColumn(@Param("col") Long columnId);
+
+    /** Số việc đang nằm trong cột mà KHÔNG do :user tạo (:user đã viết thường, bỏ khoảng trắng hai đầu). */
+    @Query("select count(r) from WorkReport r where r.boardColumnId = :col"
+            + " and (r.createdBy is null or lower(trim(r.createdBy)) <> :user)")
+    long countInColumnNotCreatedBy(@Param("col") Long columnId, @Param("user") String user);
 }

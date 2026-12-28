@@ -83,6 +83,9 @@
 .wr-d-x:hover { background: rgba(255,255,255,.1); }
 .wr-banner { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 13px; }
 .wr-banner .grow { flex: 1; } .wr-banner.wait { background: rgba(240,122,18,.18); box-shadow: inset 3px 0 0 #F07A12; } .wr-banner.done { background: rgba(18,165,148,.18); box-shadow: inset 3px 0 0 #12A594; }
+.wr-banner.no { background: rgba(237,28,36,.2); box-shadow: inset 3px 0 0 var(--k-red, #ED1C24); }
+.wr-accept { flex-wrap: wrap; } .wr-accept .grow { min-width: 200px; overflow-wrap: anywhere; } .wr-accept textarea { width: 100%; resize: vertical; }
+.wr-accept-act { display: flex; gap: 8px; margin-top: 8px; }
 .wr-d-grid { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 28px; margin-top: 18px; }
 .wr-d-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-bottom: 22px; }
 .wr-caps { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--k-on-dark-muted, #A9B0D6); }
@@ -116,6 +119,8 @@
 .wr-d-area:focus, .wr-d-input:focus { border-color: rgba(237,28,36,.7); }
 .wr-d-area::placeholder, .wr-d-input::placeholder { color: rgba(255,255,255,.45); }
 .wr-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; } .wr-row input { flex: 1; }
+.wr-qk #detailQuickKidInput { min-width: 0; } .wr-qk .wr-qk-who { flex: 0 1 170px; min-width: 0; } .wr-qk .wr-qk-pg { flex: none; width: 76px; }
+.wr-qk-pg option { background: var(--k-navy-950, #070B3A); color: #fff; }
 .wr-detail .wr-warn { display: flex; gap: 10px; margin-bottom: 22px; padding: 12px 14px; border-radius: 8px; background: rgba(237,28,36,.14); border-left: 3px solid var(--k-red, #ED1C24); font-size: 13px; }
 .wr-detail .wr-warn.d-none { display: none; } .wr-detail .wr-warn .grow { flex: 1; white-space: pre-wrap; }
 .wr-kid, .wr-cl-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; font-size: 13px; }
@@ -129,7 +134,7 @@
 .wr-cl-item span:not(.wr-av) { flex: 1; } .wr-cl-item.done span:not(.wr-av) { color: var(--k-on-dark-muted, #A9B0D6); text-decoration: line-through; }
 .wr-detail input[type=checkbox] { accent-color: #12A594; width: 16px; height: 16px; flex: none; }
 .wr-icon-btn { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--k-on-dark-muted, #A9B0D6); visibility: hidden; }
-.wr-cl-item:hover .wr-icon-btn { visibility: visible; } .wr-icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+.wr-cl-item:hover .wr-icon-btn, .wr-row .wr-icon-btn { visibility: visible; } .wr-icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
 .wr-d-btn { width: 100%; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
   background: rgba(255,255,255,.06); color: #fff; font: 600 13px var(--k-font-body, inherit); text-align: left; }
 .wr-d-btn:hover { background: rgba(255,255,255,.12); } .wr-d-btn.inline { width: auto; margin: 8px 0 0; display: inline-flex; }
@@ -139,4 +144,10 @@
 @media (max-width: 900px) {
   .wr-charts, .wr-d-grid, .wr-d-meta { grid-template-columns: minmax(0, 1fr); }
   .wr-tl { --name-w: 200px; } .wr-tl-card, .wr-dash { margin-left: 12px; margin-right: 12px; }
+}
+/* Điện thoại: tên việc con chiếm cả hàng trên, người / hạn / tiến độ xuống hàng dưới (trước bị ép mất tên) */
+@media (max-width: 575.98px) {
+  .wr-kid, .wr-qk { flex-wrap: wrap; } .wr-qk #detailQuickKidInput { flex: 1 0 100%; } .wr-qk .wr-qk-who { flex: 1 1 0; }
+  .wr-kid .grow { flex: 1 0 calc(100% - 40px); }
+  .wr-kid-due, .wr-kid .wr-sla { width: auto; }
 }

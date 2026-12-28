@@ -14,7 +14,8 @@
   font-size: 28px !important; letter-spacing: .05em; text-transform: uppercase; color: var(--k-text-900, #0E1233) !important; }
 .wr-lead { display: block; max-width: 640px; color: var(--k-text-500, #5B6080); font-size: 13px; line-height: 1.5; }
 /* Xuất Excel + Nhập Excel cùng một hàng, nút Thêm công việc chiếm cả hàng dưới */
-.wr-title-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wr-title-btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.wr-title-btns .wr-bell { align-self: center; }
 .wr-title-btns .btn-primary { grid-column: 1 / -1; }
 .wr-title-btns .btn { border-radius: 8px !important; padding: 8px 16px !important; font-size: 13px; }
 .wr-title-btns .btn-outline-secondary { background: #fff; border-color: var(--k-concrete-300, #D3D3CE); color: var(--k-text-900, #0E1233); }
@@ -73,7 +74,7 @@
 .wr-dd-btn .wr-dd-label { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .wr-dd-btn .wr-caret { font-size: 10px; color: var(--k-text-500, #5B6080); margin-left: 2px; }
 .wr-dd-btn.on { border-color: var(--k-navy-700, #1B2590); box-shadow: 0 0 0 1px var(--k-navy-700, #1B2590); }
-.wr-dd-menu { max-height: 320px; overflow-y: auto; min-width: 220px; padding: 6px; border-radius: 10px; border-color: var(--k-concrete-300, #D3D3CE); }
+.wr-dd-menu { max-height: 320px; overflow-y: auto; min-width: 220px; max-width: calc(100vw - 32px); padding: 6px; border-radius: 10px; border-color: var(--k-concrete-300, #D3D3CE); }
 .wr-dd-menu .dropdown-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--k-text-900, #0E1233); }
 .wr-dd-menu .dropdown-item .wr-av { width: 22px; height: 22px; font-size: 10px; }
 .wr-dd-menu .dropdown-item:hover { background: var(--k-concrete-100, #F1F1EE); }
@@ -83,6 +84,33 @@
 .wr-dd-search i { font-size: 12px; color: var(--k-text-500, #5B6080); }
 .wr-dd-search input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 13px; background: transparent; color: var(--k-text-900, #0E1233); }
 .wr-dd-empty { padding: 8px; font-size: 12px; color: var(--k-text-500, #5B6080); text-align: center; }
+.wr-filters .wr-dd-form { display: block; margin: 0; }
+.wr-dd-form label.dropdown-item { cursor: pointer; }
+.wr-dd-form input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--k-navy-700, #1B2590); }
+.wr-dd-menu label.dropdown-item:has(:checked) { background: var(--k-blue-50, #E8ECFD); color: var(--k-navy-700, #1B2590); }
+/* Đã tick dự án thì "Mọi dự án" thôi tô sáng */
+.wr-dd-form:has(:checked) a.dropdown-item.active { background: none; color: var(--k-text-900, #0E1233); }
+.wr-dd-foot { position: sticky; bottom: -6px; margin: 6px -6px -6px; padding: 8px; background: #fff; border-top: 1px solid var(--k-concrete-200, #E4E4E0); }
+.wr-dd-foot .btn { width: 100%; }
+/* Chọn dự án trong ô tạo nhanh khi đang lọc nhiều dự án */
+.wr-quick-project { height: 32px; max-width: 100%; padding: 0 8px; border: 1px solid var(--k-concrete-300, #D3D3CE); border-radius: 7px; background: #fff; font: 600 13px var(--k-font-body, inherit); color: var(--k-text-900, #0E1233); }
+.wr-addcard .wr-quick-project { width: 100%; margin-top: 8px; }
+.wr-bl-add .wr-quick-project { max-width: 200px; }
+/* Lọc một công việc: tên dài thì cắt, số việc con xong nằm bên phải */
+.wr-dd-menu.wr-task-menu { width: 360px; max-width: calc(100vw - 32px); }
+.wr-task-name { flex: 1; min-width: 0; } .wr-task-name b, .wr-task-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.wr-task-name small { font-weight: 400; color: var(--k-text-500, #5B6080); }
+.wr-dd-menu .dropdown-item .wr-task-n { width: auto; height: auto; background: none; color: var(--k-text-500, #5B6080); font-size: 12px; }
+/* Bảng của một công việc: thanh tên việc phía trên các cột, thẻ việc cha viền navy */
+.wr-taskbar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 44px 14px 0; color: rgba(255,255,255,.82); font-size: 13px; }
+.wr-taskbar a { display: inline-flex; align-items: center; gap: 7px; max-width: 240px; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,.16); color: #fff; font-weight: 600; text-decoration: none; }
+.wr-taskbar a:hover { background: rgba(255,255,255,.28); }
+.wr-taskbar a span, .wr-taskbar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-taskbar strong { max-width: 480px; color: #fff; font-size: 16px; }
+.wr-card.is-root { border-color: var(--k-navy-700, #1B2590); box-shadow: inset 4px 0 0 var(--k-navy-700, #1B2590); }
+.wr-root-tag { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 4px; background: var(--k-navy-700, #1B2590); color: #fff; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.wr-kids-link { padding: 2px 5px; border-radius: 4px; color: inherit; text-decoration: none; }
+.wr-kids-link:hover { background: var(--k-blue-50, #E8ECFD); color: var(--k-navy-700, #1B2590); }
 .wr-dd-ico { width: 22px; text-align: center; color: var(--k-text-500, #5B6080); }
 .wr-pdot { --c: #1B2590; flex: none; width: 10px; height: 10px; margin: 0 6px; border-radius: 3px; background: var(--c); }
 .wr-av.wr-all { --c: var(--k-concrete-600, #6B6C68); font-size: 9px; }
@@ -134,6 +162,10 @@
 .wr-title:hover { color: var(--k-red, #ED1C24); }
 .wr-card.is-done .wr-title { color: var(--k-text-500, #5B6080); }
 .wr-wait { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 6px 5px 8px; border-radius: 6px; background: #FEF0E3; color: #B35400; font-size: 12px; font-weight: 600; }
+/* Nhãn chờ nhận việc / từ chối (Bảng, Danh sách, việc con, khung việc của tôi) */
+.wr-acc { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 4px; background: #FEF0E3; color: #B35400; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.wr-acc.no { background: var(--k-red-50, #FDE8E9); color: #B3141A; }
+.wr-title + .wr-acc { margin-top: 8px; }
 .wr-wait .btn { margin-left: auto; padding: 2px 8px; background: #F07A12; color: #fff; font-size: 12px; border: 0; }
 .wr-prog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .wr-bar { flex: 1; height: 6px; border-radius: 4px; background: var(--k-concrete-200, #E4E4E0); overflow: hidden; }
@@ -155,7 +187,15 @@
 .wr-pj::before { content: ''; position: absolute; left: -4px; top: 0; bottom: 0; width: 10px; background: var(--c); transform: skewX(-20deg); }
 .group-header .task-count { font-family: var(--k-font-display, inherit); font-stretch: 75%; font-weight: 700; font-size: 20px; color: var(--k-text-900, #0E1233); background: none !important; }
 .wr-grp-over { margin-left: auto; margin-right: 8px; color: var(--k-red, #ED1C24); font-size: 12px; font-weight: 600; }
-.wr-row-meta { display: block; margin-top: 2px; color: var(--k-text-500, #5B6080); font-size: 11.5px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wr-grp-prog { flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; } .wr-grp-over + .wr-grp-prog { margin-left: 8px; }
+.wr-grp-prog small { min-width: 84px; text-align: right; color: var(--k-text-500, #5B6080); font-size: 12px; }
+.wr-grp-prog .wr-bar { flex: none; width: 160px; height: 8px; }
+.wr-grp-prog b { min-width: 46px; text-align: right; font-family: var(--k-font-display, inherit); font-stretch: 75%; font-size: 20px; color: var(--k-text-900, #0E1233); }
+.wr-dd-menu label.dropdown-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Dòng phụ dưới tên việc: chữ "#id · tạo bởi…" tự cắt bằng dấu …, các nhãn (chờ nhận, đánh giá) luôn hiện đủ */
+.wr-row-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--k-text-500, #5B6080); font-size: 11.5px; font-weight: 400; max-width: 100%; }
+.wr-row-meta-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wr-row-meta > :not(.wr-row-meta-text) { flex: none; }
 /* Ô trạng thái có class "progress" trùng rule thanh tiến độ (.grid-cell .progress cao 6px) → trả lại dáng nút */
 .grid-cell .status-pill.progress { height: auto !important; border-radius: 6px !important; background: var(--k-blue-50, #E8ECFD) !important; overflow: visible; }
 .grid-cell .status-pill { padding: 5px 10px; border: 1px solid var(--k-concrete-300, #D3D3CE) !important; border-radius: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; }
@@ -172,4 +212,6 @@
   .main-content .topbar.wr-topbar h4.fw-bold { font-size: 22px !important; }
   .wr-q input { width: 140px; }
   .wr-col { flex-basis: 85vw; }
+  .group-header { flex-wrap: wrap; gap: 6px; }
+  .wr-grp-prog, .wr-grp-over + .wr-grp-prog { flex: 1 0 100%; margin-left: 0; } .wr-grp-prog small { min-width: 0; } .wr-grp-prog .wr-bar { flex: 1; width: auto; }
 }

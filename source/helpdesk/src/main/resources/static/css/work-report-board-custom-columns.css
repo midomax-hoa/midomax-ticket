@@ -16,6 +16,9 @@
 /* Thêm thẻ nhanh */
 .wr-addcard textarea { width: 100%; resize: none; padding: 8px 10px; border: 0; border-radius: 8px; background: #fff;
   box-shadow: 0 1px 0 rgba(14,18,51,.18), 0 0 0 2px var(--k-blue-500, #2440E6); font: 14px/1.38 var(--k-font-body, inherit); outline: none; }
+.wr-addcard-who, .wr-addcard-pg { height: 32px; padding: 0 8px; border: 1px solid var(--k-concrete-300, #D3D3CE); border-radius: 7px; background: #fff;
+  font: 13px var(--k-font-body, inherit); color: var(--k-text-900, #0E1233); }
+.wr-addcard-who { flex: 1; min-width: 0; } .wr-addcard-pg { flex: none; width: 72px; }
 .wr-addcard-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .wr-btn-go { padding: 6px 12px; border: 0; border-radius: 6px; background: var(--k-blue-500, #2440E6); color: #fff; font: 600 13px var(--k-font-body, inherit); }
 .wr-btn-go:hover { background: var(--k-navy-700, #1B2590); }
@@ -23,8 +26,8 @@
 .wr-btn-x:hover { background: var(--k-concrete-200, #E4E4E0); color: var(--k-text-900, #0E1233); }
 .wr-btn-full { margin-left: auto; border: 0; background: none; color: var(--k-text-500, #5B6080); font-size: 12px; text-decoration: underline; }
 
-/* Ô "Thêm cột" cuối bảng */
-.wr-col-new { flex: 0 0 260px; }
+/* Cuối bảng: "Thêm cột" + "Thêm ô đánh giá" xếp chồng trong một ô */
+.wr-col-new-stack { flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; }
 .wr-col-new-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 0; border-radius: 12px;
   background: rgba(255,255,255,.16); color: #fff; font: 600 14px var(--k-font-body, inherit); transition: background .15s; }
 .wr-col-new-btn:hover { background: rgba(255,255,255,.28); }
@@ -34,4 +37,14 @@
 .wr-col-new-form input:focus { outline: none; border-color: var(--k-blue-500, #2440E6); box-shadow: 0 0 0 2px rgba(36,64,230,.2); }
 .wr-col-new-form label { display: block; margin-top: 8px; color: var(--k-text-500, #5B6080); font-size: 12px; font-weight: 600; }
 .wr-col-new-form select { margin-top: 4px; }
-@media (max-width: 768px) { .wr-col-new { flex-basis: 70vw; } }
+/* Điện thoại: bảng vuốt dừng theo cột (scroll-snap) → cho ô thêm một điểm dừng, không thì nó bị kéo khuất */
+@media (max-width: 768px) { .wr-col-new-stack { flex-basis: 70vw; scroll-snap-align: end; } }
+
+/* Ô ĐÁNH GIÁ (nhìn lại sau khi xong): nằm liền sau các cột làm việc, khác ở màu cam + nhãn "Đánh giá";
+   việc kéo vào vẫn là Hoàn thành, chỉ mang nhãn = tên ô */
+.wr-col.is-review[data-status] { --c: #E87511; }
+.wr-col-new-form small { display: block; margin-top: 8px; color: var(--k-text-500, #5B6080); font-size: 12px; line-height: 1.35; }
+/* Nhãn đánh giá của một việc (Danh sách, popup chi tiết) */
+.wr-review-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 4px; background: #FDF0E3; color: #B35400;
+  font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.wr-review-tag i { font-size: 10px; }

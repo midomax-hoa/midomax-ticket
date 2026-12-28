@@ -137,7 +137,7 @@ public class WorkReportController {
     @GetMapping
     public String showWorkReports(
             @RequestParam(name = "assignee", required = false, defaultValue = "ALL") String assignee,
-            @RequestParam(name = "project", required = false, defaultValue = "ALL") String project,
+            jakarta.servlet.http.HttpServletRequest request, // project=A&project=B, xem WorkReportProjectFilter; task=1&task=2, xem WorkReportTaskBoard
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status,
             // Mặc định xem tất cả ngày (người dùng muốn thấy hết); danh sách vẫn có phân trang.
             @RequestParam(name = "dateFilter", required = false, defaultValue = "ALL") String dateFilter,
@@ -148,6 +148,7 @@ public class WorkReportController {
             Model model,
             Authentication authentication) {
 
+        WorkReportProjectFilter projects = WorkReportProjectFilter.of(request.getParameterValues("project"));
         String pinnedView = WorkReportPinnedView.valid(pinnedCookie) ? pinnedCookie : null;
         String view = WorkReportPinnedView.resolve(viewParam, pinnedView);
         model.addAttribute("pinnedView", pinnedView);
@@ -162,8 +163,8 @@ public class WorkReportController {
         List<WorkReport> scopedReports = allVisible(authentication);
         // Việc Backlog ("để sau") tách hẳn ra tab riêng: mọi chế độ xem, thống kê, bộ đếm bên dưới không thấy chúng.
         List<WorkReport> allReports = WorkReportBacklogViewBuilder.excludeBacklog(scopedReports);
-        List<WorkReport> backlogItems = WorkReportBacklogViewBuilder.build(scopedReports, assignee, project);
-        model.addAttribute("backlogCount", WorkReportBacklogViewBuilder.build(scopedReports, "ALL", "ALL").size());
+        List<WorkReport> backlogItems = WorkReportBacklogViewBuilder.build(scopedReports, assignee, projects);
+        model.addAttribute("backlogCount", WorkReportBacklogViewBuilder.build(scopedReports, "ALL", WorkReportProjectFilter.ALL).size());
         if ("backlog".equalsIgnoreCase(view)) model.addAttribute("backlogItems", backlogItems);
         // rawReports = allReports (đã áp phạm vi) + bộ lọc assignee/project/status.
         // Lọc trong memory thay vì gọi service lần 2 (getReportsFiltered/getVisibleReportsFiltered
@@ -171,8 +172,7 @@ public class WorkReportController {
         List<WorkReport> rawReports = allReports.stream()
             .filter(r -> "ALL".equalsIgnoreCase(assignee) || assignee == null || assignee.isEmpty()
                     || assignee.equalsIgnoreCase(r.getAssignee()))
-            .filter(r -> "ALL".equalsIgnoreCase(project) || project == null || project.isEmpty()
-                    || project.equalsIgnoreCase(r.getProjectName()))
+            .filter(projects::matches)
             .filter(r -> "ALL".equalsIgnoreCase(status) || status == null || status.isEmpty()
                     || status.equalsIgnoreCase(r.getStatus()))
             .collect(Collectors.toList());
@@ -271,9 +271,28 @@ public class WorkReportController {
 
         // Chế độ xem kiểu Trello: Bảng (kéo-thả) và Lịch (FullCalendar). Cả hai dùng rawReports — đã áp quyền
         // xem + lọc người/dự án/trạng thái; bộ lọc ngày do builder tự áp theo đặc thù từng chế độ.
+        model.addAttribute("boardTaskIds", List.of());
         if ("board".equalsIgnoreCase(view)) {
-            List<WorkReportBoardAndCalendarViewBuilder.BoardColumn> columns =
-                    viewBuilder.buildBoard(rawReports, dateFilter, today, boardColumnService.list());
+            String[] taskParams = request.getParameterValues("task");
+            List<WorkReport> picked = WorkReportTaskBoard.pick(allReports, taskParams);
+            if (taskParams != null && picked.size() < Arrays.stream(taskParams).filter(t -> !t.isBlank()).distinct().count()) {
+                model.addAttribute("openTaskError", "Có công việc bạn chọn không còn trên Bảng (đã xoá, đưa vào Backlog hoặc bạn không còn quyền xem).");
+            }
+            WorkReport boardTask = picked.size() == 1 ? picked.get(0) : null; // từ 2 việc: chỉ hiện các việc cha
+            List<WorkReport> boardReports = picked.isEmpty() ? rawReports
+                    : rawReports.stream().filter(picked::contains).collect(Collectors.toList());
+            model.addAttribute("boardTaskIds", picked.stream().map(WorkReport::getId).collect(Collectors.toList()));
+            List<WorkReportBoardAndCalendarViewBuilder.BoardColumn> columns = boardTask == null
+                    ? viewBuilder.buildBoard(boardReports, dateFilter, today, boardColumnService.list())
+                    : viewBuilder.buildTaskBoard(boardTask, WorkReportTaskBoard.cards(boardTask, allReports, assignee),
+                            today, boardColumnService.list());
+            if (boardTask != null) {
+                model.addAttribute("boardTask", boardTask);
+                model.addAttribute("boardTaskParent", WorkReportTaskBoard.find(allReports, String.valueOf(boardTask.getParentId())));
+                model.addAttribute("boardTaskCanAdd", !boardTask.getOwnerConfirmed()
+                        && editableIds(authentication).contains(boardTask.getId()));
+            }
+            model.addAttribute("boardTaskOptions", WorkReportTaskBoard.options(allReports, projects));
             List<Long> cardIds = columns.stream().flatMap(c -> c.getCards().stream())
                     .map(WorkReport::getId).collect(Collectors.toList());
             model.addAttribute("boardColumns", columns);
@@ -281,7 +300,8 @@ public class WorkReportController {
             model.addAttribute("boardChecklistTallies",
                     viewBuilder.checklistTallies(workReportService.getSubTasksByReportIds(cardIds)));
         } else if ("calendar".equalsIgnoreCase(view)) {
-            model.addAttribute("calendarEvents", viewBuilder.buildCalendarEvents(rawReports));
+            model.addAttribute("calendarEvents", viewBuilder.buildCalendarEvents(rawReports,
+                    r -> !r.deadlineLockedFor(username, isSystemAdmin(authentication))));
         } else if ("timeline".equalsIgnoreCase(view)) {
             // Cùng tập việc cha với chế độ Bảng (việc dở luôn hiện, việc xong theo bộ lọc ngày)
             List<WorkReport> timelineParents = viewBuilder.buildBoard(rawReports, dateFilter, today).stream()
@@ -289,14 +309,7 @@ public class WorkReportController {
             model.addAttribute("timeline", timelineBuilder.buildTimeline(timelineParents, allReports, today));
         } else if ("dashboard".equalsIgnoreCase(view)) {
             // Dashboard tính cả việc con, theo bộ lọc người / dự án / trạng thái đang chọn
-            List<WorkReportTimelineAndDashboardViewBuilder.Bar> byProject =
-                    timelineBuilder.byKey(rawReports, WorkReportTimelineAndDashboardViewBuilder::projectOf);
-            model.addAttribute("dashTotals", timelineBuilder.dashboardTotals(rawReports));
-            model.addAttribute("dashByStatus", timelineBuilder.byStatus(rawReports));
-            model.addAttribute("dashByAssignee", timelineBuilder.byKey(rawReports, WorkReport::getAssignee));
-            model.addAttribute("dashByProject", byProject);
-            model.addAttribute("dashProjectDonut", timelineBuilder.donutGradient(byProject));
-            model.addAttribute("dashBySla", timelineBuilder.bySla(rawReports));
+            model.addAllAttributes(timelineBuilder.dashboardModel(rawReports));
         }
         model.addAttribute("headerCounters", timelineBuilder.headerCounters(allReports, username));
         LocalDateTime now = LocalDateTime.now();
@@ -306,6 +319,8 @@ public class WorkReportController {
 
         model.addAttribute("reports", parentReports);
         model.addAttribute("reportsByProjectMap", reportsByProjectMap);
+        model.addAttribute("projectProgress", timelineBuilder.projectProgress(allReports));
+        model.addAttribute("reviewLabels", boardColumnService.reviewLabels()); // nhãn đánh giá: fragments/work-report-review-tag
         model.addAttribute("subtasksMap", subtasksMap);
         model.addAttribute("childReportsMap", childReportsMap);
         model.addAttribute("totalCount", total);
@@ -316,7 +331,8 @@ public class WorkReportController {
         model.addAttribute("assignees", assignees);
         model.addAttribute("allUsers", users);
         model.addAttribute("currentAssignee", assignee);
-        model.addAttribute("currentProject", project);
+        model.addAttribute("currentProjects", projects.linkValues()); // ["ALL"] khi không lọc
+        model.addAttribute("pickedProjects", projects.names());
         model.addAttribute("currentStatus", status);
         model.addAttribute("currentDateFilter", dateFilter);
         model.addAttribute("currentPageNum", currentPageNum);
@@ -325,6 +341,7 @@ public class WorkReportController {
         model.addAttribute("activePage", "work-reports");
         model.addAttribute("isAdmin", isManagerOrIT);
         model.addAttribute("currentUser", username);
+        model.addAttribute("systemAdmin", isSystemAdmin(authentication));
 
         return "work-reports";
     }
@@ -457,6 +474,7 @@ public class WorkReportController {
         model.addAttribute("assignees", assignees);
         model.addAttribute("isAdmin", isManagerOrIT);
         model.addAttribute("currentUser", currentHandle(authentication));
+        model.addAttribute("systemAdmin", isSystemAdmin(authentication));
         return "fragments/work-report-subtask-rows :: subtaskRows";
     }
 
@@ -464,18 +482,19 @@ public class WorkReportController {
     @GetMapping("/export")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.InputStreamResource> exportExcel(
             @RequestParam(name = "assignee", required = false, defaultValue = "ALL") String assignee,
-            @RequestParam(name = "project", required = false, defaultValue = "ALL") String project,
+            jakarta.servlet.http.HttpServletRequest request, // project=A&project=B, xem WorkReportProjectFilter
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status,
             @RequestParam(name = "dateFilter", required = false, defaultValue = "ALL") String dateFilter,
             Authentication authentication) throws java.io.IOException {
 
+        WorkReportProjectFilter projects = WorkReportProjectFilter.of(request.getParameterValues("project"));
         // Xuất Excel cũng theo đúng quyền xem như trang danh sách
         // Bỏ việc Backlog ("để sau") như trên trang — tránh bị chấm "Quá hạn" trong file xuất
         List<WorkReport> filtered = applyDateFilter(WorkReportBacklogViewBuilder.excludeBacklog(
-                visibleOnly(workReportService.getReportsFiltered(assignee, project, status), authentication)),
-                dateFilter);
+                visibleOnly(workReportService.getReportsFiltered(assignee, "ALL", status), authentication)),
+                dateFilter).stream().filter(projects::matches).collect(Collectors.toList());
 
-        java.io.ByteArrayInputStream in = excelService.exportWorkReportsToExcel(filtered);
+        java.io.ByteArrayInputStream in = excelService.exportWorkReportsToExcel(filtered, boardColumnService.reviewLabels());
 
         org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
         headers.add("Content-Disposition", "attachment; filename=BaoCaoCongViec.xlsx");
@@ -534,6 +553,34 @@ public class WorkReportController {
                     "Bạn chỉ được xem và bình luận việc cha này, không được sửa.");
         }
         return r;
+    }
+
+    private static boolean isSystemAdmin(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    static final String DEADLINE_LOCKED = "Hạn chót đã được đặt — chỉ người tạo việc mới được đổi.";
+
+    static final String CHILD_DEADLINE_LOCKED = "Việc con bên dưới đã có hạn chót do người khác đặt — chỉ người tạo việc mới được đặt hạn cho việc cha này.";
+
+    /** Lý do không được đổi hạn chót như yêu cầu, hoặc null nếu được (gửi lại đúng hạn cũ thì không tính là đổi). */
+    private String deadlineChangeError(WorkReport r, String dueDateStr, Authentication auth) {
+        if (dueDateStr == null) return null;
+        String current = r.getDueDate() == null ? "" : r.getDueDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        if (current.equals(dueDateStr.trim())) return null;
+        String me = currentHandle(auth);
+        boolean admin = isSystemAdmin(auth);
+        if (r.deadlineLockedFor(me, admin)) return DEADLINE_LOCKED;
+        // Hạn việc cha đè lên hạn việc con → đặt hạn cho việc cha cũng là dời hạn đã khoá của việc con.
+        boolean creator = r.getCreatedBy() != null && r.getCreatedBy().trim().equalsIgnoreCase(me);
+        return !creator && !admin && hasLockedDescendant(r.getId(), me, 0) ? CHILD_DEADLINE_LOCKED : null;
+    }
+
+    private boolean hasLockedDescendant(Long parentId, String me, int depth) {
+        return depth < 50 && workReportService.getChildReports(parentId).stream()
+                .anyMatch(k -> k.deadlineLockedFor(me, false)
+                        // việc con đã có hạn riêng thì cháu ăn theo nó, không bị hạn việc cha này đè
+                        || (k.getDueDate() == null && hasLockedDescendant(k.getId(), me, depth + 1)));
     }
 
     private Set<Long> editableIds(Authentication auth) {
@@ -620,6 +667,7 @@ public class WorkReportController {
         report.setTaskTitle(taskTitle.trim());
         report.setAssignee(assignee.trim().toLowerCase());
         report.setCreatedBy(currentHandle(authentication));
+        report.assignedBy(currentHandle(authentication));
         if (watchersStr != null && !watchersStr.trim().isEmpty()) {
             report.setWatchers(watchersStr.trim());
         }
@@ -686,6 +734,8 @@ public class WorkReportController {
         }
         // Ghi lại trạng thái CŨ trước khi cập nhật để biết cái gì thay đổi mà báo chuông
         WorkReport before = assertCanEditReport(id, authentication);
+        String deadlineError = deadlineChangeError(before, dueDateStr, authentication);
+        if (deadlineError != null) dueDateStr = null; // giữ hạn cũ, các mục khác vẫn lưu
         String oldAssignee = before != null ? before.getAssignee() : null;
         String oldStatus = before != null ? before.getStatus() : null;
         Set<String> oldWatchers = before != null ? watcherSet(before.getWatchers()) : new HashSet<>();
@@ -697,7 +747,8 @@ public class WorkReportController {
         notifyReportChanges(authentication, id, reportTitle, creator,
                 oldAssignee, assignee, oldStatus, status, oldWatchers, watchers);
 
-        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật công việc thành công!");
+        redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật công việc thành công!"
+                + (deadlineError != null ? " Riêng hạn chót giữ nguyên: " + deadlineError : ""));
         return "redirect:/work-reports";
     }
 
@@ -707,6 +758,14 @@ public class WorkReportController {
                                      String oldStatus, String newStatus,
                                      Set<String> oldWatchers, String newWatchersRaw) {
         String actor = actorOf(authentication);
+
+        // Đổi người phụ trách -> người mới phải bấm nhận việc (tự nhận về mình thì thôi)
+        WorkReport saved = newAssignee == null ? null : workReportService.getReportById(reportId);
+        if (saved != null && !Objects.toString(saved.getAssignee(), "").trim()
+                .equalsIgnoreCase(Objects.toString(oldAssignee, "").trim())) {
+            saved.assignedBy(actor);
+            workReportService.saveReport(saved);
+        }
 
         // 1. Đổi người làm -> báo người được giao mới
         if (newAssignee != null && !newAssignee.isBlank()
@@ -754,7 +813,9 @@ public class WorkReportController {
             Authentication authentication) {
         // Chốt quyền đặt NGOÀI try: nếu để trong, exception bị nuốt thành "error"
         // và người gọi không phân biệt được "không có quyền" với "lỗi hệ thống".
-        assertCanEditReport(id, authentication);
+        WorkReport editing = assertCanEditReport(id, authentication);
+        String deadlineError = deadlineChangeError(editing, dueDateStr, authentication);
+        if (deadlineError != null) return "error: " + deadlineError;
         try {
             if (assignee != null) {
                 WorkReport target = workReportService.getReportById(id);
@@ -901,6 +962,8 @@ public class WorkReportController {
         // user được thấy (cùng luật với danh sách — mình tạo / được giao / được tag).
         if (r != null && !visibleOnly(List.of(r), authentication).isEmpty()) {
             res.put("report", r);
+            res.put("dueLocked", r.deadlineLockedFor(currentHandle(authentication), isSystemAdmin(authentication)));
+            res.put("reviewLabel", WorkBoardColumnService.reviewLabelOf(r, boardColumnService.reviewLabels()));
             res.put("canEdit", editableIds(authentication).contains(id)); // false = việc cha chỉ xem + bình luận
             List<WorkSubTask> subtasks = workReportService.getSubTasks(id);
             res.put("subtasks", subtasks);
@@ -909,7 +972,7 @@ public class WorkReportController {
             List<WorkComment> comments = workReportService.getComments(id);
             res.put("comments", comments);
             // Họ tên hiển thị thay cho tài khoản (dev02 → Nguyễn Văn A), chỉ của người có trong việc này
-            List<String> people = new ArrayList<>(Arrays.asList(r.getCreatedBy(), r.getAssignee(), r.getWatchers()));
+            List<String> people = new ArrayList<>(Arrays.asList(r.getCreatedBy(), r.getAssignee(), r.getWatchers(), r.getAssignedBy()));
             children.forEach(c -> people.add(c.getAssignee()));
             subtasks.forEach(s -> people.add(s.getAssignee()));
             comments.forEach(c -> people.add(c.getAuthor()));
@@ -952,7 +1015,28 @@ public class WorkReportController {
         WorkBoardColumn column = boardColumnService.find(columnId);
         if (!column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(card))) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", "error",
-                    "message", "Trạng thái công việc chưa khớp với cột, vui lòng tải lại trang."));
+                    "message", column.isReview() ? "Chỉ việc đã hoàn thành mới đưa vào ô đánh giá được."
+                            : "Trạng thái công việc chưa khớp với cột, vui lòng tải lại trang."));
+        }
+        // Ô đánh giá: đưa vào / đổi ô / rút ra đều là đổi đánh giá → chỉ người tạo việc hoặc Admin (giống khoá hạn chót)
+        Map<Long, String> reviewLabels = boardColumnService.reviewLabels();
+        boolean reviewed = "COMPLETED".equals(column.getStatus()) && reviewLabels.containsKey(card.getBoardColumnId());
+        boolean changesReview = !columnId.equals(card.getBoardColumnId()) && (column.isReview() || reviewed);
+        String me = currentHandle(authentication);
+        if (changesReview && !isSystemAdmin(authentication)
+                && (card.getCreatedBy() == null || !card.getCreatedBy().trim().equalsIgnoreCase(me))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("status", "error",
+                    "message", "Chỉ người tạo việc hoặc Admin mới được đánh giá / đổi đánh giá công việc này."));
+        }
+        if (column.isReview()) {
+            // Không nhận thứ tự từ client: chỉ đặt đúng thẻ vừa kéo (ô đánh giá xếp theo ngày hoàn thành),
+            // nếu không ai cũng "đánh giá" được việc khác bằng cách gửi kèm id trong order.
+            boardColumnService.placeCards(columnId, List.of(id));
+            if (changesReview) {
+                bell(relatedOf(card), me, "⭐ Đánh giá: " + column.getName(),
+                        me + " đã đánh giá việc \"" + card.getTaskTitle() + "\": " + column.getName(), id);
+            }
+            return ResponseEntity.ok(Map.of("status", "success"));
         }
         List<Long> ids = WorkBoardColumnController.parseIds(order);
         if (ids.size() > MAX_BOARD_ORDER_IDS) { // mỗi id = vài truy vấn: chặn danh sách gửi lên bất thường
@@ -962,6 +1046,8 @@ public class WorkReportController {
         List<WorkReport> candidates = ids.stream().distinct().map(workReportService::getReportById)
                 .filter(Objects::nonNull)
                 .filter(r -> column.getStatus().equals(WorkReportBoardAndCalendarViewBuilder.normalizedStatus(r)))
+                // việc đang nằm trong ô đánh giá không bị kéo ra chỉ vì id của nó có trong danh sách thứ tự
+                .filter(r -> r.getId().equals(id) || !"COMPLETED".equals(column.getStatus()) || !reviewLabels.containsKey(r.getBoardColumnId()))
                 .collect(Collectors.toList());
         Set<Long> editable = editableIds(authentication); // thẻ việc cha chỉ-xem không bị xếp lại
         Set<Long> allowed = candidates.stream().map(WorkReport::getId).filter(editable::contains).collect(Collectors.toSet());
@@ -1001,6 +1087,7 @@ public class WorkReportController {
             report.setTaskTitle(taskTitle != null ? taskTitle.trim() : "Nhiệm vụ mới");
             report.setAssignee(assignee.trim().toLowerCase());
             report.setCreatedBy(currentHandle(authentication));
+            report.assignedBy(currentHandle(authentication));
             if (status == null || status.trim().isEmpty() || "null".equalsIgnoreCase(status.trim())) {
                 status = "PLANNING";
             }
@@ -1008,7 +1095,9 @@ public class WorkReportController {
             report.setProgressPercentage(0);
             report.setStartDate(LocalDateTime.now());
             // Thêm thẻ ngay trong 1 cột tự đặt của Bảng: thẻ nằm luôn ở cột đó (xếp sau các thẻ đã sắp tay)
-            if (boardColumnId != null && report.getParentId() == null) report.setBoardColumnId(boardColumnId);
+            // Không nhận id ô đánh giá: việc chỉ vào ô đánh giá qua /board/move (có kiểm quyền + phải đã hoàn thành)
+            if (boardColumnId != null && report.getParentId() == null
+                    && !boardColumnService.reviewLabels().containsKey(boardColumnId)) report.setBoardColumnId(boardColumnId);
             // createdBy đã đặt ở trên bằng currentHandle(): KHÔNG ghi đè bằng getName() — với Microsoft OAuth
             // getName() là tên hiển thị, lệch handle → người tạo bị khoá kéo thẻ / không xoá được việc của mình.
             WorkReport saved = workReportService.saveReport(report);
@@ -1052,13 +1141,22 @@ public class WorkReportController {
             @RequestParam(value = "watchers", required = false) String watchers,
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "dueDate", required = false) String dueDateStr,
+            @RequestParam(value = "progress", required = false) Integer progress,
             Authentication authentication) {
         assertCanEditReport(parentId, authentication);
         Map<String, Object> res = new HashMap<>();
         try {
-            WorkReport child = workReportService.createSubReport(parentId, taskTitle, assignee, watchers, status, dueDateStr);
+            WorkReport child = workReportService.createSubReport(parentId, taskTitle, assignee, watchers, status, dueDateStr, progress);
             child.setCreatedBy(currentHandle(authentication));
+            child.assignedBy(currentHandle(authentication));
             workReportService.saveReport(child);
+            WorkReport parent = workReportService.getReportById(parentId);
+            bell(List.of(child.getAssignee()), actorOf(authentication), "📋 Bạn được giao việc mới: " + child.getTaskTitle(),
+                    "Việc con của: " + parent.getTaskTitle() + " — giao bởi " + child.getCreatedBy(), child.getId());
+            if (child.getWatchers() != null) {
+                bell(List.of(child.getWatchers().split(",")), actorOf(authentication), "👀 Bạn được gắn theo dõi: " + child.getTaskTitle(),
+                        "Việc con của: " + parent.getTaskTitle(), child.getId());
+            }
             res.put("status", "success");
             res.put("id", child.getId());
             res.put("report", child);

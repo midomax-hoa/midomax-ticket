@@ -95,6 +95,21 @@ class WorkReportTimelineAndDashboardViewBuilderTest {
     }
 
     @Test
+    void projectProgressAveragesParentTasksAndNeverShows100WhileUnfinished() {
+        WorkReport done = report(1, null, "COMPLETED", null, null);
+        WorkReport half = report(2, null, "PROGRESS", null, null);
+        half.setProgressPercentage(50);
+        WorkReport kid = report(3, 2L, "PLANNING", null, null);          // đã gom vào việc cha → không tính lại
+        WorkReport other = report(4, null, "PROGRESS", null, null);
+        other.setProjectName(" ");
+        other.setProgressPercentage(100);                                // 100% nhưng chưa chốt hoàn thành
+        var map = builder.projectProgress(List.of(done, half, kid, other));
+        assertThat(map.get("Dự án A")).isEqualTo(new WorkReportTimelineAndDashboardViewBuilder.ProjectProgress(75, 1, 2));
+        assertThat(map.get("Dự án chung").pct()).isEqualTo(99);
+        assertThat(builder.projectProgress(List.of(done)).get("Dự án A").pct()).isEqualTo(100);
+    }
+
+    @Test
     void headerCountersOnlyCountMyOpenAndAwaitingReports() {
         WorkReport mine = report(1, null, "PROGRESS", null, null);
         WorkReport mineDone = report(2, null, "COMPLETED", null, null);

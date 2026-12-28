@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 /**
  * Một cột trên Bảng công việc (kiểu Trello). Tên tự đặt; {@code status} là trạng thái gốc của việc
  * (PLANNING / PROGRESS / COMPLETED) — kéo thẻ vào cột thì việc mang trạng thái này.
+ * {@code review} = Ô ĐÁNH GIÁ (nhìn lại sau khi xong, vd "Tốt" / "Cần xem xét"): luôn là COMPLETED, việc kéo vào
+ * không đổi trạng thái, chỉ mang thêm nhãn đánh giá = tên ô (xem {@link WorkBoardColumnService#reviewLabelOf}).
  */
 @Entity
 @Table(name = "work_board_columns")
@@ -23,6 +25,9 @@ public class WorkBoardColumn {
 
     @Column(nullable = false)
     private Integer position = 0;
+
+    @Column(nullable = false)
+    private boolean review;
 
     private String createdBy;
 
@@ -50,6 +55,8 @@ public class WorkBoardColumn {
     public void setStatus(String status) { this.status = status; }
     public Integer getPosition() { return position; }
     public void setPosition(Integer position) { this.position = position; }
+    public boolean isReview() { return review; }
+    public void setReview(boolean review) { this.review = review; }
     public String getCreatedBy() { return createdBy; }
     public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }

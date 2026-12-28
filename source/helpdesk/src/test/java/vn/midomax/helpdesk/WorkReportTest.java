@@ -182,7 +182,7 @@ class WorkReportTest {
                         .with(oidcLogin().oidcUser(principal("ROLE_ADMIN"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(dash).contains("Tổng công việc", "Chờ người tạo chốt", "Việc theo IT phụ trách", "Chấm SLA", "conic-gradient(");
+        assertThat(dash).contains("Tổng công việc", "Chờ người tạo chốt", "Việc theo người phụ trách", "Chấm SLA", "conic-gradient(");
     }
 
     /** Kéo thẻ sang cột khác = POST update-inline với status mới (endpoint mà Bảng dùng). */

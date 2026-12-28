@@ -180,7 +180,7 @@ class WorkReportBoardAndCalendarViewBuilderTest {
         inherits.setParentDueDate(due);
         WorkReport noDate = report(3, "PLANNING", "NORMAL", null);
 
-        List<Map<String, Object>> events = builder.buildCalendarEvents(List.of(own, inherits, noDate));
+        List<Map<String, Object>> events = builder.buildCalendarEvents(List.of(own, inherits, noDate), r -> true);
 
         assertThat(events).hasSize(2);
         assertThat(events.get(0)).containsEntry("start", due.toLocalDate() + "T17:00:00").containsEntry("editable", true)
@@ -192,6 +192,6 @@ class WorkReportBoardAndCalendarViewBuilderTest {
     @Test
     void overdueEventIsRed() {
         WorkReport late = report(1, "PROGRESS", "NORMAL", LocalDateTime.now().minusDays(2));
-        assertThat(builder.buildCalendarEvents(List.of(late)).get(0)).containsEntry("backgroundColor", "#dc2626");
+        assertThat(builder.buildCalendarEvents(List.of(late), r -> true).get(0)).containsEntry("backgroundColor", "#dc2626");
     }
 }

@@ -2,7 +2,7 @@
  * Giữ người dùng Ở LẠI popup chi tiết công việc sau mỗi thao tác (window.WrDetailFlow):
  * - Đổi trạng thái / tick việc con: lưu ngay; nếu cần giải trình trễ hạn thì tạm ẩn popup để hiện hộp giải trình,
  *   gửi xong (hoặc Huỷ) là popup tự mở lại với dữ liệu mới. Danh sách phía sau tải lại khi đóng popup.
- * - Giao lại / Đổi timeline / Thêm việc con: các hộp này lưu xong sẽ tải lại trang → nhớ id popup trong
+ * - Giao lại / Đổi timeline: các hộp này lưu xong sẽ tải lại trang → nhớ id popup trong
  *   sessionStorage để mở lại sau khi tải; bấm Huỷ thì mở lại popup ngay.
  * Cần: WrDetail (work-report-task-detail-modal.js), promptDelayReasonIfNeeded + isTaskOverdue (work-reports.html).
  */

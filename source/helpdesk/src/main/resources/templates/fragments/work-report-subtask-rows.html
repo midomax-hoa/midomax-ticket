@@ -21,6 +21,7 @@
                        th:if="${cr.slaStatus == 'Quá hạn' || cr.slaStatus == 'Trễ hẹn'}"
                        th:title="${cr.slaStatus + ' — phụ trách: ' + (cr.assignee != null ? cr.assignee : 'chưa giao')}"></i>
                     <span class="subtask-title text-truncate" style="cursor: pointer; font-size: 13px; font-weight: 600; color: var(--k-text-900, #0E1233);" th:data-id="${cr.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${cr.taskTitle != null ? cr.taskTitle : 'Việc con'}">Child Title</span>
+                    <span th:replace="~{fragments/work-report-accept-tag :: tag(${cr})}"></span>
                     <span class="badge bg-light text-secondary border ms-2 flex-shrink-0" style="font-size: 11px;" th:if="${cr.startDate != null}">
                         <i class="fa-regular fa-clock me-1"></i><span th:text="${#temporals.format(cr.startDate, 'dd/MM/yyyy HH:mm')}">Time</span>
                     </span>
@@ -45,10 +46,14 @@
 
             <!-- Cell 3: Child Due Date -->
             <div class="grid-cell">
-                <div class="inline-edit-pill text-secondary small d-flex align-items-center gap-1" style="cursor: pointer;" th:data-id="${cr.id}" onclick="openInlineDateModal(this.getAttribute('data-id'))">
+                <div class="inline-edit-pill text-secondary small d-flex align-items-center gap-1" style="cursor: pointer;" th:data-id="${cr.id}"
+                     th:with="dueLocked=${cr.deadlineLockedFor(currentUser, systemAdmin)}"
+                     th:data-locked="${dueLocked}" onclick="if (this.dataset.locked !== 'true') openInlineDateModal(this.dataset.id)"
+                     th:style="${dueLocked ? 'cursor: default;' : 'cursor: pointer;'}"
+                     th:title="${dueLocked ? 'Hạn đã đặt — chỉ người tạo việc mới được đổi' : 'Đổi hạn chót'}">
                     <i class="fa-regular fa-calendar-plus text-muted" th:if="${cr.dueDate == null}"></i>
                     <span class="text-muted" th:if="${cr.dueDate == null}">Chưa đặt</span>
-                    <span th:if="${cr.dueDate != null}" class="d-flex align-items-center gap-1"><i class="fa-regular fa-calendar text-primary me-1"></i><span th:text="${#temporals.format(cr.dueDate, 'dd/MM/yyyy')}">01/07</span></span>
+                    <span th:if="${cr.dueDate != null}" class="d-flex align-items-center gap-1"><i class="fa-regular fa-calendar text-primary me-1"></i><span th:text="${#temporals.format(cr.dueDate, 'dd/MM/yyyy')}">01/07</span><i class="fa-solid fa-lock text-muted" style="font-size: 9px;" th:if="${dueLocked}"></i></span>
                 </div>
             </div>
 
@@ -105,7 +110,7 @@
                    th:data-project="${cr.projectName != null ? cr.projectName : ''}" th:data-assignee="${cr.assignee != null ? cr.assignee : ''}" th:data-due="${cr.dueDate != null ? #temporals.format(cr.dueDate, 'yyyy-MM-dd HH:mm') : ''}"
                    th:data-delay="${cr.delayReason != null ? cr.delayReason : ''}"
                    th:data-completed="${cr.completedAt != null ? #temporals.format(cr.completedAt, 'yyyy-MM-dd HH:mm') : ''}"
-                   th:data-parent-due="${cr.parentDueDate != null ? #temporals.format(cr.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                   th:data-due-locked="${cr.deadlineLockedFor(currentUser, systemAdmin)}" th:data-parent-due="${cr.parentDueDate != null ? #temporals.format(cr.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                    onclick="openUpdateModalFromBtn(this); event.stopPropagation();"></i>
                 <form th:if="${isAdmin || (cr.createdBy != null && cr.createdBy == currentUser)}"
                       th:action="@{/work-reports/delete/{id}(id=${cr.id})}" method="post" style="display: inline; margin: 0;" onsubmit="return confirm('Bạn có chắc muốn xóa việc con này?');">

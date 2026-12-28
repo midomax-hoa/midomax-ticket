@@ -57,7 +57,9 @@ public class WorkReportImportController {
                 ra.addFlashAttribute("importErrorCount", res.errors().size());
             }
         } catch (IOException | RuntimeException e) {
-            ra.addFlashAttribute("errorMessage", "Không nhập được file: " + e.getMessage());
+            // Không đưa thông báo lỗi kỹ thuật (SQL...) ra màn hình; chi tiết nằm trong log
+            org.slf4j.LoggerFactory.getLogger(WorkReportImportController.class).warn("Nhập Excel công việc lỗi", e);
+            ra.addFlashAttribute("errorMessage", "Không nhập được file, chưa có dòng nào được lưu. Hãy kiểm tra lại nội dung file rồi thử lại.");
         }
         return "redirect:/work-reports";
     }

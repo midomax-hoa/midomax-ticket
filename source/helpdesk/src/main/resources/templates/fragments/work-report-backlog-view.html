@@ -19,6 +19,7 @@
     <form class="wr-bl-add" id="wrBacklogAdd" autocomplete="off">
         <i class="fa-solid fa-plus"></i>
         <input type="text" maxlength="255" required placeholder="Ghi nhanh việc vào backlog… (Enter để thêm)" aria-label="Tên việc backlog">
+        <th:block th:replace="~{fragments/work-report-page-header-and-filters :: quickProject}"></th:block>
         <button type="submit">Thêm</button>
     </form>
 
@@ -52,7 +53,7 @@
         <p>Backlog trống. Gõ vào ô bên trên để ghi lại việc muốn làm sau, hoặc chọn <b>Backlog</b> trong popup chi tiết của một việc trên Bảng.</p>
     </div>
 
-    <script src="/js/work-report-backlog.js?v=1"></script>
+    <script src="/js/work-report-backlog.js?v=2"></script>
 </section>
 </body>
 </html>

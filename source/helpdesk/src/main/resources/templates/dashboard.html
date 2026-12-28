@@ -7,6 +7,8 @@
     <title>Dashboard - Midomax IT</title>
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Biểu đồ của khối "Theo dõi công việc" (fragment work-report-dashboard-view) -->
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-timeline-dashboard-detail.css(v=6)}">
     <style>
         * { box-sizing: border-box; }
         body { background-color: #e2e8f0; color: #333; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
@@ -621,6 +623,10 @@
         .link-view-all { color: var(--k-red); font-weight: 600; font-size: 13px; text-transform: none; }
         .link-view-all:hover { color: var(--k-red-700); }
         .row.g-4 { --bs-gutter-x: 1.5rem; --bs-gutter-y: 1.5rem; }
+        /* Khối Dashboard của Theo dõi công việc: fragment dùng chung, bỏ lề ngang riêng của trang kia */
+        .dash-work { margin-top: 32px; }
+        .dash-work .wr-dash { margin: 0; }
+        .dash-work .wr-muted { margin: 0; color: var(--k-text-500); font-size: 13px; }
 
         /* Hàng thẻ số liệu lên đầu trang, 4 thẻ ngang như mockup (giữ nguyên DOM, đổi thứ tự bằng order) */
         .dash-stats-col { order: -1; }
@@ -984,6 +990,15 @@
                 </div>
             </div>
         </div>
+
+        <!-- THEO DÕI CÔNG VIỆC: cùng số liệu với tab Dashboard của phân hệ (DashboardController chỉ nạp cho người có quyền) -->
+        <section class="dash-work" id="dashWork" th:if="${dashTotals != null}">
+            <div class="card-title-main">
+                <h5>Theo dõi công việc</h5>
+                <a href="/work-reports?view=dashboard" class="link-view-all">Mở bảng công việc</a>
+            </div>
+            <div th:replace="~{fragments/work-report-dashboard-view :: dashboard}"></div>
+        </section>
 
         <div th:replace="~{fragments/ticket-modals :: ticketModals}"></div>
         <!-- Vé thông tin ticket vừa tạo -->

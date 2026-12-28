@@ -240,7 +240,8 @@ public class ExcelService {
      * Xuất danh sách báo cáo công việc (WorkReport) ra Excel.
      * Sắp xếp theo dự án, việc cha trước rồi tới việc con (thụt đầu dòng bằng "↳").
      */
-    public ByteArrayInputStream exportWorkReportsToExcel(List<WorkReport> reports) throws IOException {
+    /** reviewLabels: id ô đánh giá → tên ô (WorkBoardColumnService.reviewLabels) cho cột "Đánh giá". */
+    public ByteArrayInputStream exportWorkReportsToExcel(List<WorkReport> reports, Map<Long, String> reviewLabels) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Theo dõi công việc");
 
@@ -269,7 +270,7 @@ public class ExcelService {
             r++; // dòng trống
 
             String[] headers = {"STT", "Dự án", "Loại", "Tên công việc / Báo cáo", "Người nhận nhiệm vụ",
-                    "Người theo dõi", "Trạng thái", "Tiến độ (%)", "Ưu tiên", "Ngày tạo", "Hạn chót", "Diễn giải / Ghi chú", "Trạng thái SLA", "Giải trình trễ hạn"};
+                    "Người theo dõi", "Trạng thái", "Tiến độ (%)", "Ưu tiên", "Ngày tạo", "Hạn chót", "Diễn giải / Ghi chú", "Trạng thái SLA", "Giải trình trễ hạn", "Đánh giá"};
             Row headerRow = sheet.createRow(r++);
             for (int c = 0; c < headers.length; c++) {
                 Cell cell = headerRow.createCell(c);
@@ -308,6 +309,8 @@ public class ExcelService {
                 row.createCell(11).setCellValue(w.getDailyReport() != null ? w.getDailyReport() : "");
                 row.createCell(12).setCellValue(w.getSlaStatus());
                 row.createCell(13).setCellValue(w.getDelayReason() != null ? w.getDelayReason() : "");
+                String review = WorkBoardColumnService.reviewLabelOf(w, reviewLabels);
+                row.createCell(14).setCellValue(review != null ? review : "");
             }
 
             for (int c = 0; c < headers.length; c++) {

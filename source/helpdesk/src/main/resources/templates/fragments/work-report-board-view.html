@@ -8,24 +8,39 @@
   Bấm thẻ mở modal chi tiết của trang. data-sla / data-q cho ô tìm kiếm + lọc SLA phía client.
   Cột tự đặt tên (thêm / đổi tên / xoá / sắp cột, thêm thẻ nhanh): /js/work-report-board-columns-editor.js.
   Giao diện: /css/work-report-kamito-board-and-list.css + /css/work-report-board-custom-columns.css.
+  Ô ĐÁNH GIÁ (col.review): cột loại riêng, xếp liền sau các cột làm việc; việc đã hoàn thành kéo vào để nhìn lại ("Tốt", "Cần xem xét"...).
 -->
-<div th:fragment="board" class="wr-court">
+<div th:fragment="board" class="wr-court" th:with="canAdd=${boardTask != null ? boardTaskCanAdd : #lists.isEmpty(boardTaskIds)}">
     <div class="court-floor" aria-hidden="true"></div>
+
+    <!-- Đang xem bảng của một công việc (?task=id): việc cha + việc con; đường về bảng tổng / việc cấp trên -->
+    <div class="wr-taskbar" id="wrTaskBar" th:if="${boardTask != null}" th:with="t=${boardChildTallies.get(boardTask.id)}">
+        <a th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter})}"><i class="fa-solid fa-arrow-left"></i>Bảng tổng</a>
+        <a th:if="${boardTaskParent != null}" th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskParent.id})}"
+           th:title="${'Việc cha: ' + boardTaskParent.taskTitle}"><i class="fa-solid fa-turn-up"></i><span th:text="${boardTaskParent.taskTitle}">Việc cấp trên</span></a>
+        <strong th:text="${boardTask.taskTitle}" th:title="${boardTask.taskTitle}">Tên công việc</strong>
+        <span th:text="${t != null ? 'Việc con xong ' + t.done + '/' + t.total : 'Chưa có việc con'}">Việc con xong 0/0</span>
+        <span th:text="${'Tiến độ ' + (boardTask.progressPercentage ?: 0) + '%'}">Tiến độ 0%</span>
+    </div>
 
     <button type="button" class="wr-board-max" data-board-max title="Xem toàn màn hình (Esc để thoát)" aria-label="Xem toàn màn hình">
         <i class="fa-solid fa-expand"></i>
     </button>
 
-    <div class="wr-board" id="wrBoard">
-        <section class="wr-col" th:each="col : ${boardColumns}" th:data-status="${col.status}" th:data-col-id="${col.id}"
-                 th:with="colOwner=${isAdmin or (col.createdBy != null and #strings.equalsIgnoreCase(col.createdBy, currentUser))}">
+    <div class="wr-board" id="wrBoard" th:data-task="${boardTask != null ? boardTask.id : null}">
+        <!-- Một hàng liền: cột làm việc rồi tới ô đánh giá (WorkBoardColumn.review — builder đã xếp sau cùng), cuối hàng là hai nút thêm -->
+        <section class="wr-col" th:each="col : ${boardColumns}" th:classappend="${col.review ? 'is-review' : ''}"
+                 th:data-status="${col.status}" th:data-col-id="${col.id}"
+                 th:with="colMine=${col.createdBy != null and #strings.equalsIgnoreCase(col.createdBy, currentUser)},
+                          colOwner=${col.review ? (systemAdmin == true or colMine) : (isAdmin or colMine)}"
+                 th:data-no-rename="${col.review and !colOwner ? '1' : null}">
             <header class="wr-col-head">
                 <i class="fa-solid fa-grip-vertical wr-col-grip" th:if="${col.id != null}" title="Kéo để đổi vị trí cột"></i>
                 <h3 class="wr-col-title" th:text="${col.label}">Cột</h3>
-                <span class="wr-col-st" th:title="'Kéo thẻ vào cột này → ' + ${col.status == 'COMPLETED' ? 'Hoàn thành' : (col.status == 'PROGRESS' ? 'Đang thực hiện' : 'Chưa bắt đầu')}"
-                      th:text="${col.status == 'COMPLETED' ? 'Xong' : (col.status == 'PROGRESS' ? 'Đang làm' : 'Chưa làm')}">Chưa làm</span>
+                <span class="wr-col-st" th:title="${col.review ? 'Kéo việc đã hoàn thành vào ô này để đánh giá (trạng thái việc không đổi)' : 'Kéo thẻ vào cột này → ' + (col.status == 'COMPLETED' ? 'Hoàn thành' : (col.status == 'PROGRESS' ? 'Đang thực hiện' : 'Chưa bắt đầu'))}"
+                      th:text="${col.review ? 'Đánh giá' : (col.status == 'COMPLETED' ? 'Xong' : (col.status == 'PROGRESS' ? 'Đang làm' : 'Chưa làm'))}">Chưa làm</span>
                 <span class="wr-count" th:text="${#lists.size(col.cards) + col.hiddenCount}">0</span>
-                <div class="dropdown" th:if="${col.id != null}">
+                <div class="dropdown" th:if="${col.id != null and (!col.review or colOwner)}">
                     <button type="button" class="wr-col-menu" data-bs-toggle="dropdown" aria-label="Tuỳ chọn cột"
                             data-bs-popper-config='{"strategy":"fixed"}'><i class="fa-solid fa-ellipsis"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end">
@@ -35,14 +50,15 @@
                 </div>
             </header>
 
-            <div class="wr-col-body" th:data-status="${col.status}" th:data-col-id="${col.id}" th:classappend="${#lists.isEmpty(col.cards) ? 'is-empty' : ''}">
+            <div class="wr-col-body" th:data-status="${col.status}" th:data-col-id="${col.id}" th:data-review="${col.review ? '1' : null}" th:classappend="${#lists.isEmpty(col.cards) ? 'is-empty' : ''}">
                 <article class="wr-card" th:each="r : ${col.cards}"
                          th:with="kids=${boardChildTallies.get(r.id)}, checks=${boardChecklistTallies.get(r.id)},
                                   mine=${r.createdBy != null && #strings.equalsIgnoreCase(#strings.trim(r.createdBy), currentUser)},
                                   locked=${kids != null && kids.total > 0 && !mine},
                                   pri=${r.priority != null ? #strings.toUpperCase(r.priority) : 'NORMAL'},
+                                  isRoot=${boardTask != null && boardTask.id == r.id},
                                   done=${r.status == 'COMPLETED'}"
-                         th:classappend="${(locked ? 'is-locked ' : '') + (done ? 'is-done' : '')}"
+                         th:classappend="${(locked ? 'is-locked ' : '') + (isRoot ? 'is-root ' : '') + (done ? 'is-done' : '')}"
                          th:data-id="${r.id}"
                          th:title="${locked ? 'Việc có việc con do ' + r.createdBy + ' giao: trạng thái tự tính theo việc con, không kéo được' : null}"
                          th:data-status="${r.status}"
@@ -51,6 +67,7 @@
                          th:data-sla="${r.slaStatus}"
                          th:data-q="${'#' + r.id + ' ' + (r.taskTitle ?: '') + ' ' + (r.dailyReport ?: '') + ' ' + (r.projectName ?: '')}">
                     <div class="wr-labels">
+                        <span class="wr-root-tag" th:if="${isRoot}"><i class="fa-solid fa-layer-group"></i>Việc cha</span>
                         <span class="wr-pri" th:classappend="'p-' + ${#strings.toLowerCase(pri)}"
                               th:text="${pri == 'URGENT' ? 'Khẩn cấp' : (pri == 'HIGH' ? 'Cao' : (pri == 'LOW' ? 'Thấp' : 'Bình thường'))}">Ưu tiên</span>
                         <span class="wr-proj" th:with="pj=${r.projectName != null && !#strings.isEmpty(#strings.trim(r.projectName)) ? #strings.trim(r.projectName) : 'Dự án chung'}"
@@ -63,6 +80,8 @@
                     <button type="button" class="wr-title" th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))">
                         <span th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Tên công việc</span>
                     </button>
+
+                    <span th:replace="~{fragments/work-report-accept-tag :: tag(${r})}"></span>
 
                     <div class="wr-wait" th:if="${r.awaitingOwnerConfirm}">
                         <i class="fa-regular fa-clock"></i><span th:text="${'Chờ ' + (r.createdBy ?: 'người tạo') + ' chốt'}">Chờ chốt</span>
@@ -83,9 +102,10 @@
                               th:title="${'Hạn chót · ' + r.slaStatus}">
                             <i class="fa-regular fa-clock"></i><span th:text="${#temporals.format(r.effectiveDueDate, 'dd/MM')}">01/01</span>
                         </span>
-                        <span class="wr-b" th:if="${kids != null && kids.total > 0}" th:classappend="${kids.done == kids.total ? 'ck-done' : ''}" title="Việc con đã xong">
+                        <a class="wr-b wr-kids-link" draggable="false" th:if="${kids != null && kids.total > 0 && !isRoot}" th:classappend="${kids.done == kids.total ? 'ck-done' : ''}"
+                           th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${r.id})}" title="Việc con đã xong — bấm để mở bảng riêng của việc này">
                             <i class="fa-solid fa-layer-group"></i><span th:text="${kids.done + '/' + kids.total}">0/0</span>
-                        </span>
+                        </a>
                         <span class="wr-b" th:if="${checks != null && checks.total > 0}" th:classappend="${checks.done == checks.total ? 'ck-done' : ''}" title="Checklist">
                             <i class="fa-regular fa-square-check"></i><span th:text="${checks.done + '/' + checks.total}">0/0</span>
                         </span>
@@ -104,48 +124,72 @@
                         </span>
                     </div>
                 </article>
-                <div class="wr-empty">Kéo thẻ vào đây</div>
+                <div class="wr-empty" th:text="${col.review ? 'Kéo việc đã hoàn thành vào đây' : 'Kéo thẻ vào đây'}">Kéo thẻ vào đây</div>
             </div>
 
             <div class="wr-more" th:if="${col.hiddenCount > 0}">
                 <i class="fa-solid fa-box-archive me-1"></i><span th:text="${'Còn ' + col.hiddenCount + ' thẻ cũ hơn — xem ở chế độ Danh sách'}"></span>
             </div>
-            <footer class="wr-col-foot" th:if="${col.status != 'COMPLETED'}">
+            <footer class="wr-col-foot" th:if="${col.status != 'COMPLETED' and canAdd}">
                 <form class="wr-addcard" hidden>
                     <textarea rows="2" maxlength="255" placeholder="Nhập tên công việc… (Enter để thêm)" aria-label="Tên công việc"></textarea>
+                    <th:block th:if="${boardTask == null}"><th:block th:replace="~{fragments/work-report-page-header-and-filters :: quickProject}"></th:block></th:block>
+                    <!-- Bảng của một công việc: thẻ mới là việc con → @người + tiến độ (cột "Đang làm") -->
+                    <div class="wr-addcard-row" th:if="${boardTask != null}">
+                        <input type="text" class="wr-addcard-who" data-add-who autocomplete="off" aria-label="Người phụ trách"
+                               th:placeholder="${'@ ' + (boardTask.assignee ?: 'người phụ trách')}"
+                               title="Gõ @ để chọn, để trống = người phụ trách việc cha. Chọn nhiều người thì người đầu phụ trách, những người sau theo dõi">
+                        <select class="wr-addcard-pg" data-add-progress th:if="${col.status == 'PROGRESS'}" aria-label="Tiến độ" title="Tiến độ">
+                            <option th:each="p : ${#numbers.sequence(0, 90, 10)}" th:value="${p}" th:text="${p + '%'}">0%</option>
+                        </select>
+                    </div>
                     <div class="wr-addcard-row">
-                        <button type="submit" class="wr-btn-go">Thêm thẻ</button>
+                        <button type="submit" class="wr-btn-go" th:text="${boardTask == null ? 'Thêm thẻ' : 'Thêm'}">Thêm thẻ</button>
                         <button type="button" class="wr-btn-x" data-add-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
-                        <button type="button" class="wr-btn-full" th:data-status="${col.status}" title="Mở form đầy đủ (hạn chót, người phụ trách…)"
+                        <button type="button" class="wr-btn-full" th:if="${boardTask == null}" th:data-status="${col.status}" title="Mở form đầy đủ (hạn chót, người phụ trách…)"
                                 onclick="openQuickCreateModal(this.getAttribute('data-status'))">Form đầy đủ</button>
                     </div>
                 </form>
-                <button type="button" class="wr-add" data-add-card><i class="fa-solid fa-plus"></i>Thêm thẻ</button>
+                <button type="button" class="wr-add" data-add-card><i class="fa-solid fa-plus"></i><th:block th:text="${boardTask == null ? 'Thêm thẻ' : 'Thêm việc con'}">Thêm thẻ</th:block></button>
             </footer>
         </section>
 
-        <section class="wr-col-new">
-            <button type="button" class="wr-col-new-btn" data-col-new><i class="fa-solid fa-plus"></i>Thêm cột</button>
-            <form class="wr-col-new-form" hidden>
-                <input type="text" maxlength="80" required placeholder="Tên cột (vd: Chờ duyệt)" aria-label="Tên cột">
-                <label>Thẻ trong cột là việc
-                    <select aria-label="Trạng thái của cột">
-                        <option value="PLANNING">Chưa bắt đầu</option>
-                        <option value="PROGRESS" selected>Đang thực hiện</option>
-                        <option value="COMPLETED">Hoàn thành</option>
-                    </select>
-                </label>
-                <div class="wr-addcard-row">
-                    <button type="submit" class="wr-btn-go">Thêm cột</button>
-                    <button type="button" class="wr-btn-x" data-col-new-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-            </form>
-        </section>
+        <!-- Cuối bảng: "Thêm cột" (cột làm việc) và "Thêm ô đánh giá" xếp chồng trong một ô -->
+        <div class="wr-col-new-stack">
+            <section class="wr-col-new">
+                <button type="button" class="wr-col-new-btn" data-col-new><i class="fa-solid fa-plus"></i>Thêm cột</button>
+                <form class="wr-col-new-form" hidden>
+                    <input type="text" maxlength="80" required placeholder="Tên cột (vd: Chờ duyệt)" aria-label="Tên cột">
+                    <label>Thẻ trong cột là việc
+                        <select aria-label="Trạng thái của cột">
+                            <option value="PLANNING">Chưa bắt đầu</option>
+                            <option value="PROGRESS" selected>Đang thực hiện</option>
+                            <option value="COMPLETED">Hoàn thành</option>
+                        </select>
+                    </label>
+                    <div class="wr-addcard-row">
+                        <button type="submit" class="wr-btn-go">Thêm cột</button>
+                        <button type="button" class="wr-btn-x" data-col-new-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </form>
+            </section>
+            <section class="wr-col-new is-review" data-review="1">
+                <button type="button" class="wr-col-new-btn" data-col-new><i class="fa-solid fa-plus"></i>Thêm ô đánh giá</button>
+                <form class="wr-col-new-form" hidden>
+                    <input type="text" maxlength="80" required placeholder="Tên ô (vd: Tốt, Cần xem xét)" aria-label="Tên ô đánh giá">
+                    <small>Việc đã hoàn thành kéo vào ô này để đánh giá. Trạng thái và tiến độ của việc không đổi.</small>
+                    <div class="wr-addcard-row">
+                        <button type="submit" class="wr-btn-go">Thêm ô đánh giá</button>
+                        <button type="button" class="wr-btn-x" data-col-new-cancel aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </form>
+            </section>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
-    <script src="/js/work-report-board-drag-drop.js?v=4"></script>
-    <script src="/js/work-report-board-columns-editor.js?v=1"></script>
+    <script src="/js/work-report-board-drag-drop.js?v=6"></script>
+    <script src="/js/work-report-board-columns-editor.js?v=7"></script>
     <script src="/js/work-report-board-fullscreen.js?v=2"></script>
 </div>
 </body>

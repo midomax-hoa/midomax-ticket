@@ -14,11 +14,19 @@ import java.util.Map;
 @Controller
 public class DashboardController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DashboardController.class);
+
     @Autowired
     private TicketService ticketService;
 
     @Autowired
     private AppUserRepository appUserRepository;
+
+    @Autowired
+    private WorkReportService workReportService;
+
+    @Autowired
+    private WorkReportTimelineAndDashboardViewBuilder workDashboardBuilder;
 
     // Điều hướng khi người dùng truy cập vào đường dẫn /dashboard
     @GetMapping("/dashboard")
@@ -57,6 +65,21 @@ public class DashboardController {
             model.addAttribute("categoryStats", ticketService.getCategoryStatsForUser(username));
         }
         
+        // Khối "Theo dõi công việc": cùng số liệu với tab Dashboard của phân hệ đó. Chỉ người vào được phân hệ
+        // mới thấy, và chỉ tính việc họ được xem (tạo / được giao / theo dõi), không tính Backlog.
+        // allowedModules do ModuleAccessAdvice đã tính sẵn cho mọi trang → không tính lại quyền lần nữa.
+        if (model.getAttribute("allowedModules") instanceof java.util.Set<?> modules
+                && modules.contains(AppModule.REPORTS.name())) {
+            try {
+                List<WorkReport> visible = WorkReportVisibility.filter(workReportService.getAllReports(),
+                        WorkReportController.currentHandle(authentication));
+                model.addAllAttributes(workDashboardBuilder.dashboardModel(WorkReportBacklogViewBuilder.excludeBacklog(visible)));
+            } catch (RuntimeException e) {
+                // Khối phụ: lỗi ở đây chỉ ẩn khối công việc, không làm hỏng cả trang Dashboard ticket
+                log.warn("Không nạp được khối Theo dõi công việc cho trang Dashboard", e);
+            }
+        }
+
         return "dashboard";
     }
 

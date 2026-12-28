@@ -3,8 +3,9 @@
 <body>
 <!--
   Chế độ DASHBOARD của trang Báo cáo công việc: 4 ô số liệu + 4 biểu đồ (tính cả việc con, theo bộ lọc đang chọn).
+  Trang Dashboard tổng quan (dashboard.html) cũng nhúng fragment này, tính trên mọi việc người xem được thấy.
   Dữ liệu: dashTotals / dashByStatus / dashByAssignee / dashByProject / dashProjectDonut / dashBySla
-  (WorkReportTimelineAndDashboardViewBuilder). Biểu đồ vẽ bằng CSS thuần — không cần thư viện chart.
+  (WorkReportTimelineAndDashboardViewBuilder.dashboardModel). Biểu đồ vẽ bằng CSS thuần — không cần thư viện chart.
 -->
 <div th:fragment="dashboard" class="wr-dash">
     <div class="ks-stats wr-dash-stats">
@@ -28,7 +29,7 @@
             </div>
         </section>
         <section class="wr-chart-card">
-            <h2>Việc theo IT phụ trách</h2>
+            <h2>Việc theo người phụ trách</h2>
             <div class="wr-hbars">
                 <div class="wr-hbar" th:each="b : ${dashByAssignee}" th:title="${b.label + ': ' + b.count}">
                     <small th:text="${b.label}">Người</small>

@@ -360,6 +360,10 @@
                 border-radius: 10px !important;
             }
 
+            /* Hàng trên: 2 nút Excel + chuông; "Thêm công việc" riêng một hàng (nếu không chuông rớt xuống hàng dưới) */
+            .topbar .wr-title-btns .btn-outline-secondary { flex: 1 1 0 !important; }
+            .topbar .wr-title-btns .btn-primary { flex: 1 1 100% !important; }
+
             /* VIEW TOOLBAR & FILTERS MOBILE */
             .view-toolbar {
                 margin: 12px 12px 16px 12px !important;
@@ -487,11 +491,11 @@
         }
     </style>
     <!-- Giao diện bảng công việc Kamito: đầu trang, bộ lọc, Bảng, Danh sách, Timeline, Dashboard, modal chi tiết -->
-    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=11)}">
-    <link rel="stylesheet" th:href="@{/css/work-report-board-custom-columns.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=18)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-board-custom-columns.css(v=5)}">
     <link rel="stylesheet" th:href="@{/css/work-report-board-fullscreen.css(v=2)}">
     <link rel="stylesheet" th:href="@{/css/work-report-backlog.css(v=1)}">
-    <link rel="stylesheet" th:href="@{/css/work-report-kamito-timeline-dashboard-detail.css(v=3)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-timeline-dashboard-detail.css(v=6)}">
     <link rel="stylesheet" th:href="@{/css/work-report-task-comments-drawer.css(v=1)}">
 </head>
 
@@ -532,6 +536,13 @@
                         </div>
                         <small class="wr-grp-over" th:with="over=${#lists.size(entry.value.?[slaStatus == 'Quá hạn'])}"
                                th:if="${over > 0}" th:text="${over + ' quá hạn'}">1 quá hạn</small>
+                        <!-- Tiến độ chung của cả dự án (trung bình các việc cha), không đổi theo bộ lọc -->
+                        <div class="wr-grp-prog" th:with="pp=${projectProgress.get(entry.key)}" th:if="${projectProgress.containsKey(entry.key)}"
+                             th:title="${'Tiến độ chung của dự án: ' + pp.pct + '% — trung bình ' + pp.total + ' việc, đã xong ' + pp.done}">
+                            <small th:text="${pp.done + '/' + pp.total + ' việc xong'}">0/1 việc xong</small>
+                            <div class="wr-bar" th:classappend="${pp.pct == 100 ? 'is-done' : ''}"><i th:style="'width:' + ${pp.pct} + '%'"></i></div>
+                            <b th:text="${pp.pct + '%'}">0%</b>
+                        </div>
                     </div>
 
                     <!-- GROUP CONTENT (GRID TABLE) -->
@@ -540,7 +551,7 @@
                             <!-- HEADER ROW -->
                             <div class="grid-row grid-header px-3">
                                 <div class="grid-cell">Công việc / Báo cáo</div>
-                                <div class="grid-cell">IT phụ trách</div>
+                                <div class="grid-cell">Người phụ trách</div>
                                 <div class="grid-cell">Hạn chót</div>
                                 <div class="grid-cell">Trạng thái</div>
                                 <div class="grid-cell">Tiến độ</div>
@@ -589,7 +600,9 @@
                                                 <span class="task-name text-truncate text-dark" style="cursor: pointer; font-size: 14px; font-weight: 600;" th:data-id="${r.id}" onclick="openTaskDetailModal(this.getAttribute('data-id'))" th:text="${r.taskTitle != null ? r.taskTitle : 'Nhiệm vụ'}">Task Title</span>
                                             </div>
                                             <small class="wr-row-meta">
-                                                <span th:text="'#' + ${r.id}">#1</span><th:block th:if="${r.createdBy != null}"> · tạo bởi <span th:text="${r.createdBy}">creator</span></th:block><th:block th:if="${r.startDate != null}"> · bắt đầu <span th:text="${#temporals.format(r.startDate, 'dd/MM HH:mm')}">14/07</span></th:block>
+                                                <span class="wr-row-meta-text"><span th:text="'#' + ${r.id}">#1</span><th:block th:if="${r.createdBy != null}"> · tạo bởi <span th:text="${r.createdBy}">creator</span></th:block><th:block th:if="${r.startDate != null}"> · bắt đầu <span th:text="${#temporals.format(r.startDate, 'dd/MM HH:mm')}">14/07</span></th:block></span>
+                                                <span th:replace="~{fragments/work-report-accept-tag :: tag(${r})}"></span>
+                                                <th:block th:replace="~{fragments/work-report-review-tag :: tag(${r})}"></th:block>
                                             </small>
                                         </div>
 
@@ -618,10 +631,14 @@
 
                                         <!-- Cell 3: Due Date / Inline Edit -->
                                         <div class="grid-cell">
-                                            <div class="inline-edit-pill text-secondary small d-flex align-items-center gap-1" style="cursor: pointer;" th:data-id="${r.id}" onclick="openInlineDateModal(this.getAttribute('data-id'))">
+                                            <div class="inline-edit-pill text-secondary small d-flex align-items-center gap-1" style="cursor: pointer;" th:data-id="${r.id}"
+                                                 th:with="dueLocked=${r.deadlineLockedFor(currentUser, systemAdmin)}"
+                                                 th:data-locked="${dueLocked}" onclick="if (this.dataset.locked !== 'true') openInlineDateModal(this.dataset.id)"
+                                                 th:style="${dueLocked ? 'cursor: default;' : 'cursor: pointer;'}"
+                                                 th:title="${dueLocked ? 'Hạn đã đặt — chỉ người tạo việc mới được đổi' : 'Đổi hạn chót'}">
                                                 <i class="fa-regular fa-calendar-plus text-muted" th:if="${r.dueDate == null}"></i>
                                                 <span class="text-muted" th:if="${r.dueDate == null}">Chưa đặt</span>
-                                                <span th:if="${r.dueDate != null}" class="d-flex align-items-center gap-1"><i class="fa-regular fa-calendar text-primary me-1"></i><span th:text="${#temporals.format(r.dueDate, 'dd/MM/yyyy')}">01/07</span></span>
+                                                <span th:if="${r.dueDate != null}" class="d-flex align-items-center gap-1"><i class="fa-regular fa-calendar text-primary me-1"></i><span th:text="${#temporals.format(r.dueDate, 'dd/MM/yyyy')}">01/07</span><i class="fa-solid fa-lock text-muted" style="font-size: 9px;" th:if="${dueLocked}"></i></span>
                                             </div>
                                         </div>
 
@@ -696,7 +713,7 @@
                                                    th:data-project="${r.projectName != null ? r.projectName : ''}" th:data-assignee="${r.assignee != null ? r.assignee : ''}" th:data-due="${r.dueDate != null ? #temporals.format(r.dueDate, 'yyyy-MM-dd HH:mm') : ''}"
                                                    th:data-delay="${r.delayReason != null ? r.delayReason : ''}"
                                                    th:data-completed="${r.completedAt != null ? #temporals.format(r.completedAt, 'yyyy-MM-dd HH:mm') : ''}"
-                                                   th:data-parent-due="${r.parentDueDate != null ? #temporals.format(r.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
+                                                   th:data-due-locked="${r.deadlineLockedFor(currentUser, systemAdmin)}" th:data-parent-due="${r.parentDueDate != null ? #temporals.format(r.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                                                    th:data-created-by="${r.createdBy}"
                                                    th:data-is-parent="true"
                                                    onclick="openUpdateModalFromBtn(this); event.stopPropagation();"></i>
@@ -724,13 +741,13 @@
             <!-- Phân trang khi xem "Tất cả ngày" (mỗi trang tối đa 50 báo cáo cha) -->
             <nav th:if="${totalPages != null && totalPages > 1}" class="d-flex justify-content-center align-items-center gap-2 my-3">
                 <a th:if="${currentPageNum > 1}"
-                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProject}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum - 1})}"
+                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum - 1})}"
                    class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
                     <i class="fa-solid fa-chevron-left me-1"></i>Trang trước
                 </a>
                 <span class="text-muted small fw-semibold" th:text="'Trang ' + ${currentPageNum} + ' / ' + ${totalPages}"></span>
                 <a th:if="${currentPageNum < totalPages}"
-                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProject}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum + 1})}"
+                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum + 1})}"
                    class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
                     Trang sau<i class="fa-solid fa-chevron-right ms-1"></i>
                 </a>
@@ -782,7 +799,7 @@
                                 </datalist>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small text-dark">Lập Trình Viên / IT Phụ Trách <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small text-dark">Người phụ trách <span class="text-danger">*</span></label>
                                 <select name="assignee" class="form-select shadow-sm">
                                     <option th:each="a : ${assignees}" th:value="${a}" th:text="${a.toUpperCase()}" th:selected="${a == currentUser}"></option>
                                 </select>
@@ -1017,7 +1034,7 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
     <script src="https://unpkg.com/tributejs@5.1.3/dist/tribute.min.js"></script>
-    <script src="/js/work-report-people-mention-suggest.js"></script>
+    <script src="/js/work-report-people-mention-suggest.js?v=3"></script>
 
     <script th:inline="javascript">
         window.allAssigneeNames = /*[[${assignees}]]*/ [];
@@ -1196,30 +1213,6 @@
             const modalTitleEl = modalEl.querySelector('.modal-title');
             if (modalTitleEl) {
                 modalTitleEl.innerHTML = '<i class="fa-solid fa-layer-group me-2"></i>Thêm Nhiệm Vụ Cha Mới';
-            }
-            if (window.bootstrap) {
-                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                modal.show();
-            }
-        }
-
-        function openCreateSubReportModal(parentId, parentTitle) {
-            const modalEl = document.getElementById('createReportModal');
-            if (!modalEl) return;
-            const formEl = modalEl.querySelector('form');
-            if (formEl) formEl.reset();
-            const hiddenEl = document.getElementById('createModalParentId');
-            if (hiddenEl) hiddenEl.value = parentId;
-            const alertEl = document.getElementById('createSubtaskHeaderAlert');
-            const titleEl = document.getElementById('createSubtaskParentTitle');
-            if (alertEl && titleEl) {
-                titleEl.innerText = parentTitle || ('#' + parentId);
-                alertEl.classList.remove('d-none');
-                alertEl.classList.add('d-flex');
-            }
-            const modalTitleEl = modalEl.querySelector('.modal-title');
-            if (modalTitleEl) {
-                modalTitleEl.innerHTML = '<i class="fa-solid fa-code-branch me-2"></i>Thêm Việc Con Cho Nhiệm Vụ Cha';
             }
             if (window.bootstrap) {
                 const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -1446,7 +1439,7 @@
             const container = document.getElementById('subtasks-' + reportId);
             if (container && container.getAttribute('data-loaded') !== 'true') {
                 // Chia sẻ 1 Promise cho các cú bấm liên tiếp để double-click không fetch trùng
-                // và không rơi xuống nhánh "0 hàng → mở modal tạo việc con" khi đang tải dở.
+                // và không rơi xuống nhánh "0 hàng" khi đang tải dở.
                 if (!container._loadingPromise) {
                     container._loadingPromise = fetch('/work-reports/' + reportId + '/subtasks-fragment')
                         .then(function(res) {
@@ -1463,13 +1456,21 @@
                     await container._loadingPromise;
                 } catch (err) {
                     console.error('Không tải được danh sách việc con:', err);
-                    return; // lỗi mạng/quyền: không toggle, không mở nhầm modal tạo việc con
+                    return; // lỗi mạng/quyền: không toggle, không mở ô nhập
                 }
             }
             const rows = document.querySelectorAll('.subtask-of-' + reportId);
             const icon = document.getElementById('icon-subtask-' + reportId);
             if (!rows || rows.length === 0) {
-                openCreateSubReportModal(reportId, '');
+                alert('Công việc đã chốt hoàn thành nên không thêm việc con được nữa.');
+                return;
+            }
+            // Đang mở ô nhập thì đóng ô trước khi thu gọn
+            const cancelTyping = container && container.querySelector('.btn-cancel-subtask');
+            if (cancelTyping) cancelTyping.click();
+            // Chưa có việc con nào: mở thẳng ô nhập tại chỗ
+            else if (rows.length === 1 && rows[0].id === 'subtask-add-row-' + reportId && rows[0].style.display === 'none') {
+                showSubtaskInput(rows[0]);
                 return;
             }
 
@@ -1585,6 +1586,14 @@
                     if (dueInput._flatpickr) {
                         dueInput._flatpickr.setDate(due || '', false);
                     }
+                    // Hạn đã đặt: chỉ người tạo việc được đổi (server cũng chặn). Ô bị khoá thì không gửi lên.
+                    const dueLocked = btn.getAttribute('data-due-locked') === 'true';
+                    [dueInput, dueInput._flatpickr && dueInput._flatpickr.altInput].forEach(el => {
+                        if (!el) return;
+                        el.disabled = dueLocked;
+                        el.classList.toggle('bg-white', !dueLocked);
+                        el.title = dueLocked ? 'Hạn đã đặt — chỉ người tạo việc mới được đổi' : '';
+                    });
                 }
                 
                 const pRange = document.getElementById('updateProgressRange');
@@ -2115,8 +2124,8 @@
                 const tributeNameList = new Tribute({
                     values: window.WrPeopleSuggest.values,
                     lookup: window.WrPeopleSuggest.lookup,
-                    replaceTextSuffix: '',
-                    selectTemplate: function(item) { return item.original.value + ', '; },
+                    // Để Tribute tự thêm khoảng trắng: suffix rỗng làm nó xoá thiếu 1 ký tự đã gõ ("@us" → "user, s")
+                    selectTemplate: function(item) { return item.original.value + ','; },
                     menuItemTemplate: mentionMenuItem
                 });
                 // Ô người nhận của dòng tạo nhanh việc con được render động nên cần dùng lại instance này.
@@ -2346,11 +2355,12 @@
 
     <!-- Modal chi tiết kiểu Trello navy + lọc tìm kiếm/SLA ngay trên trang (bản thiết kế bảng công việc Kamito) -->
     <script src="/js/work-report-ui-helpers.js?v=2"></script>
-    <script src="/js/work-report-task-detail-modal.js?v=5"></script>
+    <script src="/js/work-report-task-detail-modal.js?v=13"></script>
+    <script src="/js/work-report-task-accept-or-decline.js?v=1"></script>
     <script src="/js/work-report-task-detail-return-flow.js?v=1"></script>
     <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=2"></script>
     <script src="/js/work-report-search-and-sla-filter.js?v=2"></script>
-    <script src="/js/work-report-filter-dropdown-search.js?v=1"></script>
+    <script src="/js/work-report-filter-dropdown-search.js?v=3"></script>
     <script src="/js/work-report-pin-default-view.js?v=2"></script>
     <script src="/js/work-report-open-task-from-link.js?v=1"></script>
 
