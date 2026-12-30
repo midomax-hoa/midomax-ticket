@@ -30,7 +30,8 @@ public class AssetSignService {
                           String giverName, String giverPosition, String giverDepartment,
                           String receiverName, String receiverPosition, String receiverDepartment,
                           String inventoryCode,
-                          List<AssetHandoverService.DocRow> rows) {
+                          List<AssetHandoverService.DocRow> rows,
+                          String address) {              // null ở biên bản lưu trước 30/12/2026
     }
 
     @Autowired
@@ -231,7 +232,8 @@ public class AssetSignService {
                 first.getHandoverBy(), first.getHandoverByPosition(), first.getHandoverByDepartment(),
                 first.getAssignedToName(), first.getAssignedToPosition(), first.getAssignedToDepartment(),
                 first.getInventoryCode(),
-                handoverService.buildRows(assets, categoryById, accessories));
+                handoverService.buildRows(assets, categoryById, accessories),
+                AssetDocAddress.of(assets));
     }
 
     private static LocalDate docDateOf(Asset first) {

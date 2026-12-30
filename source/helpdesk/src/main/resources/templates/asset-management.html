@@ -52,6 +52,7 @@
         .badge-st { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
         .badge-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .st-inuse { background: var(--k-blue-50); color: var(--k-blue-500); }
+        .st-reclaimed { background: var(--k-navy-950); color: #fff; }
         .st-stock { background: #E2F5F2; color: #0E7D72; }
         .st-repair { background: #FDF0E3; color: #B35400; }
         .st-broken { background: var(--k-red-50); color: var(--k-red); }
@@ -398,7 +399,7 @@
                                     <small class="text-muted d-block" th:text="${a.assignedToDepartment}">Phòng IT</small>
                                     <!-- Xem biên bản bàn giao / thu hồi của máy này (chỉ xem) -->
                                     <button type="button" class="ho-view-link"
-                                            th:data-asset-id="${a.id}" th:data-code="${a.inventoryCode}" th:data-person="${a.assignedToName}"
+                                            th:data-asset-id="${a.id}" th:data-code="${a.inventoryCode}" th:data-person="${a.status == 'Thu hồi' ? '' : a.assignedToName}"
                                             onclick="openHandoverOfAsset(this.dataset.assetId, this.dataset.code, this.dataset.person)"
                                             title="Xem biên bản bàn giao / thu hồi của máy này">
                                         <i class="fa-solid fa-file-signature me-1"></i>Xem BBBG
@@ -420,9 +421,10 @@
                             <td data-label="Trạng thái">
                                 <span th:if="${a.status}" class="badge-st"
                                       th:classappend="${a.status == 'Đang sử dụng'} ? 'st-inuse' :
+                                                      (${a.status == 'Thu hồi'} ? 'st-reclaimed' :
                                                       (${a.status == 'Trong kho'} ? 'st-stock' :
                                                       (${a.status == 'Đang sửa'} ? 'st-repair' :
-                                                      (${a.status == 'Hỏng'} ? 'st-broken' : 'st-liquidated')))"
+                                                      (${a.status == 'Hỏng'} ? 'st-broken' : 'st-liquidated'))))"
                                       th:text="${a.status}">Đang sử dụng</span>
                                 <span th:if="${a.status == null or a.status == ''}" class="text-muted">—</span>
                             </td>
@@ -698,7 +700,12 @@
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="f-assignedToLocation">Địa điểm sử dụng</label>
-                                            <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control">
+                                            <input type="text" name="assignedToLocation" id="f-assignedToLocation" class="form-control"
+                                                   aria-describedby="f-assignedToLocation-help">
+                                        </div>
+                                        <div class="col-12 form-text mt-1" id="f-assignedToLocation-help" style="font-size:11px;">
+                                            Địa điểm sử dụng được in làm địa chỉ trên biên bản bàn giao / thu hồi.
+                                            Bỏ trống hoặc chỉ ghi "HCM" thì in 183C Nguyễn Văn Đậu, Phường Bình Lợi Trung.
                                         </div>
                                     </div>
                                 </fieldset>
@@ -805,7 +812,7 @@
                         <p class="section-divider">Phụ kiện kèm theo
                             <span class="text-muted fw-normal text-lowercase">(tự điền thiết bị kèm theo của máy — chỉ in vào biên bản, không cần mã)</span></p>
                         <div class="table-responsive">
-                            <table class="table table-sm mb-2">
+                            <table class="table table-sm mb-2" style="min-width:600px;">
                                 <thead>
                                     <tr>
                                         <th style="width:26%; font-size:12px; color:#6b7280;">Tên / Loại tài sản</th>
@@ -1200,8 +1207,20 @@
                 if (a.id === base.id) return;
                 if ((a.assignedToName || '').trim().toLowerCase() !== receiver) return;
                 if ((a.handoverDate || '') !== (base.handoverDate || '')) return;
+                // Lưu form sẽ chép trạng thái của máy đang sửa cho mọi dòng, nên chỉ gộp máy cùng
+                // trạng thái (nếu không máy đã thu hồi / thanh lý bị đổi ngược thành đang dùng)
+                if ((a.status || '') !== (base.status || '')) return;
                 addExtraProductRow(a);
             });
+        }
+
+        function isReclaimed(a) {
+            return (a.status || '').trim() === 'Thu hồi';
+        }
+
+        /** Hiện trạng in trên biên bản, giống AssetHandoverService.buildRows. */
+        function conditionOf(a) {
+            return a.inventoryCondition || (isReclaimed(a) ? '' : a.status) || '';
         }
 
         /** Thiết bị kèm theo đã lưu của một tài sản (mảng {type, manufacturer, model, serial, quantity}). */
@@ -1329,7 +1348,8 @@
                 if (receiver) {
                     const batch = ALL_ASSETS.filter(a =>
                         (a.assignedToName || '').trim().toLowerCase() === receiver
-                        && (a.handoverDate || '') === (base.handoverDate || ''));
+                        && (a.handoverDate || '') === (base.handoverDate || '')
+                        && isReclaimed(a) === isReclaimed(base));
                     if (batch.length > 0) return openHandoverModalFor(batch);
                 }
                 return openHandoverModalFor([base]);
@@ -1370,7 +1390,7 @@
                 const name = [a.assetType, a.manufacturer].filter(Boolean).join(' ');
                 const serial = a.serialNumber ? a.serialNumber + ' / ' + a.inventoryCode : a.inventoryCode;
                 return '<tr><td>' + (i + 1) + '</td><td>' + esc(name) + '</td><td>' + esc(serial)
-                    + '</td><td>' + (a.quantity || 1) + '</td><td>' + esc(a.inventoryCondition || a.status || '')
+                    + '</td><td>' + (a.quantity || 1) + '</td><td>' + esc(conditionOf(a))
                     + '</td></tr>';
             }).join('');
             assets.forEach(a => {
@@ -1386,7 +1406,7 @@
             assets.forEach(a => accessoriesOf(a).forEach(x => addAccessoryRow({
                 name: [x.type, x.manufacturer].filter(Boolean).join(' '),
                 spec: x.model, serial: x.serial, quantity: x.quantity,
-                condition: a.inventoryCondition || a.status || 'Mới'
+                condition: isReclaimed(a) ? conditionOf(a) : (conditionOf(a) || 'Mới')
             })));
 
             // Mỗi lần mở modal là một biên bản mới — xóa lựa chọn ký online cũ
@@ -1449,8 +1469,11 @@
             }
         });
 
-        /** Thêm dòng phụ kiện (chỉ in biên bản); prefill = thiết bị kèm theo đã lưu của máy. */
-        function addAccessoryRow(prefill) {
+        /**
+         * Thêm dòng phụ kiện (chỉ in biên bản); prefill = thiết bị kèm theo đã lưu của máy.
+         * tbodyId: bảng của biên bản bàn giao (mặc định) hoặc thu hồi. Trả về dòng vừa thêm.
+         */
+        function addAccessoryRow(prefill, tbodyId = 'ho-accessories') {
             const p = prefill || {};
             const tr = document.createElement('tr');
             tr.innerHTML =
@@ -1467,8 +1490,9 @@
             set('accSpec', p.spec);
             set('accSerial', p.serial);
             set('accQuantity', p.quantity || 1);
-            set('accCondition', p.condition || 'Mới');
-            document.getElementById('ho-accessories').appendChild(tr);
+            set('accCondition', p.condition ?? 'Mới');
+            document.getElementById(tbodyId).appendChild(tr);
+            return tr;
         }
 
         function esc(s) {
@@ -1695,7 +1719,7 @@
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div>
                                         <h6 class="fw-bold text-dark mb-0">
-                                            <i class="fa-solid fa-user-tie me-2 text-primary"></i> ${item.assignedToName || 'Chưa đặt tên'}
+                                            <i class="fa-solid fa-user-tie me-2 text-primary"></i> ${esc(item.assignedToName || 'Chưa đặt tên')}
                                         </h6>
                                         ${posDept ? `<small class="text-muted d-block mt-1"><i class="fa-solid fa-building me-1"></i> ${esc(posDept)}</small>` : ''}
                                     </div>
@@ -1706,7 +1730,7 @@
                                 </div>
                                 ${item.note ? `<div class="small text-dark mt-2 p-2 bg-white rounded border"><i class="fa-solid fa-comment-dots text-primary me-1"></i> ${esc(item.note)}</div>` : ''}
                                 <div class="text-end text-muted mt-2" style="font-size: 11px;">
-                                    Ghi nhận bởi: ${item.createdBy || 'system'}
+                                    Ghi nhận bởi: ${esc(item.createdBy || 'system')}
                                 </div>
                             </div>
                         `;

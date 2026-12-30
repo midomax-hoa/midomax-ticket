@@ -43,7 +43,7 @@ class AssetSignPdfServiceTest {
                 "Trần Thị Nhận", "Nhân viên", "Bộ phận Marketing",
                 "MDM-00112",
                 List.of(new AssetHandoverService.DocRow("1", "Laptop DELL", "i5/16GB/512GB",
-                        "CY75D24 / MDM-00112", "1", "Đang dùng tốt")));
+                        "CY75D24 / MDM-00112", "1", "Đang dùng tốt")), "2B Tran Khanh Du");
 
         AssetSignRequest req = new AssetSignRequest();
         req.setId(1L);

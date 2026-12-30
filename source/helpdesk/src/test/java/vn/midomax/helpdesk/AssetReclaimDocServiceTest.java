@@ -33,8 +33,10 @@ class AssetReclaimDocServiceTest {
         return a;
     }
 
-    private XWPFDocument build(List<Asset> assets, String reason, String other) throws Exception {
-        ByteArrayInputStream in = service.buildReclaimDoc(assets, null,
+    private XWPFDocument build(List<Asset> assets, String reason, String other,
+                               AssetHandoverService.Accessory... acc) throws Exception {
+        List<AssetHandoverService.Accessory> accessories = List.of(acc);
+        ByteArrayInputStream in = service.buildReclaimDoc(assets, null, accessories,
                 new AssetReclaimDocService.ReclaimInfo(LocalDate.of(2026, 11, 12),
                         "Nguyễn Thành Tín", "IT Helpdesk", "Công nghệ thông tin", null, reason, other));
         return new XWPFDocument(in);
@@ -100,6 +102,44 @@ class AssetReclaimDocServiceTest {
             assertEquals(5, t.getNumberOfRows(), "1 tiêu đề + 4 tài sản, không còn dòng trống");
             assertEquals("4", t.getRow(4).getCell(0).getText());
             assertEquals("MDM-00004", t.getRow(4).getCell(2).getText());
+        }
+    }
+
+    @Test
+    void thiet_bi_kem_theo_in_tiep_sau_tai_san_kem_ghi_chu() throws Exception {
+        try (XWPFDocument doc = build(List.of(asset("MDM-00001", null, "Laptop", "Dell", "")), null, null,
+                new AssetHandoverService.Accessory("Chuột Logitech", "M90", "SN-9", "2", "Trầy nhẹ"))) {
+            XWPFTable t = assetTable(doc);
+            assertEquals(4, t.getNumberOfRows(), "1 tiêu đề + 1 tài sản + 1 kèm theo + 1 dòng trống");
+            assertEquals("", t.getRow(1).getCell(6).getText(), "Tài sản chính để trống ghi chú");
+            assertEquals("2", t.getRow(2).getCell(0).getText());
+            assertEquals("Chuột Logitech", t.getRow(2).getCell(1).getText());
+            assertEquals("SN-9", t.getRow(2).getCell(2).getText());
+            assertEquals("M90", t.getRow(2).getCell(3).getText());
+            assertEquals("02", t.getRow(2).getCell(4).getText());
+            assertEquals("Trầy nhẹ", t.getRow(2).getCell(6).getText());
+            assertFalse(new XWPFWordExtractor(doc).getText().contains("{{"));
+        }
+    }
+
+    @Test
+    void dia_chi_lay_theo_dia_diem_su_dung_thieu_thi_dung_183C() throws Exception {
+        Asset a = asset("MDM-00001", null, "Laptop", "Dell", "");
+        for (String place : new String[]{null, " ", "HCM", "VP TP.HCM", "Hồ Chí Minh"}) {
+            a.setAssignedToLocation(place);
+            try (XWPFDocument doc = build(List.of(a), null, null)) {
+                String text = new XWPFWordExtractor(doc).getText();
+                assertTrue(text.contains("Địa chỉ: VP TP.HCM – 183C Nguyễn Văn Đậu, Phường Bình Lợi Trung"), text);
+                assertTrue(text.contains("tại VP TP.HCM – 183C Nguyễn Văn Đậu, Phường Bình Lợi Trung"), text);
+                assertFalse(text.contains("Trần Quang Khải"));
+            }
+        }
+        a.setAssignedToLocation("2B Trần Khánh Dư, Quận 1");
+        try (XWPFDocument doc = build(List.of(a), null, null)) {
+            String text = new XWPFWordExtractor(doc).getText();
+            assertTrue(text.contains("Địa chỉ: 2B Trần Khánh Dư, Quận 1"), text);
+            assertTrue(text.contains("tại 2B Trần Khánh Dư, Quận 1, chúng tôi gồm"), text);
+            assertFalse(text.contains("183C"));
         }
     }
 }

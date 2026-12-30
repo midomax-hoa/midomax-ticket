@@ -1,5 +1,12 @@
 # Project Changelog
 
+## [2026-12-30] Công Cụ Dụng Cụ: thu hồi đổi trạng thái, thêm thiết bị kèm theo, địa chỉ biên bản
+
+- **Lỗi (mức vừa)**: lập biên bản thu hồi chỉ tải file Word, tài sản vẫn "Đang sử dụng". Nay có trạng thái **Thu hồi**: tải biên bản xong thì tài sản đang tick đổi trạng thái, lượt sử dụng trong lịch sử được ghi ngày trả và lý do (`AssetReclaimStatusService`). Tên người giữ cuối vẫn để trên tài sản để tải lại được biên bản. Chọn tay "Thu hồi" ở form sửa cũng khép lịch sử; giao lại cho chính người cũ thì mở lượt mới.
+- **Sửa kèm**: form sửa chỉ gộp máy cùng đợt có cùng trạng thái (trước đây lưu form làm máy đã thanh lý thành "Đang sử dụng"). Thu hồi theo người không tick sẵn máy "Trong kho" / "Đã thanh lý". Nhập Excel đổi người giữ hoặc ghi "Thu hồi" thì lịch sử sử dụng cũng được cập nhật.
+- **Biên bản thu hồi có mục Thiết bị kèm theo** như biên bản bàn giao: tự điền thiết bị kèm theo đã lưu, thêm / bớt được, ghi chú in ở cột Ghi chú.
+- **Địa chỉ trên biên bản** bàn giao, thu hồi và bản ký online lấy theo ô "Địa điểm sử dụng" của bên nhận; bỏ trống hoặc chỉ ghi tắt "HCM" thì in 183C Nguyễn Văn Đậu, Phường Bình Lợi Trung (`AssetDocAddress`). Không cần migration.
+- Test: `AssetReclaimStatusTest`, `AssetReclaimDocServiceTest`.
 ## [2026-12-28] Bảo mật: bật chống giả mạo yêu cầu (CSRF) toàn hệ thống
 
 - **Lỗ hổng (mức cao)**: CSRF tắt từ đầu, một trang web lạ có thể mượn phiên đăng nhập của nhân viên để gửi thao tác. Nay mọi yêu cầu ghi dữ liệu phải kèm mã; thiếu / sai mã → 403.

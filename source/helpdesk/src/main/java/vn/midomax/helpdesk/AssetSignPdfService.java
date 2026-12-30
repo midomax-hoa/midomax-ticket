@@ -34,7 +34,7 @@ public class AssetSignPdfService {
         Map<String, Object> model = new java.util.HashMap<>();
         model.put("payload", payload);
         model.put("companyName", AssetHandoverService.COMPANY_NAME);
-        model.put("companyAddress", AssetHandoverService.COMPANY_ADDRESS);
+        model.put("companyAddress", "Địa chỉ: " + AssetDocAddress.orDefault(payload.address()));
         model.put("commitments", AssetHandoverService.COMMITMENTS);
         model.put("sanctions", AssetHandoverService.SANCTIONS);
         model.put("logoDataUri", logoDataUri());

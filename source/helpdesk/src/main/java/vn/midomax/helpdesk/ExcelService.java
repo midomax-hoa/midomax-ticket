@@ -1230,7 +1230,7 @@ public class ExcelService {
                 "2. Chỉ 'Mã kiểm kê' là bắt buộc và phải KHÔNG TRÙNG. Mã đã có trong hệ thống sẽ được CẬP NHẬT chứ không tạo mới.",
                 "3. 'Danh mục' điền đúng tên danh mục đã có (vd Laptop, Màn hình). Tên chưa có sẽ để trống danh mục.",
                 "4. 'Ngày mua' định dạng dd/MM/yyyy, vd 15/07/2026. Để trống nếu không rõ.",
-                "5. 'Tình trạng': Đang sử dụng / Trong kho / Hỏng / Thanh lý. Bỏ trống mặc định là Đang sử dụng.",
+                "5. 'Tình trạng': Đang sử dụng / Thu hồi / Trong kho / Hỏng / Thanh lý. Bỏ trống mặc định là Đang sử dụng.",
                 "6. Giữ nguyên dòng tiêu đề. Được phép đổi thứ tự cột — hệ thống dò theo tên tiêu đề.",
             };
             for (int i = 0; i < notes.length; i++) {
@@ -1485,18 +1485,21 @@ public class ExcelService {
             long inUseCount = 0;
             long inStockCount = 0;
             long brokenCount = 0;
+            long reclaimedCount = 0;
             for (Asset a : assets) {
                 totalQty += (a.getQuantity() != null ? a.getQuantity() : 1);
                 String st = a.getStatus() != null ? a.getStatus().trim() : "";
                 if ("Đang sử dụng".equalsIgnoreCase(st)) inUseCount++;
                 else if ("Trong kho".equalsIgnoreCase(st)) inStockCount++;
                 else if ("Hỏng".equalsIgnoreCase(st) || "Đang sửa".equalsIgnoreCase(st)) brokenCount++;
+                else if (AssetReclaimStatusService.isReclaimed(st)) reclaimedCount++;
             }
 
             Row statRow = sheet.createRow(2);
             statRow.setHeightInPoints(22);
             createCell(statRow, 0, "Tổng mã tài sản: " + assets.size() + "  |  Tổng số lượng: " + totalQty
-                    + "  |  Đang sử dụng: " + inUseCount + "  |  Trong kho: " + inStockCount
+                    + "  |  Đang sử dụng: " + inUseCount + "  |  Thu hồi: " + reclaimedCount
+                    + "  |  Trong kho: " + inStockCount
                     + "  |  Hỏng / Đang sửa: " + brokenCount, subTitleStyle);
 
             // ----- ROW 4: TABLE HEADER -----

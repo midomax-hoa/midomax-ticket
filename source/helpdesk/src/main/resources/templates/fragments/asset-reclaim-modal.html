@@ -1,7 +1,8 @@
 <!--
   Modal "Lập biên bản thu hồi" của trang Công Cụ Dụng Cụ.
-  Dùng các hàm/biến chung của asset-management.html: ALL_ASSETS, assetOf, checkedRows, esc.
-  Xuất file theo mẫu Word mới nhất (POST /assets/reclaim).
+  Dùng các hàm/biến chung của asset-management.html: ALL_ASSETS, assetOf, checkedRows, esc,
+  accessoriesOf, addAccessoryRow, isReclaimed.
+  Xuất file theo mẫu Word mới nhất (POST /assets/reclaim) và chuyển tài sản sang "Thu hồi".
 -->
 <th:block th:fragment="modal">
     <div class="modal fade" id="reclaimModal" tabindex="-1">
@@ -66,21 +67,44 @@
                         <div class="table-responsive">
                             <table class="table table-sm table-custom mb-0">
                                 <thead>
-                                    <tr><th style="width:40px;"></th><th>Tên tài sản</th><th>Serial / Mã tài sản</th><th>SL</th></tr>
+                                    <tr><th style="width:40px;"></th><th>Tên tài sản</th><th>Serial / Mã tài sản</th><th>SL</th><th>Trạng thái</th></tr>
                                 </thead>
                                 <tbody id="rc-assets"></tbody>
                             </table>
                         </div>
 
+                        <p class="section-divider mt-3">Thiết bị kèm theo
+                            <span class="text-muted fw-normal text-lowercase">(tự điền thiết bị kèm theo của máy — chỉ in vào biên bản, không cần mã)</span></p>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-2" style="min-width:600px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:26%; font-size:12px; color:#6b7280;">Tên / Loại tài sản</th>
+                                        <th style="width:26%; font-size:12px; color:#6b7280;">Thông số kỹ thuật</th>
+                                        <th style="width:20%; font-size:12px; color:#6b7280;">Serial</th>
+                                        <th style="width:9%; font-size:12px; color:#6b7280;">SL</th>
+                                        <th style="width:15%; font-size:12px; color:#6b7280;">Ghi chú</th>
+                                        <th style="width:4%;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rc-accessories"></tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="addAccessoryRow({ condition: '' }, 'rc-accessories').querySelector('input').focus()">
+                            <i class="fa-solid fa-plus me-1"></i> Thêm thiết bị kèm theo
+                        </button>
+
                         <div class="alert alert-info mt-3 mb-0" style="font-size: 13px;">
                             <i class="fa-solid fa-circle-info me-1"></i>
+                            Tải biên bản xong, tài sản đang tick chuyển sang trạng thái <b>Thu hồi</b>.
                             Phần kiểm tra phụ kiện, dữ liệu, kết luận và chữ ký để tick/ký tay sau khi in.
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-primary" id="rc-submit">
-                            <i class="fa-solid fa-download me-1"></i> Tải biên bản thu hồi (.docx)
+                            <i class="fa-solid fa-download me-1"></i> Thu hồi &amp; tải biên bản (.docx)
                         </button>
                     </div>
                 </form>
@@ -91,16 +115,19 @@
     <script>
         /**
          * tr = null -> dùng các dòng đang tick; bấm từ một dòng -> liệt kê mọi tài sản
-         * người đó đang giữ (kể cả ở trang khác), tick sẵn hết để thu hồi một lượt.
+         * người đó đang giữ (kể cả ở trang khác), tick sẵn để thu hồi một lượt; máy còn tên người đó
+         * nhưng đã nhập kho / thanh lý thì để người dùng tự tick.
+         * Máy đã thu hồi không gộp với máy còn đang giữ; bấm từ máy đã thu hồi là để tải lại biên bản.
          */
         function openReclaimModal(tr) {
-            let assets;
+            let assets, base = null;
             if (tr) {
-                const base = assetOf(tr);
+                base = assetOf(tr);
                 // So tên giống server (chỉ trim) để server không từ chối bộ đã gom
                 const holder = (base.assignedToName || '').trim();
                 assets = holder
-                    ? ALL_ASSETS.filter(a => (a.assignedToName || '').trim() === holder)
+                    ? ALL_ASSETS.filter(a => (a.assignedToName || '').trim() === holder
+                        && isReclaimed(a) === isReclaimed(base))
                     : [base];
                 if (assets.length === 0) assets = [base];
             } else {
@@ -127,18 +154,34 @@
             document.getElementById('rc-reason-other').value = '';
             document.getElementById('rc-reason-other-wrap').classList.add('d-none');
 
+            const pickedAtFirst = a => !base || a.id === base.id
+                || !['Thu hồi', 'Trong kho', 'Đã thanh lý'].includes((a.status || '').trim());
             document.getElementById('rc-assets').innerHTML = assets.map(a => {
                 const name = [a.assetType, a.manufacturer].filter(Boolean).join(' ');
                 const serial = a.serialNumber ? a.serialNumber + ' / ' + a.inventoryCode : a.inventoryCode;
                 // Giá trị trong thuộc tính HTML phải thoát cả dấu nháy -> escDoc, không dùng esc
-                return '<tr><td><input class="form-check-input" type="checkbox" name="ids" checked value="'
+                return '<tr><td><input class="form-check-input" type="checkbox" name="ids"' + (pickedAtFirst(a) ? ' checked' : '') + ' value="'
                     + escDoc(a.id) + '" data-holder="' + escDoc((a.assignedToName || '').trim())
                     + '" aria-label="Thu hồi ' + escDoc(a.inventoryCode || '') + '"></td>'
-                    + '<td>' + esc(name) + '</td><td>' + esc(serial) + '</td><td>' + (a.quantity || 1) + '</td></tr>';
+                    + '<td>' + esc(name) + '</td><td>' + esc(serial) + '</td><td>' + (a.quantity || 1) + '</td>'
+                    + '<td>' + esc(a.status || '') + '</td></tr>';
             }).join('');
+
+            document.getElementById('rc-accessories').innerHTML = '';
+            assets.filter(pickedAtFirst).forEach(fillReclaimAccessories);
 
             refreshReclaimCheck();
             new bootstrap.Modal(document.getElementById('reclaimModal')).show();
+        }
+
+        /** Điền sẵn thiết bị kèm theo đã lưu của một máy; đánh dấu dòng thuộc máy nào để bỏ tick thì gỡ theo. */
+        function fillReclaimAccessories(a) {
+            accessoriesOf(a).forEach(x => {
+                addAccessoryRow({
+                    name: [x.type, x.manufacturer].filter(Boolean).join(' '),
+                    spec: x.model, serial: x.serial, quantity: x.quantity, condition: ''
+                }, 'rc-accessories').dataset.of = a.id;
+            });
         }
 
         /**
@@ -157,12 +200,54 @@
                     + '). Một biên bản chỉ dành cho một người — bỏ tick tài sản của người khác.';
             } else if (!names[0]) {
                 msg = 'Tài sản chưa có người sử dụng — mục Bên giao sẽ để trống để điền tay.';
+            } else if (checked.some(cb => isReclaimed(ALL_ASSETS.find(a => String(a.id) === cb.value) || {}))) {
+                msg = 'Có tài sản đã thu hồi trước đó: đây là lập lại biên bản, chọn lại đúng ngày và lý do thu hồi.';
             }
             warn.classList.toggle('d-none', !msg);
             warn.querySelector('span').textContent = msg;
             document.getElementById('rc-submit').disabled = checked.length === 0 || names.length > 1;
         }
 
-        document.getElementById('rc-assets').addEventListener('change', refreshReclaimCheck);
+        document.getElementById('rc-assets').addEventListener('change', function (e) {
+            const id = e.target.value;
+            document.querySelectorAll('#rc-accessories tr[data-of="' + id + '"]').forEach(tr => tr.remove());
+            if (e.target.checked) {
+                const a = ALL_ASSETS.find(x => String(x.id) === id);
+                if (a) fillReclaimAccessories(a);
+            }
+            refreshReclaimCheck();
+        });
+
+        // Enter trong ô nhập không được tự gửi: gửi là đổi trạng thái tài sản
+        document.getElementById('reclaimForm').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+        });
+
+        // Gửi bằng fetch thay vì để trình duyệt tự tải: tải xong mới nạp lại trang được,
+        // không thì bảng vẫn hiện trạng thái cũ dù máy chủ đã đổi sang "Thu hồi".
+        document.getElementById('reclaimForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = document.getElementById('rc-submit');
+            btn.disabled = true;
+            try {
+                const res = await fetch(this.action, { method: 'POST', body: new URLSearchParams(new FormData(this)) });
+                const isDocx = (res.headers.get('Content-Type') || '').includes('wordprocessingml');
+                if (!res.ok || !isDocx) throw new Error(res.status);
+                const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(await res.blob());
+                link.download = name ? name[1] : 'BienBanThuHoi.docx';
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(() => location.reload(), 600);
+            } catch (err) {
+                const warn = document.getElementById('rc-warn');
+                warn.classList.remove('d-none');
+                warn.querySelector('span').textContent =
+                    'Chưa tải được biên bản thu hồi. Tải lại trang để xem trạng thái tài sản rồi thử lại.';
+                warn.scrollIntoView({ block: 'center' });
+                btn.disabled = false;
+            }
+        });
     </script>
 </th:block>

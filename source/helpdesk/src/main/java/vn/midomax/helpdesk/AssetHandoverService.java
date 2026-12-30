@@ -40,7 +40,6 @@ public class AssetHandoverService {
     private static final String BLANK = "................................";
 
     public static final String COMPANY_NAME = "CÔNG TY CỔ PHẦN MIDOMAX VIỆT NAM";
-    public static final String COMPANY_ADDRESS = "Địa chỉ: VP TP.HCM – 188 Trần Quang Khải, Quận 1, TP.HCM";
 
     /**
      * Logo đặt ở đây thì sẽ được nhúng vào đầu trang; thiếu file thì header chỉ có chữ.
@@ -86,7 +85,7 @@ public class AssetHandoverService {
         try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             // ===== Đầu trang: lặp lại trên mọi trang, giống mẫu Word =====
-            writeCompanyHeader(doc);
+            writeCompanyHeader(doc, AssetDocAddress.of(assets));
 
             // ===== Tiêu đề =====
             para(doc, "BIÊN BẢN BÀN GIAO TÀI SẢN", ParagraphAlignment.CENTER, 14, true, false);
@@ -175,7 +174,7 @@ public class AssetHandoverService {
      * Đầu trang Word (lặp lại trên mọi trang): logo bên trái, tên và địa chỉ công ty.
      * Không có file logo thì bỏ qua ảnh, phần chữ vẫn giữ nguyên.
      */
-    private void writeCompanyHeader(XWPFDocument doc) {
+    private void writeCompanyHeader(XWPFDocument doc, String address) {
         XWPFHeader header = doc.createHeader(HeaderFooterType.DEFAULT);
 
         // Bố cục như mẫu gốc: logo bên trái, tên + địa chỉ công ty bên phải (cùng hàng).
@@ -200,7 +199,7 @@ public class AssetHandoverService {
         XWPFTableCell textCell = row.getCell(1);
         textCell.setVerticalAlignment(XWPFTableCell.XWPFVertAlign.CENTER);
         headerLine(textCell, COMPANY_NAME, 12, true, true);
-        headerLine(textCell, COMPANY_ADDRESS, 10, false, false);
+        headerLine(textCell, "Địa chỉ: " + address, 10, false, false);
     }
 
     /** Một dòng chữ căn giữa trong ô header. */
@@ -258,7 +257,9 @@ public class AssetHandoverService {
                     nvl(a.getDetails(), ""),
                     serialAndCode(a),
                     a.getQuantity() == null ? "1" : String.valueOf(a.getQuantity()),
-                    nvl(a.getInventoryCondition(), nvl(a.getStatus(), ""))));
+                    // "Thu hồi" không phải hiện trạng máy: để trống cho người giao ghi tay
+                    nvl(a.getInventoryCondition(), AssetReclaimStatusService.isReclaimed(a.getStatus())
+                            ? "" : nvl(a.getStatus(), ""))));
         }
         if (accessories != null) {
             for (Accessory acc : accessories) {

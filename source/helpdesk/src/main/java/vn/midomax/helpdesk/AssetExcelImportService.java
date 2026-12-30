@@ -22,6 +22,7 @@ public class AssetExcelImportService {
 
     @Autowired private AssetRepository assetRepository;
     @Autowired private AssetCategoryRepository categoryRepository;
+    @Autowired private AssetReclaimStatusService reclaimStatusService;
 
     @Transactional
     public Result importRows(List<ExcelService.AssetImportRow> rows, String actor) {
@@ -51,6 +52,8 @@ public class AssetExcelImportService {
                 asset.setStatus(DEFAULT_STATUS);
                 byCode.put(row.inventoryCode, asset);
             }
+            String oldStatus = isNew ? null : asset.getStatus();
+            String oldHolder = asset.getAssignedToName();
             asset.setInventoryCode(row.inventoryCode);
 
             if (!blank(row.categoryName)) {
@@ -79,6 +82,11 @@ public class AssetExcelImportService {
             asset.setUpdatedAt(LocalDateTime.now());
 
             assetRepository.save(asset);
+            boolean usageChanged = !isNew && !(Objects.equals(oldStatus, asset.getStatus())
+                    && Objects.equals(oldHolder, asset.getAssignedToName()));
+            if (usageChanged || AssetReclaimStatusService.isReclaimed(asset.getStatus())) {
+                reclaimStatusService.syncAfterSave(asset, oldStatus, actor);
+            }
             if (isNew) created++; else updated++;
         }
         return new Result(rows.size(), created, updated, noCategory, duplicates);

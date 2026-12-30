@@ -35,7 +35,8 @@ public class AssetController {
 
     /** Các trạng thái sử dụng cho phép chọn. */
     static final List<String> STATUSES = List.of(
-            "Mới", "Đang sử dụng", "Trong kho", "Đang sửa", "Hỏng", "Đã thanh lý");
+            "Mới", AssetReclaimStatusService.STATUS_IN_USE, AssetReclaimStatusService.STATUS_RECLAIMED,
+            "Trong kho", "Đang sửa", "Hỏng", "Đã thanh lý");
 
     /** Tình trạng ghi nhận khi kiểm kê (bám theo giá trị đang dùng trong file Excel). */
     static final List<String> CONDITIONS = List.of(
@@ -58,6 +59,9 @@ public class AssetController {
 
     @Autowired
     private AssetReclaimDocService reclaimDocService;
+
+    @Autowired
+    private AssetReclaimStatusService reclaimStatusService;
 
     @Autowired
     private ExcelService excelService;
@@ -194,7 +198,7 @@ public class AssetController {
         model.addAttribute("countByCategory", countByCategory);
         model.addAttribute("statuses", STATUSES);
         model.addAttribute("conditions", CONDITIONS);
-        model.addAttribute("inUseCount", assetRepository.countByStatus("Đang sử dụng"));
+        model.addAttribute("inUseCount", assetRepository.countByStatus(AssetReclaimStatusService.STATUS_IN_USE));
         model.addAttribute("repairCount", assetRepository.countByStatus("Đang sửa"));
         model.addAttribute("brokenCount", assetRepository.countByStatus("Hỏng"));
         model.addAttribute("selectedCategoryId", categoryId);
@@ -370,6 +374,7 @@ public class AssetController {
                 }
                 Asset extra = (exId != null && exId > 0) ? assetRepository.findById(exId).orElse(null) : null;
                 boolean isNewExtra = (extra == null);
+                String oldExtraStatus = isNewExtra ? null : extra.getStatus();
 
                 if (exCode != null && (isNewExtra || !exCode.equalsIgnoreCase(extra.getInventoryCode()))) {
                     if (assetRepository.existsByInventoryCode(exCode)) {
@@ -415,6 +420,8 @@ public class AssetController {
                             "Bàn giao / Cấp phát mới tài sản",
                             authentication != null ? authentication.getName() : "system"));
                 }
+                reclaimStatusService.syncAfterSave(extra, oldExtraStatus,
+                        authentication != null ? authentication.getName() : "system");
             }
         }
         // Form luôn gửi đủ các dòng đang hiện, nên ghi đè: xoá dòng trên form = bỏ thiết bị kèm theo
@@ -432,7 +439,10 @@ public class AssetController {
         } else {
             String oldClean = oldAssignedName != null ? oldAssignedName.trim() : "";
             String newClean = newAssignedName != null ? newAssignedName.trim() : "";
-            if (!oldClean.equalsIgnoreCase(newClean)) {
+            // Máy đã trả và vẫn để "Thu hồi" thì đổi tên chỉ là sửa thông tin, không phải bàn giao mới
+            boolean stillReclaimed = AssetReclaimStatusService.isReclaimed(oldStatus)
+                    && AssetReclaimStatusService.isReclaimed(asset.getStatus());
+            if (!oldClean.equalsIgnoreCase(newClean) && !stillReclaimed) {
                 assignmentChanged = true;
             }
         }
@@ -469,6 +479,8 @@ public class AssetController {
                 usageHistoryRepository.save(history);
             }
         }
+        // Chọn tay "Thu hồi" thì khép lịch sử; dùng lại sau thu hồi (kể cả người cũ) thì mở lượt mới
+        reclaimStatusService.syncAfterSave(asset, oldStatus, authentication != null ? authentication.getName() : "system");
 
         String okMsg = (id != null ? "Đã cập nhật tài sản " : "Đã thêm tài sản ")
                 + (code != null ? code : "(chưa có mã kiểm kê)") + ".";
@@ -679,11 +691,13 @@ public class AssetController {
     /**
      * Xuất biên bản thu hồi (.docx) theo mẫu Word mới nhất của công ty cho một hoặc nhiều
      * tài sản cùng một người đang sử dụng. Bên giao = người đang giữ tài sản; bên nhận,
-     * IT kiểm tra và lý do thu hồi nhập trên form (không lưu DB).
+     * IT kiểm tra, lý do và thiết bị kèm theo nhập trên form chỉ để in.
+     * Lập xong biên bản thì tài sản chuyển sang trạng thái "Thu hồi".
      */
     @PostMapping("/reclaim")
     public ResponseEntity<InputStreamResource> reclaim(
             @RequestParam("ids") List<Long> ids,
+            jakarta.servlet.http.HttpServletRequest request,
             @RequestParam(value = "reclaimDate", required = false) String reclaimDate,
             @RequestParam(value = "receiverName", required = false) String receiverName,
             @RequestParam(value = "receiverPosition", required = false) String receiverPosition,
@@ -710,9 +724,14 @@ public class AssetController {
         // Chỉ nhận mã lý do có trong mẫu, mã lạ coi như không tick ô nào
         String reasonCode = AssetReclaimDocService.REASONS.containsKey(reason) ? reason : null;
 
-        ByteArrayInputStream in = reclaimDocService.buildReclaimDoc(assets, categoryById,
+        ByteArrayInputStream in = reclaimDocService.buildReclaimDoc(assets, categoryById, buildAccessories(request),
                 new AssetReclaimDocService.ReclaimInfo(date, receiverName, receiverPosition,
                         receiverDepartment, itName, reasonCode, reasonOther));
+
+        // Đổi trạng thái SAU khi dựng xong file: lỗi tạo biên bản thì tài sản giữ nguyên
+        String reasonText = reasonCode == null ? "" : " - Lý do: " + AssetReclaimDocService.REASON_LABELS.get(reasonCode)
+                + ("KHAC".equals(reasonCode) && !isBlankValue(reasonOther) ? " (" + reasonOther.trim() + ")" : "");
+        reclaimStatusService.markReclaimed(assets, date.atTime(java.time.LocalTime.now()), "Thu hồi" + reasonText);
 
         String filename = "BienBanThuHoi_" + safeFileName(assets.get(0).getInventoryCode()) + ".docx";
         HttpHeaders headers = new HttpHeaders();

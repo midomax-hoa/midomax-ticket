@@ -44,6 +44,15 @@ public class AssetReclaimDocService {
             "DIEU_CHUYEN", "{{R_DIEU_CHUYEN}}",
             "KHAC", "{{R_KHAC}}");
 
+    /** Mã lý do -> chữ ghi vào lịch sử sử dụng tài sản. */
+    public static final Map<String, String> REASON_LABELS = Map.of(
+            "NGHI_VIEC", "Nghỉ việc",
+            "CHUYEN_BP", "Chuyển bộ phận",
+            "THAY_THE", "Thay thế",
+            "SUA_CHUA", "Sửa chữa/BH",
+            "DIEU_CHUYEN", "Điều chuyển",
+            "KHAC", "Khác");
+
     /** Thông tin nhập trên form lập biên bản (không lưu DB). */
     public record ReclaimInfo(LocalDate date, String receiverName, String receiverPosition,
                               String receiverDepartment, String itName, String reason, String reasonOther) {
@@ -56,9 +65,11 @@ public class AssetReclaimDocService {
     }
 
     /**
-     * @param assets các tài sản thu hồi, cùng một người đang sử dụng (bên giao lấy từ tài sản đầu)
+     * @param assets      các tài sản thu hồi, cùng một người đang sử dụng (bên giao lấy từ tài sản đầu)
+     * @param accessories thiết bị kèm theo, có thể rỗng; tình trạng nhập trên form in ở cột Ghi chú
      */
     public ByteArrayInputStream buildReclaimDoc(List<Asset> assets, Map<Long, AssetCategory> categoryById,
+                                                List<AssetHandoverService.Accessory> accessories,
                                                 ReclaimInfo info) throws IOException {
         if (assets == null || assets.isEmpty()) {
             throw new IllegalArgumentException("Cần ít nhất một tài sản để lập biên bản thu hồi.");
@@ -70,6 +81,7 @@ public class AssetReclaimDocService {
         values.put("{{DAY}}", String.format("%02d", date.getDayOfMonth()));
         values.put("{{MONTH}}", String.format("%02d", date.getMonthValue()));
         values.put("{{YEAR}}", String.valueOf(date.getYear()));
+        values.put("{{ADDRESS}}", AssetDocAddress.of(assets));
         values.put("{{GIVER_NAME}}", nvl(first.getAssignedToName()));
         values.put("{{GIVER_POSITION}}", nvl(first.getAssignedToPosition()));
         values.put("{{GIVER_DEPT}}", nvl(first.getAssignedToDepartment()));
@@ -87,7 +99,7 @@ public class AssetReclaimDocService {
              XWPFDocument doc = new XWPFDocument(in);
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
-            fillAssetTable(doc, handoverService.buildRows(assets, categoryById, null));
+            fillAssetTable(doc, handoverService.buildRows(assets, categoryById, accessories), assets.size());
             for (XWPFParagraph p : doc.getParagraphs()) replaceIn(p, values);
             for (XWPFTable t : doc.getTables()) {
                 for (XWPFTableRow r : t.getRows()) {
@@ -104,20 +116,24 @@ public class AssetReclaimDocService {
     /**
      * Nhân bản dòng mẫu ({{NAME}}) cho từng tài sản, rồi bỏ dòng mẫu. Các dòng trống sẵn
      * có trong mẫu được đánh lại STT và chỉ giữ đủ để bảng có ít nhất {@link #MIN_ROWS} dòng.
+     * Chỉ thiết bị kèm theo (từ dòng assetCount) mới in ghi chú: tài sản chính chỉ có trạng thái
+     * trong hệ thống, hiện trạng thật do người kiểm tra tick tay.
      */
-    private void fillAssetTable(XWPFDocument doc, List<AssetHandoverService.DocRow> rows) {
+    private void fillAssetTable(XWPFDocument doc, List<AssetHandoverService.DocRow> rows, int assetCount) {
         for (XWPFTable table : doc.getTables()) {
             int tplIdx = indexOfRowContaining(table, "{{NAME}}");
             if (tplIdx < 0) continue;
 
             XWPFTableRow tplRow = table.getRow(tplIdx);
             int pos = tplIdx + 1;
-            for (AssetHandoverService.DocRow r : rows) {
+            for (int n = 0; n < rows.size(); n++) {
+                AssetHandoverService.DocRow r = rows.get(n);
                 // Điền trên bản sao TRƯỚC khi chèn: addRow() chép XML vào bảng nên sửa sau sẽ không ăn
                 XWPFTableRow copy = new XWPFTableRow((CTRow) tplRow.getCtRow().copy(), table);
                 Map<String, String> cells = Map.of(
                         "{{STT}}", r.stt(), "{{NAME}}", r.name(), "{{SERIAL}}", r.serial(),
-                        "{{SPEC}}", r.spec(), "{{QTY}}", formatQty(r.quantity()));
+                        "{{SPEC}}", r.spec(), "{{QTY}}", formatQty(r.quantity()),
+                        "{{NOTE}}", n < assetCount ? "" : r.condition());
                 for (XWPFTableCell c : copy.getTableCells()) {
                     for (XWPFParagraph p : c.getParagraphs()) replaceIn(p, cells);
                 }
