@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Tab Thành viên. Giá trị gửi lên là tài khoản, chữ hiện ra luôn là họ tên. candidates chỉ có khi được sửa. -->
+<div th:fragment="membersTab" class="wp-pane" th:with="editable=${canConfigure && !project.closed}">
+    <ul class="wp-rows">
+        <li th:each="m : ${members}">
+            <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(m.handle) ?: 1}" th:text="${wrPeople.initial(m.handle)}">A</span>
+            <span class="wp-grow"><b th:text="${m.name}">Họ tên</b><small class="wr-muted d-block" th:text="${m.department}">Phòng ban</small></span>
+            <span class="wr-tag" th:if="${!editable}" th:text="${m.role.label}">Thành viên</span>
+            <th:block th:if="${editable}">
+                <form th:action="@{/work-reports/projects/{id}/members/role(id=${project.id})}" method="post" class="wp-inline">
+                    <input type="hidden" name="handle" th:value="${m.handle}">
+                    <select class="form-select form-select-sm" name="role" th:attr="aria-label=${'Vai trò của ' + m.name}">
+                        <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label}" th:selected="${r == m.role}">Vai trò</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Lưu</button>
+                </form>
+                <form th:action="@{/work-reports/projects/{id}/members/remove(id=${project.id})}" method="post"
+                      th:data-confirm="|Gỡ ${m.name} khỏi dự án?|">
+                    <input type="hidden" name="handle" th:value="${m.handle}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm" th:attr="aria-label=${'Gỡ ' + m.name}">Gỡ</button>
+                </form>
+            </th:block>
+        </li>
+    </ul>
+
+    <form th:if="${editable}" th:action="@{/work-reports/projects/{id}/members(id=${project.id})}" method="post" class="wp-picker" data-wp-picker>
+        <h3 class="wp-subhead">Thêm người vào dự án</h3>
+        <input type="search" class="form-control" placeholder="Tìm theo tên hoặc phòng ban…" aria-label="Tìm người để thêm" autocomplete="off">
+        <div class="wp-picker-list">
+            <label th:each="c : ${candidates}">
+                <input type="checkbox" name="handle" th:value="${c.handle}">
+                <span th:text="${c.name}">Họ tên</span>
+                <small class="wr-muted" th:text="${c.department}">Phòng ban</small>
+            </label>
+            <div class="wr-dd-empty" hidden>Không có người khớp</div>
+        </div>
+        <div class="wp-actions">
+            <select class="form-select wp-role" name="role" aria-label="Vai trò của người được thêm">
+                <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label}" th:selected="${r.name() == 'MEMBER'}">Vai trò</option>
+            </select>
+            <button type="submit" class="btn btn-primary fw-bold">Thêm vào dự án</button>
+        </div>
+    </form>
+
+    <div class="wp-help">
+        <h3 class="wp-subhead">Vai trò được làm gì</h3>
+        <dl>
+            <dt>Product Owner</dt><dd>Người chịu trách nhiệm dự án: sửa điều lệ, thành viên, đổi tên, đóng dự án, và mọi quyền của Scrum Master.</dd>
+            <dt>Scrum Master</dt><dd>Người giữ nhịp làm việc của nhóm: sửa và giao lại mọi việc, lập sprint, ghi biên bản cuối sprint, đặt lịch họp.</dd>
+            <dt>Thành viên</dt><dd>Xem mọi việc, điều lệ, sprint, biên bản cuối sprint, ghi chép daily, lịch họp; chỉ sửa việc của mình.</dd>
+            <dt>Ghi chép daily</dt><dd>Ai ở trong dự án cũng ghi được cho chính mình, mỗi ngày một lần ghi và sửa được trong ngày hôm đó.</dd>
+        </dl>
+    </div>
+</div>
+</body>
+</html>

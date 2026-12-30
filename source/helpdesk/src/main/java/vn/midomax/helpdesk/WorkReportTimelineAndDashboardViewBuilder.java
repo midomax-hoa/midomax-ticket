@@ -217,13 +217,16 @@ public class WorkReportTimelineAndDashboardViewBuilder {
     public Map<String, ProjectProgress> projectProgress(List<WorkReport> scoped) {
         return scoped.stream().filter(r -> r.getParentId() == null || r.getParentId() <= 0)
                 .collect(Collectors.groupingBy(WorkReportTimelineAndDashboardViewBuilder::projectOf,
-                        Collectors.collectingAndThen(Collectors.toList(), tasks -> {
-                            int done = (int) tasks.stream().filter(WorkReportTimelineAndDashboardViewBuilder::isCompleted).count();
-                            double avg = tasks.stream().mapToInt(r -> isCompleted(r) ? 100
-                                    : r.getProgressPercentage() != null ? r.getProgressPercentage() : 0).average().orElse(0);
-                            int pct = done == tasks.size() ? 100 : (int) Math.min(99, Math.round(avg));
-                            return new ProjectProgress(pct, done, tasks.size());
-                        })));
+                        Collectors.collectingAndThen(Collectors.toList(), WorkReportTimelineAndDashboardViewBuilder::progressOf)));
+    }
+
+    /** Tiến độ của một nhóm việc cha (không rỗng) — trang Dự án dùng chung công thức này. */
+    static ProjectProgress progressOf(List<WorkReport> tasks) {
+        int done = (int) tasks.stream().filter(WorkReportTimelineAndDashboardViewBuilder::isCompleted).count();
+        double avg = tasks.stream().mapToInt(r -> isCompleted(r) ? 100
+                : r.getProgressPercentage() != null ? r.getProgressPercentage() : 0).average().orElse(0);
+        int pct = done == tasks.size() ? 100 : (int) Math.min(99, Math.round(avg));
+        return new ProjectProgress(pct, done, tasks.size());
     }
 
     private static boolean isCompleted(WorkReport r) { return "COMPLETED".equalsIgnoreCase(r.getStatus()); }

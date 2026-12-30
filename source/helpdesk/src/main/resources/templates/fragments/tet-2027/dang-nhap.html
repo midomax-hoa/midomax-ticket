@@ -1,0 +1,58 @@
+<!-- Phần Tết của trang đăng nhập: canh = đầu body (nền + lời chúc), gay = đầu thẻ đăng nhập (gáy lịch bloc). -->
+<th:block th:fragment="canh">
+    <!-- Hình trang trí: không đọc bằng trình đọc màn hình, không nhận chuột -->
+    <div class="tet-dn-nen" aria-hidden="true">
+        <img class="tet-dn-mai" th:src="@{/images/tet-2027/canh-mai.svg(v=1)}" alt="">
+        <img class="tet-dn-phao tet-dn-phao-1" th:src="@{/images/tet-2027/phao-hoa.svg(v=1)}" alt="">
+        <img class="tet-dn-phao tet-dn-phao-2" th:src="@{/images/tet-2027/phao-hoa.svg(v=1)}" alt="">
+        <img class="tet-dn-phao tet-dn-phao-3" th:src="@{/images/tet-2027/phao-hoa.svg(v=1)}" alt="">
+        <span class="tet-dn-den tet-dn-den-bong"><img th:src="@{/images/tet-2027/den-long-bong-da.svg(v=1)}" alt=""></span>
+        <span class="tet-dn-den tet-dn-den-cau"><img th:src="@{/images/tet-2027/den-long-cau-long.svg(v=1)}" alt=""></span>
+        <span class="tet-dn-den tet-dn-den-pick"><img th:src="@{/images/tet-2027/den-long-pickleball.svg(v=1)}" alt=""></span>
+        <span class="tet-dn-may-sau"></span>
+        <span class="tet-dn-trong"><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></span>
+        <img class="tet-dn-de" th:src="@{/images/tet-2027/dang-nhap-de-trong-dong.svg(v=2)}" alt="">
+        <span class="tet-dn-may-truoc"></span>
+        <img class="tet-dn-vot" th:src="@{/images/tet-2027/vot-pickleball.svg(v=1)}" alt="">
+        <img class="tet-dn-le-vat" th:src="@{/images/tet-2027/dang-nhap-le-vat.svg(v=1)}" alt="">
+        <!-- Giày nhũ: dùng lại path của dải Tết giữa (chỉ đôi giày, không kèm nền) -->
+        <svg class="tet-dn-giay" viewBox="-23 -23 46 46" focusable="false">
+            <linearGradient id="tet-dn-nhu" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FFF1B0"/><stop offset=".35" stop-color="#F7CB4D"/>
+                <stop offset=".62" stop-color="#E0A126"/><stop offset="1" stop-color="#FFE48A"/>
+            </linearGradient>
+            <g transform="translate(-21.68 -22.16) scale(0.5079)" fill="url(#tet-dn-nhu)">
+                <use th:href="@{/images/tet-2027/dai-tet-giua.svg#dtg80-a-shoe}"></use>
+            </g>
+        </svg>
+        <img class="tet-dn-sao tet-dn-sao-1" th:src="@{/images/tet-2027/sao-nhu.svg(v=1)}" alt="">
+        <img class="tet-dn-sao tet-dn-sao-2" th:src="@{/images/tet-2027/sao-nhu.svg(v=1)}" alt="">
+        <img class="tet-dn-canh tet-dn-canh-1" th:src="@{/images/tet-2027/canh-hoa-mai.svg(v=1)}" alt="">
+        <img class="tet-dn-canh tet-dn-canh-2" th:src="@{/images/tet-2027/canh-hoa-mai.svg(v=1)}" alt="">
+        <img class="tet-dn-canh tet-dn-canh-3" th:src="@{/images/tet-2027/canh-hoa-mai.svg(v=1)}" alt="">
+        <img class="tet-dn-canh tet-dn-canh-4" th:src="@{/images/tet-2027/canh-hoa-mai.svg(v=1)}" alt="">
+    </div>
+    <div class="tet-dn-chao">
+        <p class="tet-dn-loi-lon"><span>Chúc Mừng</span> <span>Năm Mới 2027</span></p>
+        <p class="tet-dn-loi-nho">Bứt phá mạnh mẽ, sải cánh vươn xa.</p>
+        <!-- Dê và trống thu nhỏ: chỉ hiện khi màn hẹp hoặc zoom to (thay cảnh lớn) -->
+        <span class="tet-dn-trang tet-trang" aria-hidden="true"><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></span>
+    </div>
+</th:block>
+
+<th:block th:fragment="gay">
+    <!-- Gáy lịch: phần /năm và "đến Giao thừa" được rút gọn trên điện thoại -->
+    <div class="tet-dn-gay"
+         th:with="ngay=${@tetTheme.solarText}, nhan=${@tetTheme.loginRibbon()},
+                  duoi=${nhan.endsWith(' đến Giao thừa') ? ' đến Giao thừa' : ''}">
+        <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+        <p><span th:text="${ngay.substring(0, ngay.length() - 5)}"></span><span class="tet-dn-dai" th:text="${ngay.substring(ngay.length() - 5)}"></span></p>
+        <p><span th:text="${nhan.substring(0, nhan.length() - duoi.length())}"></span><span class="tet-dn-dai" th:text="${duoi}"></span></p>
+    </div>
+    <!-- Bao lì xì kẹp góc tờ lịch -->
+    <span class="tet-dn-loc" aria-hidden="true">
+        <img class="tet-dn-bao" th:src="@{/images/tet-2027/bao-li-xi.svg(v=1)}" alt="">
+        <img class="tet-dn-hoa-dao" th:src="@{/images/tet-2027/hoa-dao.svg(v=1)}" alt="">
+        <img class="tet-dn-hoa-mai" th:src="@{/images/tet-2027/hoa-mai.svg(v=1)}" alt="">
+    </span>
+</th:block>

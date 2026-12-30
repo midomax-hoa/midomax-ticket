@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
@@ -127,8 +129,10 @@ public class MailDispatcher implements SmartLifecycle {
         running = false;
         long deadline = System.currentTimeMillis() + SHUTDOWN_WAIT_MS;
         bulkLane.shutdown();
-        bulkLane.getQueue().clear(); // xoá trước khi đánh thức worker, kẻo nó lấy luôn đợt kế tiếp
+        List<Runnable> dropped = new ArrayList<>();
+        bulkLane.getQueue().drainTo(dropped); // xoá trước khi đánh thức worker, kẻo nó lấy luôn đợt kế tiếp
         stopping.countDown();
+        if (!dropped.isEmpty()) log.warn("[MAIL] Tắt máy: bỏ {} mail (hoặc đợt mail) hàng loạt đang chờ, chưa gửi", dropped.size());
         ticketLane.shutdown();
         try {
             if (!ticketLane.awaitTermination(SHUTDOWN_WAIT_MS, TimeUnit.MILLISECONDS)) {

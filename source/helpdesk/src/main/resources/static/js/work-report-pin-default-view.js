@@ -6,7 +6,6 @@
 (function () {
     var COOKIE = 'wrPinnedView';
     var btn = document.getElementById('wrPinView');
-    if (!btn) return;
     var tabs = document.querySelectorAll('.wr-tabs a[href]');
 
     function viewOf(a) {
@@ -14,13 +13,24 @@
     }
 
     // Đánh dấu ghim nhỏ trên đúng tab đang là mặc định
+    function mark(pinned) {
+        tabs.forEach(function (a) { a.classList.toggle('wr-pinned', !!pinned && viewOf(a) === pinned); });
+    }
+
+    // Trang Dự án không có nút ghim (không ghim được) nhưng vẫn phải thấy tab nào đang ghim
+    if (!btn) {
+        var saved = document.cookie.match(/(?:^|; )wrPinnedView=([^;]*)/);
+        mark(saved ? decodeURIComponent(saved[1]) : '');
+        return;
+    }
+
     function render(pinned) {
         var on = pinned === btn.dataset.view;
         btn.classList.toggle('on', on);
         btn.querySelector('span').textContent = on ? 'Đã ghim' : 'Ghim chế độ này';
         btn.title = on ? 'Đang là chế độ mặc định — bấm để bỏ ghim'
                        : 'Ghim chế độ này làm mặc định khi mở Theo dõi công việc';
-        tabs.forEach(function (a) { a.classList.toggle('wr-pinned', !!pinned && viewOf(a) === pinned); });
+        mark(pinned);
     }
 
     btn.addEventListener('click', function () {

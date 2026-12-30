@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Sprint trên trang Theo dõi công việc. Dữ liệu: WorkReportSprintPageModel (chỉ sprint của dự án mình tham gia).
+  currentSprint = [id] khi đang lọc sprint, [] khi không; sprintBar = tóm tắt sprint đang lọc.
+-->
+
+<!-- Nhãn sprint trên thẻ / dòng việc cha -->
+<th:block th:fragment="tag(r)">
+    <span class="wr-tag" th:with="sn=${sprintNames.get(r.sprintId)}" th:if="${sprintNames.get(r.sprintId) != null}"
+          th:title="${'Sprint: ' + sn}"><i class="fa-solid fa-person-running me-1" aria-hidden="true"></i><th:block th:text="${sn}">Sprint 1</th:block></span>
+</th:block>
+
+<!-- Ô lọc sprint; chọn sprint thì bộ lọc dự án tự về dự án của sprint -->
+<div th:fragment="filter(v)" class="dropdown" th:if="${v != 'backlog' && !#lists.isEmpty(sprintOptions)}">
+    <button type="button" class="wr-fld wr-dd-btn" id="wrSprintBtn" th:classappend="${sprintBar != null ? 'on' : ''}" data-bs-toggle="dropdown"
+            aria-expanded="false" aria-label="Lọc theo sprint">
+        <i class="fa-solid fa-person-running"></i>
+        <span class="wr-dd-label" th:text="${sprintBar != null ? sprintBar.name : 'Mọi sprint'}">Mọi sprint</span>
+        <i class="fa-solid fa-chevron-down wr-caret"></i>
+    </button>
+    <div class="dropdown-menu wr-dd-menu" data-dd-search>
+        <div class="wr-dd-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" placeholder="Tìm sprint…" aria-label="Tìm sprint trong danh sách lọc" autocomplete="off">
+        </div>
+        <a class="dropdown-item" data-sprint-off th:classappend="${sprintBar == null ? 'active' : ''}"
+           th:href="@{/work-reports(view=${v}, assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}">
+            <i class="fa-solid fa-person-running wr-dd-ico"></i>Mọi sprint
+        </a>
+        <a th:each="s : ${sprintOptions}" class="dropdown-item" th:classappend="${sprintBar != null && sprintBar.id == s.id ? 'active' : ''}"
+           th:href="@{/work-reports(view=${v}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${s.id})}">
+            <span class="wr-task-name"><b th:text="${s.name}">Sprint 1</b> <small th:text="${s.projectName + ' · ' + s.statusText}">Dự án · Đang chạy</small></span>
+        </a>
+        <div class="wr-dd-empty" hidden>Không có sprint khớp</div>
+    </div>
+</div>
+
+<!-- Dải trên Bảng khi đang lọc một sprint -->
+<div th:fragment="bar" class="wr-taskbar" id="wrSprintBar" th:if="${sprintBar != null && boardTask == null}">
+    <strong th:text="${sprintBar.name}" th:title="${sprintBar.name}">Sprint 1</strong>
+    <span th:text="${sprintBar.dates + ' · Xong ' + sprintBar.done + '/' + sprintBar.total + ' việc · ' + sprintBar.pct + '% · ' + sprintBar.timeText}">05/01–16/01 · Xong 6/10 việc · 72% · còn 3 ngày</span>
+    <a th:href="@{/work-reports/projects/{id}(id=${sprintBar.projectId}, tab='sprint')}"><i class="fa-solid fa-arrow-up-right-from-square"></i>Mở trang sprint</a>
+</div>
+</body>
+</html>

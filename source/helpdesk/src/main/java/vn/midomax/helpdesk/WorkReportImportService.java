@@ -18,7 +18,8 @@ import java.util.*;
 @Service
 public class WorkReportImportService {
 
-    public record Result(int parents, int children, List<String> errors) {
+    /** projectNames: tên dự án của các việc cha vừa lưu. */
+    public record Result(int parents, int children, List<String> errors, Set<String> projectNames) {
         public boolean ok() { return errors.isEmpty(); }
     }
 
@@ -64,14 +65,17 @@ public class WorkReportImportService {
         }
         if (!errors.isEmpty()) {
             errors.sort(Comparator.comparingInt(WorkReportImportService::rowOf));
-            return new Result(0, 0, errors);
+            return new Result(0, 0, errors, Set.of());
         }
 
         Map<Integer, Long> savedParents = new HashMap<>();
+        Set<String> projectNames = new LinkedHashSet<>();
         int parents = 0, children = 0;
         for (WorkReportImportParser.Line l : lines) {
             if (!l.parent().isEmpty()) continue;
-            savedParents.put(l.excelRow(), workReportService.saveReport(toReport(l, l.project(), null, actorHandle)).getId());
+            WorkReport saved = workReportService.saveReport(toReport(l, l.project(), null, actorHandle));
+            savedParents.put(l.excelRow(), saved.getId());
+            projectNames.add(saved.getProjectName());
             parents++;
         }
         for (WorkReportImportParser.Line l : lines) {
@@ -80,7 +84,7 @@ public class WorkReportImportService {
             workReportService.saveReport(toReport(l, p.project(), savedParents.get(p.excelRow()), actorHandle));
             children++;
         }
-        return new Result(parents, children, errors);
+        return new Result(parents, children, errors, projectNames);
     }
 
     private static WorkReport toReport(WorkReportImportParser.Line l, String project, Long parentId, String actor) {

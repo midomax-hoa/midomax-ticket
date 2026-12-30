@@ -519,16 +519,25 @@
             box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
         }
     </style>
+    <th:block th:if="${@tetTheme.active}">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Phudu:wght@600;700;800;900&display=swap">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-trong-dong-xoay.css(v=7)}">
+        <script defer th:src="@{/js/tet-2027/tet-dan-chim-bay.js(v=5)}"></script>
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-dang-nhap.css(v=6)}">
+    </th:block>
 </head>
 
 <body>
+    <th:block th:if="${@tetTheme.active}">
+        <th:block th:replace="~{fragments/tet-2027/dang-nhap :: canh}"></th:block>
+    </th:block>
 
     <!-- Ambient Glows -->
     <div class="brand-glow glow-1"></div>
     <div class="brand-glow glow-2"></div>
 
     <!-- Interactive Particle Background Canvas -->
-    <canvas id="brandCanvas"></canvas>
+    <canvas id="brandCanvas" th:with="muaLe=${@tetTheme.active}" th:attr="data-tet=${muaLe} ? 'on'"></canvas>
 
     <!-- Stage Container -->
     <div class="login-stage">
@@ -543,6 +552,10 @@
 
             <!-- MAIN PRISTINE WHITE LUXURY CARD CONTAINER -->
             <div class="main-card">
+                <th:block th:if="${@tetTheme.active}">
+                    <th:block th:replace="~{fragments/tet-2027/dang-nhap :: gay}"></th:block>
+                </th:block>
+
                 <!-- Header -->
                 <div class="brand-header text-center">
                     <div class="brand-morph-container">
@@ -588,7 +601,7 @@
                     </div>
 
                     <button type="submit" class="btn-submit-red">
-                        ĐĂNG NHẬP <i class="fa-solid fa-arrow-right ms-1"></i>
+                        Đăng nhập <i class="fa-solid fa-arrow-right ms-1"></i>
                     </button>
                 </form>
 
@@ -695,7 +708,8 @@
 
             requestAnimationFrame(drawParticles);
         }
-        drawParticles();
+        // Giao diện mùa lễ (data-tet) không vẽ hạt
+        if (!canvas.dataset.tet) drawParticles();
     </script>
 </body>
 </html>

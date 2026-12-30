@@ -756,6 +756,12 @@
                     url: '/api/admin/users/' + id,
                     type: 'DELETE',
                     success: function(res) {
+                        // Có dự án mất Product Owner: câu dài, phải đọc xong mới tải lại trang (alert không hiểu HTML trong tên dự án)
+                        if (String(res).includes('Product Owner')) {
+                            alert(res);
+                            reloadKeepView();
+                            return;
+                        }
                         toastr.success(res);
                         setTimeout(() => reloadKeepView(), 1000);
                     },

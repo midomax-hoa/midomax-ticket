@@ -36,6 +36,7 @@
 .wr-bl-empty { padding: 34px 10px 20px; text-align: center; color: var(--k-text-500, #5B6080); }
 .wr-bl-empty i { font-size: 28px; color: #7C5CD6; }
 .wr-bl-empty p { max-width: 460px; margin: 8px auto 0; font-size: 13px; }
+.wr-bl-sprint .dropdown-item { font-size: 13px; }
 
 @media (max-width: 768px) {
   .wr-bl-item { flex-wrap: wrap; }

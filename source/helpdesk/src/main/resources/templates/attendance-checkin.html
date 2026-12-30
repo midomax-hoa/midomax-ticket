@@ -145,6 +145,10 @@
                         </div>
                     </div>
 
+                    <div class="tet-lich-nghi" th:if="${@tetTheme.holidayNotice}">
+                        <b>Lịch nghỉ Tết</b><span th:text="${@tetTheme.holidayText}"></span>
+                    </div>
+
                     <!-- Camera selfie -->
                     <div id="gpsCamWrap" class="mt-3 d-none">
                         <video id="gpsVideo" autoplay playsinline muted

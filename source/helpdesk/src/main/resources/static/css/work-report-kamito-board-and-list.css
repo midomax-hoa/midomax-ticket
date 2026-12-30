@@ -163,7 +163,7 @@
 .wr-card.is-done .wr-title { color: var(--k-text-500, #5B6080); }
 .wr-wait { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 6px 5px 8px; border-radius: 6px; background: #FEF0E3; color: #B35400; font-size: 12px; font-weight: 600; }
 /* Nhãn chờ nhận việc / từ chối (Bảng, Danh sách, việc con, khung việc của tôi) */
-.wr-acc { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 4px; background: #FEF0E3; color: #B35400; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.wr-acc { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 7px; border-radius: 4px; background: #FEF0E3; color: #B35400; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
 .wr-acc.no { background: var(--k-red-50, #FDE8E9); color: #B3141A; }
 .wr-title + .wr-acc { margin-top: 8px; }
 .wr-wait .btn { margin-left: auto; padding: 2px 8px; background: #F07A12; color: #fff; font-size: 12px; border: 0; }

@@ -1,0 +1,49 @@
+<!-- Banner trang chủ mùa Tết: trước Giao thừa là lịch bloc đếm ngược, từ Mùng 1 là hai tờ lịch dương / âm. -->
+<section th:fragment="banner(name)" class="tet-banner" aria-labelledby="tetTieuDe"
+         th:with="truocTet=${@tetTheme.stage.name() == 'BEFORE'}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-trang-chu.css(v=4)}">
+    <div class="tet-bn-khung">
+        <div class="tet-bn-hinh" aria-hidden="true">
+            <i class="tet-bn-phao p1"></i><i class="tet-bn-phao p2"></i>
+            <i class="tet-bn-may"></i>
+            <i class="tet-bn-de"><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></i>
+            <!--/* Bản hẹp thay cho tet-bn-de; dùng span vì cánh hoa đếm thứ tự theo thẻ i */-->
+            <span class="tet-bn-trang tet-trang"><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></span>
+            <i class="tet-bn-den d1"></i><i class="tet-bn-den d2"></i><i class="tet-bn-den d3"></i>
+            <i class="tet-bn-may truoc"></i>
+            <i class="tet-bn-canh"></i><i class="tet-bn-canh"></i><i class="tet-bn-canh"></i>
+            <i class="tet-bn-canh"></i><i class="tet-bn-canh"></i><i class="tet-bn-canh"></i>
+        </div>
+        <div class="tet-bn-chu">
+            <div class="tet-bn-ngay" th:text="${@tetTheme.kicker}">Thứ Tư · 20/01/2027</div>
+            <h1 id="tetTieuDe"><span>Chúc Mừng</span> <span>Năm Mới 2027</span></h1>
+            <p class="tet-bn-chao">Chào <b th:text="${name}">Admin</b>! <span th:text="${@tetTheme.greeting()}">Lời chúc</span></p>
+
+            <!--/* Số render sẵn từ server; tet-dem-nguoc-giao-thua.js cập nhật mỗi phút */-->
+            <div class="tet-bn-lich" th:if="${truocTet}" th:with="dem=${@tetTheme.countdown}, moc=${@tetTheme.newYearMoment}"
+                 id="tetDemNguoc" th:attr="data-moc=${moc}">
+                <span class="tet-to-lich"><b data-dem="ngay" th:text="${#numbers.formatInteger(dem.days, 2)}">16</b><small>ngày</small></span>
+                <span class="tet-to-lich"><b data-dem="gio" th:text="${#numbers.formatInteger(dem.hours, 2)}">05</b><small>giờ</small></span>
+                <span class="tet-to-lich"><b data-dem="phut" th:text="${#numbers.formatInteger(dem.minutes, 2)}">42</b><small>phút</small></span>
+                <span class="tet-bn-moc"><b>đến Giao thừa</b> <span>05/02/2027 (29&nbsp;tháng&nbsp;Chạp)</span></span>
+            </div>
+            <div class="tet-bn-lich nam-moi" th:unless="${truocTet}"
+                 th:with="homNay=${@tetTheme.today}, thang=${homNay.substring(5, 7)}, ngayAm=${@tetTheme.lunarDay}">
+                <span class="tet-to-lich"><b th:text="${homNay.substring(8)}">06</b><small th:text="${'tháng ' + (thang.startsWith('0') ? thang.substring(1) : thang)}">tháng 2</small></span>
+                <span class="tet-to-lich" th:if="${ngayAm > 0}"><b th:text="${#numbers.formatInteger(ngayAm, 2)}">01</b><small th:text="${@tetTheme.lunarMonthName}">Giêng</small></span>
+                <span class="tet-bn-moc"><b>Xuân Đinh Mùi</b> <span th:text="${@tetTheme.lunarText}">Mùng 1 tháng Giêng</span></span>
+            </div>
+
+            <div class="tet-bn-nut">
+                <button type="button" class="btn tet-nut-nhu" data-bs-toggle="modal" data-bs-target="#createTicketModal">
+                    <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Tạo ticket
+                </button>
+                <a class="btn tet-nut-vien" href="/dashboard">Xem dashboard</a>
+            </div>
+        </div>
+    </div>
+    <span class="tet-bn-dao" aria-hidden="true"><i class="dao"></i><i class="tuyet-mai"></i><i class="mai"></i></span>
+    <!--/* Không defer: chọn loài hoa trước lần vẽ đầu để cành không đổi ngay khi vừa mở trang */-->
+    <script th:src="@{/js/tet-2027/tet-doi-hoa-banner.js(v=2)}"></script>
+    <script th:if="${truocTet}" th:src="@{/js/tet-2027/tet-dem-nguoc-giao-thua.js(v=1)}" defer></script>
+</section>

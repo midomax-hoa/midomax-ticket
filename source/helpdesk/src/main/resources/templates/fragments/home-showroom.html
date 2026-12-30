@@ -5,7 +5,12 @@
 <body>
 
 <!-- Banner tường bê tông + sọc đỏ/xanh + bảng 2 con số lớn -->
-<section th:fragment="hero(name, message, n1, l1, n2, l2)" class="ks-hero">
+<th:block th:fragment="hero(name, message, n1, l1, n2, l2)">
+<!--/* Mùa Tết thay cả banner bằng fragment riêng */-->
+<th:block th:if="${@tetTheme.active}">
+    <th:block th:replace="~{fragments/tet-2027/banner-trang-chu :: banner(${name})}"></th:block>
+</th:block>
+<section th:if="${!@tetTheme.active}" class="ks-hero">
     <!-- Lâu lâu đổi sang ảnh showroom thật (greetScript nạp ảnh khi tới lượt) -->
     <div class="ks-photos" aria-hidden="true">
         <i th:attr="data-src=@{/images/showroom/showroom-1.jpg}"></i>
@@ -30,6 +35,7 @@
         <div class="ks-item"><div class="ks-score" th:text="${n2}">0</div><div class="ks-caps" th:text="${l2}">Nhãn</div></div>
     </div>
 </section>
+</th:block>
 
 <!-- Khung "Ticket gần đây": nhãn trạng thái màu cố định, quá hạn SLA tô đỏ -->
 <div th:fragment="tasks(tickets, now, title, note)" class="card ks-panel">

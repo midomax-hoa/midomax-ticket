@@ -1,0 +1,32 @@
+/* Theme Tết Đinh Mùi 2027 — biến màu dùng chung (--tet-*) + nền giấy dó.
+   Nạp sau kamito-theme.css: đổi giá trị --k-* là phần lớn viền, nền, bảng, tab đổi theo mà không viết lại luật. */
+:root {
+  --tet-do-tham: #BE0F1A; --tet-do-tram: #8A0711; --tet-do-kamito: #E5141F;
+  --tet-nhu-sang: #FFF1B0; --tet-nhu: #F7CB4D; --tet-nhu-dam: #E0A126;
+  --tet-giay: #FCF5E6; --tet-vien: #EEDDB5; --tet-dau-bang: #FDF1D3; --tet-chu-nau: #7A4E12; --tet-navy: #0B1A4A;
+  --tet-kem: #FFF3DC;
+  /* Gradient: nhũ (nền nút, mục chọn), nhũ dọc (chữ), đỏ thắm (dải, đầu popup), đỏ sidebar */
+  --tet-nen-nhu: linear-gradient(135deg, #FFF1B0 0%, #F7CB4D 35%, #E0A126 62%, #FFE48A 100%);
+  --tet-nen-nhu-doc: linear-gradient(180deg, #FFF3BD 0%, #F8CE55 50%, #E3A42B 100%);
+  --tet-nen-do-tham: linear-gradient(135deg, #8A0711 0%, #BE0F1A 50%, #8A0711 100%);
+  --tet-nen-do-sidebar: linear-gradient(180deg, #A80C17 0%, #8C0812 55%, #5E030A 100%);
+  --tet-font: 'Phudu', 'Be Vietnam Pro', sans-serif;
+
+  /* Biến sẵn có của giao diện Kamito */
+  /* --k-red giữ nguyên vì là màu trạng thái (quá hạn, từ chối…); nút chính đổi đỏ ở tet-bang-nut-popup.css */
+  --k-navy-950: #0B1A4A;
+  --k-concrete-100: #FCF5E6; --k-concrete-200: #F4E8CB; --k-concrete-300: #EEDDB5; --k-concrete-600: #7A6A4C;
+  --k-text-900: #0B1A4A; --k-text-500: #6B5D45;
+  --k-grain: none;
+}
+
+/* Chỗ dùng xám làm MÀU TRẠNG THÁI (ưu tiên thấp, đã thanh lý, nghỉ lễ, thẻ công việc…): trả lại bảng xám gốc */
+.wr-court, .wr-detail, .wr-tl, .wr-tag, .wr-pri, .status-pill, .badge-priority-low, .st-liquidated, .chip-indigo, .tag.gray,
+.badge-status-resigned, .b-none, .b-cancelled, .b-once, .badge-off, .tag-holiday, .table-custom .badge.bg-secondary, .chip.d-inline-block,
+.st-HOLIDAY, .st-OFF {
+  --k-concrete-100: #F0F0ED; --k-concrete-200: #E4E4E0; --k-concrete-300: #D3D3CE; --k-concrete-600: #6B6C68;
+  --k-text-900: #0E1233; --k-text-500: #5B6080; --k-navy-950: #070B3A;
+}
+
+/* Nền giấy dó, bỏ vân bê tông */
+body:has(> #sidebar), body:has(.sidebar-menu) { background-color: var(--tet-giay) !important; background-image: none !important; }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Phần dùng chung của hai trang Dự án: CSS, thông báo, script. -->
+<th:block th:fragment="styles">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=19)}">
+    <link rel="stylesheet" th:href="@{/css/work-project-pages.css(v=8)}">
+</th:block>
+
+<!-- Cùng tiêu đề và chỗ đứng với các chế độ xem của Theo dõi công việc; canCreate: có nút Tạo dự án. -->
+<div th:fragment="topbar(canCreate)" class="topbar wr-topbar">
+    <div class="d-flex align-items-start">
+        <i class="fa-solid fa-bars" id="mobile-toggle-btn"></i>
+        <div>
+            <div class="wr-kicker">Quản lý dự án · Nhóm IT</div>
+            <h4 class="fw-bold m-0">Theo dõi công việc</h4>
+            <small class="wr-lead">Điều lệ, thành viên, sprint và lịch họp của từng dự án. Người trong dự án thấy mọi công việc của dự án đó.</small>
+        </div>
+    </div>
+    <div class="wr-title-btns ms-auto">
+        <span class="position-relative d-inline-block wr-bell"><i class="fa-solid fa-bell fs-5"></i></span>
+        <button type="button" class="btn btn-primary fw-bold" th:if="${canCreate}" data-bs-toggle="modal" data-bs-target="#wpCreateModal">
+            <i class="fa-solid fa-plus me-2"></i>Tạo dự án
+        </button>
+    </div>
+</div>
+
+<th:block th:fragment="flash">
+    <div class="alert alert-success alert-dismissible fade show wp-alert" role="status" th:if="${successMessage}">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show wp-alert" role="alert" th:if="${errorMessage}">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+    <script src="/js/work-project-forms.js?v=7"></script>
+    <script src="/js/work-report-pin-default-view.js?v=3"></script>
+    <script src="/js/work-project-member-picker.js?v=1"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Tab Daily. Dữ liệu: WorkDailyNotePageViewBuilder (chỉ có khi người xem ở trong dự án — Admin ngoài dự án chỉ thấy lời
+  giải thích). dailySaved chỉ có khi được ghi (hôm nay, dự án mở); dailyForm (flash) = chữ vừa gõ khi lưu lỗi.
+  Ghi: WorkDailyNoteController.
+-->
+<div th:fragment="dailyTab(project)" class="wp-pane">
+    <div class="wp-empty" th:if="${role == null}">Bạn không ở trong dự án này nên không xem được ghi chép daily. Hãy nhờ Product Owner thêm bạn vào dự án.</div>
+
+    <th:block th:if="${role != null}">
+        <p class="wr-muted" th:if="${project.closed}">Dự án đã đóng: chỉ xem được các ghi chép cũ.</p>
+
+        <nav class="wp-daily-nav" aria-label="Chọn ngày">
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='daily', date=${dailyPrev})}">
+                <i class="fa-solid fa-chevron-left me-1" aria-hidden="true"></i>Ngày trước</a>
+            <h3 th:text="${(dailyIsToday ? 'Hôm nay, ' : 'Ngày ') + dailyDateLabel}">Hôm nay</h3>
+            <a class="btn btn-outline-secondary btn-sm" th:if="${dailyNext != null}"
+               th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='daily', date=${dailyNext})}">
+                Ngày sau<i class="fa-solid fa-chevron-right ms-1" aria-hidden="true"></i></a>
+        </nav>
+
+        <form class="wp-card wp-form wp-daily-form" method="post" th:if="${dailySaved != null}"
+              th:action="@{/work-reports/projects/{id}/daily(id=${project.id})}"
+              th:with="v=${dailyForm != null ? dailyForm : dailySaved}">
+            <input type="hidden" name="date" th:value="${dailyDate}">
+            <p class="wr-muted mb-0" th:if="${dailyForm == null && dailyPrefilledFrom != null}"
+               th:text="${'Ô “Hôm qua đã làm” được điền sẵn từ kế hoạch ghi ngày ' + dailyPrefilledFrom + '. Bạn sửa lại rồi bấm lưu.'}">Điền sẵn</p>
+            <label for="wpDailyDone">Hôm qua đã làm</label>
+            <textarea class="form-control" id="wpDailyDone" name="done" rows="3" maxlength="2000" th:text="${v['done']}"></textarea>
+            <label for="wpDailyPlan">Hôm nay sẽ làm</label>
+            <textarea class="form-control" id="wpDailyPlan" name="plan" rows="3" maxlength="2000" th:text="${v['plan']}"></textarea>
+            <label for="wpDailyBlocker">Đang vướng gì (để trống nếu không)</label>
+            <textarea class="form-control" id="wpDailyBlocker" name="blocker" rows="2" maxlength="2000" th:text="${v['blocker']}"></textarea>
+            <div class="wp-actions mb-0">
+                <button type="submit" class="btn btn-primary btn-sm fw-bold" th:text="${dailyWritten ? 'Lưu thay đổi' : 'Lưu ghi chép'}">Lưu ghi chép</button>
+            </div>
+        </form>
+
+        <!--/* Bị từ chối lưu mà form không còn (dự án vừa đóng): hiện lại chữ để chép đi. */-->
+        <section class="wp-card wp-unsaved" th:if="${dailyForm != null && dailySaved == null}">
+            <b>Chữ bạn vừa gõ, chưa được lưu</b>
+            <p class="wr-muted mb-0">Hãy chép lại nếu còn cần.</p>
+            <dl class="wp-daily-text">
+                <th:block th:if="${!#strings.isEmpty(dailyForm['done'])}"><dt>Hôm qua đã làm</dt><dd th:text="${dailyForm['done']}">Việc đã làm</dd></th:block>
+                <th:block th:if="${!#strings.isEmpty(dailyForm['plan'])}"><dt>Hôm nay sẽ làm</dt><dd th:text="${dailyForm['plan']}">Việc sẽ làm</dd></th:block>
+                <th:block th:if="${!#strings.isEmpty(dailyForm['blocker'])}"><dt>Đang vướng gì</dt><dd th:text="${dailyForm['blocker']}">Vướng</dd></th:block>
+            </dl>
+        </section>
+
+        <h4 class="wp-subhead">Cả nhóm trong ngày</h4>
+        <div class="wp-empty" th:if="${#lists.isEmpty(dailyEntries)}">Chưa có ai ghi trong ngày này.</div>
+        <article class="wp-card wp-daily" th:each="e : ${dailyEntries}" th:classappend="${e.blocker != null ? 'is-blocked' : ''}">
+            <header class="wp-sprint-head">
+                <span class="wr-av" th:classappend="'wr-c' + ${e.person.color}" aria-hidden="true" th:text="${e.person.initial}">A</span>
+                <h5 class="wp-grow" th:text="${e.person.name}">Nguyễn Văn An</h5>
+                <span class="wr-tag wp-daily-tag" th:if="${e.blocker != null}">Đang vướng</span>
+                <span class="wr-muted" th:if="${e.updated != null}" th:text="${'Lưu lúc ' + e.updated}">Lưu lúc 09:00</span>
+            </header>
+            <div class="wp-daily-blocker" th:if="${e.blocker != null}">
+                <b><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Đang vướng</b>
+                <p th:text="${e.blocker}">Chờ duyệt</p>
+            </div>
+            <dl class="wp-daily-text">
+                <th:block th:if="${e.done != null}"><dt>Hôm qua đã làm</dt><dd th:text="${e.done}">Việc đã làm</dd></th:block>
+                <th:block th:if="${e.plan != null}"><dt>Hôm nay sẽ làm</dt><dd th:text="${e.plan}">Việc sẽ làm</dd></th:block>
+            </dl>
+        </article>
+
+        <th:block th:if="${!#lists.isEmpty(dailyMissing)}">
+            <h4 class="wp-subhead" th:text="${'Chưa ghi (' + dailyMissing.size() + ')'}">Chưa ghi</h4>
+            <ul class="wp-daily-missing">
+                <li th:each="p : ${dailyMissing}">
+                    <span class="wr-av" th:classappend="'wr-c' + ${p.color}" aria-hidden="true" th:text="${p.initial}">A</span>
+                    <span th:text="${p.name}">Nguyễn Văn An</span>
+                </li>
+            </ul>
+        </th:block>
+    </th:block>
+</div>
+</body>
+</html>

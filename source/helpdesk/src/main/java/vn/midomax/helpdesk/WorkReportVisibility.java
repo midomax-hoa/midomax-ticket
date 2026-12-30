@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
  * - Thấy trực tiếp một báo cáo thì thấy luôn toàn bộ việc con của nó (cây công việc của mình).
  * - Chỉ được giao / tag một việc con thì thấy thêm các việc cha bên trên để cây không bị gãy,
  *   nhưng KHÔNG thấy các việc con khác cùng cha.
+ * - Thành viên một dự án đã lập thấy mọi việc của dự án; PO / Scrum Master sửa được mọi việc đó (Scope).
+ *   Việc thuộc dự án nào xét theo tên ghi ở việc cha gốc, vì tên ghi ở việc con có thể lệch.
  */
 final class WorkReportVisibility {
 
@@ -45,15 +47,25 @@ final class WorkReportVisibility {
      * thấy luôn các việc con khác.
      */
     static Set<Long> editableIds(List<WorkReport> all, String me) {
-        return ids(all, me, false);
+        return editableIds(all, me, WorkProjectAccess.Scope.NONE);
+    }
+
+    /** Như trên, cộng mọi việc của các dự án mình là PO / Scrum Master. */
+    static Set<Long> editableIds(List<WorkReport> all, String me, WorkProjectAccess.Scope scope) {
+        return ids(all, me, scope.manageNames(), false);
     }
 
     /** Id các báo cáo mình được thấy, tính trên TOÀN BỘ báo cáo (cần đủ cây cha/con). */
     static Set<Long> visibleIds(List<WorkReport> all, String me) {
-        return ids(all, me, true);
+        return visibleIds(all, me, WorkProjectAccess.Scope.NONE);
     }
 
-    private static Set<Long> ids(List<WorkReport> all, String me, boolean withAncestors) {
+    /** Như trên, cộng mọi việc của các dự án mình tham gia. */
+    static Set<Long> visibleIds(List<WorkReport> all, String me, WorkProjectAccess.Scope scope) {
+        return ids(all, me, scope.viewNames(), true);
+    }
+
+    private static Set<Long> ids(List<WorkReport> all, String me, Set<String> projectNames, boolean withAncestors) {
         if (all == null || all.isEmpty() || me == null || me.isBlank()) return Collections.emptySet();
         Map<Long, WorkReport> byId = new HashMap<>();
         Map<Long, List<WorkReport>> childrenOf = new HashMap<>();
@@ -64,9 +76,16 @@ final class WorkReportVisibility {
             if (isDirect(r, me)) direct.add(r.getId());
         }
 
-        // Đi xuống: toàn bộ việc con (mọi cấp) của các báo cáo mình thấy trực tiếp
         Set<Long> visible = new HashSet<>(direct);
-        Deque<Long> queue = new ArrayDeque<>(direct);
+        // Việc gốc (không có cha, hoặc cha đã bị xoá) của dự án mình: việc con bên dưới đi theo ở bước kế tiếp
+        if (!projectNames.isEmpty()) {
+            for (WorkReport r : all) {
+                boolean root = !isChild(r) || !byId.containsKey(r.getParentId());
+                if (root && projectNames.contains(WorkProject.keyOf(r.getProjectName()))) visible.add(r.getId());
+            }
+        }
+        // Đi xuống: toàn bộ việc con (mọi cấp) của các báo cáo trên
+        Deque<Long> queue = new ArrayDeque<>(visible);
         while (!queue.isEmpty()) {
             for (WorkReport child : childrenOf.getOrDefault(queue.poll(), Collections.emptyList())) {
                 if (visible.add(child.getId())) queue.add(child.getId());
@@ -87,7 +106,11 @@ final class WorkReportVisibility {
 
     /** Giữ nguyên thứ tự của danh sách gốc, chỉ bỏ các báo cáo mình không được thấy. */
     static List<WorkReport> filter(List<WorkReport> all, String me) {
-        Set<Long> ids = visibleIds(all, me);
+        return filter(all, me, WorkProjectAccess.Scope.NONE);
+    }
+
+    static List<WorkReport> filter(List<WorkReport> all, String me, WorkProjectAccess.Scope scope) {
+        Set<Long> ids = visibleIds(all, me, scope);
         return all == null ? Collections.emptyList()
                 : all.stream().filter(r -> ids.contains(r.getId())).collect(Collectors.toList());
     }

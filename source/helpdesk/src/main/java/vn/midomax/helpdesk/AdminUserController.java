@@ -41,6 +41,9 @@ public class AdminUserController {
     @Autowired
     private ModuleAccessService moduleAccessService;
 
+    @Autowired
+    private WorkProjectService workProjectService;
+
     // View cho trang Quản lý User
     @GetMapping("/admin/users")
     public String userManagementPage(Model model) {
@@ -315,9 +318,10 @@ public class AdminUserController {
     @ResponseBody
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         if (id != null && appUserRepository.existsById(id)) {
-            appUserRepository.deleteById(id);
+            List<String> withoutPo = workProjectService.deleteAccount(id);
             ticketService.invalidateItStaffCache();
-            return ResponseEntity.ok("Đã xóa user thành công");
+            return ResponseEntity.ok("Đã xóa user thành công" + (withoutPo.isEmpty() ? "" : ". Dự án không còn Product Owner: "
+                    + String.join(", ", withoutPo) + ". Hãy vào trang Dự án để thêm Product Owner mới."));
         }
         return ResponseEntity.badRequest().body("Không tìm thấy user");
     }

@@ -10,18 +10,20 @@
   Giao diện: /css/work-report-kamito-board-and-list.css + /css/work-report-board-custom-columns.css.
   Ô ĐÁNH GIÁ (col.review): cột loại riêng, xếp liền sau các cột làm việc; việc đã hoàn thành kéo vào để nhìn lại ("Tốt", "Cần xem xét"...).
 -->
-<div th:fragment="board" class="wr-court" th:with="canAdd=${boardTask != null ? boardTaskCanAdd : #lists.isEmpty(boardTaskIds)}">
+<div th:fragment="board" class="wr-court" th:with="canAdd=${boardTask != null ? boardTaskCanAdd : (#lists.isEmpty(boardTaskIds) && (sprintBar == null || sprintBar.open))}">
     <div class="court-floor" aria-hidden="true"></div>
 
     <!-- Đang xem bảng của một công việc (?task=id): việc cha + việc con; đường về bảng tổng / việc cấp trên -->
     <div class="wr-taskbar" id="wrTaskBar" th:if="${boardTask != null}" th:with="t=${boardChildTallies.get(boardTask.id)}">
-        <a th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter})}"><i class="fa-solid fa-arrow-left"></i>Bảng tổng</a>
-        <a th:if="${boardTaskParent != null}" th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskParent.id})}"
+        <a th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"><i class="fa-solid fa-arrow-left"></i>Bảng tổng</a>
+        <a th:if="${boardTaskParent != null}" th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskParent.id}, sprint=${currentSprint})}"
            th:title="${'Việc cha: ' + boardTaskParent.taskTitle}"><i class="fa-solid fa-turn-up"></i><span th:text="${boardTaskParent.taskTitle}">Việc cấp trên</span></a>
         <strong th:text="${boardTask.taskTitle}" th:title="${boardTask.taskTitle}">Tên công việc</strong>
         <span th:text="${t != null ? 'Việc con xong ' + t.done + '/' + t.total : 'Chưa có việc con'}">Việc con xong 0/0</span>
         <span th:text="${'Tiến độ ' + (boardTask.progressPercentage ?: 0) + '%'}">Tiến độ 0%</span>
     </div>
+
+    <th:block th:replace="~{fragments/work-report-sprint-parts :: bar}"></th:block>
 
     <button type="button" class="wr-board-max" data-board-max title="Xem toàn màn hình (Esc để thoát)" aria-label="Xem toàn màn hình">
         <i class="fa-solid fa-expand"></i>
@@ -72,6 +74,7 @@
                               th:text="${pri == 'URGENT' ? 'Khẩn cấp' : (pri == 'HIGH' ? 'Cao' : (pri == 'LOW' ? 'Thấp' : 'Bình thường'))}">Ưu tiên</span>
                         <span class="wr-proj" th:with="pj=${r.projectName != null && !#strings.isEmpty(#strings.trim(r.projectName)) ? #strings.trim(r.projectName) : 'Dự án chung'}"
                               th:classappend="'wr-c' + ${wrColors.get(pj) ?: 1}" th:text="${pj}">Dự án</span>
+                        <th:block th:replace="~{fragments/work-report-sprint-parts :: tag(r=${r})}"></th:block>
                         <th:block th:if="${r.tags != null && !#strings.isEmpty(r.tags)}">
                             <span class="wr-tag" th:each="t : ${#strings.arraySplit(r.tags, ',')}" th:if="${!#strings.isEmpty(#strings.trim(t))}" th:text="${#strings.trim(t)}">tag</span>
                         </th:block>
@@ -103,7 +106,7 @@
                             <i class="fa-regular fa-clock"></i><span th:text="${#temporals.format(r.effectiveDueDate, 'dd/MM')}">01/01</span>
                         </span>
                         <a class="wr-b wr-kids-link" draggable="false" th:if="${kids != null && kids.total > 0 && !isRoot}" th:classappend="${kids.done == kids.total ? 'ck-done' : ''}"
-                           th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${r.id})}" title="Việc con đã xong — bấm để mở bảng riêng của việc này">
+                           th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${r.id}, sprint=${currentSprint})}" title="Việc con đã xong — bấm để mở bảng riêng của việc này">
                             <i class="fa-solid fa-layer-group"></i><span th:text="${kids.done + '/' + kids.total}">0/0</span>
                         </a>
                         <span class="wr-b" th:if="${checks != null && checks.total > 0}" th:classappend="${checks.done == checks.total ? 'ck-done' : ''}" title="Checklist">
@@ -189,7 +192,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script src="/js/work-report-board-drag-drop.js?v=6"></script>
-    <script src="/js/work-report-board-columns-editor.js?v=7"></script>
+    <script src="/js/work-report-board-columns-editor.js?v=8"></script>
     <script src="/js/work-report-board-fullscreen.js?v=2"></script>
 </div>
 </body>

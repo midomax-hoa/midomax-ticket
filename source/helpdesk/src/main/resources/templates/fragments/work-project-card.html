@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Thẻ dự án: c = WorkProjectPageViewBuilder.Card; myRole null = Admin ngoài dự án, không hiện tiến độ. -->
+<article th:fragment="card(c)" class="wp-card">
+    <a class="wp-card-name" th:href="@{/work-reports/projects/{id}(id=${c.project.id})}" th:text="${c.project.name}">Tên dự án</a>
+    <div class="wp-tags">
+        <span class="wr-tag" th:if="${c.myRole != null}" th:text="${'Bạn: ' + c.myRole.label}">Bạn: Thành viên</span>
+        <span class="wr-tag" th:if="${c.project.closed}">Đã đóng</span>
+        <span class="wr-tag" th:if="${c.activeSprint != null}" th:text="${'Đang chạy: ' + c.activeSprint}">Sprint</span>
+    </div>
+    <dl class="wp-facts">
+        <dt>Product Owner</dt><dd th:text="${c.owners != '' ? c.owners : 'Chưa có'}">Họ tên</dd>
+        <dt>Scrum Master</dt><dd th:text="${c.scrumMasters != '' ? c.scrumMasters : 'Chưa có'}">Họ tên</dd>
+        <dt>Thành viên</dt><dd th:text="${c.memberCount + ' người'}">0 người</dd>
+    </dl>
+    <th:block th:if="${c.myRole != null}">
+        <div class="wr-prog" th:if="${c.progress != null}">
+            <div class="wr-bar" th:classappend="${c.progress.pct == 100 ? 'is-done' : ''}"><i th:style="'width:' + ${c.progress.pct} + '%'"></i></div>
+            <b th:text="${c.progress.pct + '%'}">0%</b>
+        </div>
+        <div class="wr-muted" th:text="${c.progress != null ? 'Xong ' + c.progress.done + '/' + c.progress.total + ' việc' : 'Chưa có công việc'}">Xong 0/0 việc</div>
+    </th:block>
+</article>
+</body>
+</html>

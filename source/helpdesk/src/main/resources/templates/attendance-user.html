@@ -236,7 +236,7 @@
                         <div th:each="week : ${weeks}" th:remove="tag">
                             <div th:each="day : ${week}" 
                                  class="calendar-day-cell"
-                                 th:classappend="${!day.currentMonth} ? 'inactive' : ''"
+                                 th:classappend="(${!day.currentMonth} ? 'inactive' : '') + (${@tetTheme.isHoliday(day.date)} ? ' tet-ngay-nghi' : '')"
                                  th:attr="data-record-id=${day.record != null} ? ${day.record.id} : null,
                                           data-employee=${employeeName},
                                           data-day=${day.dayOfMonth},
@@ -311,6 +311,7 @@
                                                         : (${requestsByDate.get(day.date).status == 'REJECTED'} ? 'background:#FDE8E9; color:#C4141B;'
                                                         : 'background:#FFF1E0; color:#B35400;')"
                                          th:text="'📝 ' + ${requestsByDate.get(day.date).typeLabel}">📝 Nghỉ phép</div>
+                                    <div class="tet-nhan-nghi" th:if="${@tetTheme.isHoliday(day.date)}">[[${@tetTheme.holidayLabel(day.date)}]]<small>Nghỉ Tết</small></div>
                                 </div>
                             </div>
                         </div>

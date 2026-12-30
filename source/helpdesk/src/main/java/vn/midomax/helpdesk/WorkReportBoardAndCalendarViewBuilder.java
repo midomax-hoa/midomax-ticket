@@ -163,7 +163,7 @@ public class WorkReportBoardAndCalendarViewBuilder {
     /**
      * Sự kiện cho FullCalendar: mỗi báo cáo (cả cha lẫn con) có hạn chót hoặc ngày bắt đầu là một sự kiện.
      * Màu theo SLA: quá hạn đỏ, hoàn thành xanh lá, đang làm xanh dương, còn lại xám.
-     * Thymeleaf serialize List<Map> thành JSON có escape nên an toàn khi nhúng vào script.
+     * Trang ghi danh sách này vào script qua {@link InlineScriptJson}.
      */
     public List<Map<String, Object>> buildCalendarEvents(List<WorkReport> filtered, java.util.function.Predicate<WorkReport> canChangeDue) {
         DateTimeFormatter iso = DateTimeFormatter.ISO_LOCAL_DATE_TIME;

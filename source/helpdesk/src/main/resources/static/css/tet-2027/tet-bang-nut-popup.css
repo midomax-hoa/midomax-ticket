@@ -1,0 +1,51 @@
+/* Theme Tết 2027 — ô số liệu, thẻ, bảng, tab, phân trang, nút, popup, dropdown chuông, banner Lịch trình.
+   Màu trạng thái (quá hạn, đang xử lý…) giữ nguyên của từng trang. */
+
+/* ---------- Ô số liệu: gạch nhũ phía trên ---------- */
+.main-content .stat-card::before, .main-content .stat-box::before { left: 16px; width: 64px; height: 4px; transform: none; border-radius: 0 0 4px 4px; background: var(--tet-nhu-dam); }
+.main-content .stat-card:hover { border-color: var(--tet-nhu-dam) !important; }
+
+/* ---------- Bảng ---------- */
+.main-content .table > thead th, .main-content .table > thead td { background: var(--tet-dau-bang) !important; color: var(--tet-chu-nau) !important; }
+.main-content .table > tbody > tr > * { border-color: var(--k-concrete-200); }
+.main-content .table-hover > tbody > tr:hover > *, .main-content .table > tbody > tr:hover > * { --bs-table-bg-state: #FFFAEE; }
+
+/* Lịch trang Lịch trình: hàng thứ trong tuần theo màu đầu bảng */
+.main-content:has(.welcome-banner) .calendar-days { background: var(--tet-dau-bang); }
+.main-content:has(.welcome-banner) .calendar-days span { color: var(--tet-chu-nau); }
+
+/* ---------- Tab, phân trang ---------- */
+.main-content .nav-pills .nav-link.active { background: var(--tet-nen-do-tham); color: var(--tet-nhu-sang); }
+.pagination { --bs-pagination-active-bg: var(--tet-do-tham); --bs-pagination-active-border-color: var(--tet-do-tham); --bs-pagination-active-color: var(--tet-nhu-sang); }
+.pagination .page-item.active .page-link { background: var(--tet-nen-do-tham); border-color: var(--tet-do-tham); color: var(--tet-nhu-sang); }
+
+/* ---------- Nút ---------- */
+.btn-primary { --k-red: var(--tet-do-kamito); --k-red-700: var(--tet-do-tham); }
+.btn-dark { --bs-btn-bg: var(--tet-navy); --bs-btn-border-color: var(--tet-navy); }
+
+/* ---------- Popup ---------- */
+.modal-header { background: var(--tet-nen-do-tham) !important; border-bottom: 3px solid var(--tet-nhu) !important; }
+.modal-header .modal-title, .modal-header h5, .modal-header h4 { color: var(--tet-nhu-sang) !important; }
+.modal-content { box-shadow: 0 24px 60px rgba(94, 3, 10, .35); }
+
+/* ---------- Chuông đầu trang: chuông nhũ trên ô đỏ, cùng kiểu ô biểu tượng ở Truy cập nhanh.
+   Hình nằm ở ::after, chữ biểu tượng gốc chỉ ẩn đi nên kích thước và vị trí ô không đổi ---------- */
+.main-content .topbar .fa-bell { position: relative; background: var(--tet-nen-do-tham); border-color: #F2C24B; }
+.main-content .topbar .fa-bell::before { visibility: hidden; }
+.main-content .topbar .fa-bell::after { content: ''; position: absolute; inset: 4px; transform-origin: 50% 10%; background: url(../../images/tet-2027/chuong-tet.svg) center / contain no-repeat; }
+.main-content .topbar .fa-bell:hover::after { animation: tet-rung-chuong 1s ease-in-out; }
+@keyframes tet-rung-chuong { 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-4deg); } }
+
+/* ---------- Dropdown chuông (style inline nên phải !important) ---------- */
+#global-notif-dropdown { border: 1px solid var(--tet-vien) !important; }
+#global-notif-dropdown > div:first-child { background: var(--tet-nen-do-tham) !important; border-bottom: 3px solid var(--tet-nhu); color: var(--tet-nhu-sang) !important; }
+#global-notif-dropdown #notif-unread-badge-title { background: var(--tet-nhu) !important; color: var(--tet-do-tram) !important; }
+#global-notif-dropdown > div:last-child { background: var(--tet-giay) !important; border-top-color: var(--tet-vien) !important; }
+#global-notif-dropdown #mark-all-read-btn { color: var(--tet-do-tham) !important; }
+#global-notif-dropdown .notif-item:hover { background-color: #FFFAEE !important; }
+
+/* ---------- Banner trang Lịch trình: đỏ thắm, không kẻ ô ---------- */
+body:not([class*="time-"]) .main-content .welcome-banner { background: var(--tet-nen-do-tham); border-bottom-color: var(--tet-nhu); }
+body:not([class*="time-"]) .main-content .welcome-banner p { color: #FFE9C7; }
+
+@media (prefers-reduced-motion: reduce) { .notif-pulse-dot::after, .main-content .topbar .fa-bell:hover::after { animation: none; } }

@@ -5,6 +5,7 @@
   Chế độ xem LỊCH kiểu Trello cho trang Báo cáo công việc (thư viện FullCalendar v6, MIT).
   Dữ liệu: calendarEvents (WorkReportBoardAndCalendarViewBuilder) — đã áp quyền xem + lọc người/dự án/trạng thái,
   không áp bộ lọc ngày (lịch tự chuyển tháng). Kéo sự kiện sang ngày khác → đổi hạn chót qua /work-reports/update-inline.
+  Buổi họp dự án: meetingEvents + meetingDetails (WorkMeetingCalendarModel) — chỉ của dự án người xem tham gia.
 -->
 <div th:fragment="calendar" class="calendar-view-container px-4 pb-4">
     <style>
@@ -23,6 +24,20 @@
         #wrCalendar .fc-event[style*="37, 99, 235"], #wrCalendar .fc-event[style*="#2563eb"] { background-color: #2440E6 !important; border-color: #2440E6 !important; }
         #wrCalendar .fc-event[style*="22, 163, 74"], #wrCalendar .fc-event[style*="#16a34a"] { background-color: #12A594 !important; border-color: #12A594 !important; }
         #wrCalendar .fc-event[style*="100, 116, 139"], #wrCalendar .fc-event[style*="#64748b"] { background-color: #070B3A !important; border-color: #070B3A !important; }
+        /* Buổi họp dự án: nền xanh nhạt chữ đậm, khác hẳn bốn màu của công việc */
+        .wr-cal-legend .wr-cal-meet-key { background: var(--k-navy-300); }
+        #wrCalendar .fc-h-event.wr-cal-meet, #wrCalendar .fc-v-event.wr-cal-meet { background-color: var(--k-navy-300); border-color: var(--k-navy-300); --fc-event-text-color: var(--k-navy-950); color: var(--k-navy-950); }
+        /* Khung "+ thêm" của FullCalendar mặc định nằm trên cả hộp thoại */
+        #wrCalendar .fc-more-popover { z-index: 1030; }
+        #wrCalendar .fc-list-event.wr-cal-meet .fc-list-event-dot { border-color: var(--k-navy-300); }
+        .wr-meet-when { margin-bottom: 8px; font-size: 15px; color: var(--k-text-900); }
+        .wr-meet-facts { margin: 0; font-size: 14px; }
+        .wr-meet-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--k-concrete-200); }
+        .wr-meet-facts dt { font-weight: 400; color: var(--k-text-500); }
+        .wr-meet-facts dd { margin: 0; overflow-wrap: anywhere; }
+        .wr-meet-agenda { white-space: pre-wrap; }
+        .wr-meet-people { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+        .wr-meet-people > span { display: inline-flex; align-items: center; gap: 6px; }
         /* Bootstrap tô mọi thẻ <a> màu xanh + gạch chân → trả lại kiểu chữ của FullCalendar */
         #wrCalendar a { text-decoration: none; color: inherit; }
         #wrCalendar .fc-col-header-cell-cushion { color: var(--k-text-500, #5B6080); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
@@ -34,6 +49,7 @@
             <span><i style="background:#2440E6"></i>Đang thực hiện</span>
             <span><i style="background:#12A594"></i>Hoàn thành</span>
             <span><i style="background:#ED1C24"></i>Quá hạn</span>
+            <span><i class="wr-cal-meet-key"></i>Buổi họp dự án</span>
             <span class="ms-auto text-muted"><i class="fa-solid fa-arrows-up-down-left-right me-1" style="background:none;width:auto;height:auto"></i>Kéo sự kiện sang ngày khác để đổi hạn chót (việc bạn tạo)</span>
         </div>
         <div id="wrCalendar"></div>
@@ -41,10 +57,46 @@
 
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/vi.global.min.js"></script>
-    <script th:inline="javascript">
-        window.wrCalendarEvents = /*[[${calendarEvents}]]*/ [];
+    <script th:inline="javascript" th:with="tasksJson=${@inlineScriptJson.of(calendarEvents)}, meetingsJson=${@inlineScriptJson.of(meetingEvents)}, detailsJson=${@inlineScriptJson.of(meetingDetails)}">
+        window.wrCalendarEvents = /*[(${tasksJson})]*/ [];
+        window.wrMeetingEvents = /*[(${meetingsJson})]*/ [];
+        window.wrMeetingDetails = /*[(${detailsJson})]*/ {};
     </script>
-    <script src="/js/work-report-calendar-view.js?v=2"></script>
+    <th:block th:replace="~{:: meetingModal}"></th:block>
+    <script src="/js/work-report-calendar-meetings.js?v=2"></script>
+    <script src="/js/work-report-calendar-view.js?v=3"></script>
+</div>
+
+<!-- Chi tiết một buổi họp; work-report-calendar-meetings.js điền các ô data-meet -->
+<div th:fragment="meetingModal" class="modal fade" id="wrMeetingModal" tabindex="-1" aria-labelledby="wrMeetingTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="wrMeetingTitle" data-meet="title">Cuộc họp</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="wr-meet-when"><i class="fa-regular fa-clock me-2" aria-hidden="true"></i><b data-meet="when"></b></p>
+                <p class="wr-muted" data-meet-closed hidden>Dự án đã đóng nên buổi họp này không được nhắc.</p>
+                <a class="btn btn-primary fw-bold mb-3" data-meet-link="join" target="_blank" rel="noopener noreferrer" hidden><i class="fa-solid fa-video me-2"></i>Vào họp</a>
+                <dl class="wr-meet-facts">
+                    <div data-meet-row><dt>Nơi họp</dt><dd data-meet="location"></dd></div>
+                    <div data-meet-row><dt>Lặp lại</dt><dd data-meet="repeat"></dd></div>
+                    <div data-meet-row><dt>Loại</dt><dd data-meet="type"></dd></div>
+                    <div data-meet-row><dt>Dự án</dt><dd data-meet="project"></dd></div>
+                    <div data-meet-row><dt>Sprint</dt><dd data-meet="sprint"></dd></div>
+                    <div data-meet-row><dt>Người đặt</dt><dd data-meet="organizer"></dd></div>
+                    <div data-meet-row><dt>Nội dung</dt><dd class="wr-meet-agenda" data-meet="agenda"></dd></div>
+                    <div><dt>Người dự (<span data-meet="count">0</span>)</dt><dd class="wr-meet-people" data-meet="people"></dd></div>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-outline-secondary" data-meet-link="daily" hidden><i class="fa-solid fa-comments me-2"></i>Ghi daily</a>
+                <a class="btn btn-outline-secondary" data-meet-link="project">Lịch họp của dự án</a>
+                <a class="btn btn-outline-secondary" data-meet-link="board"><i class="fa-solid fa-table-columns me-2"></i>Bảng của sprint</a>
+            </div>
+        </div>
+    </div>
 </div>
 </body>
 </html>

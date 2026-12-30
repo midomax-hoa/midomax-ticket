@@ -1,0 +1,134 @@
+/* Trang Dự án (work-projects.html, work-project-detail.html). Khung, nút, tab, nhãn, thanh tiến độ dùng
+   work-report-kamito-board-and-list.css; màu chữ lấy biến --k-* của kamito-theme.css. */
+body.wp-body { margin: 0; overflow-x: hidden; background-color: var(--k-concrete-100); color: var(--k-text-900); font-family: var(--k-font-body); }
+.wp-body .main-content { margin-left: 260px; width: calc(100% - 260px); min-height: 100vh; padding: 30px; transition: all .3s ease; }
+.wp-body .main-content.expanded { margin-left: 80px; width: calc(100% - 80px); }
+#mobile-toggle-btn { display: none; cursor: pointer; font-size: 22px; color: var(--k-navy-950); margin: 6px 15px 0 0; }
+.wp-body .wr-title-btns { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.wp-grow { min-width: 0; overflow-wrap: anywhere; }
+.wp-grow { flex: 1; }
+.wp-body .wr-lead { text-wrap: balance; }
+.wp-alert { margin: 0 24px 16px; }
+
+.wp-section { padding: 16px 20px 20px; }
+.wp-section > .wr-board-name { white-space: normal; margin-bottom: 8px; }
+.wp-empty { padding: 24px 12px; border: 2px dashed var(--k-concrete-300); border-radius: 10px; color: var(--k-text-500); font-size: 13px; text-align: center; }
+
+.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 12px; }
+.wp-card { min-width: 0; padding: 14px; border: 1px solid var(--k-concrete-300); border-radius: 10px; overflow-wrap: anywhere; }
+.wp-card-name { display: block; font-size: 16px; font-weight: 700; color: var(--k-text-900); text-decoration: none; }
+.wp-card-name:hover { color: var(--k-red); }
+.wp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.wp-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 13px; }
+.wp-facts dt { font-weight: 400; color: var(--k-text-500); }
+.wp-facts dd { margin: 0; }
+
+.wp-rows { list-style: none; margin: 0; padding: 0; }
+.wp-rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-bottom: 1px solid var(--k-concrete-200); }
+.wp-rows li:last-child { border-bottom: 0; }
+.wp-rows .wp-grow { min-width: 140px; }
+.wp-rows form, .wp-inline { display: flex; gap: 6px; margin: 0; }
+.wp-inline select { width: auto; }
+
+/* Trang một dự án: đường về danh sách, tên + nút, rồi các phần của dự án (dạng nút để không lẫn với hàng tab ở trên) */
+.wp-back { display: inline-flex; align-items: center; gap: 7px; color: var(--k-text-500); font-size: 13px; font-weight: 600; text-decoration: none; }
+.wp-back:hover { color: var(--k-red); }
+.wp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 14px; }
+.wp-head > .wp-grow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 260px; }
+.wp-head h3 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: 20px; font-weight: 700; }
+.wp-tabs { flex-wrap: nowrap; gap: 4px; margin-bottom: 16px; overflow-x: auto; }
+.wp-tabs .nav-link { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; color: var(--k-text-500); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.wp-tabs .nav-link:hover { color: var(--k-text-900); }
+.wp-tabs .nav-link.active { color: #fff; }
+.wp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.wp-charter dt, .wp-form label, .wp-help dt { margin-top: 14px; font-size: 13px; font-weight: 600; }
+.wp-charter dt { color: var(--k-text-500); }
+.wp-charter dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wp-form { max-width: 760px; }
+.wp-form label { display: block; margin-bottom: 4px; }
+.modal .wp-form { max-width: none; } /* trong hộp thoại ô nhập chiếm hết bề ngang */
+.wp-unsaved { max-width: 760px; margin-bottom: 14px; border-style: dashed; }
+.wp-dates { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.wp-dates > div { flex: 1 1 200px; min-width: 0; }
+
+.wp-subhead { margin: 24px 0 10px; font-size: 14px; font-weight: 700; }
+.wp-picker { max-width: 560px; }
+.wp-picker-list { max-height: 280px; overflow-y: auto; margin-top: 8px; padding: 4px; border: 1px solid var(--k-concrete-300); border-radius: 8px; }
+.wp-picker-list label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.wp-picker-list label[hidden] { display: none; }
+.wp-picker-list label:hover { background: var(--k-concrete-100); }
+.wp-picker-list label:has(:checked) { background: var(--k-blue-50); color: var(--k-navy-700); }
+.wp-role { width: auto; }
+
+/* Tab Sprint */
+.wp-sprint { margin-bottom: 14px; }
+.wp-sprint.is-active { border-color: var(--k-blue-500); box-shadow: inset 4px 0 0 var(--k-blue-500); }
+.wp-sprint-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wp-sprint-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.wp-sprint-time { margin: 4px 0; font-size: 13px; color: var(--k-text-500); }
+.wp-sprint-time b { color: var(--k-text-900); }
+.wp-sprint-time b.is-late { color: var(--k-red); }
+.wp-sprint-goal { margin: 4px 0; font-size: 13px; white-space: pre-wrap; }
+.wp-sprint summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.wp-notes { max-width: 760px; margin: 12px 0; }
+.wp-tasks { max-height: 420px; overflow-y: auto; }
+.wp-tasks input[type=checkbox] { flex: none; width: 18px; height: 18px; accent-color: var(--k-navy-700); }
+.wp-task-name { font-size: 14px; font-weight: 500; color: var(--k-text-900); text-decoration: none; }
+.wp-task-name:hover { color: var(--k-red); }
+/* Thêm việc mới ngay trong thẻ sprint */
+.wp-no-chart { margin: 12px 0 0; }
+.wp-quick { display: flex; flex-wrap: wrap; gap: 8px; max-width: 760px; margin: 12px 0; }
+.wp-quick input[type=text] { flex: 1 1 240px; width: auto; }
+.wp-quick select { flex: 0 1 200px; width: auto; }
+.wp-quick-error { flex: 1 0 100%; color: var(--k-red-700); font-size: 13px; }
+/* Tab Lịch họp */
+.wp-meeting { margin-bottom: 14px; }
+.wp-meeting-agenda { margin-top: 8px; }
+.wp-meeting-agenda summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.wp-dates .flatpickr-wrapper { display: block; }
+/* Biểu đồ việc còn lại */
+.wp-bd { max-width: 520px; margin: 12px 0; }
+.wp-bd-verdict { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+.wp-bd figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; font-weight: 600; }
+.wp-bd-key { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; color: var(--k-text-500); }
+.wp-bd-key i { width: 18px; border-top: 2px solid var(--k-blue-500); }
+.wp-bd-key i.is-ideal { border-top: 2px dashed var(--k-concrete-600); }
+.wp-bd svg { display: block; width: 100%; height: auto; }
+.wp-bd text { font-size: 11px; fill: var(--k-text-500); }
+.wp-bd polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.wp-bd-actual { stroke: var(--k-blue-500); }
+.wp-bd-ideal { stroke: var(--k-concrete-600); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.wp-bd-axis { stroke: var(--k-concrete-300); }
+.wp-bd-grid, .wp-bd-end { stroke: var(--k-concrete-200); }
+.wp-bd-dot { fill: var(--k-blue-500); stroke: var(--k-concrete-100); stroke-width: 2; }
+.wp-bd-hit { fill: transparent; }
+.wp-bd-list { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+
+/* Tab Daily */
+.wp-daily-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.wp-daily-nav h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.wp-daily-form label:first-of-type { margin-top: 8px; }
+.wp-daily { max-width: 760px; margin-bottom: 14px; }
+.wp-daily.is-blocked { border-color: var(--k-red); box-shadow: inset 4px 0 0 var(--k-red); }
+.wp-daily h5 { margin: 0; font-size: 14px; font-weight: 700; }
+.wp-daily-tag { background: var(--k-red-50); color: var(--k-red-700); }
+.wp-daily-blocker { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--k-red-50); color: var(--k-red-700); font-size: 13px; }
+.wp-daily-blocker p { margin: 4px 0 0; color: var(--k-text-900); white-space: pre-wrap; }
+.wp-daily-text { margin: 0; font-size: 13px; }
+.wp-daily-text dt { margin-top: 10px; font-weight: 600; color: var(--k-text-500); }
+.wp-daily-text dd { margin: 2px 0 0; white-space: pre-wrap; }
+.wp-daily-missing { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.wp-daily-missing li { display: inline-flex; align-items: center; gap: 6px; }
+
+.wp-help { max-width: 760px; font-size: 13px; }
+.wp-help dd { margin: 2px 0 0; color: var(--k-text-500); }
+
+@media (max-width: 991px) {
+  .wp-body .main-content, .wp-body .main-content.expanded { margin-left: 0; width: 100%; }
+  #mobile-toggle-btn { display: inline-block; }
+}
+@media (max-width: 768px) {
+  .wp-alert { margin-left: 12px; margin-right: 12px; }
+  .wp-section { padding: 14px 12px; }
+  .wp-body .wr-title-btns { justify-content: flex-start; width: 100%; }
+}

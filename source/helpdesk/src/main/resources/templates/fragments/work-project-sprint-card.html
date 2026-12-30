@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Một sprint ở tab Sprint: c = WorkSprintPageViewBuilder.Card, editable = PO / Scrum Master và dự án chưa đóng. -->
+<article th:fragment="card(c, editable)" class="wp-card wp-sprint" th:with="s=${c.sprint}, m=${c.summary}" th:classappend="${m.status == 'ACTIVE' ? 'is-active' : ''}">
+    <header class="wp-sprint-head">
+        <h3 class="wp-grow" th:text="${s.name}">Sprint 1</h3>
+        <span class="wr-tag" th:text="${m.status == 'ACTIVE' ? 'Sprint đang chạy' : m.statusText}">Đang chạy</span>
+    </header>
+    <p class="wp-sprint-time"><span th:text="${m.dates}">05/01–16/01</span> · <b th:classappend="${m.late ? 'is-late' : ''}" th:text="${m.timeText}">còn 3 ngày</b></p>
+    <p class="wp-sprint-goal" th:if="${s.goal != null}" th:text="${s.goal}">Mục tiêu</p>
+    <div class="wr-prog" th:if="${m.total > 0}">
+        <div class="wr-bar" role="img" th:attr="aria-label=${'Tiến độ ' + m.pct + '%'}" th:classappend="${m.pct == 100 ? 'is-done' : ''}"><i th:style="'width:' + ${m.pct} + '%'"></i></div>
+        <b th:text="${m.pct + '%'}">0%</b>
+    </div>
+    <div class="wr-muted" th:text="${m.total > 0 ? 'Xong ' + m.done + '/' + m.total + ' việc' : 'Chưa có việc nào trong sprint'}">Xong 0/0 việc</div>
+
+    <div class="wp-actions">
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/work-reports(view='board', sprint=${s.id})}"><i class="fa-solid fa-table-columns me-2"></i>Xem trên Bảng</a>
+        <th:block th:if="${editable && s.status != 'CLOSED'}">
+            <form th:if="${s.status == 'PLANNED' && !sprintRunning}" method="post" class="m-0"
+                  th:action="@{/work-reports/projects/{id}/sprints/{sid}/start(id=${project.id}, sid=${s.id})}" th:data-confirm="|Bắt đầu “${s.name}” với ${m.total} việc?|">
+                <button type="submit" class="btn btn-primary btn-sm fw-bold">Bắt đầu sprint</button>
+            </form>
+            <button type="button" class="btn btn-primary btn-sm fw-bold" th:if="${s.status == 'ACTIVE'}"
+                    data-bs-toggle="modal" th:attr="data-bs-target=${'#wpSprintClose' + s.id}">Đóng sprint</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" th:attr="data-bs-target=${'#wpSprintEdit' + s.id}">Sửa</button>
+            <form th:if="${s.status == 'PLANNED'}" method="post" class="m-0"
+                  th:action="@{/work-reports/projects/{id}/sprints/{sid}/delete(id=${project.id}, sid=${s.id})}" th:data-confirm="|Xoá “${s.name}”? Công việc bên trong không bị xoá.|">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Xoá</button>
+            </form>
+        </th:block>
+    </div>
+    <p class="wr-muted" th:if="${editable && s.status == 'PLANNED' && sprintRunning}">Mỗi lúc chỉ chạy một sprint: đóng sprint đang chạy rồi mới bắt đầu được sprint này.</p>
+
+    <!--/* Biên bản cuối sprint: chỉ sprint đang chạy / đã đóng; chỉ hiện những ô có chữ. */-->
+    <th:block th:if="${s.status != 'PLANNED'}">
+        <details class="wp-notes" th:if="${s.notesAt != null}">
+            <summary>Biên bản cuối sprint</summary>
+            <dl class="wp-daily-text">
+                <th:block th:if="${s.reviewNote != null}"><dt>Kết quả review</dt><dd th:text="${s.reviewNote}">Kết quả</dd></th:block>
+                <th:block th:if="${s.retroGood != null}"><dt>Điều làm tốt</dt><dd th:text="${s.retroGood}">Làm tốt</dd></th:block>
+                <th:block th:if="${s.retroImprove != null}"><dt>Điều cần cải thiện</dt><dd th:text="${s.retroImprove}">Cải thiện</dd></th:block>
+                <th:block th:if="${s.retroActions != null}"><dt>Việc cần làm ở sprint sau</dt><dd th:text="${s.retroActions}">Việc cần làm</dd></th:block>
+            </dl>
+            <p class="wr-muted mt-2 mb-2" th:text="${'Người ghi: ' + wrPeople.name(s.notesBy) + ' · lúc ' + #temporals.format(s.notesAt, 'HH:mm dd/MM/yyyy')}">Người ghi: Họ tên</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" th:if="${editable}" data-bs-toggle="modal"
+                    th:attr="data-bs-target=${'#wpSprintNotes' + s.id}">Sửa biên bản</button>
+        </details>
+        <div class="wp-actions" th:if="${editable && s.notesAt == null}">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" th:attr="data-bs-target=${'#wpSprintNotes' + s.id}">
+                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>Ghi biên bản</button>
+        </div>
+    </th:block>
+
+    <th:block th:if="${c.burndown != null}">
+        <th:block th:replace="~{:: burndown(b=${c.burndown})}"></th:block>
+    </th:block>
+    <th:block th:if="${s.status != 'CLOSED'}">
+        <p class="wr-muted wp-no-chart" th:if="${c.burndown == null}"
+           th:text="${s.status == 'PLANNED' ? 'Biểu đồ việc còn lại sẽ hiện khi sprint đã bắt đầu và có ít nhất một việc.'
+                    : (project.closed ? 'Không có biểu đồ vì sprint không có việc nào.' : 'Chưa có biểu đồ vì sprint chưa có việc nào. Thêm việc ở ô bên dưới, biểu đồ sẽ tự hiện.')}">Chưa có biểu đồ</p>
+        <!--/* Thêm việc mới thẳng vào sprint: /js/work-project-forms.js gửi tới /work-reports/api/quick-create rồi tải lại trang. */-->
+        <form class="wp-quick" data-wp-quick-task th:if="${!project.closed}" th:action="@{/work-reports/api/quick-create}" method="post">
+            <input type="hidden" name="sprintId" th:value="${s.id}">
+            <input type="hidden" name="projectName" th:value="${project.name}">
+            <input type="text" class="form-control form-control-sm" name="taskTitle" maxlength="255" required autocomplete="off"
+                   placeholder="Tên việc cần làm" th:attr="aria-label=${'Tên việc mới trong ' + s.name}">
+            <select class="form-select form-select-sm" name="assignee" aria-label="Người làm">
+                <option th:each="p : ${sprintPeople}" th:value="${p.handle}" th:text="${p.name}" th:selected="${p.handle == currentUser}">Họ tên</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm fw-bold"><i class="fa-solid fa-plus me-2"></i>Thêm việc</button>
+            <span class="wp-quick-error" role="alert" hidden></span>
+        </form>
+    </th:block>
+
+    <details class="wp-sprint-tasks" th:if="${!#lists.isEmpty(c.tasks)}" th:open="${s.status != 'CLOSED'}">
+        <summary th:text="${s.status == 'CLOSED' ? 'Việc đã làm trong sprint (' + #lists.size(c.tasks) + ')' : 'Việc trong sprint (' + #lists.size(c.tasks) + ')'}">Việc trong sprint</summary>
+        <ul class="wp-rows wp-tasks">
+            <li th:each="t : ${c.tasks}">
+                <th:block th:replace="~{:: taskLine(t=${t})}"></th:block>
+                <form th:if="${s.status != 'CLOSED' && !project.closed && editableTaskIds.contains(t.id)}" method="post"
+                      th:action="@{/work-reports/projects/{id}/sprint-tasks/remove(id=${project.id})}">
+                    <input type="hidden" name="task" th:value="${t.id}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm" th:attr="aria-label=${'Bỏ việc ' + t.taskTitle + ' ra khỏi sprint'}">Bỏ ra</button>
+                </form>
+            </li>
+        </ul>
+    </details>
+</article>
+
+<!-- Một dòng việc: tên (mở chi tiết), người phụ trách, trạng thái, tiến độ. -->
+<th:block th:fragment="taskLine(t)">
+    <span class="wr-av" th:if="${t.assignee != null && !#strings.isEmpty(t.assignee)}" th:classappend="'wr-c' + ${wrColors.get(t.assignee) ?: 1}"
+          aria-hidden="true" th:text="${wrPeople.initial(t.assignee)}">A</span>
+    <span class="wp-grow">
+        <a class="wp-task-name" th:href="@{/work-reports/open/{id}(id=${t.id})}" th:text="${t.taskTitle}">Tên việc</a>
+        <small class="wr-muted d-block" th:text="${wrPeople.name(t.assignee) + ' · ' + (t.progressPercentage ?: 0) + '%'}">Họ tên · 0%</small>
+    </span>
+    <span class="wr-tag" th:text="${t.backlog ? 'Backlog' : (t.status == 'COMPLETED' ? 'Hoàn thành' : (t.status == 'PLANNING' ? 'Chưa bắt đầu' : 'Đang thực hiện'))}">Trạng thái</span>
+</th:block>
+
+<!-- Biểu đồ việc còn lại: b = WorkSprintBurndown (toạ độ tính sẵn ở Java) -->
+<figure th:fragment="burndown(b)" class="wp-bd">
+    <p class="wp-bd-verdict" th:text="${b.verdict}">Còn 3 việc, đang chậm hơn kế hoạch.</p>
+    <figcaption>Việc còn lại theo ngày
+        <span class="wp-bd-key"><i class="is-actual"></i>Thực tế</span>
+        <span class="wp-bd-key"><i class="is-ideal"></i>Kế hoạch (giảm đều)</span>
+    </figcaption>
+    <svg viewBox="0 0 360 190" role="img" th:attr="aria-label=${b.altText}">
+        <line class="wp-bd-axis" x1="30" x2="350" y1="160" y2="160"></line>
+        <line class="wp-bd-grid" x1="30" x2="350" y1="14" y2="14"></line>
+        <text x="24" y="18" text-anchor="end" th:text="${b.total}">10</text>
+        <text x="24" y="164" text-anchor="end">0</text>
+        <text x="30" y="180" th:text="${b.startLabel}">05/01</text>
+        <text y="180" text-anchor="end" th:attr="x=${b.endX}" th:text="${b.endLabel}">16/01</text>
+        <line class="wp-bd-end" y1="14" y2="160" th:if="${b.overrun}" th:attr="x1=${b.endX}, x2=${b.endX}"></line>
+        <polyline class="wp-bd-ideal" th:attr="points=${b.idealLine}"></polyline>
+        <polyline class="wp-bd-actual" th:attr="points=${b.actualLine}"></polyline>
+        <circle class="wp-bd-dot" r="4" th:attr="cx=${b.getX(b.last)}, cy=${b.getY(b.last)}"></circle>
+        <circle class="wp-bd-hit" r="9" th:each="p : ${b.points}" th:attr="cx=${b.getX(p)}, cy=${b.getY(p)}"><title th:text="${p.label + ': còn ' + p.remaining + ' việc'}">Ngày</title></circle>
+    </svg>
+    <details>
+        <summary>Xem số liệu từng ngày</summary>
+        <ul class="wp-bd-list"><li th:each="p : ${b.points}" th:text="${p.label + ': còn ' + p.remaining + ' việc'}">Ngày: còn 3 việc</li></ul>
+    </details>
+</figure>
+</body>
+</html>

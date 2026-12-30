@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="wr-title-btns ms-auto">
-            <a th:href="@{/work-reports/export(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
+            <a th:href="@{/work-reports/export(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
                class="btn btn-outline-secondary fw-bold text-nowrap" title="Xuất báo cáo ra Excel">
                 <i class="fa-solid fa-file-excel me-2"></i>Xuất Excel
             </a>
@@ -39,53 +39,7 @@
     <div class="alert alert-warning mx-4" role="alert" th:if="${openTaskError}" th:text="${openTaskError}">Không mở được công việc</div>
 
     <section class="wr-panel" id="wrPanel" th:data-view="${v}">
-        <div class="wr-panel-head">
-            <h2 class="wr-board-name">Nhóm IT · Theo dõi công việc</h2>
-            <span class="wr-sep"></span>
-            <span class="wr-stack" th:with="shown=${assignees.size() > 5 ? 5 : assignees.size()}">
-                <span th:each="a, it : ${assignees}" th:if="${it.index < 5}" class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
-                      th:title="${wrPeople.name(a)}" th:text="${wrPeople.initial(a)}">A</span>
-                <span class="wr-av wr-more" th:if="${assignees.size() > 5}" th:text="'+' + ${assignees.size() - 5}" th:title="${'Còn ' + (assignees.size() - 5) + ' người nữa'}">+3</span>
-            </span>
-            <span class="wr-mine">
-                <i class="fa-regular fa-user"></i>
-                <!-- Bấm vào con số → khung danh sách như chuông; bấm một việc → /work-reports/open/{id} tới đúng việc đó -->
-                <span class="dropdown">
-                    <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.assignedToMe > 0 ? 'on' : ''}" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
-                        <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${wrPeople.name(currentUser)}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
-                    </button>
-                    <th:block th:replace="~{:: mineMenu('Việc đang giao cho bạn', ${myAssignedTasks}, 'Bạn không có việc nào đang được giao.')}"></th:block>
-                </span>
-                <span class="dropdown">
-                    <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.waitingMe > 0 ? 'on' : ''}" id="wrMineWaiting" data-bs-toggle="dropdown" aria-expanded="false">
-                        <b th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt<i class="fa-solid fa-chevron-down wr-caret"></i>
-                    </button>
-                    <th:block th:replace="~{:: mineMenu('Việc chờ bạn chốt', ${myWaitingTasks}, 'Không có việc nào chờ bạn chốt.')}"></th:block>
-                </span>
-            </span>
-        </div>
-
-        <nav class="wr-tabs">
-            <a th:href="@{/work-reports(view='board', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'board' ? 'active' : ''}"><i class="fa-solid fa-table-columns"></i>Bảng</a>
-            <a th:href="@{/work-reports(view='backlog', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'backlog' ? 'active' : ''}" title="Việc để sau — chưa lên Bảng"><i class="fa-solid fa-inbox"></i>Backlog
-                <b class="wr-tab-count" th:if="${backlogCount != null && backlogCount > 0}" th:text="${backlogCount}">0</b></a>
-            <a th:href="@{/work-reports(view='list', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'list' ? 'active' : ''}"><i class="fa-solid fa-list"></i>Danh sách</a>
-            <a th:href="@{/work-reports(view='calendar', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'calendar' ? 'active' : ''}"><i class="fa-regular fa-calendar"></i>Lịch</a>
-            <a th:href="@{/work-reports(view='timeline', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'timeline' ? 'active' : ''}"><i class="fa-solid fa-bars-staggered"></i>Timeline</a>
-            <a th:href="@{/work-reports(view='dashboard', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter})}"
-               th:classappend="${v == 'dashboard' ? 'active' : ''}"><i class="fa-solid fa-chart-simple"></i>Dashboard</a>
-            <!-- Ghim chế độ đang xem làm mặc định khi vào phân hệ (cookie wrPinnedView, xem WorkReportPinnedView) -->
-            <button type="button" class="wr-pin" id="wrPinView" th:data-view="${v}" th:data-pinned="${pinnedView}"
-                    th:classappend="${pinnedView == v ? 'on' : ''}"
-                    th:title="${pinnedView == v ? 'Đang là chế độ mặc định — bấm để bỏ ghim' : 'Ghim chế độ này làm mặc định khi mở Theo dõi công việc'}">
-                <i class="fa-solid fa-thumbtack"></i><span th:text="${pinnedView == v ? 'Đã ghim' : 'Ghim chế độ này'}">Ghim chế độ này</span>
-            </button>
-        </nav>
+        <th:block th:replace="~{:: panelTop(v=${v})}"></th:block>
 
         <div class="wr-filters">
             <label class="wr-fld wr-q" th:if="${v != 'calendar' && v != 'dashboard'}">
@@ -111,11 +65,11 @@
                         <input type="search" placeholder="Tìm người…" aria-label="Tìm người trong danh sách lọc" autocomplete="off">
                     </div>
                     <a class="dropdown-item" th:classappend="${!picked ? 'active' : ''}"
-                       th:href="@{/work-reports(view=${v}, assignee='ALL', project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
+                       th:href="@{/work-reports(view=${v}, assignee='ALL', project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds}, sprint=${currentSprint})}">
                         <span class="wr-av wr-all"><i class="fa-solid fa-users"></i></span>Mọi người
                     </a>
                     <a th:each="a : ${assignees}" class="dropdown-item" th:data-dd-alt="${a}" th:classappend="${currentAssignee == a ? 'active' : ''}"
-                       th:href="@{/work-reports(view=${v}, assignee=${a}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds})}">
+                       th:href="@{/work-reports(view=${v}, assignee=${a}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, task=${boardTaskIds}, sprint=${currentSprint})}">
                         <span class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
                               th:text="${wrPeople.initial(a)}">A</span><span th:text="${wrPeople.name(a)}">admin</span>
                     </a>
@@ -141,6 +95,8 @@
                         <input type="hidden" name="assignee" th:value="${currentAssignee}">
                         <input type="hidden" name="status" th:value="${currentStatus}">
                         <input type="hidden" name="dateFilter" th:value="${currentDateFilter}">
+                        <!-- Đang lọc sprint: giữ sprint khi vẫn chọn dự án của nó. project trống để "không tick gì" nghĩa là mọi dự án → bỏ sprint -->
+                        <th:block th:each="s : ${currentSprint}"><input type="hidden" name="sprint" th:value="${s}"><input type="hidden" name="project" value=""></th:block>
                         <div class="wr-dd-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <input type="search" placeholder="Tìm dự án…" aria-label="Tìm dự án trong danh sách lọc" autocomplete="off">
@@ -158,6 +114,7 @@
                     </form>
                 </div>
             </div>
+            <th:block th:replace="~{fragments/work-report-sprint-parts :: filter(v=${v})}"></th:block>
             <!-- Lọc công việc (chỉ ở Bảng) → ?task=1&task=2: tick 1 việc = việc cha + việc con, từ 2 việc = chỉ các việc cha (WorkReportTaskBoard) -->
             <div class="dropdown" th:if="${v == 'board'}" th:with="n=${boardTaskIds.size()}">
                 <button type="button" class="wr-fld wr-dd-btn" id="wrTaskBtn" th:classappend="${n > 0 ? 'on' : ''}" data-bs-toggle="dropdown"
@@ -175,11 +132,12 @@
                         <input type="hidden" name="status" th:value="${currentStatus}">
                         <input type="hidden" name="dateFilter" th:value="${currentDateFilter}">
                         <input type="hidden" name="project" th:each="p : ${pickedProjects}" th:value="${p}">
+                        <input type="hidden" name="sprint" th:each="s : ${currentSprint}" th:value="${s}">
                         <div class="wr-dd-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <input type="search" placeholder="Tìm công việc, dự án…" aria-label="Tìm công việc trong danh sách lọc" autocomplete="off">
                         </div>
-                        <a class="dropdown-item" th:classappend="${n == 0 ? 'active' : ''}" th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter})}">
+                        <a class="dropdown-item" th:classappend="${n == 0 ? 'active' : ''}" th:href="@{/work-reports(view='board', project=${currentProjects}, assignee=${currentAssignee}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}">
                             <i class="fa-solid fa-layer-group wr-dd-ico"></i>Mọi công việc
                         </a>
                         <label th:each="r : ${boardTaskOptions}" class="dropdown-item" th:with="k=${boardChildTallies.get(r.id)}">
@@ -205,6 +163,7 @@
                 <input type="hidden" name="assignee" th:value="${currentAssignee}">
                 <input type="hidden" name="project" th:each="p : ${currentProjects}" th:value="${p}">
                 <input type="hidden" name="task" th:each="t : ${boardTaskIds}" th:value="${t}">
+                <input type="hidden" name="sprint" th:each="s : ${currentSprint}" th:value="${s}">
                 <select name="dateFilter" onchange="this.form.submit()" aria-label="Lọc theo ngày">
                     <option value="ALL" th:selected="${currentDateFilter == 'ALL' || currentDateFilter == null}">Tất cả ngày</option>
                     <option value="TODAY" th:selected="${currentDateFilter == 'TODAY'}">Hôm nay</option>
@@ -233,10 +192,67 @@
     <div class="wr-dd-empty" th:if="${#lists.isEmpty(items)}" th:text="${emptyText}">Trống</div>
 </div>
 
-<!-- Dự án cho ô tạo nhanh khi đang lọc: 1 dự án → gắn luôn; nhiều dự án → chọn trong các dự án đang lọc -->
+<!-- Tên khung, bộ đếm của tôi, hàng tab: dùng chung với các trang Dự án (v = 'projects'). Số liệu: WorkReportPageFrame. -->
+<th:block th:fragment="panelTop(v)">
+    <div class="wr-panel-head">
+        <h2 class="wr-board-name">Nhóm IT · Theo dõi công việc</h2>
+        <span class="wr-sep"></span>
+        <span class="wr-stack" th:with="shown=${assignees.size() > 5 ? 5 : assignees.size()}">
+            <span th:each="a, it : ${assignees}" th:if="${it.index < 5}" class="wr-av" th:classappend="'wr-c' + ${wrColors.get(a) ?: 1}"
+                  th:title="${wrPeople.name(a)}" th:text="${wrPeople.initial(a)}">A</span>
+            <span class="wr-av wr-more" th:if="${assignees.size() > 5}" th:text="'+' + ${assignees.size() - 5}" th:title="${'Còn ' + (assignees.size() - 5) + ' người nữa'}">+3</span>
+        </span>
+        <span class="wr-mine">
+            <i class="fa-regular fa-user"></i>
+            <!-- Bấm vào con số → khung danh sách như chuông; bấm một việc → /work-reports/open/{id} tới đúng việc đó -->
+            <span class="dropdown">
+                <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.assignedToMe > 0 ? 'on' : ''}" id="wrMineAssigned" data-bs-toggle="dropdown" aria-expanded="false">
+                    <b th:text="${headerCounters.assignedToMe}">0</b> việc đang giao cho <th:block th:text="${wrPeople.name(currentUser)}">bạn</th:block><i class="fa-solid fa-chevron-down wr-caret"></i>
+                </button>
+                <th:block th:replace="~{:: mineMenu('Việc đang giao cho bạn', ${myAssignedTasks}, 'Bạn không có việc nào đang được giao.')}"></th:block>
+            </span>
+            <span class="dropdown">
+                <button type="button" class="wr-mine-btn" th:classappend="${headerCounters.waitingMe > 0 ? 'on' : ''}" id="wrMineWaiting" data-bs-toggle="dropdown" aria-expanded="false">
+                    <b th:text="${headerCounters.waitingMe}">0</b> việc chờ bạn chốt<i class="fa-solid fa-chevron-down wr-caret"></i>
+                </button>
+                <th:block th:replace="~{:: mineMenu('Việc chờ bạn chốt', ${myWaitingTasks}, 'Không có việc nào chờ bạn chốt.')}"></th:block>
+            </span>
+        </span>
+    </div>
+
+    <nav class="wr-tabs" aria-label="Chế độ xem">
+        <a th:href="@{/work-reports(view='board', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'board' ? 'active' : ''}"><i class="fa-solid fa-table-columns"></i>Bảng</a>
+        <a th:href="@{/work-reports(view='backlog', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'backlog' ? 'active' : ''}" title="Việc để sau — chưa lên Bảng"><i class="fa-solid fa-inbox"></i>Backlog
+            <b class="wr-tab-count" th:if="${backlogCount != null && backlogCount > 0}" th:text="${backlogCount}">0</b></a>
+        <a th:href="@{/work-reports(view='list', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'list' ? 'active' : ''}"><i class="fa-solid fa-list"></i>Danh sách</a>
+        <a th:href="@{/work-reports(view='calendar', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'calendar' ? 'active' : ''}"><i class="fa-regular fa-calendar"></i>Lịch</a>
+        <a th:href="@{/work-reports(view='timeline', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'timeline' ? 'active' : ''}"><i class="fa-solid fa-bars-staggered"></i>Timeline</a>
+        <a th:href="@{/work-reports(view='dashboard', assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, sprint=${currentSprint})}"
+           th:classappend="${v == 'dashboard' ? 'active' : ''}"><i class="fa-solid fa-chart-simple"></i>Dashboard</a>
+        <a th:href="@{/work-reports/projects}" th:classappend="${v == 'projects' ? 'active' : ''}" title="Điều lệ, thành viên của các dự án"><i class="fa-solid fa-diagram-project"></i>Dự án</a>
+        <!-- Ghim chế độ đang xem làm mặc định khi vào phân hệ (cookie wrPinnedView, xem WorkReportPinnedView) -->
+        <button type="button" class="wr-pin" id="wrPinView" th:if="${v != 'projects'}" th:data-view="${v}" th:data-pinned="${pinnedView}"
+                th:classappend="${pinnedView == v ? 'on' : ''}"
+                th:title="${pinnedView == v ? 'Đang là chế độ mặc định — bấm để bỏ ghim' : 'Ghim chế độ này làm mặc định khi mở Theo dõi công việc'}">
+            <i class="fa-solid fa-thumbtack"></i><span th:text="${pinnedView == v ? 'Đã ghim' : 'Ghim chế độ này'}">Ghim chế độ này</span>
+        </button>
+    </nav>
+</th:block>
+
+<!-- Dự án cho ô tạo nhanh khi đang lọc: 1 dự án → gắn luôn; nhiều dự án → chọn trong các dự án đang lọc;
+     đang lọc sprint → thẻ mới vào luôn dự án và sprint đó -->
 <th:block th:fragment="quickProject">
-    <input type="hidden" data-quick-project th:if="${pickedProjects.size() == 1}" th:value="${pickedProjects[0]}">
-    <select class="wr-quick-project" data-quick-project th:if="${pickedProjects.size() > 1}" aria-label="Thuộc dự án" title="Thuộc dự án">
+    <th:block th:if="${sprintBar != null}">
+        <input type="hidden" data-quick-project th:value="${sprintBar.projectName}">
+        <input type="hidden" data-quick-sprint th:value="${sprintBar.id}">
+    </th:block>
+    <input type="hidden" data-quick-project th:if="${sprintBar == null && pickedProjects.size() == 1}" th:value="${pickedProjects[0]}">
+    <select class="wr-quick-project" data-quick-project th:if="${sprintBar == null && pickedProjects.size() > 1}" aria-label="Thuộc dự án" title="Thuộc dự án">
         <option th:each="p : ${pickedProjects}" th:value="${p}" th:text="${p}">Dự án</option>
     </select>
 </th:block>

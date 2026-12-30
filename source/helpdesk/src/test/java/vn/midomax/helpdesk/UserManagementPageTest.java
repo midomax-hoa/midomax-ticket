@@ -37,6 +37,9 @@ class UserManagementPageTest {
     @Autowired
     private AppUserRepository appUserRepository;
 
+    @Autowired
+    private WorkProjectService projects;
+
     private DefaultOidcUser admin() {
         OidcIdToken idToken = new OidcIdToken("t", Instant.now(), Instant.now().plusSeconds(3600),
                 Map.of("sub", "s", "name", "Nguoi Kiem Thu", "email", "kiemthu@midomax.vn"));
@@ -79,5 +82,26 @@ class UserManagementPageTest {
         assertThat(html)
                 .doesNotContain("editUserEmpCode")
                 .doesNotContain("editUserAttDevice");
+    }
+
+    @Test
+    void deletingOnlyProductOwnerNamesTheProject() throws Exception {
+        for (String h : new String[]{"usermgmt.po", "usermgmt.thuong"}) {
+            appUserRepository.save(new AppUser(h + "@midomax.vn", "User Mgmt " + h, "ROLE_USER"));
+        }
+        Long project = projects.create("Zum Dự án", WorkProjectService.Charter.EMPTY, "usermgmt.po", false).getId();
+        projects.addMember(project, "usermgmt.thuong", WorkProjectRole.MEMBER, "usermgmt.po", false);
+
+        assertThat(delete("usermgmt.thuong")).isEqualTo("Đã xóa user thành công");
+        assertThat(delete("usermgmt.po")).contains("không còn Product Owner: Zum Dự án");
+        assertThat(projects.members(project)).isEmpty();
+    }
+
+    private String delete(String handle) throws Exception {
+        Long userId = appUserRepository.findByEmail(handle + "@midomax.vn").orElseThrow().getId();
+        return mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/users/" + userId)
+                        .with(oidcLogin().oidcUser(admin()))
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
     }
 }

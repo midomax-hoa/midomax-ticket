@@ -25,6 +25,7 @@ public class WorkReportImportController {
     private static final long MAX_BYTES = 5L * 1024 * 1024;
 
     @Autowired private WorkReportImportService importService;
+    @Autowired private WorkProjectService projects;
 
     @GetMapping("/work-reports/import-template")
     public ResponseEntity<byte[]> template() throws IOException {
@@ -46,12 +47,12 @@ public class WorkReportImportController {
             ra.addFlashAttribute("errorMessage", "File quá 5 MB, hãy chia nhỏ.");
             return "redirect:/work-reports";
         }
+        String me = WorkReportController.currentHandle(authentication);
         try (InputStream in = file.getInputStream()) {
-            WorkReportImportService.Result res = importService.importFile(in,
-                    WorkReportController.currentHandle(authentication));
+            WorkReportImportService.Result res = importService.importFile(in, me);
             if (res.ok()) {
                 ra.addFlashAttribute("successMessage", "Đã nhập " + res.parents() + " việc cha và "
-                        + res.children() + " việc con từ file.");
+                        + res.children() + " việc con từ file." + projects.outsiderNote(res.projectNames(), me));
             } else {
                 ra.addFlashAttribute("importErrors", res.errors().stream().limit(50).toList());
                 ra.addFlashAttribute("importErrorCount", res.errors().size());

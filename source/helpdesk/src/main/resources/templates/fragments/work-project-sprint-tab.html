@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!--
+  Tab Sprint. canManage = PO / Scrum Master của dự án. Dữ liệu: WorkSprintPageViewBuilder (chỉ có khi người xem ở trong
+  dự án — Admin ngoài dự án chỉ thấy lời giải thích). Ghi: WorkSprintController.
+-->
+<div th:fragment="sprintTab(project, canManage)" class="wp-pane">
+    <div class="wp-empty" th:if="${role == null}">Bạn không ở trong dự án này nên không xem được sprint và công việc bên trong. Hãy nhờ Product Owner thêm bạn vào dự án.</div>
+
+    <th:block th:if="${role != null}" th:with="editable=${canManage && !project.closed}">
+        <p class="wr-muted">Sprint là một chặng làm việc ngắn, thường 1–2 tuần: cả nhóm chọn trước các việc sẽ làm rồi cùng làm xong trong chặng đó.</p>
+        <div class="wp-actions" th:if="${editable}">
+            <button type="button" class="btn btn-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#wpSprintNew">
+                <i class="fa-solid fa-plus me-2"></i>Lập sprint</button>
+        </div>
+
+        <!--/* Bị từ chối lưu biên bản mà hộp thoại không còn (dự án vừa đóng): hiện lại chữ để chép đi. */-->
+        <section class="wp-card wp-unsaved" th:if="${sprintNotesForm != null && !editable}">
+            <b>Chữ bạn vừa gõ, chưa được lưu</b>
+            <p class="wr-muted mb-0">Hãy chép lại nếu còn cần.</p>
+            <dl class="wp-daily-text">
+                <th:block th:if="${!#strings.isEmpty(sprintNotesForm['reviewNote'])}"><dt>Kết quả review</dt><dd th:text="${sprintNotesForm['reviewNote']}">Kết quả</dd></th:block>
+                <th:block th:if="${!#strings.isEmpty(sprintNotesForm['retroGood'])}"><dt>Điều làm tốt</dt><dd th:text="${sprintNotesForm['retroGood']}">Làm tốt</dd></th:block>
+                <th:block th:if="${!#strings.isEmpty(sprintNotesForm['retroImprove'])}"><dt>Điều cần cải thiện</dt><dd th:text="${sprintNotesForm['retroImprove']}">Cải thiện</dd></th:block>
+                <th:block th:if="${!#strings.isEmpty(sprintNotesForm['retroActions'])}"><dt>Việc cần làm ở sprint sau</dt><dd th:text="${sprintNotesForm['retroActions']}">Việc cần làm</dd></th:block>
+            </dl>
+        </section>
+
+        <div class="wp-empty" th:if="${#lists.isEmpty(sprintCards)}"
+             th:text="${editable ? 'Chưa có sprint nào. Bấm “Lập sprint” để bắt đầu.' : 'Chưa có sprint nào. Product Owner hoặc Scrum Master của dự án sẽ lập sprint.'}">Chưa có sprint nào.</div>
+        <th:block th:each="c : ${sprintCards}">
+            <th:block th:replace="~{fragments/work-project-sprint-card :: card(c=${c}, editable=${editable})}"></th:block>
+        </th:block>
+
+        <h3 class="wp-subhead">Việc chưa xếp vào sprint (<span th:text="${#lists.size(unplannedTasks)}">0</span>)</h3>
+        <div class="wp-empty" th:if="${#lists.isEmpty(unplannedTasks)}"
+             th:text="${projectHasTasks ? 'Mọi việc chưa xong của dự án đều đã nằm trong sprint.' : (#lists.isEmpty(openSprints) ? 'Dự án chưa có việc nào.' : 'Dự án chưa có việc nào. Thêm việc ở ô trong thẻ sprint phía trên.')}">Không có việc</div>
+        <form th:if="${!#lists.isEmpty(unplannedTasks)}" th:action="@{/work-reports/projects/{id}/sprint-tasks(id=${project.id})}" method="post"
+              th:with="canPick=${!project.closed && !#lists.isEmpty(openSprints)}">
+            <p class="wr-muted" th:if="${!project.closed && #lists.isEmpty(openSprints)}">Cần có một sprint chưa đóng thì mới xếp việc vào được.</p>
+            <ul class="wp-rows wp-tasks">
+                <li th:each="t : ${unplannedTasks}">
+                    <input type="checkbox" name="task" th:if="${canPick && editableTaskIds.contains(t.id)}" th:value="${t.id}"
+                           th:attr="aria-label=${'Chọn việc ' + t.taskTitle}">
+                    <th:block th:replace="~{fragments/work-project-sprint-card :: taskLine(t=${t})}"></th:block>
+                </li>
+            </ul>
+            <div class="wp-actions" th:if="${canPick}">
+                <select class="form-select wp-role" name="sprintId" aria-label="Sprint sẽ nhận các việc đã chọn">
+                    <option th:each="s : ${openSprints}" th:value="${s.id}" th:text="${s.name + (s.status == 'ACTIVE' ? ' (đang chạy)' : '')}">Sprint</option>
+                </select>
+                <button type="submit" class="btn btn-primary fw-bold">Đưa vào sprint</button>
+            </div>
+            <p class="wr-muted" th:if="${canPick}">Đánh dấu các việc cần làm rồi bấm “Đưa vào sprint”. Việc đang ở Backlog sẽ lên Bảng luôn.<th:block
+                    th:if="${!canManage}"> Bạn chọn được việc của mình; việc của người khác do Product Owner hoặc Scrum Master xếp.</th:block></p>
+        </form>
+
+        <th:block th:if="${editable}">
+            <th:block th:replace="~{fragments/work-project-sprint-modals :: sprintFormModal(domId='wpSprintNew', heading='Lập sprint mới', key='new', s=${null}, action=@{/work-reports/projects/{id}/sprints(id=${project.id})})}"></th:block>
+            <th:block th:each="c : ${sprintCards}" th:if="${c.sprint.status != 'CLOSED'}">
+                <th:block th:replace="~{fragments/work-project-sprint-modals :: sprintFormModal(domId=${'wpSprintEdit' + c.sprint.id}, heading='Sửa sprint', key=${'' + c.sprint.id}, s=${c.sprint}, action=@{/work-reports/projects/{id}/sprints/{sid}/update(id=${project.id}, sid=${c.sprint.id})})}"></th:block>
+                <th:block th:if="${c.sprint.status == 'ACTIVE'}">
+                    <th:block th:replace="~{fragments/work-project-sprint-modals :: sprintCloseModal(c=${c})}"></th:block>
+                </th:block>
+            </th:block>
+            <th:block th:each="c : ${sprintCards}" th:if="${c.sprint.status != 'PLANNED'}">
+                <th:block th:replace="~{fragments/work-project-sprint-modals :: sprintNotesModal(s=${c.sprint})}"></th:block>
+            </th:block>
+        </th:block>
+    </th:block>
+</div>
+</body>
+</html>

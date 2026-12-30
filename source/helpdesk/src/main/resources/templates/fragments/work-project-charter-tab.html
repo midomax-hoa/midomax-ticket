@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Tab Điều lệ: đọc (mọi người) hoặc form (PO / Admin, ?edit=true). charterForm = chữ đang gõ. -->
+<div th:fragment="charterTab" class="wp-pane">
+    <th:block th:if="${!editing}">
+        <div class="wp-actions" th:if="${canConfigure && !project.closed}">
+            <a class="btn btn-primary btn-sm fw-bold" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='charter', edit=true)}">
+                <i class="fa-solid fa-pen me-2"></i>Sửa điều lệ</a>
+        </div>
+        <dl class="wp-charter">
+            <dt>Mục tiêu</dt><dd th:text="${project.goal ?: 'Chưa điền'}">Chưa điền</dd>
+            <dt>Phạm vi</dt><dd th:text="${project.scope ?: 'Chưa điền'}">Chưa điền</dd>
+            <dt>Tiêu chí hoàn thành</dt><dd th:text="${project.successCriteria ?: 'Chưa điền'}">Chưa điền</dd>
+            <dt>Rủi ro</dt><dd th:text="${project.risks ?: 'Chưa điền'}">Chưa điền</dd>
+            <dt>Thời gian</dt>
+            <dd th:text="${(project.startDate != null ? #temporals.format(project.startDate, 'dd/MM/yyyy') : 'chưa có ngày bắt đầu') + ' → ' + (project.endDate != null ? #temporals.format(project.endDate, 'dd/MM/yyyy') : 'chưa có ngày kết thúc')}">Ngày</dd>
+            <dt>File điều lệ</dt>
+            <dd>
+                <a th:if="${project.charterUrl != null}" th:href="${project.charterUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Mở file điều lệ</a>
+                <span th:if="${project.charterUrl == null}">Chưa có link</span>
+            </dd>
+        </dl>
+    </th:block>
+
+    <form th:if="${editing}" th:action="@{/work-reports/projects/{id}/charter(id=${project.id})}" method="post" class="wp-form">
+        <label for="wpcGoal">Mục tiêu</label>
+        <textarea class="form-control" id="wpcGoal" name="goal" rows="3" maxlength="10000" th:text="${charterForm['goal']}"></textarea>
+        <label for="wpcScope">Phạm vi</label>
+        <textarea class="form-control" id="wpcScope" name="scope" rows="3" maxlength="10000" th:text="${charterForm['scope']}"></textarea>
+        <label for="wpcSuccess">Tiêu chí hoàn thành</label>
+        <textarea class="form-control" id="wpcSuccess" name="successCriteria" rows="3" maxlength="10000" th:text="${charterForm['successCriteria']}"></textarea>
+        <label for="wpcRisks">Rủi ro</label>
+        <textarea class="form-control" id="wpcRisks" name="risks" rows="3" maxlength="10000" th:text="${charterForm['risks']}"></textarea>
+        <label for="wpcUrl">Link file điều lệ (http:// hoặc https://)</label>
+        <input class="form-control" type="text" inputmode="url" id="wpcUrl" name="charterUrl" maxlength="1000" th:value="${charterForm['charterUrl']}">
+        <div class="wp-dates">
+            <div><label for="wpcStart">Ngày bắt đầu</label>
+                <input class="form-control" type="date" data-wp-date id="wpcStart" name="startDate" th:value="${charterForm['startDate']}"></div>
+            <div><label for="wpcEnd">Ngày kết thúc</label>
+                <input class="form-control" type="date" data-wp-date id="wpcEnd" name="endDate" th:value="${charterForm['endDate']}"></div>
+        </div>
+        <div class="wp-actions">
+            <button type="submit" class="btn btn-primary fw-bold">Lưu điều lệ</button>
+            <a class="btn btn-outline-secondary" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='charter')}">Huỷ</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

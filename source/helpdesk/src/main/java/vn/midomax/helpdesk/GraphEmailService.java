@@ -3,6 +3,7 @@ package vn.midomax.helpdesk;
 import com.azure.identity.ClientSecretCredential;
 import com.azure.identity.ClientSecretCredentialBuilder;
 import com.microsoft.graph.models.BodyType;
+import com.microsoft.graph.models.FileAttachment;
 import com.microsoft.graph.models.EmailAddress;
 import com.microsoft.graph.models.ItemBody;
 import com.microsoft.graph.models.Message;
@@ -103,6 +104,19 @@ public class GraphEmailService {
     }
 
     public void sendEmail(String toEmail, String subject, String htmlBody) {
+        send(toEmail, subject, htmlBody, null);
+    }
+
+    public void sendEmailWithAttachment(String toEmail, String subject, String htmlBody,
+                                        String fileName, String contentType, byte[] content) {
+        FileAttachment file = new FileAttachment();
+        file.setName(fileName);
+        file.setContentType(contentType);
+        file.setContentBytes(content);
+        send(toEmail, subject, htmlBody, file);
+    }
+
+    private void send(String toEmail, String subject, String htmlBody, FileAttachment attachment) {
         if (toEmail == null || toEmail.trim().isEmpty()) {
             logger.warn("[GRAPH EMAIL] Recipient email is empty. Skip sending.");
             return;
@@ -140,6 +154,7 @@ public class GraphEmailService {
             recipient.setEmailAddress(emailAddress);
             toRecipientsList.add(recipient);
             message.setToRecipients(toRecipientsList);
+            if (attachment != null) message.setAttachments(java.util.List.of(attachment));
 
             // 4. Đóng gói vào Request Body & yêu cầu lưu vào Hộp thư đi (Sent Items)
             SendMailPostRequestBody sendMailPostRequestBody = new SendMailPostRequestBody();

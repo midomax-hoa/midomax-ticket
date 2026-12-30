@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Hộp thoại lập / sửa sprint. s = sprint đang sửa (null khi lập mới); sprintForm (flash) = chữ vừa gõ khi lưu lỗi. -->
+<div th:fragment="sprintFormModal(domId, heading, key, s, action)" class="modal fade" tabindex="-1" aria-hidden="true"
+     th:with="v=${sprintForm != null && sprintForm['key'] == key ? sprintForm : null}"
+     th:id="${domId}" th:attr="aria-labelledby=${domId + 'Title'}, data-wp-open=${v != null ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" th:action="${action}" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" th:id="${domId + 'Title'}" th:text="${heading}">Sprint</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body wp-form">
+                <div class="alert alert-danger" role="alert" th:if="${v != null && errorMessage != null}" th:text="${errorMessage}"></div>
+                <label th:for="${domId + 'Name'}">Tên sprint</label>
+                <input type="text" class="form-control" th:id="${domId + 'Name'}" name="name" maxlength="120" required
+                       placeholder="Ví dụ: Sprint 1" th:value="${v != null ? v['name'] : s?.name}">
+                <label th:for="${domId + 'Goal'}">Mục tiêu (hết sprint thì nhóm có được gì)</label>
+                <textarea class="form-control" th:id="${domId + 'Goal'}" name="goal" rows="2" maxlength="1000"
+                          th:text="${v != null ? v['goal'] : s?.goal}"></textarea>
+                <div class="wp-dates">
+                    <div><label th:for="${domId + 'Start'}">Ngày bắt đầu</label>
+                        <input class="form-control" type="date" data-wp-date th:id="${domId + 'Start'}" name="startDate"
+                               th:value="${v != null ? v['startDate'] : s?.startDate}"></div>
+                    <div><label th:for="${domId + 'End'}">Ngày kết thúc</label>
+                        <input class="form-control" type="date" data-wp-date th:id="${domId + 'End'}" name="endDate"
+                               th:value="${v != null ? v['endDate'] : s?.endDate}"></div>
+                </div>
+                <p class="wr-muted mt-2 mb-0">Có thể để trống ngày, nhưng phải đặt đủ hai ngày trước khi bắt đầu sprint.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary fw-bold">Lưu sprint</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Biên bản cuối sprint. sprintNotesForm (flash) = chữ vừa gõ khi lưu lỗi, giữ cả version cũ để không đè bản mới. -->
+<div th:fragment="sprintNotesModal(s)" class="modal fade" tabindex="-1" aria-hidden="true"
+     th:with="domId=${'wpSprintNotes' + s.id}, failed=${sprintNotesForm != null && sprintNotesForm['key'] == '' + s.id}"
+     th:id="${domId}" th:attr="aria-labelledby=${domId + 'Title'}, data-wp-open=${failed ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <form class="modal-content" method="post"
+              th:action="@{/work-reports/projects/{id}/sprints/{sid}/notes(id=${project.id}, sid=${s.id})}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" th:id="${domId + 'Title'}" th:text="${'Biên bản cuối sprint: ' + s.name}">Biên bản cuối sprint</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body wp-form">
+                <div class="alert alert-danger" role="alert" th:if="${failed && errorMessage != null}" th:text="${errorMessage}"></div>
+                <input type="hidden" name="version" th:value="${failed ? sprintNotesForm['version'] : s.notesVersion}">
+                <p class="wr-muted mb-0">Ô nào không có gì để ghi thì để trống.</p>
+                <label th:for="${domId + 'Review'}">Kết quả review</label>
+                <textarea class="form-control" th:id="${domId + 'Review'}" name="reviewNote" rows="3" maxlength="5000"
+                          th:text="${failed ? sprintNotesForm['reviewNote'] : s.reviewNote}"></textarea>
+                <label th:for="${domId + 'Good'}">Điều làm tốt</label>
+                <textarea class="form-control" th:id="${domId + 'Good'}" name="retroGood" rows="3" maxlength="5000"
+                          th:text="${failed ? sprintNotesForm['retroGood'] : s.retroGood}"></textarea>
+                <label th:for="${domId + 'Improve'}">Điều cần cải thiện</label>
+                <textarea class="form-control" th:id="${domId + 'Improve'}" name="retroImprove" rows="3" maxlength="5000"
+                          th:text="${failed ? sprintNotesForm['retroImprove'] : s.retroImprove}"></textarea>
+                <label th:for="${domId + 'Actions'}">Việc cần làm ở sprint sau</label>
+                <textarea class="form-control" th:id="${domId + 'Actions'}" name="retroActions" rows="3" maxlength="5000"
+                          th:text="${failed ? sprintNotesForm['retroActions'] : s.retroActions}"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary fw-bold">Lưu biên bản</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Đóng sprint: chọn việc chưa xong đi đâu. c = WorkSprintPageViewBuilder.Card -->
+<div th:fragment="sprintCloseModal(c)" class="modal fade" tabindex="-1" aria-hidden="true"
+     th:id="${'wpSprintClose' + c.sprint.id}" th:attr="aria-labelledby=${'wpSprintClose' + c.sprint.id + 'Title'}">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post"
+              th:action="@{/work-reports/projects/{id}/sprints/{sid}/close(id=${project.id}, sid=${c.sprint.id})}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" th:id="${'wpSprintClose' + c.sprint.id + 'Title'}" th:text="${'Đóng ' + c.sprint.name}">Đóng sprint</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body wp-form">
+                <p th:text="${'Đã xong ' + c.summary.done + '/' + c.summary.total + ' việc. Kết quả này được lưu lại và sprint đã đóng thì không mở lại được.'}">Đã xong 0/0 việc.</p>
+                <th:block th:if="${c.unfinished > 0}">
+                    <label th:for="${'wpSprintMove' + c.sprint.id}" th:text="${c.unfinished + ' việc chưa xong sẽ đi đâu?'}">Việc chưa xong đi đâu?</label>
+                    <select class="form-select" name="moveTo" required th:id="${'wpSprintMove' + c.sprint.id}">
+                        <option th:each="n : ${plannedSprints}" th:value="${n.id}" th:text="${'Chuyển sang ' + n.name}">Sprint kế tiếp</option>
+                        <option value="NONE">Giữ trên Bảng, chưa xếp vào sprint nào</option>
+                        <option value="BACKLOG">Về Backlog (để sau, rời khỏi Bảng)</option>
+                    </select>
+                </th:block>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary fw-bold">Đóng sprint</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

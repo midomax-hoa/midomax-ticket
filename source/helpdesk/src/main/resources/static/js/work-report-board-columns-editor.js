@@ -163,6 +163,8 @@
             if (col.getAttribute('data-col-id')) params.boardColumnId = col.getAttribute('data-col-id');
             var project = form.querySelector('[data-quick-project]'); // có khi đang lọc dự án
             if (project) params.projectName = project.value;
+            var sprint = form.querySelector('[data-quick-sprint]'); // có khi đang lọc một sprint
+            if (sprint) params.sprintId = sprint.value;
             area.disabled = true;
             post('/work-reports/api/quick-create', params).then(json)
                 .then(function (d) { if (ok(d, 'Không thêm được thẻ.')) location.reload(); else area.disabled = false; })

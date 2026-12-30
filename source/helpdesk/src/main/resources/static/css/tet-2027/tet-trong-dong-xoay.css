@@ -1,0 +1,47 @@
+/* Giao diện Tết 2027: mặt trống đồng xoay chậm sau lưng dê, dùng chung cho đăng nhập, trang chủ, chân sidebar và thiệp.
+   Trống là lớp riêng (trong-dong.svg), các hình dê chỉ còn phần đứng yên nên trình duyệt chỉ xoay một lớp có sẵn, không vẽ lại.
+   Vị trí từng chỗ khai báo ở file CSS của trang đó. */
+.tet-dn-trong, .tet-bn-de::before, .tet-sidebar-foot i, .tet-trang::before { content: ''; position: absolute; aspect-ratio: 1; border-radius: 50%;
+  background: url(../../images/tet-2027/trong-dong.svg?v=2) center / 100% no-repeat; animation: tet-trong-xoay 45s linear infinite; }
+/* Ngược chiều kim đồng hồ: theo hướng đầu chim, quay chiều kia thì chim bay lùi */
+@keyframes tet-trong-xoay { to { transform: rotate(-1turn); } }
+
+/* Dê trong trăng: quầng sáng, trống viền nhũ xoay, rồi tới dê. Bản vẽ 406px: trống 300px, viền nhũ 318px */
+:where(.tet-trang) { position: relative; aspect-ratio: 1; }
+.tet-trang { background: radial-gradient(closest-side, rgba(255, 215, 106, .6), rgba(255, 215, 106, 0)); }
+.tet-trang::before { inset: 10.84%; background: url(../../images/tet-2027/trong-dong.svg?v=2) center / 94.34% no-repeat, linear-gradient(135deg, #FFF1B0, #F7CB4D 35%, #E0A126 62%, #FFE48A); }
+.tet-trang::after { content: ''; position: absolute; inset: 0; background: url(../../images/tet-2027/de-trong-trang.svg) center / 100% no-repeat; }
+
+/* Đàn chim logo trên trống: đầu + thân + đuôi (b) và cánh lúc đậu (::after) lấy từ chính logo.
+   Lúc bay cánh logo chuyển dần sang cánh sải (em) và có thêm cánh bên kia (::before): vai rộng, thon dần về đầu cánh.
+   Thân có hai mặt (b::before, b::after lật ngược) đổi qua nhau khi chim nghiêng người, nhờ vậy thân không bị dẹp lép.
+   Đường bay và nhịp cánh do js/tet-2027/tet-dan-chim-bay.js tính; không có script hoặc máy giảm chuyển động thì chim cứ đậu là logo.
+   Khung .tet-chim trùng mặt trống nên 1cqw = 1% bề ngang trống. --huong, --xa: hướng bay chéo và tầm xa của từng chỗ. */
+.tet-chim { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+.tet-chim span { position: absolute; left: 41.3%; top: 45.85%; width: 17.4%; height: 8.3%; transform: rotate(var(--a)) translateY(-34.5cqw); }
+.tet-chim b { position: absolute; inset: 0; }
+.tet-chim em, .tet-chim span::before, .tet-chim span::after, .tet-chim b::before, .tet-chim b::after { content: ''; position: absolute; inset: 0; transform-origin: 44% 76%; background: url(../../images/tet-2027/chim-logo-canh.svg) center / 100% 100% no-repeat; }
+.tet-chim b::before, .tet-chim b::after { background-image: url(../../images/tet-2027/chim-logo-than-duoi.svg); }
+.tet-chim b::after { opacity: 0; }
+.tet-chim span::before { background-image: url(../../images/tet-2027/chim-logo-canh-bay-xa.svg); opacity: 0; }
+.tet-chim em { background-image: url(../../images/tet-2027/chim-logo-canh-bay.svg); opacity: 0; }
+/* Chim tự quay cùng nhịp với trống; ở đăng nhập và sidebar chim nằm trong chính thẻ trống đang quay */
+.tet-bn-de .tet-chim, .tet-trang .tet-chim { aspect-ratio: 1; animation: tet-trong-xoay 45s linear infinite; }
+.tet-dn-trong .tet-chim { --huong: 43; --xa: 1.2; }
+.tet-bn-de .tet-chim { inset: 5.263% auto auto 23.571%; width: 70%; --huong: -66; --xa: .98; }
+.tet-trang .tet-chim { inset: 13.06%; --huong: 38; --xa: 1.15; }
+.tet-bn-trang .tet-chim { --huong: 14; --xa: 1; }
+.tet-sidebar-foot .tet-chim { --huong: 38; --xa: 1.1; }
+/* Thiệp nền kem: chim màu nhũ đậm để bay ra ngoài vẫn thấy */
+.tl-de .tet-chim { --huong: 34; --xa: 1; }
+.tl-de .tet-chim b::before, .tl-de .tet-chim b::after { background-image: url(../../images/tet-2027/chim-logo-than-duoi-dam.svg); }
+.tl-de .tet-chim span::after { background-image: url(../../images/tet-2027/chim-logo-canh-dam.svg); }
+.tl-de .tet-chim span::before { background-image: url(../../images/tet-2027/chim-logo-canh-bay-xa-dam.svg); }
+.tl-de .tet-chim em { background-image: url(../../images/tet-2027/chim-logo-canh-bay-dam.svg); }
+/* Logo MIDOMAX <-> KAMITO đổi nhau: như bản thường nhưng bỏ blur. Có blur thì trình duyệt tính lại cả trang 60 lần mỗi giây,
+   kéo theo cả đàn chim, máy yếu sẽ ì; không blur thì mọi hiệu ứng do card đồ hoạ lo, trang gần như không tốn CPU */
+.brand-face.brand-face-midomax { animation-name: tet-logo-midomax; }
+.brand-face.brand-face-kamito { animation-name: tet-logo-kamito; }
+@keyframes tet-logo-midomax { 0%, 40%, 98%, 100% { opacity: 1; transform: scale(1); } 48% { opacity: 0; transform: scale(1.14); } 92% { opacity: 0; transform: scale(.88); } }
+@keyframes tet-logo-kamito { 0%, 40% { opacity: 0; transform: scale(1.14); } 48%, 92% { opacity: 1; transform: scale(1); } 98%, 100% { opacity: 0; transform: scale(.88); } }
+@media (prefers-reduced-motion: reduce) { .tet-dn-trong, .tet-bn-de::before, .tet-sidebar-foot i, .tet-trang::before, .tet-chim { animation: none !important; } }

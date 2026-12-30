@@ -45,6 +45,15 @@
             <button type="button" class="wr-bl-go" data-bl-go title="Chuyển sang cột Chưa bắt đầu trên Bảng">
                 Đưa lên Bảng<i class="fa-solid fa-arrow-right"></i>
             </button>
+            <div class="dropdown wr-bl-sprint" th:if="${backlogSprints.containsKey(r.id)}">
+                <button type="button" class="wr-bl-go" data-bs-toggle="dropdown" aria-expanded="false" title="Lên Bảng và vào luôn sprint">
+                    Đưa vào sprint<i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li th:each="s : ${backlogSprints.get(r.id)}"><button type="button" class="dropdown-item" th:data-bl-sprint="${s.id}"
+                        th:text="${s.name + (s.status == 'ACTIVE' ? ' (đang chạy)' : '')}">Sprint 1</button></li>
+                </ul>
+            </div>
         </li>
     </ul>
 
@@ -53,7 +62,7 @@
         <p>Backlog trống. Gõ vào ô bên trên để ghi lại việc muốn làm sau, hoặc chọn <b>Backlog</b> trong popup chi tiết của một việc trên Bảng.</p>
     </div>
 
-    <script src="/js/work-report-backlog.js?v=2"></script>
+    <script src="/js/work-report-backlog.js?v=3"></script>
 </section>
 </body>
 </html>

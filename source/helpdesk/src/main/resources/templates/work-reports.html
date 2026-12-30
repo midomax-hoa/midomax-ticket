@@ -492,10 +492,10 @@
         }
     </style>
     <!-- Giao diện bảng công việc Kamito: đầu trang, bộ lọc, Bảng, Danh sách, Timeline, Dashboard, modal chi tiết -->
-    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=18)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-kamito-board-and-list.css(v=19)}">
     <link rel="stylesheet" th:href="@{/css/work-report-board-custom-columns.css(v=5)}">
     <link rel="stylesheet" th:href="@{/css/work-report-board-fullscreen.css(v=2)}">
-    <link rel="stylesheet" th:href="@{/css/work-report-backlog.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/work-report-backlog.css(v=2)}">
     <link rel="stylesheet" th:href="@{/css/work-report-kamito-timeline-dashboard-detail.css(v=7)}">
     <link rel="stylesheet" th:href="@{/css/work-report-task-comments-drawer.css(v=1)}">
 </head>
@@ -508,7 +508,7 @@
         <!-- ĐẦU TRANG + KHUNG NHÓM IT + 5 TAB + BỘ LỌC (bản thiết kế bảng công việc Kamito) -->
         <div th:replace="~{fragments/work-report-page-header-and-filters :: head}"></div>
         <!-- Bảng tài khoản → họ tên + WrUi: nạp trước các chế độ xem vì script Lịch dùng ngay khi vẽ -->
-        <script th:inline="javascript">window.wrPeopleNames = /*[[${wrPeople.names}]]*/ {};</script>
+        <script th:inline="javascript" th:with="namesJson=${@inlineScriptJson.of(wrPeople.names)}">window.wrPeopleNames = /*[(${namesJson})]*/ {};</script>
         <script src="/js/work-report-ui-helpers.js?v=3"></script>
 
         <!-- CLICKUP GENERAL GROUP VIEW CONTAINER (GROUPED BY PROJECT) -->
@@ -522,7 +522,8 @@
             <div class="text-center py-5 text-muted bg-white rounded-4 shadow-sm border mt-3" th:if="${#maps.isEmpty(reportsByProjectMap)}">
                 <i class="fa-regular fa-folder-open d-block fs-2 mb-2 text-secondary"></i>
                 <span th:if="${currentDateFilter != null && currentDateFilter != 'ALL'}">Không có công việc nào trong khoảng thời gian đang lọc. Chọn "Tất cả ngày" ở ô lọc ngày để xem toàn bộ.</span>
-                <span th:if="${currentDateFilter == null || currentDateFilter == 'ALL'}">Chưa có công việc nào. Nhấn "+ Thêm Công Việc / Báo Cáo" ở góc phải để bắt đầu!</span>
+                <span th:if="${(currentDateFilter == null || currentDateFilter == 'ALL') && sprintBar != null}">Sprint này chưa có công việc nào khớp bộ lọc.</span>
+                <span th:if="${(currentDateFilter == null || currentDateFilter == 'ALL') && sprintBar == null}">Chưa có công việc nào. Nhấn "+ Thêm Công Việc / Báo Cáo" ở góc phải để bắt đầu!</span>
             </div>
 
             <th:block th:each="entry, iter : ${reportsByProjectMap}">
@@ -576,7 +577,8 @@
                                                   autoProgress=${(childReportsMap != null && childReportsMap.get(r.id) != null && !childReportsMap.get(r.id).empty)
                                                                  || (subtasksMap != null && subtasksMap.get(r.id) != null && !subtasksMap.get(r.id).empty)},
                                                   locked=${(childReportsMap != null && childReportsMap.get(r.id) != null && !childReportsMap.get(r.id).empty)
-                                                           && !(r.createdBy != null && r.createdBy == currentUser)}"
+                                                           && !(r.createdBy != null && r.createdBy == currentUser)},
+                                                  mayReassign=${systemAdmin || #strings.equalsIgnoreCase(r.createdBy, currentUser) || projectScope.canManage(r.projectName)}"
                                          th:data-due="${r.effectiveDueDate != null ? #temporals.format(r.effectiveDueDate, 'yyyy-MM-dd HH:mm') : ''}"
                                          th:data-delay="${r.delayReason != null ? r.delayReason : ''}">
                                         <!-- Cell 1: Task Name -->
@@ -607,17 +609,18 @@
                                                 <span class="wr-row-meta-text"><span th:text="'#' + ${r.id}">#1</span><th:block th:if="${r.createdBy != null}"> · tạo bởi <span th:text="${wrPeople.name(r.createdBy)}">creator</span></th:block><th:block th:if="${r.startDate != null}"> · bắt đầu <span th:text="${#temporals.format(r.startDate, 'dd/MM HH:mm')}">14/07</span></th:block></span>
                                                 <span th:replace="~{fragments/work-report-accept-tag :: tag(${r})}"></span>
                                                 <th:block th:replace="~{fragments/work-report-review-tag :: tag(${r})}"></th:block>
+                                                <th:block th:replace="~{fragments/work-report-sprint-parts :: tag(r=${r})}"></th:block>
                                             </small>
                                         </div>
 
-                                        <!-- Cell 2: Assignee (Inline Edit Dropdown) — Công việc cha: Chỉ người tạo công việc mới được đổi người phụ trách -->
-                                        <div class="grid-cell dropdown" th:with="canEditParentAssignee=${(r.createdBy != null && r.createdBy == currentUser) || (currentUser == 'admin')}">
+                                        <!-- Cell 2: Assignee (Inline Edit Dropdown) — Công việc cha: người tạo, Admin, PO / Scrum Master của dự án -->
+                                        <div class="grid-cell dropdown" th:with="canEditParentAssignee=${mayReassign}">
                                             <div class="inline-edit-pill d-flex align-items-center gap-2"
                                                  th:classappend="${canEditParentAssignee ? 'dropdown-toggle' : ''}"
                                                  th:attr="data-bs-toggle=${canEditParentAssignee ? 'dropdown' : null}"
                                                  data-bs-boundary="viewport" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false"
                                                  th:style="${canEditParentAssignee ? 'cursor: pointer; padding: 4px 10px; border-radius: 16px; background: #f1f5f9; border: 1px solid #e2e8f0;' : 'cursor: not-allowed; opacity: 0.85; padding: 4px 10px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0;'}"
-                                                 th:title="${canEditParentAssignee ? 'Đổi người phụ trách' : 'Chỉ người tạo công việc mới được đổi người phụ trách'}">
+                                                 th:title="${canEditParentAssignee ? 'Đổi người phụ trách' : 'Chỉ người tạo việc hoặc Product Owner / Scrum Master của dự án mới đổi được người phụ trách'}">
                                                 <span class="assignee-avatar m-0" style="width: 22px; height: 22px; font-size: 11px;" th:classappend="${r.assignee != null && !r.assignee.isEmpty() ? 'filled' : ''}" th:text="${r.assignee != null && !r.assignee.isEmpty() ? wrPeople.initial(r.assignee) : '+'}">+</span>
                                                 <span class="small fw-medium text-secondary text-truncate" th:if="${r.assignee != null && !r.assignee.isEmpty()}" th:title="${wrPeople.name(r.assignee)}" th:text="${wrPeople.name(r.assignee)}"></span>
                                                 <span class="small text-muted" th:if="${r.assignee == null || r.assignee.isEmpty()}">Chọn người</span>
@@ -708,8 +711,8 @@
                                             </span>
                                         </div>
 
-                                        <!-- Cell 8: Actions (only for creator/admin) -->
-                                        <div class="grid-cell justify-content-end" th:if="${isAdmin || r.createdBy == currentUser}">
+                                        <!-- Cell 8: Actions (người tạo, IT / Admin, PO / Scrum Master của dự án) -->
+                                        <div class="grid-cell justify-content-end" th:if="${isAdmin || mayReassign}">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="fa-solid fa-pen-to-square text-secondary text-hover-scale" style="cursor: pointer; font-size: 15px;" title="Cập nhật chi tiết"
                                                    th:data-id="${r.id}" th:data-progress="${r.progressPercentage}" th:data-status="${r.status != null ? r.status : 'PLANNING'}" th:data-haskids="${locked}"
@@ -718,7 +721,7 @@
                                                    th:data-delay="${r.delayReason != null ? r.delayReason : ''}"
                                                    th:data-completed="${r.completedAt != null ? #temporals.format(r.completedAt, 'yyyy-MM-dd HH:mm') : ''}"
                                                    th:data-due-locked="${r.deadlineLockedFor(currentUser, systemAdmin)}" th:data-parent-due="${r.parentDueDate != null ? #temporals.format(r.parentDueDate, 'yyyy-MM-dd HH:mm') : ''}"
-                                                   th:data-created-by="${r.createdBy}"
+                                                   th:data-can-reassign="${mayReassign}"
                                                    th:data-is-parent="true"
                                                    onclick="openUpdateModalFromBtn(this); event.stopPropagation();"></i>
                                                 <!-- Xoá: chỉ người tạo báo cáo, người được giao việc không được xoá -->
@@ -745,13 +748,13 @@
             <!-- Phân trang khi xem "Tất cả ngày" (mỗi trang tối đa 50 báo cáo cha) -->
             <nav th:if="${totalPages != null && totalPages > 1}" class="d-flex justify-content-center align-items-center gap-2 my-3">
                 <a th:if="${currentPageNum > 1}"
-                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum - 1})}"
+                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum - 1}, sprint=${currentSprint})}"
                    class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
                     <i class="fa-solid fa-chevron-left me-1"></i>Trang trước
                 </a>
                 <span class="text-muted small fw-semibold" th:text="'Trang ' + ${currentPageNum} + ' / ' + ${totalPages}"></span>
                 <a th:if="${currentPageNum < totalPages}"
-                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum + 1})}"
+                   th:href="@{/work-reports(assignee=${currentAssignee}, project=${currentProjects}, status=${currentStatus}, dateFilter=${currentDateFilter}, view=${currentView}, page=${currentPageNum + 1}, sprint=${currentSprint})}"
                    class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
                     Trang sau<i class="fa-solid fa-chevron-right ms-1"></i>
                 </a>
@@ -791,15 +794,22 @@
                             <i class="fa-solid fa-code-branch text-primary"></i>
                             <span>Đang thêm việc con thuộc Nhiệm vụ cha: <strong id="createSubtaskParentTitle" class="text-dark"></strong></span>
                         </div>
+                        <!-- Đang lọc một sprint chưa đóng: việc cha mới vào luôn dự án và sprint đó (việc con thì ẩn dòng này, server cũng bỏ qua) -->
+                        <th:block th:if="${sprintBar != null && sprintBar.open}">
+                            <style>#createSubtaskHeaderAlert.d-flex ~ #createSprintNote { display: none; }</style>
+                            <input type="hidden" name="sprintId" th:value="${sprintBar.id}">
+                            <div id="createSprintNote" class="alert alert-primary py-2 px-3 mb-3" style="border-radius: 8px; font-size: 13px;">
+                                <i class="fa-solid fa-person-running me-1" aria-hidden="true"></i>Việc này sẽ vào sprint <strong th:text="${sprintBar.name}">Sprint 1</strong>
+                                của dự án <strong th:text="${sprintBar.projectName}">Dự án</strong>. Nếu đổi sang dự án khác thì việc không vào sprint.
+                            </div>
+                        </th:block>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">Tên Dự Án / Hạng Mục Lớn <span class="text-danger">*</span></label>
-                                <input type="text" name="projectName" class="form-control shadow-sm" list="projectSuggestions">
+                                <input type="text" name="projectName" class="form-control shadow-sm" list="projectSuggestions"
+                                       th:value="${sprintBar != null && sprintBar.open ? sprintBar.projectName : null}">
                                 <datalist id="projectSuggestions">
                                     <option th:each="p : ${projectNames}" th:value="${p}"></option>
-                                    <option value="Hệ thống Helpdesk v2"></option>
-                                    <option value="Nâng cấp Hạ tầng Mạng"></option>
-                                    <option value="Ứng dụng Mobile ClickUp IT"></option>
                                 </datalist>
                             </div>
                             <div class="col-md-6">
@@ -1040,8 +1050,8 @@
     <script src="https://unpkg.com/tributejs@5.1.3/dist/tribute.min.js"></script>
     <script src="/js/work-report-people-mention-suggest.js?v=4"></script>
 
-    <script th:inline="javascript">
-        window.allAssigneeNames = /*[[${assignees}]]*/ [];
+    <script th:inline="javascript" th:with="assigneesJson=${@inlineScriptJson.of(assignees)}">
+        window.allAssigneeNames = /*[(${assigneesJson})]*/ [];
         document.addEventListener('DOMContentLoaded', function() {
             // Gợi ý người lấy từ server (tối đa 10) qua WrPeopleSuggest; window.allAssigneeNames vẫn giữ cho code khác dùng.
             if (typeof Tribute !== 'undefined' && window.WrPeopleSuggest) {
@@ -1567,21 +1577,20 @@
                 if (titleInput) titleInput.value = title || ('Nhiệm vụ #' + id);
 
                 const projectInput = document.getElementById('updateProjectNameInput');
-                if (projectInput) projectInput.value = project;
+                if (projectInput) {
+                    projectInput.value = project;
+                    projectInput.dataset.loaded = project; // không sửa thì không gửi lên (xem listener formdata)
+                }
 
-                const createdBy = btn.getAttribute('data-created-by') || '';
                 const isParent = btn.getAttribute('data-is-parent') === 'true';
-                const currentUser = '[[${currentUser}]]' || '';
-                // Dùng cờ isAdmin từ controller. KHÔNG dùng #authorization.expression trong <script>:
-                // biểu thức này ném lỗi lúc render và làm HTML bị cắt cụt giữa chừng, giết toàn bộ JS phía sau.
-                const isAdmin = '[[${isAdmin}]]' === 'true';
-                const canEditAssignee = !isParent || (createdBy && createdBy.toLowerCase() === currentUser.toLowerCase()) || isAdmin;
+                // Việc cha: server tính sẵn theo đúng luật của /work-reports/update
+                const canEditAssignee = !isParent || btn.getAttribute('data-can-reassign') === 'true';
 
                 const assigneeSel = document.getElementById('updateAssigneeSelect');
                 if (assigneeSel) {
                     if (assignee) assigneeSel.value = assignee;
                     assigneeSel.disabled = !canEditAssignee;
-                    assigneeSel.title = canEditAssignee ? '' : 'Chỉ người tạo công việc mới được đổi người phụ trách';
+                    assigneeSel.title = canEditAssignee ? '' : 'Chỉ người tạo việc hoặc Product Owner / Scrum Master của dự án mới đổi được người phụ trách';
                 }
 
                 const dueInput = document.getElementById('updateDueDateInput');
@@ -2072,6 +2081,11 @@
             // Form submit listener for updateReportModal
             const updateForm = document.querySelector('#updateReportModal form');
             if (updateForm) {
+                // Trang mở từ trước khi dự án đổi tên: gửi lại tên cũ sẽ kéo việc ra khỏi dự án
+                updateForm.addEventListener('formdata', function(e) {
+                    const projectInput = document.getElementById('updateProjectNameInput');
+                    if (projectInput && projectInput.value === projectInput.dataset.loaded) e.formData.delete('projectName');
+                });
                 updateForm.addEventListener('submit', function(e) {
                     const dueStr = document.getElementById('updateDueDateInput') ? document.getElementById('updateDueDateInput').value : '';
                     const status = document.getElementById('updateStatusSelect') ? document.getElementById('updateStatusSelect').value : '';
@@ -2358,13 +2372,14 @@
     </script>
 
     <!-- Modal chi tiết kiểu Trello navy + lọc tìm kiếm/SLA ngay trên trang (bản thiết kế bảng công việc Kamito) -->
-    <script src="/js/work-report-task-detail-modal.js?v=13"></script>
+    <script src="/js/work-report-task-detail-modal.js?v=15"></script>
+    <script src="/js/work-report-task-sprint-picker.js?v=1"></script>
     <script src="/js/work-report-task-accept-or-decline.js?v=1"></script>
     <script src="/js/work-report-task-detail-return-flow.js?v=1"></script>
     <script src="/js/work-report-task-comments-drawer-and-reactions.js?v=3"></script>
     <script src="/js/work-report-search-and-sla-filter.js?v=2"></script>
     <script src="/js/work-report-filter-dropdown-search.js?v=4"></script>
-    <script src="/js/work-report-pin-default-view.js?v=2"></script>
+    <script src="/js/work-report-pin-default-view.js?v=3"></script>
     <script src="/js/work-report-open-task-from-link.js?v=1"></script>
 
 </body>

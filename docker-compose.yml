@@ -50,6 +50,10 @@ services:
       AZURE_TENANT_ID: ${AZURE_TENANT_ID}
       AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET}
       AZURE_SENDER_EMAIL: ${AZURE_SENDER_EMAIL:-it01@midomax.vn}
+      # Mail khi giao viec o Theo doi cong viec; dat "false" de tat
+      APP_WORK_MAIL_ENABLED: ${APP_WORK_MAIL_ENABLED:-true}
+      # Nhac hop cua du an: kiem tra moi phut; dat "-" de tat loi nhac
+      APP_WORK_MEETING_REMINDER_CRON: ${APP_WORK_MEETING_REMINDER_CRON:-0 * * * * *}
 
       # ===== Cham cong: tu dong keo du lieu tu may cham cong ZKTeco =====
       # Server phai thay duoc may cham cong (IP noi bo). Khong thay thi dat "false"
@@ -58,6 +62,12 @@ services:
       # 12h trua keo cham cong sang; 0h keo cham cong chieu va chot ngay vua qua
       ATTENDANCE_AUTO_SYNC_NOON_CRON: ${ATTENDANCE_AUTO_SYNC_NOON_CRON:-0 0 12 * * *}
       ATTENDANCE_AUTO_SYNC_MIDNIGHT_CRON: ${ATTENDANCE_AUTO_SYNC_MIDNIGHT_CRON:-0 0 0 * * *}
+
+      # ===== Giao dien Tet Dinh Mui 2027 (tu bat / tu tat theo ngay) =====
+      # Tat ngay: TET_THEME_ENABLED=false. Doi ngay quay ve giao dien cu: TET_THEME_RETURN (yyyy-MM-dd)
+      TET_THEME_ENABLED: ${TET_THEME_ENABLED:-true}
+      TET_THEME_START: ${TET_THEME_START:-2026-12-29}
+      TET_THEME_RETURN: ${TET_THEME_RETURN:-2027-03-15}
 
     expose:
       - "8080"

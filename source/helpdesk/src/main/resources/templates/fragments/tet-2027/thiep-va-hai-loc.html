@@ -1,0 +1,162 @@
+<!--/* Nút lì xì + thiệp chúc + hái lộc + quẻ đầu xuân. Mọi thứ nằm trong <template>: chưa tải hình, chưa vẽ gì.
+     Script chép ra thẳng body (nút: lúc nạp trang; thiệp: lần bấm đầu) nên không bị sidebar cắt.
+     Toạ độ --x/--y/--w là px của bản vẽ 1440x1080. Vị trí 9 bao: chỗ buộc dây (left; top) và độ dài dây, tính theo % hình cây. */-->
+<th:block th:fragment="loc" th:with="anh=@{/images/tet-2027/},ngay=${@tetTheme.today}">
+<link rel="stylesheet" th:href="@{/css/tet-2027/tet-thiep-chuc.css(v=6)}">
+<link rel="stylesheet" th:href="@{/css/tet-2027/tet-hai-loc.css(v=9)}">
+
+<template id="tet-mau-nut-loc">
+    <button type="button" class="tet-nut-loc" aria-label="Mở thiệp chúc Tết" aria-haspopup="dialog"
+            th:attr="data-ngay=${ngay},data-khoa=${#authentication?.name},data-anh=${anh}">
+        <img th:src="${anh + 'bao-li-xi.svg?v=1'}" alt="" width="56" height="80">
+        <span class="tet-nut-loc-cham" aria-hidden="true" hidden>1</span>
+    </button>
+</template>
+
+<template id="tet-mau-loc">
+<dialog class="tet-loc" aria-labelledby="tet-loc-thiep-td">
+    <svg class="tl-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+        <linearGradient id="tl-nhu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B0"/><stop offset=".35" stop-color="#F7CB4D"/><stop offset=".62" stop-color="#E0A126"/><stop offset="1" stop-color="#FFE48A"/></linearGradient>
+        <linearGradient id="tl-do" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A0711"/><stop offset=".5" stop-color="#BE0F1A"/><stop offset="1" stop-color="#8A0711"/></linearGradient>
+    </defs></svg>
+
+    <!-- Màn 1: thiệp trong bao lì xì mở -->
+    <section class="tl-man tl-thiep" data-man="thiep">
+        <div class="tl-canh" aria-hidden="true">
+            <i class="tl-ph" style="--x:112;--y:470;--w:190;--tg:5.2s;--tre:0s"><b></b></i>
+            <i class="tl-ph" style="--x:1330;--y:500;--w:205;--tg:6.1s;--tre:1.7s"><b></b></i>
+            <i class="tl-ph tl-mo" style="--x:150;--y:860;--w:158;--tg:5.6s;--tre:3.1s"><b></b></i>
+            <i class="tl-ph tl-mo" style="--x:1296;--y:860;--w:158;--tg:6.6s;--tre:4.4s"><b></b></i>
+            <img class="tl-den" style="--x:96;--keo:20;--w:172" th:src="${anh + 'den-long-phuc.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:200;--w:126" th:src="${anh + 'den-long-bong-da.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:1236;--w:126" th:src="${anh + 'den-long-cau-long.svg?v=1'}" alt="">
+            <img class="tl-canh-hoa" style="--x:238;--y:244;--w:11;--r:40" th:src="${anh + 'canh-hoa-mai.svg?v=1'}" alt="">
+            <img class="tl-canh-hoa" style="--x:1202;--y:324;--w:11;--r:-30" th:src="${anh + 'canh-hoa-dao.svg?v=1'}" alt="">
+        </div>
+        <div class="tl-bao">
+            <div class="tl-tren">
+                <svg class="tl-nap" viewBox="0 0 940 592" preserveAspectRatio="none" aria-hidden="true"><path d="M0 592L236 26C244 8 258 1 276 1H664C682 1 696 8 704 26L940 592Z"/></svg>
+                <div class="tl-giay">
+                    <div class="tl-huy-hieu">
+                        <div class="tl-de" aria-hidden="true">
+                            <span class="tet-trang"><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></span>
+                            <img class="tl-de-mai" th:src="${anh + 'canh-mai.svg?v=1'}" alt="">
+                        </div>
+                        <p class="tl-xuan">Xuân Đinh Mùi 2027</p>
+                    </div>
+                    <div class="tl-loi">
+                        <h2 id="tet-loc-thiep-td" tabindex="-1"><span>Cung Chúc</span> <span>Tân Xuân</span></h2>
+                        <p class="tl-gui">Gửi anh chị em Midomax,</p>
+                        <p>Cảm ơn mọi người đã cùng nhau đi qua một năm nhiều việc, từ văn phòng, kho đến từng showroom.</p>
+                        <p>Chúc anh chị em nghỉ Tết thật trọn: nhà có bánh chưng xanh, bánh tét dẻo, có câu đối đỏ, có đủ người thân bên mâm cơm.</p>
+                        <p>Sang năm Đinh Mùi, chúc mọi người khỏe mạnh, việc hanh thông, máy chạy êm, mạng chạy nhanh, lộc về đầy nhà.</p>
+                        <p class="tl-ky">Phòng IT Midomax</p>
+                    </div>
+                </div>
+                <img class="tl-dao" th:src="${anh + 'canh-dao.svg?v=1'}" alt="" aria-hidden="true">
+            </div>
+            <div class="tl-than">
+                <div class="tl-canh" aria-hidden="true">
+                    <svg class="tl-mep" viewBox="0 0 940 358" preserveAspectRatio="none"><path class="tl-mep-nen" d="M0 0C180 0 290 112 470 112C650 112 760 0 940 0V358H0Z"/><path class="tl-mep-vien" d="M0 1C180 1 290 113 470 113C650 113 760 1 940 1"/></svg>
+                    <svg class="tl-vat" style="--x:88;--y:112;--h:72;--r:4" viewBox="4.9 4.2 63 63"><use th:href="${anh + 'que-cau-long.svg?v=1#qcl2-a-shuttle'}"/></svg>
+                    <svg class="tl-vat" style="--x:196;--y:172;--h:54" viewBox="4.6 4.5 75.5 73.8"><use th:href="${anh + 'que-bong-da.svg?v=1#qbd70-a-ball'}"/></svg>
+                    <img class="tl-vat" style="--x:92;--y:222;--h:100" th:src="${anh + 'vot-pickleball.svg?v=1'}" alt="">
+                    <svg class="tl-vat" style="--x:852;--y:112;--h:78;--r:-6" viewBox="3.6 4.2 78.2 78.8"><use th:href="${anh + 'que-giay.svg?v=1#qg26-a-shoe'}"/></svg>
+                    <img class="tl-vat" style="--x:814;--y:204;--h:84" th:src="${anh + 'dang-nhap-le-vat.svg?v=1'}" alt="">
+                    <img class="tl-vat" style="--x:150;--y:98;--h:26" th:src="${anh + 'sao-nhu.svg?v=1'}" alt="">
+                    <img class="tl-vat" style="--x:146;--y:232;--h:20" th:src="${anh + 'sao-nhu.svg?v=1'}" alt="">
+                    <img class="tl-vat" style="--x:786;--y:100;--h:26" th:src="${anh + 'sao-nhu.svg?v=1'}" alt="">
+                    <img class="tl-vat tl-may" style="--x:98;--y:324;--h:62" th:src="${anh + 'may-tuong-van.svg?v=1'}" alt="">
+                    <img class="tl-vat tl-may" style="--x:850;--y:324;--h:62" th:src="${anh + 'may-tuong-van.svg?v=1'}" alt="">
+                </div>
+                <img class="tl-dau" th:src="${anh + 'con-dau-loc.svg?v=1'}" alt="" aria-hidden="true">
+                <button type="button" class="tl-nut" data-viec="nhan"><img th:src="${anh + 'bao-li-xi.svg?v=1'}" alt="">Nhận lì xì đầu năm</button>
+                <p class="tl-chu-thich">Mỗi ngày một lời chúc, đến hết Rằm tháng Giêng</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Màn 2: cây mai hái lộc -->
+    <section class="tl-man tl-hai" data-man="hai" hidden>
+        <div class="tl-canh" aria-hidden="true">
+            <i class="tl-ph" style="--x:440;--y:500;--w:148;--tg:5.2s;--tre:0s"><b></b></i>
+            <i class="tl-ph" style="--x:1330;--y:330;--w:190;--tg:6.1s;--tre:1.7s"><b></b></i>
+            <i class="tl-ph" style="--x:452;--y:150;--w:125;--tg:5.6s;--tre:3.1s"><b></b></i>
+            <i class="tl-ph" style="--x:1360;--y:620;--w:150;--tg:6.6s;--tre:4.4s"><b></b></i>
+            <i class="tl-ph" style="--x:1210;--y:250;--w:110;--tg:6.1s;--tre:1.7s"><b></b></i>
+            <img class="tl-den" style="--x:1136;--w:132" th:src="${anh + 'den-long-cau-long.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:1232;--w:126" th:src="${anh + 'den-long-giay.svg?v=1'}" alt="">
+            <i class="tl-may1"></i><i class="tl-may2"></i>
+            <img class="tl-de-vang" th:src="${anh + 'de-hoa-van.webp?v=1'}" alt="">
+            <i class="tl-may3"></i>
+            <img class="tl-le-vat" th:src="${anh + 'dang-nhap-le-vat.svg?v=1'}" alt="">
+        </div>
+        <div class="tl-cuon">
+            <div class="tl-dau-de">
+                <h2 id="tet-loc-hai-td" tabindex="-1"><span>Hái Lộc</span> <span>Đầu Xuân</span></h2>
+                <p>Chọn một bao trên cây, mở ra một quẻ vui.<br>Mỗi ngày hái một lần, đến hết Rằm tháng Giêng.</p>
+                <p class="tl-luot"><img th:src="${anh + 'bao-li-xi.svg?v=1'}" alt=""><span data-luot>Hôm nay còn 1 lượt</span></p>
+                <p class="tl-nho">Lộc ở đây là lời chúc vui, không phải tiền.</p>
+            </div>
+            <div class="tl-cay" role="group" aria-label="Chín bao lộc trên cây mai">
+                <img class="tl-cay-hinh" th:src="${anh + 'cay-mai-bonsai.webp?v=3'}" alt="" width="901" height="952">
+                <img class="tl-den-cay" style="left:28.7%" th:src="${anh + 'den-long-bong-da.svg?v=1'}" alt="">
+                <img class="tl-den-cay" style="left:70.9%" th:src="${anh + 'den-long-pickleball.svg?v=1'}" alt="">
+                <th:block th:each="b,i : ${ {'43.84;36.97;3.6','57.71;36.97;3.6','32.19;46.22;3.6','50.50;46.22;3.6','69.03;46.22;3.6','21.09;57.25;3.6','40.84;57.25;3.6','60.49;57.25;3.6','79.36;57.25;3.6'} }"
+                          th:with="v=${#strings.arraySplit(b, ';')}">
+                    <button type="button" class="tl-loc" aria-pressed="false" th:attr="aria-label=${'Bao lộc số ' + i.count}"
+                            th:style="${'--l:' + v[0] + '%;--t:' + v[1] + '%;--d:' + v[2] + ';--r:' + (i.odd ? '4deg' : '-4deg')}"><img th:src="${anh + 'bao-li-xi.svg?v=1'}" alt=""></button>
+                </th:block>
+            </div>
+        </div>
+        <!-- Cánh mai rụng từ cây khi gió qua (tet-gio-qua-cay-mai.js) -->
+        <div class="tl-gio" aria-hidden="true"></div>
+        <div class="tl-chan"><button type="button" class="tl-nut" data-viec="hai" disabled>Hái bao này</button></div>
+    </section>
+
+    <!-- Màn 3: quẻ -->
+    <section class="tl-man tl-que" data-man="que" hidden>
+        <div class="tl-canh" aria-hidden="true">
+            <img class="tl-trong" data-anh-que alt="">
+            <i class="tl-ph" style="--x:120;--y:220;--w:198;--tg:6.6s;--tre:4.4s"><b></b></i>
+            <i class="tl-ph" style="--x:1316;--y:250;--w:213;--tg:5.2s;--tre:0s"><b></b></i>
+            <i class="tl-ph" style="--x:150;--y:500;--w:140;--tg:5.6s;--tre:3.1s"><b></b></i>
+            <i class="tl-ph" style="--x:1336;--y:560;--w:150;--tg:6.6s;--tre:4.4s"><b></b></i>
+            <img class="tl-den" style="--x:150;--w:150" th:src="${anh + 'den-long-tai.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:250;--keo:34;--w:132" th:src="${anh + 'den-long-bong-da.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:1190;--keo:34;--w:132" th:src="${anh + 'den-long-pickleball.svg?v=1'}" alt="">
+            <img class="tl-den" style="--x:1290;--w:150" th:src="${anh + 'den-long-loc.svg?v=1'}" alt="">
+            <i class="tl-may1"></i>
+            <img class="tl-de-vang" th:src="${anh + 'de-hoa-van.webp?v=1'}" alt="">
+            <i class="tl-may3"></i>
+            <img class="tl-le-vat" th:src="${anh + 'dang-nhap-le-vat.svg?v=1'}" alt="">
+        </div>
+        <div class="tl-to">
+            <div class="tl-to-giay">
+                <p class="tl-to-nhan">Quẻ đầu xuân</p>
+                <img class="tl-to-hinh" data-anh-que alt="">
+                <h2 id="tet-loc-que-td" tabindex="-1" data-ten-que></h2>
+                <p class="tl-to-loi" data-loi-que></p>
+                <div class="tl-to-ke" aria-hidden="true"><img th:src="${anh + 'sao-nhu.svg?v=1'}" alt=""></div>
+                <p class="tl-to-nhan">Vận IT hôm nay</p>
+                <ul class="tl-van">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H15V8H9ZM3 16H9V21H3ZM15 16H21V21H15ZM12 8V12M6 16V12H18V16"/></svg>Mạng <b>Mượt</b></li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H7L10 5L14 19L17 12H21"/></svg>Máy <b>Êm</b></li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H21V10.2A1.9 1.9 0 0 0 21 13.8V17H3V13.8A1.9 1.9 0 0 0 3 10.2ZM14 7V17"/></svg>Ticket <b>Gọn</b></li>
+                </ul>
+                <div class="tl-to-chan">
+                    <button type="button" class="tl-nut" data-viec="dong">Cất lộc</button>
+                    <p class="tl-hen" data-hen>Mai quay lại hái bao tiếp nhé</p>
+                </div>
+            </div>
+            <img class="tl-to-dao" th:src="${anh + 'canh-dao.svg?v=1'}" alt="" aria-hidden="true">
+            <img class="tl-to-mai" th:src="${anh + 'canh-mai.svg?v=1'}" alt="" aria-hidden="true">
+        </div>
+    </section>
+
+    <button type="button" class="tl-dong" data-viec="dong" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>
+</dialog>
+</template>
+<script th:src="@{/js/tet-2027/tet-gio-qua-cay-mai.js(v=4)}" defer></script>
+<script th:src="@{/js/tet-2027/tet-thiep-va-hai-loc.js(v=4)}" defer></script>
+</th:block>

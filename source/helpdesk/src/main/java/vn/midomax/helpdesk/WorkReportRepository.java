@@ -1,6 +1,8 @@
 package vn.midomax.helpdesk;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,4 +41,32 @@ public interface WorkReportRepository extends JpaRepository<WorkReport, Long> {
     @Query("select count(r) from WorkReport r where r.boardColumnId = :col"
             + " and (r.createdBy is null or lower(trim(r.createdBy)) <> :user)")
     long countInColumnNotCreatedBy(@Param("col") Long columnId, @Param("user") String user);
+
+    /** Vừa đủ cột để biết việc nào mang tên dự án nào (so tên ở Java, xem WorkProjectNameGuard). */
+    interface ProjectNameRow {
+        Long getId();
+        Long getParentId();
+        String getProjectName();
+        String getCreatedBy();
+    }
+
+    @Query("select r.id as id, r.parentId as parentId, r.projectName as projectName, r.createdBy as createdBy from WorkReport r")
+    List<ProjectNameRow> findProjectNames();
+
+    /** Đổi tên dự án. Câu UPDATE thẳng để không đụng updatedAt của từng việc. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update WorkReport r set r.projectName = :name where r.id in :ids")
+    int renameProject(@Param("ids") List<Long> ids, @Param("name") String name);
+
+    List<WorkReport> findBySprintId(Long sprintId);
+
+    /** Như trên, kèm khoá dòng: chờ người đang cập nhật các việc này lưu xong rồi mới đọc. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from WorkReport r where r.sprintId = :sprint")
+    List<WorkReport> lockBySprintId(@Param("sprint") Long sprintId);
+
+    /** Xếp việc cha vào sprint; null = bỏ khỏi sprint. Câu UPDATE thẳng để không đụng updatedAt. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update WorkReport r set r.sprintId = :sprint where r.id in :ids")
+    int setSprint(@Param("ids") java.util.Collection<Long> ids, @Param("sprint") Long sprintId);
 }

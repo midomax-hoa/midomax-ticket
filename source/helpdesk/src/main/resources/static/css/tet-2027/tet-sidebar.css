@@ -1,0 +1,72 @@
+/* Theme Tết 2027 — sidebar đỏ sơn mài, logo nhũ, cành mai góc trên, dê đứng trước trống đồng ở chân. */
+
+/* Chân sidebar: dê ngồi sau lớp mây, tên tài khoản nằm trên nền mây. Khối tài khoản cao 80px gồm cả 18px ngọn mây */
+#sidebar.sidebar { --tet-cao-tai-khoan: 80px; padding-bottom: 0; background: var(--tet-nen-do-sidebar) !important; }
+
+/* ---------- Đầu sidebar ---------- */
+#sidebar .sidebar-header { margin-bottom: 14px; flex-shrink: 0; }
+#sidebar .quantum-toggle { --uib-color: #FFE48A !important; }
+#sidebar .brand-text { color: var(--tet-nhu-sang) !important; }
+#sidebar .brand-morph-container { position: relative; z-index: 1; }
+/* Cành mai: hình cắt phẳng ở mép trên và phải nên phải dính sát góc; cao tối đa 36px để không đè chữ X của logo */
+#sidebar .tet-canh-mai { position: absolute; top: -20px; right: 0; width: 66px; height: 36px; z-index: 0; pointer-events: none;
+  background: url('/images/tet-2027/canh-mai.svg') right top / contain no-repeat; }
+
+/* ---------- Menu ---------- */
+#sidebar .sidebar-menu { flex-shrink: 0; gap: 2px; }
+#sidebar .sidebar-menu a { color: var(--tet-kem) !important; }
+#sidebar .sidebar-menu a .icon-wrapper, #sidebar .sidebar-menu .submenu-caret { color: #FFE1A0 !important; }
+#sidebar .sidebar-menu a:hover { color: #fff !important; background: #C4202B !important; }
+#sidebar .sidebar-menu a.active, #sidebar .sidebar-menu a.active:hover, #sidebar .sidebar-menu .submenu-link.active {
+  color: #6E0510 !important; background: var(--tet-nen-nhu) !important; } /* đậm hơn --tet-do-tram để đủ 4.5:1 ở chỗ nhũ sẫm nhất */
+#sidebar .sidebar-menu a.active .icon-wrapper, #sidebar .sidebar-menu a.active .submenu-caret { color: var(--tet-do-tram) !important; }
+#sidebar .sidebar-menu a.active::before { display: none !important; }
+#sidebar .sidebar-menu .submenu-link { color: #FFE9C7 !important; }
+#sidebar:not(.collapsed) .sidebar-menu > .collapse,
+#sidebar:not(.collapsed) .sidebar-menu > .collapsing { border-left-color: rgba(247, 203, 77, .45); }
+#sidebar .sidebar-menu > div[style*="border-top"] { border-top-color: rgba(247, 203, 77, .35) !important; }
+#sidebar .sidebar-menu a:focus-visible, #sidebar .sidebar-bottom:focus-visible { outline: 2px solid var(--tet-nhu); outline-offset: -2px; }
+
+/* Máy tính: hàng menu thấp lại để chân sidebar có chỗ cho hình dê; ngăn kéo điện thoại giữ hàng cao dễ bấm.
+   Màn thấp KHÔNG ép hàng sát hơn nữa (chữ dồn cục, xấu): thiếu chỗ thì cuộn xuống thấy dê */
+@media (min-width: 992px) {
+  #sidebar .sidebar-menu > a { height: 37px; }
+  #sidebar .sidebar-menu > a .icon-wrapper { height: 34px; }
+}
+
+/* ---------- Khối tài khoản: nền là hai lớp mây cắt giấy viền nhũ, không đóng khung ---------- */
+#sidebar .sidebar-bottom, #sidebar .sidebar-bottom:hover, #sidebar.collapsed .sidebar-bottom { position: sticky; bottom: 0; z-index: 1; isolation: isolate; flex-shrink: 0; box-sizing: border-box;
+  height: var(--tet-cao-tai-khoan); margin: auto 0 0; padding: 20px 26px 0 24px; border-radius: 0; background: none !important; }
+#sidebar .sidebar-bottom::before, #sidebar .sidebar-bottom::after { content: ''; position: absolute; inset: -14px 0 0; z-index: -1; pointer-events: none;
+  background: url('/images/tet-2027/may-cat-giay.svg') -150px 0 / 672px 49px repeat-x, linear-gradient(#AD111A, #AD111A) 0 45px / 100% 100% no-repeat;
+  filter: brightness(.5); transition: filter .3s; }
+#sidebar .sidebar-bottom::after { inset: 0; background-position: -392px 0, 0 45px; filter: brightness(.7); }
+#sidebar .sidebar-bottom:hover::after { filter: brightness(.82); }
+#sidebar .sidebar-avatar { border-radius: 50%; background: var(--tet-nen-nhu) !important; color: var(--tet-do-tram) !important;
+  box-shadow: 0 0 0 2px #6E0B12, 0 0 0 3px rgba(247, 203, 77, .75) !important; }
+#sidebar .sidebar-user-name { color: var(--tet-kem) !important; }
+#sidebar .sidebar-bottom .fa-right-from-bracket { color: #FFE1A0 !important; }
+
+/* ---------- Hình dê ở chân ----------
+   Nhận phần trống còn lại dưới menu, lề âm bằng khối tài khoản để dê đứng sau mây; hình tự thu nhỏ theo chỗ trống.
+   Màn nhỏ vẫn chừa tối thiểu 90px nhìn thấy: thiếu chỗ thì menu cuộn, khối tài khoản ghim ở đáy (sticky) nên không bị khuất. */
+#sidebar .tet-sidebar-foot { flex: 1 1 0; min-height: calc(var(--tet-cao-tai-khoan) + 90px); margin-bottom: calc(-1 * var(--tet-cao-tai-khoan));
+  container-type: size; pointer-events: none; position: relative; overflow: hidden; }
+/* Ba lớp: quầng sáng, trống xoay (thẻ i, xem tet-trong-dong-xoay.css), dê đứng yên (dê nửa người sừng hoa văn, bờm đỏ vàng, mẫu đơn trước ngực, khác dê chân dung ở trang chủ). Dê tràn khỏi vành trống bên trái như dê ở banner. Bản vẽ 300x330 (x từ -20), tâm trống 130,178 bán kính 126 */
+#sidebar .tet-sidebar-foot::before, #sidebar .tet-sidebar-foot i, #sidebar .tet-sidebar-foot::after { position: absolute;
+  --cao: min(312px, 117.8cqh - 54px); } /* đỉnh hình có 50/330 khoảng trống; đáy hình lặn 44px sau mây */
+#sidebar .tet-sidebar-foot::before { content: ''; inset: 0;
+  background: radial-gradient(calc(var(--cao) * .515) calc(var(--cao) * .455) at 50% calc(100% - 44px - var(--cao) * .46), rgba(255, 215, 106, .27), rgba(255, 215, 106, 0)); }
+#sidebar .tet-sidebar-foot i { left: calc(50% - var(--cao) * .3818); bottom: calc(44px + var(--cao) * .0788); width: calc(var(--cao) * .7636); }
+#sidebar .tet-sidebar-foot::after { content: ''; inset: 0; background: url('/images/tet-2027/sidebar-de-trong-dong.svg?v=8') left 50% bottom 44px / auto var(--cao) no-repeat; }
+
+#sidebar.collapsed .tet-canh-mai, #sidebar.collapsed .tet-sidebar-foot { display: none; }
+/* Thu gọn: khối tài khoản chỉ vừa chữ cái đầu, biểu tượng thoát bị tràn nên ẩn (bấm cả khối vẫn là đăng xuất) */
+#sidebar.collapsed .sidebar-bottom .fa-right-from-bracket { display: none; }
+
+/* Tắt chuyển động: đứng yên ở logo KAMITO nhũ vàng (hai mặt logo chồng nhau nên phải ẩn một mặt) */
+@media (prefers-reduced-motion: reduce) {
+  #sidebar .quantum-toggle, #sidebar .quantum-toggle .particle::before { animation-play-state: paused; }
+  #sidebar .brand-face { animation: none; }
+  #sidebar .brand-face-midomax { opacity: 0; }
+}

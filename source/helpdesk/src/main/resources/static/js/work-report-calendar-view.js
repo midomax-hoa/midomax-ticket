@@ -3,9 +3,11 @@
  * Sự kiện lấy từ window.wrCalendarEvents (server nhúng sẵn, đã lọc quyền).
  * Bấm sự kiện → mở modal chi tiết sẵn có (openTaskDetailModal).
  * Kéo sự kiện sang ngày khác → POST /work-reports/update-inline {id, dueDate}; lỗi thì trả về ngày cũ.
+ * Buổi họp (WrMeetings, work-report-calendar-meetings.js) nằm chung lịch, không kéo được, mở khung chi tiết riêng.
  */
 (function () {
     'use strict';
+    var meetings = window.WrMeetings;
     var el = document.getElementById('wrCalendar');
     if (!el || !window.FullCalendar) return;
 
@@ -24,19 +26,21 @@
         eventDisplay: 'block',   // sự kiện có giờ cũng hiện thành khối màu (mặc định chỉ là chấm nhỏ)
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
         buttonText: { today: 'Hôm nay', month: 'Tháng', week: 'Tuần', list: 'Danh sách' },
-        moreLinkText: function (n) { return '+ ' + n + ' việc'; },
-        noEventsText: 'Không có công việc nào có hạn trong khoảng này',
+        moreLinkText: function (n) { return '+ ' + n + ' mục'; },
+        noEventsText: 'Không có hạn công việc hay buổi họp nào trong khoảng này',
         allDayText: 'Cả ngày',
         eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-        events: window.wrCalendarEvents || [],
+        events: (window.wrCalendarEvents || []).concat(meetings.events),
         eventDidMount: function (info) {
+            if (meetings.isMeeting(info.event)) { info.el.title = meetings.tooltip(info.event); return; }
             var p = info.event.extendedProps;
             info.el.title = info.event.title + '\nDự án: ' + (p.project || '—') + '\nPhụ trách: ' + (p.assignee ? window.WrUi.nameOf(p.assignee) : '—')
                 + '\nTiến độ: ' + p.progress + '% · ' + p.sla;
         },
         eventClick: function (info) {
             info.jsEvent.preventDefault();
-            if (typeof window.openTaskDetailModal === 'function') window.openTaskDetailModal(info.event.id);
+            if (meetings.isMeeting(info.event)) meetings.open(info.event);
+            else if (typeof window.openTaskDetailModal === 'function') window.openTaskDetailModal(info.event.id);
         },
         eventDrop: function (info) {
             var body = new URLSearchParams();
@@ -61,4 +65,5 @@
         }
     });
     calendar.render();
+    meetings.openFromUrl(calendar);
 })();

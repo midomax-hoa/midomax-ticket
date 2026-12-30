@@ -43,6 +43,7 @@ class WorkReportImportTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private AppUserRepository appUserRepository;
     @Autowired private WorkReportRepository workReportRepository;
+    @Autowired private WorkProjectService projects;
 
     @BeforeEach
     void users() {
@@ -218,5 +219,15 @@ class WorkReportImportTest {
         mockMvc.perform(asUser(multipart("/work-reports/import").file(f)).with(csrf()))
                 .andExpect(flash().attribute("importErrorCount", 1));
         assertThat(imported()).isEmpty();
+    }
+
+    @Test
+    void nhapVaoDuAnMinhKhongThamGiaThiBaoAiSeThay() throws Exception {
+        projects.create(PROJECT, WorkProjectService.Charter.EMPTY, "zqnhapdev", false);
+        mockMvc.perform(asUser(multipart("/work-reports/import").file(filled(
+                        new String[]{"Việc cha", PROJECT, "ZQ một", "", "", "", "Đang làm", "", "", "", "", "", ""},
+                        new String[]{"Việc cha", PROJECT, "ZQ hai", "", "", "", "Đang làm", "", "", "", "", "", ""}))).with(csrf()))
+                .andExpect(flash().attribute("successMessage", "Đã nhập 2 việc cha và 0 việc con từ file."
+                        + " Việc thuộc dự án \"" + PROJECT + "\" nên thành viên dự án đó sẽ thấy việc này."));
     }
 }

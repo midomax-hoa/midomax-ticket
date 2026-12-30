@@ -13,6 +13,18 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Saira:wdth,wght@75..125,500..800&display=swap">
     <link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
     <link rel="stylesheet" th:href="@{/css/kamito-mobile-density.css(v=2)}">
+    <th:block th:if="${@tetTheme.active}">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@600;700;800;900&display=swap">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-bien-mau-va-nen.css(v=1)}">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-sidebar.css(v=11)}">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-trong-dong-xoay.css(v=7)}">
+        <script defer th:src="@{/js/tet-2027/tet-dan-chim-bay.js(v=5)}"></script>
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-dai-chuc-trang-trong.css(v=1)}">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-bang-nut-popup.css(v=3)}">
+        <link rel="stylesheet" th:href="@{/css/tet-2027/tet-cham-cong.css(v=1)}">
+        <!--/* Lời chúc dải Tết theo nhóm trang, truyền cho CSS qua biến (giá trị là hằng số trong TetTheme) */-->
+        <style th:with="bienTet=${@tetTheme.rootStyle(activePage)}" th:utext="${bienTet}"></style>
+    </th:block>
     <!-- CHUYỂN TRANG MƯỢT (View Transitions giữa 2 trang, không cần framework SPA): trình duyệt giữ ảnh trang cũ
          rồi mờ sang trang mới thay vì chớp trắng; sidebar đứng yên. Khai báo bật (@view-transition) nằm ở
          fragments/page-transition-head.html trong <head>; ở đây chỉ là cách chuyển cảnh.
@@ -1133,7 +1145,8 @@
         }
     </style>
         <!-- xmas: trang trí Giáng sinh chỉ trong tháng 12 (CSS: sidebar-christmas-logo-decor.css) -->
-        <div class="sidebar-header" th:with="xmas=${#dates.month(#dates.createNow()) == 12}">
+        <div class="sidebar-header" th:with="xmas=${#dates.month(#dates.createNow()) == 12 and !@tetTheme.active}">
+            <span class="tet-canh-mai" aria-hidden="true" th:if="${@tetTheme.active}"></span>
             <span class="xmas-snow" aria-hidden="true" th:if="${xmas}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <div class="quantum-toggle" id="toggle-btn">
                 <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
@@ -1155,7 +1168,8 @@
                     </span>
                 </div>
                 <div class="brand-face brand-face-kamito">
-                    <img th:src="@{/images/kamito-logo-moi-do.png(v=1)}" alt="KAMITO" class="brand-kamito-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+                    <!--/* th:src không cho gọi @bean trực tiếp (Thymeleaf restricted mode) nên gán biến bằng th:with */-->
+                    <img th:with="logoKamito=${@tetTheme.active} ? @{/images/tet-2027/logo-kamito-nhu-vang.svg(v=1)} : @{/images/kamito-logo-moi-do.png(v=1)}" th:src="${logoKamito}" alt="KAMITO" class="brand-kamito-sidebar" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
                     <span class="brand-text brand-text-kamito" style="display: none;">KAMITO</span>
                 </div>
             </div>
@@ -1401,6 +1415,8 @@
                 </a>
             </div>
         </div>
+
+        <div class="tet-sidebar-foot" aria-hidden="true" th:if="${@tetTheme.active}"><i><th:block th:replace="~{fragments/tet-2027/chim-lac-bay :: dan}"></th:block></i></div>
 
         <!-- Bottom Account -->
         <a th:href="@{/logout}" class="sidebar-bottom" title="Đăng xuất">
@@ -1654,12 +1670,19 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <style>
+/* Chỉ vòng sáng lan ra, không co giãn cả khung: chữ số 10px bị phóng to thu nhỏ sẽ giật.
+   Vòng sáng là lớp riêng chỉ đổi transform + opacity: đổi box-shadow thì trình duyệt phải vẽ lại cả trang 60 lần mỗi giây */
 @keyframes notifPulseAnimation {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    0% { transform: scale(.7); opacity: .7; }
+    70%, 100% { transform: scale(1.12); opacity: 0; }
 }
-.notif-pulse-dot {
+.notif-pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 4px rgb(239, 68, 68);
+    pointer-events: none;
     animation: notifPulseAnimation 2s infinite;
 }
 .notif-item:hover {
@@ -1670,6 +1693,13 @@ document.addEventListener('DOMContentLoaded', function() {
      Bỏ 2 dòng dưới là quay về giao diện cũ. -->
 <link rel="stylesheet" th:href="@{/css/kamito-theme.css(v=2)}">
 <link rel="stylesheet" th:href="@{/css/kamito-mobile-density.css(v=2)}">
+<th:block th:if="${@tetTheme.active}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-bien-mau-va-nen.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-sidebar.css(v=11)}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-dai-chuc-trang-trong.css(v=1)}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-bang-nut-popup.css(v=3)}">
+    <link rel="stylesheet" th:href="@{/css/tet-2027/tet-cham-cong.css(v=1)}">
+</th:block>
 <!-- Giữ vị trí cuộn menu khi đổi trang: nạp đồng bộ (không defer) để khôi phục trước lần vẽ đầu -->
 <script th:src="@{/js/sidebar-scroll-keep-on-navigation.js(v=1)}"></script>
 <script th:src="@{/js/page-scroll-keep-after-form-save.js(v=1)}"></script>
@@ -1700,6 +1730,10 @@ document.addEventListener('DOMContentLoaded', function() {
         <a href="/ticket-management" class="btn btn-link btn-sm text-decoration-none fw-semibold text-secondary p-0">Xem tất cả Ticket &rarr;</a>
     </div>
 </div>
+<!--/* th:if phải bọc ngoài: th:replace được xử lý trước th:if nếu nằm chung một thẻ */-->
+<th:block th:if="${@tetTheme.lucky}">
+    <th:block th:replace="~{fragments/tet-2027/thiep-va-hai-loc :: loc}"></th:block>
+</th:block>
 
 
     </div>

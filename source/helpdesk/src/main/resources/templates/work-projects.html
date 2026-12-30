@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <th:block th:replace="~{fragments/page-transition-head :: tags}"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự án - Midomax IT Portal</title>
+    <th:block th:replace="~{fragments/work-project-page-parts :: styles}"></th:block>
+</head>
+<body class="wp-body">
+    <div th:replace="~{fragments/sidebar :: sidebar('work-reports')}"></div>
+
+    <div class="main-content" id="main-content">
+        <div th:replace="~{fragments/work-project-page-parts :: topbar(canCreate=true)}"></div>
+        <th:block th:replace="~{fragments/work-project-page-parts :: flash}"></th:block>
+
+        <section class="wr-panel">
+            <th:block th:replace="~{fragments/work-report-page-header-and-filters :: panelTop(v=${currentView})}"></th:block>
+            <div class="wp-section">
+                <h2 class="wr-board-name">Dự án của bạn</h2>
+                <div class="wp-grid" th:if="${!#lists.isEmpty(cards)}">
+                    <th:block th:each="c : ${cards}">
+                        <th:block th:replace="~{fragments/work-project-card :: card(c=${c})}"></th:block>
+                    </th:block>
+                </div>
+                <div class="wp-empty" th:if="${#lists.isEmpty(cards)}">Bạn chưa tham gia dự án nào. Bấm "Tạo dự án", hoặc nhờ Product Owner thêm bạn vào.</div>
+            </div>
+        </section>
+
+        <section class="wr-panel wp-section" th:if="${otherCards != null && !#lists.isEmpty(otherCards)}">
+            <h2 class="wr-board-name">Dự án khác</h2>
+            <p class="wr-muted">Bạn mở được để cấu hình với quyền Admin. Công việc của các dự án này chỉ người trong dự án mới thấy.</p>
+            <div class="wp-grid">
+                <th:block th:each="c : ${otherCards}">
+                    <th:block th:replace="~{fragments/work-project-card :: card(c=${c})}"></th:block>
+                </th:block>
+            </div>
+        </section>
+
+        <section class="wr-panel wp-section" th:if="${!#lists.isEmpty(unsetNames)}">
+            <h2 class="wr-board-name">Dự án chưa lập điều lệ</h2>
+            <p class="wr-muted">Tên dự án đang ghi trong công việc bạn thấy, chưa có điều lệ và thành viên.</p>
+            <ul class="wp-rows">
+                <li th:each="u : ${unsetNames}">
+                    <span class="wp-grow" th:text="${u.name}">Tên dự án</span>
+                    <form th:if="${u.allowed}" th:action="@{/work-reports/projects}" method="post"
+                          th:data-confirm="|Lập dự án “${u.name}”? Bạn sẽ là Product Owner của dự án.|">
+                        <input type="hidden" name="name" th:value="${u.name}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Lập dự án</button>
+                    </form>
+                    <span class="wr-tag" th:unless="${u.allowed}" title="Tên này đang có công việc của người khác">Nhờ Admin lập</span>
+                </li>
+            </ul>
+        </section>
+
+        <th:block th:replace="~{fragments/work-project-create-modal :: modal}"></th:block>
+    </div>
+    <th:block th:replace="~{fragments/work-project-page-parts :: scripts}"></th:block>
+</body>
+</html>

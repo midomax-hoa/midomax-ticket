@@ -1,9 +1,15 @@
 package vn.midomax.helpdesk;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.LocalDateTime;
 
+/**
+ * DynamicUpdate: chỉ ghi các cột thật sự đổi. Request giữ bản nạp từ đầu, nên ghi cả dòng sẽ đè tên dự án / sprint mà
+ * người khác vừa đổi bằng câu UPDATE thẳng (renameProject, setSprint).
+ */
 @Entity
+@DynamicUpdate
 @Table(name = "work_reports")
 public class WorkReport {
 
@@ -103,6 +109,13 @@ public class WorkReport {
     @Column(name = "board_position")
     private Integer boardPosition;
 
+    /** Sprint của việc cha (work_sprints.id); null = chưa xếp. Việc con ăn theo việc cha nên để trống. */
+    @Column(name = "sprint_id")
+    private Long sprintId;
+
+    public Long getSprintId() { return sprintId; }
+    public void setSprintId(Long sprintId) { this.sprintId = sprintId; }
+
     /** Việc "để sau": nằm ở tab Backlog, không lên Bảng / Danh sách / Dashboard / bộ đếm, chưa tính SLA. */
     public static final String STATUS_BACKLOG = "BACKLOG";
 
@@ -137,6 +150,7 @@ public class WorkReport {
 
     @PrePersist
     protected void onCreate() {
+        dropSprintIfNotPlannable();
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
         if (progressPercentage == null) progressPercentage = 0;
@@ -156,12 +170,32 @@ public class WorkReport {
 
     @jakarta.persistence.PostLoad
     @jakarta.persistence.PostPersist
-    protected void rememberLoadedStatus() { loadedStatus = status; }
+    protected void rememberLoadedStatus() {
+        loadedStatus = status;
+        loadedProjectKey = WorkProject.keyOf(projectName);
+    }
+
+    /** Khoá tên dự án lúc nạp từ DB — để biết việc VỪA chuyển sang dự án khác ở lần lưu này. */
+    @jakarta.persistence.Transient
+    private String loadedProjectKey;
+
+    /** Sprint chỉ dành cho việc cha đã lên lịch: việc con ăn theo việc cha, việc Backlog là việc để sau. */
+    private void dropSprintIfNotPlannable() {
+        if (isBacklog() || (parentId != null && parentId > 0)) sprintId = null;
+    }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
         stampCompletion();
+        // Sprint thuộc về một dự án: việc sang dự án khác bằng đường nào cũng rời sprint cũ.
+        // Đổi TÊN dự án thì không qua đây (WorkReportRepository.renameProject là câu UPDATE thẳng) nên việc giữ sprint.
+        String projectKey = WorkProject.keyOf(projectName);
+        if (loadedProjectKey != null && !loadedProjectKey.equals(projectKey)) sprintId = null;
+        loadedProjectKey = projectKey;
+        // Rời Backlog cũng bỏ sprint: việc Backlog không có sprint, còn sót lại chỉ có thể do hai người lưu cùng lúc
+        if (STATUS_BACKLOG.equalsIgnoreCase(loadedStatus) && !isBacklog()) sprintId = null;
+        dropSprintIfNotPlannable();
         // Đổi trạng thái → bỏ cột cũ (cột chỉ có nghĩa với đúng trạng thái của nó): thẻ về cột đầu tiên của trạng thái mới,
         // nên việc đã đánh giá bị mở lại rồi hoàn thành lần nữa không tự quay lại ô đánh giá cũ.
         // Kéo thẻ trên Bảng thì /board/move đặt cột mới ngay sau khi đổi trạng thái.

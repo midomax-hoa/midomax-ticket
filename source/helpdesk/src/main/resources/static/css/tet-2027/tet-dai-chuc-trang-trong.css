@@ -1,0 +1,65 @@
+/* Theme Tết 2027 — dải chúc Tết dưới đầu trang ở các trang trong + chùm đèn lồng treo đỉnh trang.
+   Trang chủ (có .tet-banner) và màn < 768px không có dải.
+   ::after = khung dải + hàng chữ thường; ::before = hàng chữ Phudu nhũ vàng đè đúng lên khung.
+   Mỗi hàng có 2 cụm trái / phải: unicode-bidi:plaintext + text-align:start canh lề theo TỪNG DÒNG, nên dòng mở đầu
+   bằng ký tự RLM (\200F) dạt sang phải; chữ trong dòng đó bọc LRI…PDI (\2066…\2069) để vẫn đọc trái sang phải. */
+@media (min-width: 768px) {
+  .main-content:not(:has(.tet-banner)) > .topbar { --tet-dai-trai: 134px; --tet-dai-phai: 214px; position: relative; padding-bottom: 0 !important; }
+
+  .main-content:not(:has(.tet-banner)) > .topbar::before,
+  .main-content:not(:has(.tet-banner)) > .topbar::after {
+    box-sizing: border-box; height: 92px; pointer-events: none; white-space: pre; overflow: hidden;
+    unicode-bidi: plaintext; text-align: start; padding: 0 var(--tet-dai-phai) 0 var(--tet-dai-trai);
+  }
+  .main-content:not(:has(.tet-banner)) > .topbar::after {
+    content: "\200F\2066" var(--tet-nhan, "") "\2069\A" var(--tet-loi, "");
+    order: 99; flex: 0 0 100%; width: 100%; min-height: 92px; border: 1.5px solid var(--tet-nhu-dam); border-radius: 16px; padding-top: 21px;
+    color: #FFE9C7; font: 500 14px/30px var(--k-font-body);
+    /* --tet-den: đèn lồng mang chữ của từng mục (TetStageTexts.LANTERNS); cỡ 0 = ẩn */
+    background:
+      var(--tet-den, url('/images/tet-2027/den-long-phuc.svg')) -8px -19px / var(--co-den, 108px) auto no-repeat,
+      url('/images/tet-2027/den-long-bong-da.svg') 62px -3px / var(--co-bong, 71px) auto no-repeat,
+      url('/images/tet-2027/dai-tet-phai.svg') right top / auto 92px no-repeat,
+      url('/images/tet-2027/dai-tet-giua.svg') calc(50% + 50px) bottom / auto var(--cao-giua, 76px) no-repeat,
+      var(--tet-nen-do-tham);
+    background-origin: border-box;
+  }
+  .main-content:not(:has(.tet-banner)) > .topbar::before {
+    content: "Chúc Mừng Năm Mới 2027\A\200F\2066" var(--tet-so, "") "\2069";
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding-top: 20px;
+    font: 800 var(--co-chu, 28px)/30px var(--tet-font); text-transform: uppercase;
+    color: transparent; background: var(--tet-nen-nhu-doc) 0 20px / 100% 30px; background-clip: text; -webkit-background-clip: text;
+  }
+}
+/* Trang Theo dõi công việc: đầu trang có lề ngang 24px riêng */
+@media (min-width: 768px) {
+  .main-content > .topbar.wr-topbar:not(#_) { margin-bottom: 18px !important; }
+  .main-content > .topbar.wr-topbar:not(#_)::before { left: 24px; right: 24px; }
+}
+/* Hẹp dần thì bớt hình: giữa trước, rồi đèn bên trái */
+@media (min-width: 768px) and (max-width: 1439.98px) {
+  .main-content:not(:has(.tet-banner)) > .topbar { --cao-giua: 0px; }
+}
+/* Dải ở Theo dõi công việc hẹp hơn 48px (lề riêng): khoảng này chỉ còn từ 624px nên thu chữ cho hai cụm không chạm nhau */
+@media (min-width: 991px) and (max-width: 1159.98px) {
+  .main-content:not(:has(.tet-banner)) > .topbar.wr-topbar { --co-chu: 24px; --tet-dai-phai: 196px; }
+}
+/* Hai khoảng này dải hẹp, để đèn thì lời chúc sát hàng đếm ngày bên phải */
+@media (min-width: 768px) and (max-width: 839.98px),(min-width: 991px) and (max-width: 1159.98px) {
+  .main-content:not(:has(.tet-banner)) > .topbar { --tet-dai-trai: 24px; --co-den: 0px; --co-bong: 0px; }
+}
+
+@media (min-width: 1600px) {
+  .main-content:not(:has(.tet-banner)) > .topbar { --cao-giua: 92px; }
+}
+
+/* Chùm 3 đèn treo đỉnh trang: là nền của vùng nội dung nên luôn nằm sau chữ và nút.
+   Đầu trang từ 2 nút trở lên thì không treo vì đèn sẽ chui sau nút;
+   trang tiêu đề dài thì máy chủ đặt --tet-chum-den: none (TetStageTexts.CROWDED_HEADER_PAGES) */
+@media (min-width: 1400px) {
+  .main-content:not(:has(.tet-banner)):has(> .topbar):not(:has(> .topbar .btn ~ .btn)) {
+    background-image: var(--tet-chum-den, url('/images/tet-2027/den-long-bong-da.svg'), var(--tet-den, url('/images/tet-2027/den-long-phuc.svg')), url('/images/tet-2027/den-long-cau-long.svg')) !important;
+    background-repeat: no-repeat !important; background-size: 55px auto, 74px auto, 55px auto !important;
+    background-position: calc(62% - 66px) -8px, 62% 0, calc(62% + 66px) -8px !important;
+  }
+}

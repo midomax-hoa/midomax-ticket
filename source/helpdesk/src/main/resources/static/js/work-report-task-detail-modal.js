@@ -129,7 +129,7 @@
         $('detailStatusSeg').querySelectorAll('button').forEach(function (b) {
             b.classList.toggle('on', b.getAttribute('data-status') === st);
             b.disabled = locked;
-            b.title = viewOnly ? 'Bạn chỉ được xem và bình luận việc cha này'
+            b.title = viewOnly ? 'Bạn chỉ xem và bình luận được việc này'
                 : (locked ? 'Trạng thái tự suy ra từ việc con — chỉ người tạo được chốt' : '');
             // Backlog chỉ dành cho việc cha (việc con đi theo việc cha)
             if (b.getAttribute('data-status') === 'BACKLOG') b.hidden = !!(r.parentId && r.parentId > 0);
@@ -151,11 +151,12 @@
             banner.innerHTML = '<i class="fa-solid fa-check"></i><span class="grow">Đã hoàn thành' + (r.completedAt ? ' lúc ' + esc(fmt(r.completedAt, true)) : '') + '.</span>';
         } else if (viewOnly) {
             banner.className = 'wr-banner wait';
-            banner.innerHTML = '<i class="fa-regular fa-eye"></i><span class="grow">Đây là việc cha của việc bạn được giao — bạn chỉ xem và bình luận được.</span>';
+            banner.innerHTML = '<i class="fa-regular fa-eye"></i><span class="grow">Bạn chỉ xem và bình luận được việc này.</span>';
         } else {
             banner.className = 'wr-banner d-none';
         }
         window.WrAccept.render(r, ME);
+        if (window.WrSprint) window.WrSprint.render(data);
         var hasDelay = r.delayReason && String(r.delayReason).trim();
         $('detailDelayReasonContainer').classList.toggle('d-none', !hasDelay);
         $('detailDelayReasonText').textContent = hasDelay ? r.delayReason : '';

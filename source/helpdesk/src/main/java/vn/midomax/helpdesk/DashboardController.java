@@ -31,6 +31,9 @@ public class DashboardController {
     @Autowired
     private ModuleAccessService moduleAccessService;
 
+    @Autowired
+    private WorkProjectAccess workProjectAccess;
+
     // Điều hướng khi người dùng truy cập vào đường dẫn /dashboard
     @GetMapping("/dashboard")
     public String showDashboard(Model model, Authentication authentication) {
@@ -69,12 +72,13 @@ public class DashboardController {
         }
         
         // Khối "Theo dõi công việc": cùng số liệu với tab Dashboard của phân hệ đó. Chỉ người vào được phân hệ
-        // mới thấy, và chỉ tính việc họ được xem (tạo / được giao / theo dõi), không tính Backlog.
+        // mới thấy, và chỉ tính việc họ được xem (tạo / được giao / theo dõi / thuộc dự án của họ), không tính Backlog.
         // Hỏi thẳng ModuleAccessService: allowedModules trong model chỉ được tính khi template cần, ở đây chưa có giá trị.
         if (moduleAccessService.canAccess(authentication, AppModule.REPORTS)) {
             try {
-                List<WorkReport> visible = WorkReportVisibility.filter(workReportService.getAllReports(),
-                        WorkReportController.currentHandle(authentication));
+                String me = WorkReportController.currentHandle(authentication);
+                List<WorkReport> visible = WorkReportVisibility.filter(workReportService.getAllReports(), me,
+                        workProjectAccess.scopeOf(me));
                 model.addAllAttributes(workDashboardBuilder.dashboardModel(
                         WorkReportBacklogViewBuilder.excludeBacklog(visible), WorkReportPeopleNames.of(appUserRepository.findAll())));
             } catch (RuntimeException e) {

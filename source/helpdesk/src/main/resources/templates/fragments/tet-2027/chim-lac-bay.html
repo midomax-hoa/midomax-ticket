@@ -1,0 +1,2 @@
+<!-- Đàn chim trên mặt trống đồng, đặt vào mỗi chỗ có trống: mỗi span là một con chim logo (css/tet-2027/tet-trong-dong-xoay.css, js/tet-2027/tet-dan-chim-bay.js). -->
+<th:block th:fragment="dan"><span class="tet-chim" aria-hidden="true"><span th:each="k : ${#numbers.sequence(0, 9)}" th:style="|--a:${22 + 36 * k}deg;--i:${k}|"><b></b><em></em></span></span></th:block>

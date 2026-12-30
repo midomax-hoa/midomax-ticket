@@ -1,6 +1,9 @@
 package vn.midomax.helpdesk;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -10,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Hai làn gửi mail nền: giữ thứ tự, lỗi không giết thread, đầy hàng không ném lỗi, tắt máy gọn. */
+@ExtendWith(OutputCaptureExtension.class)
 class MailDispatcherTest {
 
     private final List<String> done = new CopyOnWriteArrayList<>();
@@ -49,7 +53,7 @@ class MailDispatcherTest {
     }
 
     @Test
-    void tatMayGuiNotMailTicketVaDungDotHangLoatGiuaHaiMail() throws InterruptedException {
+    void tatMayGuiNotMailTicketVaDungDotHangLoatGiuaHaiMail(CapturedOutput output) throws InterruptedException {
         MailDispatcher dispatcher = new MailDispatcher();
         CountDownLatch bulkSentOne = new CountDownLatch(1);
         dispatcher.submitBulk("đợt", () -> {
@@ -70,6 +74,7 @@ class MailDispatcherTest {
 
         assertThat(stop.isAlive()).isFalse();
         assertThat(done).containsExactlyInAnyOrder("bulk-1", "t1", "t2");
+        assertThat(output.getOut()).containsPattern("WARN.*MailDispatcher.* 1 mail");
         dispatcher.submitTicketMail("muộn", () -> done.add("muộn")); // không ném lỗi
         assertThat(dispatcher.submitBulk("muộn", () -> { })).isFalse();
     }

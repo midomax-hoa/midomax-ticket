@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<!-- Hộp thoại tạo dự án; lưu lỗi thì mở lại với chữ đã gõ (createName / createGoal). -->
+<th:block th:fragment="modal">
+    <div class="modal fade" id="wpCreateModal" tabindex="-1" aria-labelledby="wpCreateTitle" aria-hidden="true"
+         th:attr="data-wp-open=${createName != null ? 'true' : null}">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" th:action="@{/work-reports/projects}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="wpCreateTitle">Tạo dự án</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger" role="alert" th:if="${createName != null && errorMessage != null}" th:text="${errorMessage}"></div>
+                    <label class="form-label fw-semibold" for="wpName">Tên dự án</label>
+                    <input type="text" class="form-control mb-3" id="wpName" name="name" maxlength="255" required th:value="${createName}">
+                    <label class="form-label fw-semibold" for="wpGoal">Mục tiêu (không bắt buộc)</label>
+                    <textarea class="form-control" id="wpGoal" name="goal" rows="3" maxlength="10000" th:text="${createGoal}"></textarea>
+                    <p class="wr-muted mt-2 mb-0">Người tạo là Product Owner — người chịu trách nhiệm dự án. Thêm thành viên sau khi tạo.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Tạo dự án</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

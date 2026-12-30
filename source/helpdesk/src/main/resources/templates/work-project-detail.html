@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <th:block th:replace="~{fragments/page-transition-head :: tags}"></th:block>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${project.name + ' - Dự án'}">Dự án</title>
+    <th:block th:replace="~{fragments/work-project-page-parts :: styles}"></th:block>
+</head>
+<body class="wp-body">
+    <div th:replace="~{fragments/sidebar :: sidebar('work-reports')}"></div>
+
+    <div class="main-content" id="main-content">
+        <div th:replace="~{fragments/work-project-page-parts :: topbar(canCreate=false)}"></div>
+        <th:block th:replace="~{fragments/work-project-page-parts :: flash}"></th:block>
+        <div class="alert alert-warning wp-alert" th:if="${role == null}">
+            Bạn không phải thành viên dự án này: chỉ cấu hình được điều lệ và thành viên, không thấy công việc của dự án.
+        </div>
+
+        <section class="wr-panel">
+            <th:block th:replace="~{fragments/work-report-page-header-and-filters :: panelTop(v=${currentView})}"></th:block>
+            <div class="wp-section">
+            <a class="wp-back" th:href="@{/work-reports/projects}"><i class="fa-solid fa-arrow-left"></i>Tất cả dự án</a>
+            <header class="wp-head">
+                <div class="wp-grow">
+                    <h3 th:text="${project.name}">Tên dự án</h3>
+                    <span class="wr-tag" th:text="${role != null ? 'Bạn: ' + role.label : 'Quyền Admin'}">Vai trò</span>
+                    <small class="wr-muted" th:if="${project.closed}">Dự án đã đóng: vẫn xem được, mở lại mới sửa được.</small>
+                </div>
+                <a class="btn btn-outline-secondary btn-sm" th:if="${role != null}" th:href="@{/work-reports(view='board', project=${boardNames})}">
+                    <i class="fa-solid fa-table-columns me-2"></i>Xem Bảng của dự án</a>
+                <th:block th:if="${canConfigure}">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" th:if="${!project.closed}"
+                            data-bs-toggle="modal" data-bs-target="#wpRenameModal">Đổi tên</button>
+                    <form class="m-0" th:action="@{/work-reports/projects/{id}/close(id=${project.id})}" method="post"
+                          th:data-confirm="${project.closed ? 'Mở lại dự án này?' : 'Đóng dự án này? Công việc vẫn giữ nguyên, điều lệ và thành viên không sửa được cho tới khi mở lại.' + closeWarning}">
+                        <input type="hidden" name="closed" th:value="${!project.closed}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm" th:text="${project.closed ? 'Mở lại dự án' : 'Đóng dự án'}">Đóng dự án</button>
+                    </form>
+                </th:block>
+            </header>
+            <nav class="nav nav-pills wp-tabs" aria-label="Phần của dự án">
+                <a class="nav-link" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='charter')}" th:classappend="${tab == 'charter' ? 'active' : ''}"><i class="fa-solid fa-file-lines"></i>Điều lệ</a>
+                <a class="nav-link" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='members')}" th:classappend="${tab == 'members' ? 'active' : ''}"><i class="fa-solid fa-users"></i>Thành viên</a>
+                <a class="nav-link" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='sprint')}" th:classappend="${tab == 'sprint' ? 'active' : ''}"><i class="fa-solid fa-person-running"></i>Sprint</a>
+                <a class="nav-link" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='daily')}" th:classappend="${tab == 'daily' ? 'active' : ''}"><i class="fa-solid fa-comments"></i>Daily</a>
+                <a class="nav-link" th:href="@{/work-reports/projects/{id}(id=${project.id}, tab='meetings')}" th:classappend="${tab == 'meetings' ? 'active' : ''}"><i class="fa-regular fa-calendar"></i>Lịch họp</a>
+            </nav>
+            <th:block th:if="${tab == 'charter'}">
+                <th:block th:replace="~{fragments/work-project-charter-tab :: charterTab}"></th:block>
+            </th:block>
+            <th:block th:if="${tab == 'members'}">
+                <th:block th:replace="~{fragments/work-project-members-tab :: membersTab}"></th:block>
+            </th:block>
+            <th:block th:if="${tab == 'sprint'}">
+                <th:block th:replace="~{fragments/work-project-sprint-tab :: sprintTab(project=${project}, canManage=${canManage})}"></th:block>
+            </th:block>
+            <th:block th:if="${tab == 'daily'}">
+                <th:block th:replace="~{fragments/work-project-daily-tab :: dailyTab(project=${project})}"></th:block>
+            </th:block>
+            <th:block th:if="${tab == 'meetings'}">
+                <th:block th:replace="~{fragments/work-project-meetings-tab :: meetingsTab(project=${project}, canManage=${canManage})}"></th:block>
+            </th:block>
+            </div>
+        </section>
+
+        <div class="modal fade" id="wpRenameModal" tabindex="-1" aria-labelledby="wpRenameTitle" aria-hidden="true"
+             th:if="${canConfigure && !project.closed}" th:attr="data-wp-open=${renameName != null ? 'true' : null}">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" th:action="@{/work-reports/projects/{id}/rename(id=${project.id})}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="wpRenameTitle">Đổi tên dự án</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-danger" role="alert" th:if="${renameName != null && errorMessage != null}" th:text="${errorMessage}"></div>
+                        <label class="form-label fw-semibold" for="wpNewName">Tên mới</label>
+                        <input type="text" class="form-control" id="wpNewName" name="name" maxlength="255" required
+                               th:value="${renameName ?: project.name}">
+                        <p class="wr-muted mt-2 mb-0">Công việc của dự án được đổi sang tên mới.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                        <button type="submit" class="btn btn-primary fw-bold">Đổi tên</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{fragments/work-project-page-parts :: scripts}"></th:block>
+</body>
+</html>
