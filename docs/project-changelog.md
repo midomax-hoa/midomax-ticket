@@ -1,5 +1,9 @@
 # Project Changelog
 
+## [2026-12-31] Trang chủ người dùng: bỏ khung "Ticket của tôi"
+
+- Bỏ khung 5 ticket gần nhất ở cuối trang chủ người dùng. Xem ticket qua ô "Ticket của tôi" trong Truy cập nhanh. Trang chủ Admin giữ nguyên "Ticket gần đây".
+
 ## [2026-12-30] Giao diện Tết Đinh Mùi 2027, tự về giao diện cũ sáng 15/03/2027
 
 - **Lớp giao diện hẹn ngày**: bật từ 29/12/2026 tới hết 14/03/2027, không cần gỡ code hay deploy lại. Giao diện cũ giữ nguyên bên dưới; ngoài mùa Tết không trang nào tải CSS / JS / hình Tết. Tắt ngay khi cần: env `TET_THEME_ENABLED=false`. Đổi mốc: `TET_THEME_START`, `TET_THEME_RETURN`; giả lập ngày khi thử: `TET_THEME_TODAY`.

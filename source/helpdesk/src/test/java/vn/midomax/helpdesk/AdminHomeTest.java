@@ -83,7 +83,7 @@ class AdminHomeTest {
 
         assertThat(html).contains("class=\"ks-hero\"").contains("id=\"ksGreet\"");
         assertThat(html).as("CSS dùng chung, thiếu là mất sạch tạo hình").contains("kamito-home-showroom.css");
-        assertThat(html).as("khung ticket của tôi").contains("Ticket của tôi");
+        assertThat(html).as("trang chủ user không còn khung 5 ticket gần nhất").doesNotContain("5 yêu cầu gần nhất");
         assertThat(html).as("user thường có nút tạo ticket mở modal")
                 .contains("data-bs-target=\"#createTicketModal\"")
                 .contains("id=\"createTicketModal\"");

@@ -599,7 +599,7 @@
             </div>
         </div>
 
-        <!-- TRANG CHỦ SHOWROOM KAMITO (thiết kế trang-chu-v2). Banner + khung ticket dùng chung: fragments/home-showroom.html -->
+        <!-- TRANG CHỦ SHOWROOM KAMITO (thiết kế trang-chu-v2). Banner dùng chung: fragments/home-showroom.html -->
         <section th:replace="~{fragments/home-showroom :: hero(${username},
                 ${'Bạn có ' + openCount + ' ticket đang mở và ' + progressCount + ' ticket IT đang xử lý. Gặp sự cố mới? Tạo ticket ngay.'},
                 ${openCount + progressCount}, 'Ticket chưa xong', ${resolvedCount}, 'Đã hoàn thành')}"></section>
@@ -615,7 +615,7 @@
                 <div class="stat-info"><h3 th:text="${resolvedCount}">0</h3><p>Đã xong</p><small>Đã được xử lý</small></div></div>
         </div>
 
-        <div class="ks-cols">
+        <div class="ks-cols" style="grid-template-columns: minmax(0, 1fr)">
             <div class="card ks-panel">
                 <div class="ks-ph"><div><h2>Truy cập nhanh</h2><small>Các phân hệ bạn được cấp quyền</small></div></div>
                 <div class="ks-grid">
@@ -627,7 +627,6 @@
                     <a class="ks-tile" href="/employees" sec:authorize="hasAnyRole('ADMIN','MANAGER')"><span class="ks-ib"><i class="fa-solid fa-user-tie"></i></span><div class="ks-tx"><b>Quản lý nhân sự</b><small>Hồ sơ, chấm công, bảng công</small></div><i class="fa-solid fa-arrow-up-right-from-square ks-go"></i></a>
                 </div>
             </div>
-            <div th:replace="~{fragments/home-showroom :: tasks(${homeTickets}, ${homeNow}, 'Ticket của tôi', '5 yêu cầu gần nhất bạn đã gửi')}"></div>
         </div>
 
     </div> <!-- End main-content -->

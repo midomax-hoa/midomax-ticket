@@ -74,9 +74,6 @@ public class HomeController {
         boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_IT") || a.getAuthority().equals("ROLE_MANAGER"));
         model.addAttribute("isAdmin", isAdmin);
-        // Khung "Ticket gần đây" của trang chủ showroom: 5 ticket mới nhất của chính người này
-        model.addAttribute("homeTickets", ticketService.getAllTicketsForUser(identity, null).stream().limit(5).toList());
-        model.addAttribute("homeNow", java.time.LocalDateTime.now());
         return "user-home";
     }
 
