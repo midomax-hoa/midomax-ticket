@@ -1,5 +1,9 @@
 # Project Changelog
 
+## [2026-12-31] Công Cụ Dụng Cụ: nhân bản tài sản
+
+- Nút **Nhân bản** ở cột Thao tác (và popup thông tin tài sản) mở form thêm mới, chép danh mục, địa điểm văn phòng, loại, hãng, model, cấu hình, ngày mua, bảo hành, số lượng và thiết bị kèm theo. Mã kiểm kê lấy số gợi ý kế tiếp; serial, người nhận, bàn giao, ghi chú để trống; trạng thái "Trong kho". Chỉ tạo tài sản khi bấm lưu.
+
 ## [2026-12-31] Trang chủ người dùng: bỏ khung "Ticket của tôi"
 
 - Bỏ khung 5 ticket gần nhất ở cuối trang chủ người dùng. Xem ticket qua ô "Ticket của tôi" trong Truy cập nhanh. Trang chủ Admin giữ nguyên "Ticket gần đây".

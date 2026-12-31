@@ -453,6 +453,10 @@
                                             onclick="openAssetModal(this.closest('tr'))">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
+                                    <button type="button" class="btn btn-outline-secondary" title="Nhân bản" aria-label="Nhân bản tài sản"
+                                            onclick="openAssetCloneModal(this.closest('tr'))">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
                                     <button class="btn btn-outline-info" title="Lịch sử người sử dụng" aria-label="Lịch sử người sử dụng"
                                             th:attr="onclick=|showAssetHistory('${a.id}', '${#strings.escapeJavaScript(a.inventoryCode != null ? a.inventoryCode : '')}')|">
                                         <i class="fa-solid fa-clock-rotate-left"></i>
@@ -557,6 +561,10 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
+                        <div class="alert alert-info py-2 small d-none" id="assetCloneHint">
+                            Đã chép thông tin từ <b id="assetCloneFrom"></b>. Kiểm tra mã kiểm kê, nhập serial của máy mới
+                            và người nhận (nếu có) rồi bấm lưu. Tài sản gốc không thay đổi.
+                        </div>
                         <p class="section-divider">Dữ liệu tài sản</p>
                         <div class="row g-3">
                             <div class="col-md-4">
@@ -1149,6 +1157,7 @@
             const form = document.getElementById('assetForm');
             form.reset();
             document.getElementById('f-id').value = '';
+            document.getElementById('assetCloneHint').classList.add('d-none');
 
             if (row) {
                 const a = assetOf(row);
@@ -1193,6 +1202,27 @@
                 }));
             }
             new bootstrap.Modal(document.getElementById('assetModal')).show();
+        }
+
+        /**
+         * Nhân bản: mở form THÊM MỚI, điền sẵn thông tin chung của máy. Serial, người nhận, ngày bàn giao
+         * và ghi chú là của riêng từng máy nên để trống; máy mới chưa giao cho ai nên ở "Trong kho".
+         */
+        function openAssetCloneModal(row) {
+            const a = assetOf(row);
+            openAssetModal(null);
+            document.getElementById('assetModalTitle').textContent = 'Nhân bản tài sản';
+            document.getElementById('assetCloneFrom').textContent =
+                a.inventoryCode || [a.assetType, a.model].filter(Boolean).join(' ') || 'tài sản đã chọn';
+            document.getElementById('assetCloneHint').classList.remove('d-none');
+            ['categoryId', 'officeLocation', 'assetType', 'manufacturer', 'model', 'details',
+             'purchaseDate', 'warrantyExpiry'].forEach(k => setVal('f-' + k, a[k]));
+            setVal('f-quantity', a.quantity || 1);
+            setVal('f-status', 'Trong kho');
+            accessoriesOf(a).forEach(x => addExtraProductRow({
+                id: '', inventoryCode: '', assetType: x.type, manufacturer: x.manufacturer,
+                model: x.model, serialNumber: '', quantity: x.quantity
+            }));
         }
 
         /** Thêm một dòng sản phẩm bàn giao cùng đợt (mỗi dòng thành 1 tài sản riêng). */
